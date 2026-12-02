@@ -1,6 +1,6 @@
 ﻿@font-face {
   font-family: "AMS Plus Jakarta Sans";
-  src: url("./assets/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  src: url("../fonts/plus-jakarta-sans-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
