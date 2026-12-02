@@ -1,9 +1,8 @@
 // ===== AOS =====
 const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const aosDesktop = window.matchMedia("(min-width: 741px)").matches;
 
 function initAOS() {
-  if (prefersReduced || !aosDesktop || !window.AOS) {
+  if (prefersReduced || !window.AOS) {
     document.documentElement.classList.remove("aos-ready");
     return;
   }
@@ -21,7 +20,7 @@ function initAOS() {
 }
 
 const tryInitAOS = () => {
-  if (!aosDesktop || !window.AOS) return false;
+  if (!window.AOS) return false;
   try {
     initAOS();
     return true;
@@ -32,15 +31,14 @@ const tryInitAOS = () => {
   }
 };
 
-if (aosDesktop && !prefersReduced) {
-  if (!tryInitAOS()) {
-    window.addEventListener("ams-aos-ready", tryInitAOS, { once: true });
-  }
+// AOS se descarga de forma diferida y no participa en el bloqueo del HTML inicial.
+if (!tryInitAOS() && !prefersReduced) {
+  document.addEventListener("DOMContentLoaded", tryInitAOS, { once: true });
 }
 
 let aosRefreshTimer = 0;
 const queueAOSRefresh = () => {
-  if (!aosDesktop || !window.AOS || prefersReduced) return;
+  if (!window.AOS || prefersReduced) return;
   window.clearTimeout(aosRefreshTimer);
   aosRefreshTimer = window.setTimeout(() => {
     try { AOS.refreshHard(); } catch (_) {}
@@ -72,28 +70,18 @@ toTop.addEventListener("click", () => {
 const menuBtn = document.getElementById("menuBtn");
 const mobilePanel = document.getElementById("mobilePanel");
 
-const closeMobile = (restoreFocus = false) => {
+const closeMobile = () => {
   mobilePanel.classList.remove("open");
   mobilePanel.setAttribute("aria-hidden", "true");
   menuBtn.setAttribute("aria-expanded", "false");
-  menuBtn.setAttribute("aria-label", "Abrir menú");
   document.body.classList.remove("menu-open");
-  if (restoreFocus) menuBtn.focus();
 };
 
 menuBtn.addEventListener("click", () => {
   const isOpen = mobilePanel.classList.toggle("open");
   mobilePanel.setAttribute("aria-hidden", String(!isOpen));
   menuBtn.setAttribute("aria-expanded", String(isOpen));
-  menuBtn.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
   document.body.classList.toggle("menu-open", isOpen);
-  if (isOpen) mobilePanel.querySelector("a[href]")?.focus();
-});
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && mobilePanel.classList.contains("open")) {
-    closeMobile(true);
-  }
 });
 
 document.addEventListener("click", (e) => {
@@ -139,30 +127,27 @@ allMenuLinks.forEach((a) => {
     e.preventDefault();
     closeMobile();
     smoothScrollTo(target);
-    if (!target.matches("a[href], button, input, select, textarea, [tabindex]")) {
-      target.setAttribute("tabindex", "-1");
-    }
-    target.focus({ preventScroll: true });
 
     setTimeout(() => replayAOSForSection(target), prefersReduced ? 0 : 520);
   });
 });
 
 // ===== Link activo =====
-const sections = ["inicio", "sistemas", "servicios", "planes", "gestion", "portafolio", "recursos", "proceso", "faq", "contacto"]
+const sections = ["inicio", "servicios", "planes", "gestion", "portafolio", "recursos", "faq", "contacto"]
   .map((id) => document.getElementById(id))
   .filter(Boolean);
 
 const setActive = (id) => {
-  const updateLink = (a) => {
-    const isActive = (a.getAttribute("href") || "") === "#" + id;
-    a.classList.toggle("active", isActive);
-    if (isActive) a.setAttribute("aria-current", "location");
-    else a.removeAttribute("aria-current");
-  };
+  navLinks.forEach((a) => {
+    const href = a.getAttribute("href") || "";
+    a.classList.toggle("active", href === "#" + id);
+  });
 
-  navLinks.forEach(updateLink);
-  document.querySelectorAll("#mobilePanel .menu-group-links a").forEach(updateLink);
+  // También mantiene visible la zona activa en el menú móvil.
+  document.querySelectorAll("#mobilePanel a").forEach((a) => {
+    const href = a.getAttribute("href") || "";
+    a.classList.toggle("active", href === "#" + id);
+  });
 };
 
 // Scroll-spy estable: en lugar de depender de intersecciones que pueden
@@ -182,16 +167,16 @@ const updateActiveSection = () => {
   scrollSpyTick = false;
 };
 
-const queueActiveSectionUpdate = () => {
-  if (scrollSpyTick) return;
-  scrollSpyTick = true;
-  window.requestAnimationFrame(updateActiveSection);
-};
+window.addEventListener("scroll", () => {
+  if (!scrollSpyTick) {
+    window.requestAnimationFrame(updateActiveSection);
+    scrollSpyTick = true;
+  }
+}, { passive: true });
 
-window.addEventListener("scroll", queueActiveSectionUpdate, { passive: true });
-window.addEventListener("resize", queueActiveSectionUpdate);
-window.addEventListener("load", queueActiveSectionUpdate, { once: true });
-setActive("inicio");
+window.addEventListener("resize", updateActiveSection);
+window.addEventListener("load", updateActiveSection);
+updateActiveSection();
 
 // ===== Corrige entrada con hash =====
 window.addEventListener("load", () => {
@@ -208,132 +193,106 @@ window.addEventListener("load", () => {
 
 // ===== Carruseles móviles: encaje inteligente =====
 (() => {
-  if (!window.matchMedia("(max-width: 740px)").matches) return;
+  const carouselSelectors = [
+    ".services-grid",
+    ".demos-grid",
+    ".portfolio-grid",
+    ".process",
+    ".grid-2",
+    ".ams-resource-grid"
+  ];
 
-  const initCarousels = () => {
-    const carouselSelectors = [
-      ".services-grid",
-      ".demos-grid",
-      ".portfolio-grid",
-      ".process",
-      ".grid-2",
-      ".ams-resource-grid"
-    ];
+  const carousels = document.querySelectorAll(carouselSelectors.join(","));
+  if (!carousels.length) return;
 
-    const carousels = document.querySelectorAll(carouselSelectors.join(","));
-    if (!carousels.length) return;
+  carousels.forEach((carousel) => {
+    let settleTimer = 0;
+    let userGesture = false;
 
-    carousels.forEach((carousel) => {
-      let settleTimer = 0;
-      let userGesture = false;
+    const items = () => Array.from(carousel.children).filter((el) => el.offsetWidth > 0);
+    const hasOverflow = () => carousel.scrollWidth > carousel.clientWidth + 8;
+    const hideHint = () => carousel.classList.add("carousel-used");
 
-      const items = () => Array.from(carousel.children).filter((el) => el.offsetWidth > 0);
-      const hasOverflow = () => carousel.scrollWidth > carousel.clientWidth + 8;
-      const hideHint = () => carousel.classList.add("carousel-used");
+    const centerNearestCard = (behavior = "smooth") => {
+      const list = items();
+      if (!list.length || !hasOverflow()) return;
 
-      const centerNearestCard = (behavior = "smooth") => {
-        const list = items();
-        if (!list.length || !hasOverflow()) return;
+      const viewportCenter = carousel.scrollLeft + carousel.clientWidth / 2;
+      let nearest = list[0];
+      let nearestDistance = Infinity;
 
-        const viewportCenter = carousel.scrollLeft + carousel.clientWidth / 2;
-        let nearest = list[0];
-        let nearestDistance = Infinity;
+      list.forEach((item) => {
+        const center = item.offsetLeft + item.offsetWidth / 2;
+        const distance = Math.abs(center - viewportCenter);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearest = item;
+        }
+      });
 
-        list.forEach((item) => {
-          const center = item.offsetLeft + item.offsetWidth / 2;
-          const distance = Math.abs(center - viewportCenter);
-          if (distance < nearestDistance) {
-            nearestDistance = distance;
-            nearest = item;
-          }
-        });
+      const target = nearest.offsetLeft - (carousel.clientWidth - nearest.offsetWidth) / 2;
+      carousel.scrollTo({ left: Math.max(0, target), behavior });
+      userGesture = false;
+    };
 
-        const target = nearest.offsetLeft - (carousel.clientWidth - nearest.offsetWidth) / 2;
-        carousel.scrollTo({ left: Math.max(0, target), behavior });
-        userGesture = false;
-      };
+    const scheduleSettle = () => {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        centerNearestCard("smooth");
+      }, 120);
+    };
 
-      const scheduleSettle = () => {
-        window.clearTimeout(settleTimer);
-        settleTimer = window.setTimeout(() => centerNearestCard("smooth"), 120);
-      };
+    const startGesture = () => {
+      userGesture = true;
+      hideHint();
+    };
 
-      const startGesture = () => {
-        userGesture = true;
-        hideHint();
-      };
+    carousel.addEventListener("pointerdown", startGesture, { passive: true });
+    carousel.addEventListener("touchstart", startGesture, { passive: true });
+    carousel.addEventListener("wheel", startGesture, { passive: true });
 
-      carousel.addEventListener("pointerdown", startGesture, { passive: true });
-      carousel.addEventListener("touchstart", startGesture, { passive: true });
-      carousel.addEventListener("wheel", startGesture, { passive: true });
+    carousel.addEventListener("scroll", () => {
+      if (!userGesture) return;
+      scheduleSettle();
+    }, { passive: true });
 
-      carousel.addEventListener("scroll", () => {
-        if (!userGesture) return;
-        scheduleSettle();
-      }, { passive: true });
+    carousel.addEventListener("touchend", scheduleSettle, { passive: true });
+    carousel.addEventListener("pointerup", scheduleSettle, { passive: true });
+    carousel.addEventListener("pointercancel", scheduleSettle, { passive: true });
 
-      carousel.addEventListener("touchend", scheduleSettle, { passive: true });
-      carousel.addEventListener("pointerup", scheduleSettle, { passive: true });
-      carousel.addEventListener("pointercancel", scheduleSettle, { passive: true });
+    if (hasOverflow()) {
+      window.requestAnimationFrame(() => centerNearestCard("auto"));
+    }
 
-      if (hasOverflow()) {
-        window.requestAnimationFrame(() => centerNearestCard("auto"));
-      }
-
-      window.addEventListener("resize", () => {
-        if (!hasOverflow()) return;
-        window.requestAnimationFrame(() => centerNearestCard("auto"));
-      }, { passive: true });
-    });
-  };
-
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(initCarousels, { timeout: 1200 });
-  } else {
-    window.setTimeout(initCarousels, 700);
-  }
+    window.addEventListener("resize", () => {
+      if (!hasOverflow()) return;
+      window.requestAnimationFrame(() => centerNearestCard("auto"));
+    }, { passive: true });
+  });
 })();
-
+// ===== Tema automático y manual =====
 const THEME_KEY = "ams-theme-preference";
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
 function getAutoTheme() {
-  return "dark";
+  const hour = new Date().getHours();
+  return (hour >= 6 && hour < 18) ? "light" : "dark"; 
 }
 
 function applyTheme(theme) {
   const isLight = theme === "light";
-  const hasLight = document.body.classList.contains("light-theme");
-  if (hasLight !== isLight) document.body.classList.toggle("light-theme", isLight);
-
-  const desiredScheme = isLight ? "light" : "dark";
-  if (document.documentElement.style.colorScheme !== desiredScheme) {
-    document.documentElement.style.colorScheme = desiredScheme;
-  }
-
-  const desiredBackground = isLight ? "#f1f5f9" : "#0f172a";
-  if (document.documentElement.style.backgroundColor !== desiredBackground) {
-    document.documentElement.style.backgroundColor = desiredBackground;
-  }
-
-  if (themeColorMeta && themeColorMeta.getAttribute("content") !== desiredBackground) {
-    themeColorMeta.setAttribute("content", desiredBackground);
+  document.body.classList.toggle("light-theme", isLight);
+  document.documentElement.style.colorScheme = isLight ? "light" : "dark";
+  document.documentElement.style.backgroundColor = isLight ? "#f1f5f9" : "#0f172a";
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute("content", isLight ? "#f1f5f9" : "#0f172a");
   }
 }
 
 function initTheme() {
-  let savedTheme = null;
-  try { savedTheme = localStorage.getItem(THEME_KEY); } catch {}
+  const savedTheme = localStorage.getItem(THEME_KEY);
   applyTheme(savedTheme || getAutoTheme());
 }
-
-// Keep the main site in step with the PWAs when their theme changes in
-// another tab or installed app window.
-window.addEventListener("storage", (event) => {
-  if (event.key === THEME_KEY && (event.newValue === "light" || event.newValue === "dark")) {
-    applyTheme(event.newValue);
-  }
-});
 
 const themeToggles = [
   document.getElementById("themeToggle"),
@@ -343,79 +302,9 @@ const themeToggles = [
 themeToggles.forEach((toggle) => {
   toggle.addEventListener("click", () => {
     const nextTheme = document.body.classList.contains("light-theme") ? "dark" : "light";
-    try { localStorage.setItem(THEME_KEY, nextTheme); } catch {}
+    localStorage.setItem(THEME_KEY, nextTheme);
     applyTheme(nextTheme);
   });
 });
 
 initTheme();
-
-// ===== Modal de pago Wompi =====
-(() => {
-  const modal = document.getElementById("paymentModal");
-  if (!modal) return;
-
-  const triggers = Array.from(document.querySelectorAll("[data-payment-trigger]"));
-  const closers = Array.from(modal.querySelectorAll("[data-payment-close]"));
-  const checkout = modal.querySelector(".payment-modal-action");
-  let lastFocused = null;
-
-  const closePaymentModal = () => {
-    modal.hidden = true;
-    modal.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("payment-modal-open");
-    if (lastFocused && typeof lastFocused.focus === "function") {
-      window.setTimeout(() => lastFocused.focus(), 0);
-    }
-  };
-
-  const openPaymentModal = (event) => {
-    event.preventDefault();
-    const fromMenu = Boolean(event.currentTarget.closest("#mobilePanel"));
-    lastFocused = fromMenu ? menuBtn : event.currentTarget;
-    closeMobile();
-    modal.hidden = false;
-    modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("payment-modal-open");
-    window.setTimeout(() => {
-      const closeButton = modal.querySelector(".payment-modal-close");
-      if (closeButton) closeButton.focus();
-    }, 0);
-  };
-
-  triggers.forEach((trigger) => trigger.addEventListener("click", openPaymentModal));
-  closers.forEach((close) => close.addEventListener("click", closePaymentModal));
-
-  modal.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closePaymentModal();
-      return;
-    }
-
-    if (event.key !== "Tab") return;
-
-    const focusable = Array.from(modal.querySelectorAll(
-      'button:not([disabled]), a[href]:not([disabled])'
-    )).filter((el) => !el.closest("[hidden]"));
-
-    if (!focusable.length) return;
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  });
-
-  if (checkout) {
-    checkout.addEventListener("click", () => {
-      window.setTimeout(closePaymentModal, 80);
-    });
-  }
-})();

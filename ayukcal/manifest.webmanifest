@@ -1,10 +1,9 @@
 {
   "name": "AyuKcal",
   "short_name": "AyuKcal",
-  "id": "/ayukcal/",
   "description": "Registra comidas, calorías, agua, actividad, ayuno y peso.",
-  "start_url": "/ayukcal/",
-  "scope": "/ayukcal/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "display_override": [
     "window-controls-overlay",
@@ -26,6 +25,7 @@
       "purpose": "any maskable"
     }
   ],
+  "id": "./",
   "orientation": "portrait-primary",
   "prefer_related_applications": false
 }

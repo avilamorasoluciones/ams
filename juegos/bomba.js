@@ -4,12 +4,9 @@ const BombaGame = (() => {
   let tickInterval = null;
   let roundEndsAt = 0;
   let timeRemaining = 0;
-  let roundTotalTime = 0;
-  let halfWarningPlayed = false;
-  let nextCategoryChangeAt = 0;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "b-scr-lobby") {
-    window.GameSession?.save("bomba", { pool, word: $("b-txtWord")?.textContent || "", screen, timeRemaining, roundEndsAt, roundTotalTime, halfWarningPlayed, nextCategoryChangeAt });
+    window.GameSession?.save("bomba", { pool, word: $("b-txtWord")?.textContent || "", screen, timeRemaining, roundEndsAt });
   }
 
   function $(id) { return document.getElementById(id); }
@@ -22,90 +19,28 @@ const BombaGame = (() => {
   }
 
   function startGame() {
+    const limit = $("b-selLimit").value;
     // Solución al bug de mezcla
     const shuffled = window.Utils.shuffleArray([...DB_BOMBA]);
     
-    pool = shuffled;
+    pool = limit === "all" ? shuffled : shuffled.slice(0, parseInt(limit));
     if (pool.length === 0) return alert("Error cargando palabras");
     
     nextRound();
   }
 
-  function playHalfwayWarning() {
-    if (halfWarningPlayed) return;
-    halfWarningPlayed = true;
-
-    // Sirena de alerta: dos tonos alternados que suben y bajan rápidamente.
-    const sirenSteps = [
-      [700, 0.16], [1050, 0.16], [700, 0.16], [1050, 0.16],
-      [700, 0.16], [1050, 0.16], [700, 0.16], [1050, 0.16]
-    ];
-
-    sirenSteps.forEach(([frequency, duration], index) => {
-      setTimeout(() => window.emitSound(frequency, duration, "sawtooth", 0.65), index * 180);
-    });
-
-    saveSession("b-scr-game");
-  }
-
-  // Cambios automáticos con intervalos variables para que la presión se sienta natural.
-  function scheduleCategoryChange(remainingMs = roundTotalTime) {
-    const remaining = Math.max(0, Number(remainingMs) || 0);
-    if (remaining <= 18000 || pool.length === 0) {
-      nextCategoryChangeAt = 0;
-      return;
-    }
-
-    const minDelay = Math.min(10000, remaining * 0.28);
-    const maxDelay = Math.min(30000, remaining * 0.52);
-    const delay = minDelay + Math.random() * Math.max(0, maxDelay - minDelay);
-    nextCategoryChangeAt = Date.now() + delay;
-  }
-
-  function changeCategoryAutomatically() {
-    if (pool.length === 0) {
-      nextCategoryChangeAt = 0;
-      return;
-    }
-
-    $("b-txtWord").textContent = pool.pop();
-    window.emitSound(520, 0.08, "triangle", 0.45);
-    nextCategoryChangeAt = 0;
-    scheduleCategoryChange(Math.max(0, roundEndsAt - Date.now()));
-    saveSession("b-scr-game");
-  }
-
-  function startTicks(totalTime) {
+  function startTicks(totalTime, initialElapsed = 0) {
+    let elapsed = initialElapsed;
     const bombEmoji = $("b-bombEmoji");
     
     tickInterval = setInterval(() => {
-      const remaining = Math.max(0, roundEndsAt - Date.now());
-      timeRemaining = remaining;
-      const elapsed = Math.max(0, totalTime - remaining);
-
-      if (!halfWarningPlayed && roundTotalTime > 0 && remaining <= roundTotalTime / 2) {
-        playHalfwayWarning();
-      }
-
-      if (remaining <= 0) {
-        clearInterval(tickInterval);
-        tickInterval = null;
-        clearTimeout(bombTimer);
-        timeRemaining = 0;
-        explode();
-        return;
-      }
-
-      if (nextCategoryChangeAt > 0 && Date.now() >= nextCategoryChangeAt) {
-        changeCategoryAutomatically();
-      }
-
+      elapsed += 500;
+      timeRemaining = Math.max(0, totalTime - elapsed);
       saveSession("b-scr-game");
-      const progress = Math.min(1, elapsed / totalTime);
-      const freq = 400 + progress * 500;
+      let freq = 400 + (elapsed / totalTime) * 500;
       window.emitSound(freq, 0.05, "square", 0.3);
       
-      bombEmoji.style.transform = Math.floor(elapsed / 1000) % 2 === 0 ? "scale(1.15)" : "scale(1)";
+      bombEmoji.style.transform = elapsed % 1000 === 0 ? "scale(1.15)" : "scale(1)";
     }, 500);
   }
 
@@ -119,28 +54,32 @@ const BombaGame = (() => {
     $("b-txtWord").textContent = pool.pop();
     $("b-bombEmoji").innerHTML = window.uiIcon("bomb");
     $("b-bombEmoji").style.transform = "scale(1)";
-    const possibleTimes = [30, 60, 90, 120, 150, 180];
-    const timeToBoom = possibleTimes[Math.floor(Math.random() * possibleTimes.length)] * 1000;
+    saveSession("b-scr-game");
+    
+    const timeToBoom = Math.floor(Math.random() * (45000 - 15000 + 1)) + 15000;
     timeRemaining = timeToBoom;
-    roundTotalTime = timeToBoom;
-    halfWarningPlayed = false;
     roundEndsAt = Date.now() + timeToBoom;
-    nextCategoryChangeAt = 0;
-    scheduleCategoryChange(timeToBoom);
     
     clearTimeout(bombTimer);
     clearInterval(tickInterval);
     
     startTicks(timeToBoom);
     bombTimer = setTimeout(explode, timeToBoom);
-    saveSession("b-scr-game");
     
     changeScreen("b-scr-game");
   }
 
+  function skipWord() {
+    if (pool.length > 0) {
+      $("b-txtWord").textContent = pool.pop();
+      window.emitSound(600, 0.1, "triangle");
+    } else {
+      alert("¡No hay más categorías!");
+    }
+  }
+
   function explode() {
     clearInterval(tickInterval);
-    nextCategoryChangeAt = 0;
     window.emitSound(150, 0.5, "sawtooth", 0.8);
     setTimeout(() => window.emitSound(100, 0.8, "sawtooth", 1), 100);
     changeScreen("b-scr-boom");
@@ -161,27 +100,14 @@ const BombaGame = (() => {
       changeScreen("b-scr-boom");
       return true;
     }
-    roundTotalTime = Number(saved.roundTotalTime || 0);
-    halfWarningPlayed = Boolean(saved.halfWarningPlayed);
-    nextCategoryChangeAt = Number(saved.nextCategoryChangeAt || 0);
-    const savedEndsAt = Number(saved.roundEndsAt || 0);
-    const savedAt = Number(saved.savedAt || Date.now());
-    const fallbackRemaining = Math.max(0, Number(saved.timeRemaining || 0) - Math.max(0, Date.now() - savedAt));
-    const remaining = savedEndsAt > 0
-      ? Math.max(0, savedEndsAt - Date.now())
-      : fallbackRemaining;
+    const remaining = Math.max(0, Number(saved.timeRemaining || 0) - Math.floor((Date.now() - Number(saved.savedAt || Date.now())) / 1000) * 1000);
     timeRemaining = remaining;
     roundEndsAt = Date.now() + remaining;
-    if (remaining <= 0) {
-      nextCategoryChangeAt = 0;
-    } else if (!nextCategoryChangeAt || nextCategoryChangeAt <= Date.now()) {
-      scheduleCategoryChange(remaining);
-    }
     changeScreen("b-scr-game");
     if (remaining > 0) {
       clearTimeout(bombTimer);
       clearInterval(tickInterval);
-      startTicks(roundTotalTime > 0 ? roundTotalTime : Math.max(remaining, 1000));
+      startTicks(Math.max(remaining, 1000), 0);
       bombTimer = setTimeout(explode, remaining);
     } else {
       explode();
@@ -191,9 +117,9 @@ const BombaGame = (() => {
 
   function init() {
     $("b-btnStart").onclick = startGame;
+    $("b-btnSkip").onclick = skipWord;
     $("b-btnStop").onclick = stopGame;
     $("b-btnNext").onclick = nextRound;
-    $("b-btnBackLobby").onclick = stopGame;
     window.GameSession?.register(saveSession);
     if (!restoreSession(window.GameSession?.load("bomba"))) changeScreen("b-scr-lobby");
   }

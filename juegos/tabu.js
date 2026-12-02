@@ -2,11 +2,7 @@ const TabuGame = (() => {
   const STORAGE_KEY = "avila_mora_players"; // Llave compartida
   let players = [];
   let teams = [];
-  let teamNameDrafts = [];
   let pool = [];
-  let usedWords = [];
-  const allCategories = [...new Set((Array.isArray(DB_TABU) ? DB_TABU : []).map(card => String(card?.cat || "").trim().toLocaleLowerCase("es")).filter(Boolean))];
-  let selectedCategories = [...allCategories];
   
   let currentRound = 1;
   let maxRounds = 3;
@@ -15,10 +11,8 @@ const TabuGame = (() => {
   
   let timerId = null;
   let secondsLeft = 0;
-  let timerEndsAt = 0;
   let currentWord = null;
   let turnStats = { correct: 0, taboo: 0, skip: 0 };
-  let countdownTimerId = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -33,12 +27,8 @@ const TabuGame = (() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(players)); } catch(e) {}
   }
 
-  function normalizeWord(word) {
-    return String(word || "").trim().toLocaleLowerCase("es");
-  }
-
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "t-scr-lobby") {
-    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, currentRound, maxRounds, activeTeamIndex, timePerTurn, secondsLeft, timerEndsAt, currentWord, turnStats, screen, savedAt: Date.now() });
+    window.GameSession?.save("tabu", { players, teams, pool, currentRound, maxRounds, activeTeamIndex, timePerTurn, secondsLeft, currentWord, turnStats, screen, savedAt: Date.now() });
   }
 
   function changeScreen(id) {
@@ -77,31 +67,7 @@ const TabuGame = (() => {
     window.emitSound(250, 0.12, "sawtooth");
   }
 
-  function displayCategory(category) {
-    const value = String(category || "").trim();
-    if (value.toLocaleLowerCase("es") === "colombia") return "Nacional - CO";
-    return value ? value.charAt(0).toLocaleUpperCase("es") + value.slice(1) : "";
-  }
-
-  function renderCategories() {
-    const container = $("t-categories");
-    if (!container) return;
-    container.innerHTML = allCategories.map(category => {
-      const checked = selectedCategories.includes(category) ? " checked" : "";
-      const safeCategory = window.Utils.escapeHTML(category);
-      const label = window.Utils.escapeHTML(displayCategory(category));
-      return `<label class="game-category-option"><input type="checkbox" data-category value="${safeCategory}"${checked}><span>${label}</span></label>`;
-    }).join("");
-  }
-
-  function readSelectedCategories() {
-    const container = $("t-categories");
-    return container ? Array.from(container.querySelectorAll('input[type="checkbox"][data-category]:checked')).map(input => input.value) : [...selectedCategories];
-  }
-
   function startGame() {
-    selectedCategories = readSelectedCategories();
-    if (!selectedCategories.length) return alert("Selecciona al menos una categoría para jugar.");
     const numTeams = parseInt($("t-selTeams").value);
     if (players.length < numTeams * 2) {
       return alert(`Para ${numTeams} equipos, necesitas al menos ${numTeams * 2} jugadores.`);
@@ -110,27 +76,15 @@ const TabuGame = (() => {
     maxRounds = parseInt($("t-selRounds").value);
     timePerTurn = parseInt($("t-selTime").value);
     
-
-    // El mazo es único para toda la partida: ningún equipo puede volver
-    // a recibir una palabra que ya haya salido en una ronda anterior.
-    const seenWords = new Set();
-    const uniqueCards = DB_TABU.filter(card => {
-      if (!selectedCategories.includes(String(card?.cat || "").trim().toLocaleLowerCase("es"))) return false;
-      const key = normalizeWord(card?.word);
-      if (!key || seenWords.has(key)) return false;
-      seenWords.add(key);
-      return true;
-    });
-    const shuffledPool = window.Utils.shuffleArray(uniqueCards);
-    pool = shuffledPool;
-    usedWords = [];
-
+    const limit = $("t-selLimit").value;
+    const shuffledPool = window.Utils.shuffleArray([...DB_TABU]);
+    pool = limit === "all" ? shuffledPool : shuffledPool.slice(0, parseInt(limit));
+    
     if (pool.length === 0) return alert("Error cargando palabras.");
 
     const shuffledPlayers = window.Utils.shuffleArray([...players]);
     teams = Array.from({length: numTeams}, (_, i) => ({
       name: `Equipo ${i + 1}`,
-      defaultName: `Equipo ${i + 1}`,
       members: [],
       speakerIdx: 0,
       stats: { score: 0, correct: 0, taboo: 0, skip: 0 }
@@ -138,76 +92,23 @@ const TabuGame = (() => {
 
     shuffledPlayers.forEach((p, i) => teams[i % numTeams].members.push(p));
 
-    teamNameDrafts = teams.map((t, i) => teamNameDrafts[i] || t.defaultName || ("Equipo " + (i + 1)));
-    renderTeamSetup();
-
-    currentRound = 1;
-    activeTeamIndex = 0;
-
-    changeScreen("t-scr-teams");
-  }
-
-  function renderTeamSetup() {
-    $("t-uiTeamsList").innerHTML = teams.map((t, i) => `
+    $("t-uiTeamsList").innerHTML = teams.map(t => `
       <div class="team-card">
-        <div class="team-name">Equipo ${i + 1}</div>
-        <input class="team-name-input" id="t-teamName-${i}" type="text" maxlength="24" autocomplete="off" placeholder="Nombre del equipo..." aria-label="Nombre del equipo ${i + 1}" />
+        <div class="team-name">${t.name}</div>
         <div class="team-members">${t.members.map(window.Utils.escapeHTML).join(" · ")}</div>
       </div>
     `).join("");
 
-    teams.forEach((team, i) => {
-      const input = $(`t-teamName-${i}`);
-      if (input) input.value = teamNameDrafts[i] || "";
-    });
-
-    teams.forEach((team, i) => {
-      const input = $(`t-teamName-${i}`);
-      if (!input) return;
-      input.addEventListener("input", () => {
-        teamNameDrafts[i] = input.value;
-        saveSession("t-scr-teams");
-      });
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          input.blur();
-        }
-      });
-    });
-  }
-
-  function confirmTeamNames() {
-    teams.forEach((team, i) => {
-      const input = $(`t-teamName-${i}`);
-      const name = input?.value.trim();
-      team.name = name || team.defaultName || ("Equipo " + (i + 1));
-      teamNameDrafts[i] = name || "";
-    });
-    setupTurn();
+    currentRound = 1;
+    activeTeamIndex = 0;
+    
+    changeScreen("t-scr-teams");
   }
 
   function updateLiveStats() {
     $("t-liveCorrect").textContent = turnStats.correct;
     $("t-liveTaboo").textContent = turnStats.taboo;
     $("t-liveSkip").textContent = turnStats.skip;
-  }
-
-  function setActionFeedback(button) {
-    if (!button) return;
-    button.classList.remove("tabu-action-feedback");
-    void button.offsetWidth;
-    button.classList.add("tabu-action-feedback");
-    setTimeout(() => button.classList.remove("tabu-action-feedback"), 140);
-  }
-
-  function getNextTurnLabel() {
-    const nextTeamIndex = (activeTeamIndex + 1) % teams.length;
-    const nextRound = activeTeamIndex === teams.length - 1 ? currentRound + 1 : currentRound;
-    if (nextRound > maxRounds) return "¡La partida termina después de este turno!";
-    const nextTeam = teams[nextTeamIndex];
-    const nextSpeaker = nextTeam?.members[nextTeam?.speakerIdx] || "";
-    return "Siguiente: " + (nextTeam?.name || "Equipo") + (nextSpeaker ? " · habla " + nextSpeaker : "");
   }
 
   function setupTurn() {
@@ -228,88 +129,33 @@ const TabuGame = (() => {
     $("t-txtActiveTeam").textContent = activeTeam.name;
     $("t-txtSpeaker").textContent = speaker;
     $("t-txtWatcher").textContent = watcherTeam.name;
-    $("t-txtWatcherMembers").textContent = watcherTeam.members.join(" · ");
 
     changeScreen("t-scr-preturn");
   }
 
-  function startCountdown() {
-    clearInterval(countdownTimerId);
-    const overlay = $("t-countdown");
-    const number = $("t-countdownNumber");
-    let count = 5;
-
-    overlay.hidden = false;
-    number.textContent = count;
-    number.style.animation = "none";
-    void number.offsetWidth;
-    number.style.animation = "tabu-count-pop .7s ease both";
-    window.emitSound(520, 0.08, "sine");
-
-    countdownTimerId = setInterval(() => {
-      count--;
-      if (count >= 1) {
-        number.textContent = count;
-        number.style.animation = "none";
-        void number.offsetWidth;
-        number.style.animation = "tabu-count-pop .7s ease both";
-        window.emitSound(count === 1 ? 700 : 520, 0.08, "sine");
-        if (count > 1) return;
-
-        setTimeout(() => {
-          clearInterval(countdownTimerId);
-          countdownTimerId = null;
-          number.textContent = "¡YA!";
-          number.style.animation = "none";
-          void number.offsetWidth;
-          number.style.animation = "tabu-count-pop .7s ease both";
-          window.emitSound(900, 0.16, "triangle");
-
-          setTimeout(() => {
-            overlay.hidden = true;
-            startTimer();
-          }, 450);
-        }, 1000);
-        return;
-      }
-    }, 1000);
-  }
-
   function startTimer(resume = false) {
     if (!resume) {
-      if (!loadWord()) return;
+      loadWord();
       secondsLeft = timePerTurn;
-      timerEndsAt = Date.now() + (timePerTurn * 1000);
-    } else if (!timerEndsAt) {
-      timerEndsAt = Date.now() + (Math.max(0, secondsLeft) * 1000);
     }
-
-    clearInterval(timerId);
     updateTimerUI();
-    $("t-liveTeam").textContent = teams[activeTeamIndex]?.name || "Equipo";
-    $("t-liveRound").textContent = "Ronda " + currentRound + " de " + maxRounds;
-    changeScreen("t-scr-game");
-
+    
+    clearInterval(timerId);
     timerId = setInterval(() => {
-      const remaining = Math.max(0, timerEndsAt - Date.now());
-      secondsLeft = Math.ceil(remaining / 1000);
+      secondsLeft--;
+      saveSession("t-scr-game");
       updateTimerUI();
-
+      
       if (secondsLeft > 0 && secondsLeft <= 10) {
         window.emitSound(1000, 0.03, "sine");
       }
-
-      if (remaining <= 0) {
+      if (secondsLeft <= 0) {
         clearInterval(timerId);
-        timerId = null;
-        secondsLeft = 0;
-        updateTimerUI();
-        saveSession("t-scr-game");
         finishTurn();
-      } else {
-        saveSession("t-scr-game");
       }
-    }, 250);
+    }, 1000);
+    
+    changeScreen("t-scr-game");
   }
 
   function updateTimerUI() {
@@ -317,47 +163,26 @@ const TabuGame = (() => {
     const secs = (secondsLeft % 60).toString().padStart(2, "0");
     const timerEl = $("t-uiTimer");
     timerEl.textContent = `${mins}:${secs}`;
-
+    
     if (secondsLeft <= 10) timerEl.classList.add("blinking");
     else timerEl.classList.remove("blinking");
   }
 
   function loadWord() {
-    let nextWord = null;
-
-    // Buscar explícitamente una palabra que jamás haya salido en esta partida.
-    while (pool.length > 0 && !nextWord) {
-      const candidate = pool.pop();
-      const key = normalizeWord(candidate?.word);
-      if (!key || usedWords.includes(key)) continue;
-      nextWord = candidate;
-      usedWords.push(key);
-    }
-
-    if (!nextWord) {
+    if (pool.length === 0) {
       clearInterval(timerId);
-      alert("¡Se acabaron las palabras nuevas del mazo!");
-      finishTurn();
-      return false;
-    }
-
-    currentWord = nextWord;
-    $("t-catBadge").textContent = displayCategory(currentWord.cat);
-    $("t-txtMainWord").textContent = currentWord.word;
-    $("t-uiForbiddenList").innerHTML = currentWord.forbidden.map(w => `<li>${w}</li>`).join("");
-    return true;
-  }
-
-  function recordAction(type) {
-    if (timerEndsAt && Date.now() >= timerEndsAt) {
-      clearInterval(timerId);
-      timerId = null;
-      secondsLeft = 0;
-      updateTimerUI();
+      alert("¡Se acabaron las palabras del mazo!");
       finishTurn();
       return;
     }
+    
+    currentWord = pool.pop();
+    $("t-catBadge").textContent = currentWord.cat.toUpperCase();
+    $("t-txtMainWord").textContent = currentWord.word;
+    $("t-uiForbiddenList").innerHTML = currentWord.forbidden.map(w => `<li>${w}</li>`).join("");
+  }
 
+  function recordAction(type) {
     if (type === 'correct') {
       turnStats.correct++;
       window.emitSound(600, 0.1, "triangle");
@@ -370,14 +195,9 @@ const TabuGame = (() => {
     }
     updateLiveStats();
     loadWord();
-    saveSession("t-scr-game");
   }
 
   function finishTurn() {
-    clearInterval(timerId);
-    timerId = null;
-    timerEndsAt = 0;
-    secondsLeft = 0;
     window.emitSound(220, 0.4, "sawtooth");
     const activeTeam = teams[activeTeamIndex];
     const pointsEarned = turnStats.correct - turnStats.taboo;
@@ -388,8 +208,7 @@ const TabuGame = (() => {
     activeTeam.stats.score += pointsEarned;
     activeTeam.speakerIdx = (activeTeam.speakerIdx + 1) % activeTeam.members.length;
 
-    $("t-txtSummaryTeam").textContent = "Puntaje de " + activeTeam.name;
-    $("t-txtNextTurn").textContent = getNextTurnLabel();
+    $("t-txtSummaryTeam").textContent = `Puntaje de ${activeTeam.name}`;
     $("t-statCorrect").textContent = turnStats.correct;
     $("t-statTaboo").textContent = turnStats.taboo;
     $("t-statPoints").textContent = pointsEarned > 0 ? `+${pointsEarned}` : pointsEarned;
@@ -414,54 +233,13 @@ const TabuGame = (() => {
     }
   }
 
-  function requestCancelGame() {
-    clearInterval(timerId);
-    timerId = null;
-    clearInterval(countdownTimerId);
-    countdownTimerId = null;
-    $("t-countdown").hidden = true;
-    changeScreen("t-scr-cancel");
-  }
-
-  function keepGame() {
-    const screen = currentWord && timerEndsAt && Date.now() < timerEndsAt ? "t-scr-game" : "t-scr-preturn";
-    if (screen === "t-scr-game") {
-      secondsLeft = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
-      startTimer(true);
-    } else {
-      setupTurn();
-    }
-  }
-
-  function confirmCancelGame() {
-    clearInterval(timerId);
-    clearInterval(countdownTimerId);
-    timerId = null;
-    countdownTimerId = null;
-    timerEndsAt = 0;
-    secondsLeft = 0;
-    currentWord = null;
-    turnStats = { correct: 0, taboo: 0, skip: 0 };
-    window.GameSession?.clear("tabu");
-    teamNameDrafts = [];
-    pool = [];
-    usedWords = [];
-    teams = [];
-    currentRound = 1;
-    activeTeamIndex = 0;
-    changeScreen("t-scr-lobby");
-  }
-
   function endGame() {
     teams.sort((a, b) => b.stats.score - a.stats.score);
-    const topScore = teams[0]?.stats.score ?? 0;
-    const winners = teams.filter(t => t.stats.score === topScore);
-    $("t-scr-result").querySelector(".winner-title").textContent = winners.length > 1 ? "¡Empate!" : "¡Tenemos ganador!";
     $("t-uiFinalResults").innerHTML = teams.map((t, i) => `
-      <div class="team-card" style="${t.stats.score === topScore ? 'border-color:var(--warning); background: rgba(245,158,11,0.1);' : ''}">
+      <div class="team-card" style="${i === 0 ? 'border-color:var(--warning); background: rgba(245,158,11,0.1);' : ''}">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2 class="team-name" style="${t.stats.score === topScore ? 'color:var(--warning); font-size:1.5rem;' : ''}">
-            ${t.stats.score === topScore ? window.uiIcon("crown") + " " : ""}${window.Utils.escapeHTML(t.name)}
+          <h2 class="team-name" style="${i===0 ? 'color:var(--warning); font-size:1.5rem;' : ''}">
+            ${i===0 ? window.uiIcon("crown") + " " : ""}${t.name}
           </h2>
           <div class="giant-score" style="font-size:2rem; margin-top:0;">${t.stats.score} pts</div>
         </div>
@@ -476,21 +254,6 @@ const TabuGame = (() => {
     setTimeout(() => window.emitSound(1200, 0.4, "triangle"), 350);
 
     changeScreen("t-scr-result");
-    // La partida terminó: no debe restaurarse al volver otro día.
-    window.GameSession?.clear("tabu");
-  }
-
-  function returnToLobby() {
-    window.GameSession?.clear("tabu");
-    clearInterval(timerId);
-    clearInterval(countdownTimerId);
-    timerId = null;
-    countdownTimerId = null;
-    timerEndsAt = 0;
-    secondsLeft = 0;
-    currentWord = null;
-    turnStats = { correct: 0, taboo: 0, skip: 0 };
-    changeScreen("t-scr-lobby");
   }
 
   function init() {
@@ -507,69 +270,37 @@ const TabuGame = (() => {
       }
     };
 
-    renderCategories();
-    $("t-categories")?.addEventListener("change", () => {
-      selectedCategories = readSelectedCategories();
-      saveSession();
-    });
     $("t-btnStart").onclick = startGame;
-    $("t-btnConfirmTeams").onclick = confirmTeamNames;
-    $("t-btnStartTurn").onclick = startCountdown;
-    $("t-btnCancelGame").onclick = requestCancelGame;
-    $("t-btnCancelPreturn").onclick = requestCancelGame;
-    $("t-btnKeepGame").onclick = keepGame;
-    $("t-btnConfirmCancel").onclick = confirmCancelGame;
+    $("t-btnConfirmTeams").onclick = setupTurn;
+    $("t-btnStartTurn").onclick = startTimer;
     
-    $("t-btnCorrect").onclick = () => { setActionFeedback($("t-btnCorrect")); recordAction("correct"); };
-    $("t-btnTaboo").onclick = () => { setActionFeedback($("t-btnTaboo")); recordAction("taboo"); };
-    $("t-btnSkip").onclick = () => { setActionFeedback($("t-btnSkip")); recordAction("skip"); };
+    $("t-btnCorrect").onclick = () => recordAction('correct');
+    $("t-btnTaboo").onclick = () => recordAction('taboo');
+    $("t-btnSkip").onclick = () => recordAction('skip');
     
     $("t-btnNextTurn").onclick = advanceNextTurn;
-    $("t-btnRestart").onclick = () => { clearInterval(timerId); clearInterval(countdownTimerId); $("t-countdown").hidden = true; window.GameSession?.clear("tabu"); changeScreen("t-scr-lobby"); };
-    $("t-btnBackLobby").onclick = returnToLobby;
+    $("t-btnRestart").onclick = () => { clearInterval(timerId); window.GameSession?.clear("tabu"); changeScreen("t-scr-lobby"); };
     
     renderPlayers();
     window.GameSession?.register(saveSession);
     const saved = window.GameSession?.load("tabu");
-    if (Array.isArray(saved?.selectedCategories)) {
-      selectedCategories = saved.selectedCategories.map(value => String(value || "").trim().toLocaleLowerCase("es")).filter(value => allCategories.includes(value));
-    }
-    renderCategories();
     if (saved && saved.screen !== "t-scr-lobby" && Array.isArray(saved.teams) && saved.teams.length) {
       players = Array.isArray(saved.players) ? saved.players : players;
       teams = saved.teams;
-      teamNameDrafts = Array.isArray(saved.teamNameDrafts)
-        ? saved.teamNameDrafts.map(value => String(value || "").slice(0, 24))
-        : teams.map(t => t.name || "");
       pool = Array.isArray(saved.pool) ? saved.pool : [];
-      usedWords = Array.isArray(saved.usedWords) ? saved.usedWords.map(normalizeWord).filter(Boolean) : [];
       currentRound = Number(saved.currentRound || 1);
       maxRounds = Number(saved.maxRounds || 3);
       activeTeamIndex = Number(saved.activeTeamIndex || 0);
       timePerTurn = Number(saved.timePerTurn || 60);
       secondsLeft = Number(saved.secondsLeft || 0);
-      timerEndsAt = Number(saved.timerEndsAt || 0);
       currentWord = saved.currentWord || null;
-      // Compatibilidad con partidas guardadas antes de añadir usedWords:
-      // la carta actualmente visible queda marcada como utilizada.
-      if (currentWord?.word) {
-        const currentKey = normalizeWord(currentWord.word);
-        if (currentKey && !usedWords.includes(currentKey)) usedWords.push(currentKey);
-      }
       turnStats = saved.turnStats || { correct: 0, taboo: 0, skip: 0 };
       renderPlayers();
-      if (saved.screen === "t-scr-teams") {
-        renderTeamSetup();
-      } else {
-        $("t-uiTeamsList").innerHTML = teams.map((t, i) => `
-          <div class="team-card">
-            <div class="team-name">${window.Utils.escapeHTML(t.name || t.defaultName || ("Equipo " + (i + 1)))}</div>
-            <div class="team-members">${t.members.map(window.Utils.escapeHTML).join(" · ")}</div>
-          </div>
-        `).join("");
-      }
+      $("t-uiTeamsList").innerHTML = teams.map(t => `
+        <div class="team-card"><div class="team-name">${t.name}</div><div class="team-members">${t.members.map(window.Utils.escapeHTML).join(" · ")}</div></div>
+      `).join("");
       if (currentWord) {
-        $("t-catBadge").textContent = displayCategory(currentWord.cat);
+        $("t-catBadge").textContent = currentWord.cat?.toUpperCase() || "";
         $("t-txtMainWord").textContent = currentWord.word || "";
         $("t-uiForbiddenList").innerHTML = (currentWord.forbidden || []).map(w => `<li>${w}</li>`).join("");
       }
@@ -577,19 +308,15 @@ const TabuGame = (() => {
       if (saved.screen === "t-scr-preturn") {
         setupTurn();
       } else if (saved.screen === "t-scr-game") {
-        if (!timerEndsAt) {
-          const elapsed = Math.max(0, Math.floor((Date.now() - Number(saved.savedAt || Date.now())) / 1000));
-          secondsLeft = Math.max(0, secondsLeft - elapsed);
-          timerEndsAt = Date.now() + (secondsLeft * 1000);
-        } else {
-          secondsLeft = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
-        }
+        updateTimerUI();
+        changeScreen("t-scr-game");
+        const elapsed = Math.max(0, Math.floor((Date.now() - Number(saved.savedAt || Date.now())) / 1000));
+        secondsLeft = Math.max(0, secondsLeft - elapsed);
         updateTimerUI();
         if (secondsLeft > 0) startTimer(true); else finishTurn();
       } else if (saved.screen === "t-scr-turn-summary") {
         const activeTeam = teams[activeTeamIndex];
-        $("t-txtSummaryTeam").textContent = "Puntaje de " + (activeTeam?.name || "");
-        $("t-txtNextTurn").textContent = getNextTurnLabel();
+        $("t-txtSummaryTeam").textContent = `Puntaje de ${activeTeam?.name || ""}`;
         $("t-statCorrect").textContent = turnStats.correct;
         $("t-statTaboo").textContent = turnStats.taboo;
         $("t-statPoints").textContent = turnStats.correct - turnStats.taboo > 0 ? `+${turnStats.correct - turnStats.taboo}` : turnStats.correct - turnStats.taboo;

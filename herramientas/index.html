@@ -1,21 +1,7 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-    <script>
-      (() => {
-        try {
-          const migrationKey = 'ams-theme-dark-default-v2';
-          if (localStorage.getItem(migrationKey) !== '1') {
-            localStorage.setItem('ams-theme-preference', 'dark');
-            localStorage.setItem(migrationKey, '1');
-          }
-          const theme = localStorage.getItem('ams-theme-preference') === 'light' ? 'light' : 'dark';
-          document.documentElement.dataset.theme = theme;
-          document.documentElement.style.colorScheme = theme;
-        } catch (_) {}
-      })();
-    </script>
-  <script src="../github-redirect.js" defer></script>
+  <script src="../github-redirect.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#070b18">
@@ -23,16 +9,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Avila Mora Soluciones - Herramientas" />
-    <link rel="icon" href="icon-192.svg?v=19" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="icon-192.svg?v=19">
-    <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=19";document.head.appendChild(m);}</script>    <!-- Bootstrap 5 CSS -->
+    <link rel="icon" href="icon-192.svg?v=12" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon-192.svg?v=12">
+    <link rel="manifest" href="manifest.webmanifest?v=12">    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- FontAwesome Icons -->
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" media="print" onload="this.media='all'" />
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"></noscript>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <!-- Google Fonts -->
-    <noscript></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
     <!-- Cropper.js CSS -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     
@@ -40,8 +24,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script>if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}</script>
-    
+    <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -53,21 +36,21 @@
            VARIABLES ESTÉTICA FUTURISTA AMS
            ========================================= */
         :root {
-            --bg-deep: #080b18;
-            --bg-card: #11172a;
+            --bg-deep: #070b18;
+            --bg-card: #0f172a;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
-            --cyan: #25c9dc;
-            --cyan-glow: rgba(37, 201, 220, 0.24);
-            --purple: #7657ff;
-            --purple-glow: rgba(118, 87, 255, 0.26);
-            --magenta: #ed4ca6;
+            --cyan: #22d3ee;
+            --cyan-glow: rgba(34, 211, 238, 0.28);
+            --purple: #6366f1;
+            --purple-glow: rgba(99, 102, 241, 0.28);
+            --magenta: #ec4899;
             --green: #10b981;
             --gold: #f59e0b;
             --border-glass: rgba(255, 255, 255, 0.09);
-            --border-hover: rgba(118, 87, 255, 0.55);
-            --ams-gradient: linear-gradient(135deg, #7657ff, #ed4ca6);
-            --ams-gradient-tech: linear-gradient(135deg, #25c9dc, #7657ff 52%, #ed4ca6);
+            --border-hover: rgba(99, 102, 241, 0.55);
+            --ams-gradient: linear-gradient(135deg, #6366f1, #ec4899);
+            --ams-gradient-tech: linear-gradient(135deg, #22d3ee, #6366f1 52%, #ec4899);
         }
 
         html { scroll-behavior: smooth; }
@@ -127,7 +110,6 @@
         .text-yellow-ams { color: #EAB308 !important; } .icon-box.yellow { color: #EAB308; box-shadow: 0 0 10px rgba(234, 179, 8, 0.3); }
         .text-red-ams { color: #EF4444 !important; } .icon-box.red { color: #EF4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
 
-        .resize-preview-wrap{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.25);border:1px solid var(--border-glass);border-radius:9px;padding:8px}.resize-preview-frame{width:92px;height:72px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(rgba(255,255,255,.045) 0 25%,transparent 0 50%) 50%/12px 12px;border-radius:6px;overflow:hidden}.resize-preview-frame img{max-width:100%;max-height:100%;display:block}.resize-preview-info{min-width:0}.resize-preview-info .small:first-child{color:var(--cyan)}.resize-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}.resize-preset{flex:1 1 calc(50% - 6px);font-size:.7rem}.resize-preset.active{border-color:var(--cyan);color:var(--cyan);background:rgba(34,211,238,.08)}
         .result-box { background: rgba(0, 0, 0, 0.4); border: 1px dashed rgba(255, 255, 255, 0.15); padding: 8px 10px; border-radius: 6px; font-size: 0.75rem; margin-bottom: 12px; color: #E2E8F0; line-height: 1.3; word-wrap: break-word; }
         .result-box b { color: var(--cyan); font-weight: 700; }
 
@@ -186,32 +168,19 @@
           radial-gradient(circle at 92% 8%, rgba(236,72,153,.08), transparent 25%),
           linear-gradient(180deg,#070b18 0%,#0a1020 48%,#070b18 100%);
     }
-    body::before {
-        content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
-        background:
-          radial-gradient(650px 650px at 10% 15%, rgba(99, 102, 241, 0.12), transparent 60%),
-          radial-gradient(550px 550px at 90% 12%, rgba(236, 72, 153, 0.08), transparent 60%),
-          radial-gradient(700px 700px at 50% 90%, rgba(34, 211, 238, 0.06), transparent 65%);
-        animation: herrBgFloat 18s ease-in-out infinite;
-    }
-    @keyframes herrBgFloat { 0%,100%{opacity:.7;transform:scale(1)} 50%{opacity:1;transform:scale(1.02)} }
-
     .navbar {
-        background: rgba(7,11,24,.88) !important;
-        backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important;
-        border-bottom: 1px solid rgba(99,102,241,.18) !important;
-        box-shadow: 0 12px 40px rgba(0,0,0,.26) !important;
+        background: rgba(7,11,24,.86);
+        border-bottom: 1px solid rgba(255,255,255,.09);
+        box-shadow: 0 12px 40px rgba(0,0,0,.22);
     }
-    .brand-logo-img {
-        width: 38px; height: 38px; border-radius: 12px; object-fit: contain; flex: 0 0 auto;
-        filter: drop-shadow(0 0 10px rgba(99,102,241,.35));
-        transition: transform .4s cubic-bezier(.34,1.56,.64,1), filter .4s ease;
+    .brand-logo {
+        padding: 0; background: transparent; color: white !important;
+        display:flex; align-items:center; gap:9px; letter-spacing:0;
+        text-transform:none; font-size:.9rem;
     }
-    .navbar-brand:hover .brand-logo-img {
-        transform: rotate(-8deg) scale(1.08);
-        filter: drop-shadow(0 0 18px rgba(99,102,241,.65));
-    }
-    .brand-text-main { font-weight:900; letter-spacing:-.5px; }
+    .brand-logo img { width:34px; height:34px; border-radius:9px; box-shadow:0 0 22px rgba(99,102,241,.25); }
+    .brand-text-main { font-weight:900; letter-spacing:-.3px; }
+    .brand-text-sub { color:#94a3b8; font-size:.72rem; font-weight:500; }
     .hero-section { padding:58px 15px 30px; }
     .hero-section h1 { font-size:clamp(2rem,5vw,3.35rem); letter-spacing:-1.5px; }
     .text-gradient { background:var(--ams-gradient-tech); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:none; }
@@ -220,78 +189,70 @@
     .tool-search i { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:#94a3b8; pointer-events:none; }
     .tool-search input { width:100%; padding:14px 46px; border-radius:16px; background:rgba(15,23,42,.78); border:1px solid rgba(255,255,255,.10); color:#f8fafc; outline:none; box-shadow:0 12px 35px rgba(0,0,0,.16); }
     .tool-search input:focus { border-color:rgba(99,102,241,.6); box-shadow:0 0 0 4px rgba(99,102,241,.10); }
-    .tool-search-clear{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:#94a3b8;cursor:pointer}
-    .tool-search-clear:hover{background:rgba(255,255,255,.10);color:#fff}
-    .tool-search-clear:focus-visible{outline:3px solid rgba(99,102,241,.28);outline-offset:2px}
-    .tool-search.has-value input{padding-right:52px}
-    body.light-theme .tool-search-clear{background:rgba(15,23,42,.06);color:#64748b}
-    body.light-theme .tool-search-clear:hover{background:rgba(15,23,42,.10);color:#172033}
     .search-count { margin-top:8px; color:#64748b; font-size:.76rem; }
-    .tool-card {
-        position: relative; overflow: hidden;
-        background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(9,14,28,.94));
-        border:1px solid rgba(255,255,255,.08); border-radius:18px;
-        box-shadow:0 16px 45px rgba(0,0,0,.18);
-        transition: transform .32s cubic-bezier(.34,1.56,.64,1), border-color .32s ease, box-shadow .32s ease;
-    }
-    .tool-card:hover { transform:translateY(-5px); border-color:rgba(99,102,241,.48); box-shadow:0 22px 55px rgba(0,0,0,.28),0 0 28px rgba(99,102,241,.12); }
-    .tool-card::after {
-        content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, #6366f1, transparent);
-        opacity: .7;
-    }
-    .icon-box { border-radius:13px; background:linear-gradient(145deg,rgba(99,102,241,.10),rgba(236,72,153,.06)); transition: transform .25s ease; }
-    .tool-card:hover .icon-box { transform: scale(1.08); }
+    .tool-card { background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(9,14,28,.94)); border:1px solid rgba(255,255,255,.08); border-radius:18px; box-shadow:0 16px 45px rgba(0,0,0,.18); }
+    .tool-card:hover { transform:translateY(-4px); border-color:rgba(99,102,241,.48); box-shadow:0 22px 55px rgba(0,0,0,.25),0 0 28px rgba(99,102,241,.07); }
+    .icon-box { border-radius:13px; background:linear-gradient(145deg,rgba(99,102,241,.10),rgba(236,72,153,.06)); }
     .section-header { margin-top:50px; }
     .section-header h2 { letter-spacing:.3px; }
     .section-header i { color:#a5b4fc; }
-    .btn-ams {
-        background: linear-gradient(135deg, #6366f1, #ec4899) !important;
-        color:#fff !important; border-radius:12px; border:none;
-        box-shadow:0 12px 28px rgba(99,102,241,.24);
-        position: relative; overflow: hidden;
-        transition: transform .22s ease, box-shadow .22s ease;
-    }
-    .btn-ams:hover { filter:brightness(1.08); transform:translateY(-2px); box-shadow:0 16px 36px rgba(99,102,241,.34); }
-    .btn-ams::after {
-        content: ""; position: absolute; inset: 0;
-        transform: translateX(-120%);
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-        animation: btnSheen 4.5s infinite; pointer-events: none;
-    }
+    .btn-ams { background:var(--ams-gradient); color:#fff !important; border-radius:10px; box-shadow:0 10px 24px rgba(99,102,241,.18); }
+    .btn-ams:hover { filter:brightness(1.08); transform:translateY(-1px); }
     .menu-link:hover { border-color:rgba(99,102,241,.25); }
     .drop-zone:hover,.drop-zone.dragover { border-color:#818cf8; background:rgba(99,102,241,.07); }
     .form-control:focus,.form-select:focus { border-color:#818cf8; outline:1px solid #818cf8; }
     .result-box b,.size-estimated { color:#67e8f9; }
     .footer-ams { margin-top:auto; border-top:1px solid rgba(255,255,255,.07); background:rgba(7,11,24,.72); padding:28px 15px; color:#64748b; text-align:center; font-size:.78rem; }
     .footer-ams strong { color:#c7d2fe; }
-    .pdf-organizer-workspace{margin-top:10px;background:rgba(0,0,0,.18);border:1px solid var(--border-glass);border-radius:12px;padding:10px}
-    .pdf-organizer-toolbar,.pdf-organizer-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .pdf-organizer-toolbar{margin-bottom:10px;font-size:.75rem;color:var(--text-muted)}
-    .pdf-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:390px;overflow:auto;padding:2px}
-    .pdf-page-item{position:relative;background:var(--bg-card);border:1px solid var(--border-glass);border-radius:9px;padding:6px;cursor:grab;touch-action:none;user-select:none}
-    .pdf-page-item:active{cursor:grabbing}.pdf-page-item.sortable-ghost{opacity:.35}.pdf-page-item.sortable-chosen{border-color:rgba(99,102,241,.65)}
-    .pdf-page-thumb{display:block;width:100%;height:125px;object-fit:contain;background:#fff;border-radius:5px}
-    .pdf-page-meta{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:5px;font-size:.62rem;color:var(--text-muted)}
-    .pdf-page-tools{display:flex;gap:3px}
-    .pdf-page-tools button{width:25px;height:25px;padding:0;border:0;border-radius:6px;background:rgba(255,255,255,.07);color:#cbd5e1}
-    .pdf-page-tools button:hover{background:rgba(99,102,241,.2);color:#fff}
-    .pdf-page-remove{position:absolute;right:3px;top:3px;width:23px!important;height:23px!important;border-radius:50%!important;background:#ef4444!important;color:#fff!important;z-index:2}
-    @media (max-width:575px){.pdf-page-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:360px}.pdf-page-thumb{height:105px}}
     .no-results { display:none; text-align:center; padding:35px 15px; color:#94a3b8; border:1px dashed rgba(255,255,255,.10); border-radius:16px; margin:10px 0 30px; }
     @media (max-width:575px) { .hero-section { padding-top:42px; } .hero-section h1 { font-size:2.05rem; } .tool-card { border-radius:16px; } .section-header { margin-top:38px; } }
 
     .ams-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:9999;padding:11px 18px;border-radius:12px;background:#111827;color:#f8fafc;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 45px rgba(0,0,0,.3);font-size:.82rem;transition:.2s}.ams-toast.show{opacity:1;transform:translate(-50%,0)}.ams-toast.error{border-color:rgba(236,72,153,.45)}.button-pulse{transform:translateY(-1px);filter:brightness(1.08)}
 
     
+    /* ===== Selector de tema AMS ===== */
+    .ams-theme-switch {
+        display:flex;
+        align-items:center;
+        gap:4px;
+        padding:3px;
+        margin-left:auto;
+        margin-right:10px;
+        border:1px solid rgba(255,255,255,.10);
+        border-radius:999px;
+        background:rgba(255,255,255,.045);
+    }
+    .ams-theme-btn {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:6px;
+        min-height:32px;
+        padding:5px 10px;
+        border:0;
+        border-radius:999px;
+        background:transparent;
+        color:#94a3b8;
+        font:700 .74rem/1 'Inter',sans-serif;
+        cursor:pointer;
+        transition:.2s ease;
+    }
+    .ams-theme-btn i { font-size:.78rem; }
+    .ams-theme-btn:hover { color:#f8fafc; background:rgba(255,255,255,.07); }
+    .ams-theme-btn.active {
+        color:#07101c;
+        background:linear-gradient(135deg,#22d3ee,#818cf8);
+        box-shadow:0 5px 16px rgba(34,211,238,.18);
+    }
+
     /* ===== Tema claro ===== */
     body.light-theme {
-        --bg-deep:#f5f6fc;
+        --bg-deep:#f4f7fb;
         --bg-card:#ffffff;
         --text-main:#172033;
         --text-muted:#64748b;
         --border-glass:rgba(15,23,42,.11);
-        --border-hover:rgba(101,65,217,.42);
+        --border-hover:rgba(99,102,241,.42);
         --cyan-glow:rgba(8,145,178,.18);
         background:
           radial-gradient(circle at 8% 10%,rgba(99,102,241,.09),transparent 28%),
@@ -305,6 +266,17 @@
         box-shadow:0 10px 30px rgba(15,23,42,.08);
     }
     body.light-theme .brand-text-sub { color:#64748b; }
+    body.light-theme .ams-theme-switch {
+        background:rgba(15,23,42,.045);
+        border-color:rgba(15,23,42,.10);
+    }
+    body.light-theme .ams-theme-btn { color:#64748b; }
+    body.light-theme .ams-theme-btn:hover { color:#172033; background:rgba(15,23,42,.06); }
+    body.light-theme .ams-theme-btn.active {
+        color:#fff;
+        background:linear-gradient(135deg,#4f46e5,#db2777);
+        box-shadow:0 5px 16px rgba(79,70,229,.18);
+    }
     body.light-theme .offcanvas.text-bg-dark,
     body.light-theme .offcanvas {
         background:#f8fafc !important;
@@ -384,6 +356,13 @@
     body.light-theme .no-results {
         color:#64748b;
         border-color:rgba(15,23,42,.12);
+    }
+
+    @media (max-width:575px) {
+        .ams-theme-switch { margin-right:7px; }
+        .ams-theme-btn { width:34px; min-width:34px; padding:5px; }
+        .ams-theme-btn span { display:none; }
+        .ams-theme-btn i { font-size:.85rem; }
     }
 
     
@@ -490,6 +469,11 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+        .ams-theme-switch {
+            flex: 0 0 auto;
+            margin-left: 8px !important;
+            margin-right: 0 !important;
         }
         .navbar-toggler {
             flex: 0 0 auto;
@@ -699,115 +683,15 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Herramientas online gratuitas | Avila Mora Soluciones">
 <meta name="twitter:description" content="Utilidades prácticas para PDF, imágenes, texto y archivos, directamente desde el navegador.">
-<style id="ams-tools-filter-style">
-    .tool-filters{
-        display:flex;
-        justify-content:center;
-        flex-wrap:wrap;
-        gap:9px;
-        max-width:980px;
-        margin:24px auto 0;
-    }
-    .tool-filter{
-        display:inline-flex;
-        align-items:center;
-        justify-content:center;
-        gap:8px;
-        min-height:42px;
-        padding:9px 14px;
-        border:1px solid rgba(255,255,255,.10);
-        border-radius:999px;
-        background:rgba(15,23,42,.72);
-        color:#cbd5e1;
-        font:700 .78rem/1 'Inter',sans-serif;
-        cursor:pointer;
-        transition:transform .18s ease,border-color .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease;
-    }
-    .tool-filter:hover{
-        transform:translateY(-1px);
-        border-color:rgba(99,102,241,.42);
-        color:#f8fafc;
-    }
-    .tool-filter i{font-size:.88rem}
-    .tool-filter b{
-        min-width:22px;
-        padding:3px 6px;
-        border-radius:999px;
-        background:rgba(255,255,255,.07);
-        color:#94a3b8;
-        font-size:.68rem;
-    }
-    .tool-filter.active{
-        color:#fff;
-        background:linear-gradient(135deg,#6366f1,#ec4899);
-        border-color:transparent;
-        box-shadow:0 10px 24px rgba(99,102,241,.20);
-    }
-    .tool-filter.active b{background:rgba(255,255,255,.18);color:#fff}
-    .tool-filter:focus-visible{outline:3px solid rgba(99,102,241,.28);outline-offset:2px}
-    #filter-count{text-align:center;margin-top:9px}
-    @media(max-width:575px){
-        .tool-filters{
-            justify-content:flex-start;
-            flex-wrap:nowrap;
-            overflow-x:auto;
-            padding:0 2px 5px;
-            margin-top:20px;
-            scrollbar-width:none;
-        }
-        .tool-filters::-webkit-scrollbar{display:none}
-        .tool-filter{flex:0 0 auto;min-height:40px;padding:8px 12px}
-    }
-    body.light-theme .tool-filter{
-        background:rgba(255,255,255,.92);
-        border-color:rgba(15,23,42,.10);
-        color:#475569;
-        box-shadow:0 6px 18px rgba(15,23,42,.05);
-    }
-    body.light-theme .tool-filter:hover{color:#172033;border-color:rgba(99,102,241,.28)}
-    body.light-theme .tool-filter b{background:rgba(15,23,42,.06);color:#64748b}
-    body.light-theme .tool-filter.active{
-        color:#fff;
-        background:linear-gradient(135deg,#4f46e5,#db2777);
-        border-color:transparent;
-    }
-    body.light-theme .tool-filter.active b{background:rgba(255,255,255,.18);color:#fff}
-</style>
-  <link rel="stylesheet" href="../ams-shared.css?v=20261201-1">
-  <link rel="stylesheet" href="../ams-font.css?v=20261116-2" />
-<style id="ams-tools-logo-alignment">
-.navbar>.container{justify-content:space-between!important;align-items:center!important}
-.navbar .navbar-brand{flex:0 0 auto!important;width:auto!important;max-width:calc(100% - 260px);margin-right:auto!important;margin-left:0!important;justify-content:flex-start!important;text-align:left!important}
-.navbar .navbar-brand .brand-logo-img{margin-left:0!important}
-@media(max-width:575.98px){.navbar>.container{padding-left:12px!important;padding-right:12px!important}.navbar .navbar-brand{max-width:calc(100% - 210px)}}
-</style></head>
-<body class="d-flex flex-column min-vh-100 ams-shared" data-ams-app="herramientas">
-    <div class="ams-bg-blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+</head>
+<body class="d-flex flex-column min-vh-100">
     <div class="ams-loader active ams-entry-loader" id="ams-loader" aria-hidden="false" role="status" aria-live="polite">
         <div class="ams-loader-card" aria-label="Cargando">
-            <div class="ams-loader-title" id="ams-loader-title">Preparando herramientas</div>
-            <div class="ams-loader-message" id="ams-loader-message">Espera un momento, estamos preparando todo…</div>
+            <div class="ams-loader-title" id="ams-loader-title" style="display:none">Procesando</div>
+            <div class="ams-loader-message" id="ams-loader-message" style="display:none">Cargando</div>
             <div class="ams-loader-bar" aria-hidden="true"><span></span></div>
         </div>
     </div>
-
-    <script id="ams-entry-loader-guard">
-      (() => {
-        const loader = document.getElementById('ams-loader');
-        if (!loader) return;
-        const release = () => {
-          loader.classList.remove('active','leaving');
-          loader.setAttribute('aria-hidden','true');
-          document.documentElement.classList.add('ams-tools-ready');
-        };
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', release, {once:true});
-        } else {
-          release();
-        }
-        window.setTimeout(release, 1200);
-      })();
-    </script>
 
     <div class="ams-install" id="ams-install" role="dialog" aria-label="Instalar Herramientas">
   <div class="ams-install-card">
@@ -825,45 +709,29 @@
 
     <!-- NAVEGACIÓN -->
     <nav class="navbar navbar-dark navbar-expand-lg sticky-top">
-        <div class="container d-flex align-items-center justify-content-between">
-            <a class="navbar-brand d-flex align-items-center gap-2 m-0 text-decoration-none" href="../" aria-label="Avila Mora Soluciones">
-                <img class="brand-logo-img" src="../img/AMS-circle.svg?v=2" alt="AMS" width="38" height="38" />
-                <span class="d-flex align-items-center gap-2 flex-nowrap">
-                    <span class="brand-text-main brand-text-animated">Avila Mora Soluciones</span>
-                    <span class="brand-badge-pwa"><i class="fa-solid fa-toolbox me-1" style="font-size:.7rem"></i> Herramientas</span>
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 m-0" href="../">
+                <span class="brand-logo">
+                    <img src="icon-192.svg" alt="Herramientas">
+                    <span>
+                        <span class="brand-text-main d-block">Avila Mora Soluciones</span>
+                        <span class="brand-text-sub d-block">Herramientas digitales</span>
+                    </span>
                 </span>
             </a>
             
-            <div class="d-flex align-items-center gap-2">
-                <!-- Accesos directos a soluciones AMS -->
-                <div class="nav-pwa-shortcuts" role="navigation" aria-label="Soluciones AMS">
-                    <a class="nav-pwa-btn" href="../" title="Web Principal · Avila Mora Soluciones" aria-label="Web Principal">
-                        <svg class="nav-pwa-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-                        <span class="nav-pwa-label">Web</span>
-                    </a>
-                    <a class="nav-pwa-btn" href="../juegos/" title="Juegos para grupos" aria-label="Juegos">
-                        <svg class="nav-pwa-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S20.17 9 21 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
-                        <span class="nav-pwa-label">Juegos</span>
-                    </a>
-                    <a class="nav-pwa-btn" href="../ayukcal/" title="AyuKcal · Salud y Hábitos" aria-label="AyuKcal">
-                        <span style="font-size:13px;line-height:1">🥑</span>
-                        <span class="nav-pwa-label">AyuKcal</span>
-                    </a>
-                    <a class="nav-pwa-btn active" href="../herramientas/" title="Herramientas (Actual)" aria-current="page" aria-label="Herramientas">
-                        <svg class="nav-pwa-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>
-                        <span class="nav-pwa-label">Herramientas</span>
-                    </a>
-                </div>
-                
-                <button type="button" class="ams-pwa-theme-button" id="toolsThemeToggle" data-theme-toggle aria-pressed="false" aria-label="Cambiar a tema claro" title="Cambiar a tema claro">
-                    <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8C12.92 3.04 12.46 3 12 3z"/></svg>
-                    <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.22 5.64l1.42-1.42 2.12 2.12-1.42 1.42zm12.02 12.02 1.42-1.42 2.12 2.12-1.42 1.42zm1.42-11.32 2.12-2.12 1.42 1.42-2.12 2.12zM4.22 18.36l2.12-2.12 1.42 1.42-2.12 2.12z"/></svg>
+            <div class="ams-theme-switch" role="group" aria-label="Elegir tema">
+                <button type="button" class="ams-theme-btn" id="themeLightBtn" aria-label="Usar tema claro" title="Tema claro">
+                    <i class="fa-solid fa-sun" aria-hidden="true"></i><span>Claro</span>
                 </button>
-                
-                <button class="navbar-toggler shadow-none border-0 p-1" type="button" aria-label="Abrir menú de herramientas" data-bs-toggle="offcanvas" data-bs-target="#menuHerramientas" aria-controls="menuHerramientas">
-                    <span class="navbar-toggler-icon" style="width: 1.2em; height: 1.2em;"></span>
+                <button type="button" class="ams-theme-btn" id="themeDarkBtn" aria-label="Usar tema oscuro" title="Tema oscuro">
+                    <i class="fa-solid fa-moon" aria-hidden="true"></i><span>Oscuro</span>
                 </button>
             </div>
+            
+            <button class="navbar-toggler shadow-none border-0 p-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuHerramientas" aria-controls="menuHerramientas">
+                <span class="navbar-toggler-icon" style="width: 1.2em; height: 1.2em;"></span>
+            </button>
         </div>
     </nav>
 
@@ -871,7 +739,7 @@
     <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="menuHerramientas" aria-labelledby="menuHerramientasLabel">
         <div class="offcanvas-header border-bottom border-secondary py-3">
             <h5 class="offcanvas-title fw-bold" id="menuHerramientasLabel" style="font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem;">Nuestras Herramientas</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body" style="overflow-y: auto;">
             
@@ -924,31 +792,11 @@
             <p class="text-muted mx-auto mb-0" style="max-width: 600px;">
                 Herramientas prácticas para documentos, imágenes y utilidades de desarrollo. Tus archivos se procesan localmente en el navegador, sin subirlos a un servidor.
             </p>
-            <div class="tool-filters" aria-label="Filtrar herramientas por categoría">
-                <button class="tool-filter active" type="button" data-filter="all" aria-pressed="true">
-                    <i class="fa-solid fa-border-all" aria-hidden="true"></i><span>Todas</span><b>27</b>
-                </button>
-                <button class="tool-filter" type="button" data-filter="pdf" aria-pressed="false">
-                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span><b>9</b>
-                </button>
-                <button class="tool-filter" type="button" data-filter="images" aria-pressed="false">
-                    <i class="fa-solid fa-images" aria-hidden="true"></i><span>Imágenes</span><b>4</b>
-                </button>
-                <button class="tool-filter" type="button" data-filter="web" aria-pressed="false">
-                    <i class="fa-solid fa-code" aria-hidden="true"></i><span>Web y Desarrollo</span><b>8</b>
-                </button>
-                <button class="tool-filter" type="button" data-filter="utils" aria-pressed="false">
-                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Utilidades</span><b>6</b>
-                </button>
+            <div class="tool-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="tool-search" type="search" autocomplete="off" placeholder="Buscar una herramienta…" aria-label="Buscar una herramienta">
+                <div id="search-count" class="search-count">26 herramientas disponibles</div>
             </div>
-            <div class="tool-search" role="search" aria-label="Buscar herramientas">
-                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                <input id="tool-search-input" type="search" inputmode="search" autocomplete="off" placeholder="Buscar una herramienta…" aria-label="Buscar una herramienta" enterkeyhint="search">
-                <button id="tool-search-clear" type="button" class="tool-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" hidden>
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                </button>
-            </div>
-            <div id="filter-count" class="search-count" aria-live="polite">27 herramientas disponibles</div>
         </section>
 
         <div class="container pb-5">
@@ -978,7 +826,7 @@
                     </div>
 
                     <div class="micro-options">
-                        <label class="form-label d-flex justify-content-between">Calidad de compresión: <span id="comp-val">60%</span></label>
+                        <label class="form-label d-flex justify-content-between">Calidad: <span id="comp-val">60%</span></label>
                         <input type="range" class="form-range" id="comp-quality" min="0.1" max="1" step="0.05" value="0.6" disabled>
                     </div>
                     <button class="btn btn-ams mt-auto" id="btn-compress" disabled>Reducir Peso</button>
@@ -993,7 +841,7 @@
                     <label class="drop-zone" id="dz-conv">
                         <i class="fa-regular fa-images text-success"></i>
                         <div class="small fw-bold mt-1">Soltar imágenes</div>
-                        <input type="file" id="inp-conv" accept="image/jpeg, image/png, image/webp, image/avif" multiple>
+                        <input type="file" id="inp-conv" accept="image/jpeg, image/png, image/webp, image/avif, image/x-icon, .ico" multiple>
                     </label>
 
                     <div class="workspace-container" id="ws-conv">
@@ -1007,6 +855,7 @@
                             <option value="image/jpeg">A JPG</option>
                             <option value="image/png">A PNG</option>
                             <option value="image/avif">A AVIF</option>
+                            <option value="image/x-icon">A ICO</option>
                         </select>
                         <label class="form-label d-flex justify-content-between mb-0">Calidad: <span id="conv-val">85%</span></label>
                         <input type="range" class="form-range" id="conv-quality" min="0.1" max="1" step="0.05" value="0.85" disabled>
@@ -1027,7 +876,7 @@
                     </label>
 
                     <div id="cropper-container" style="display: none; width: 100%; max-height: 200px; margin-bottom: 10px; text-align: center;">
-                        <img id="cropper-image" alt="Vista previa para recorte circular" style="max-width: 100%; max-height: 150px; display: block; margin: 0 auto;">
+                        <img id="cropper-image" style="max-width: 100%; max-height: 150px; display: block; margin: 0 auto;">
                         <button class="btn btn-sm btn-outline-danger mt-2 w-100" id="btn-cancel-crop">Quitar Foto</button>
                     </div>
                     <button class="btn btn-ams mt-auto" id="btn-circle" disabled>Recortar</button>
@@ -1039,12 +888,13 @@
                     <p class="text-muted small">Cambia ancho y alto manteniendo la proporción.</p>
                     <label class="drop-zone" id="dz-resize"><i class="fa-regular fa-image text-info"></i><div class="small fw-bold mt-1">Seleccionar imagen</div><input type="file" id="inp-resize" accept="image/*"></label>
                     <div id="resize-workspace" class="mt-2" style="display:none">
-                        <div class="resize-preview-wrap mb-2"><div class="resize-preview-frame"><img id="resize-preview" alt="Vista previa de la imagen"></div><div class="resize-preview-info"><div class="small fw-bold" id="resize-dimensions">—</div><div class="small text-muted" id="resize-scale-label">Tamaño original</div></div></div>
-                        <div class="resize-presets" aria-label="Tamaños rápidos"><button type="button" class="btn btn-sm btn-outline-secondary resize-preset" data-width="1920">1920 px</button><button type="button" class="btn btn-sm btn-outline-secondary resize-preset" data-width="1280">1280 px</button><button type="button" class="btn btn-sm btn-outline-secondary resize-preset" data-width="1080">1080 px</button><button type="button" class="btn btn-sm btn-outline-secondary resize-preset" data-width="800">800 px</button></div>
-                        <div class="d-flex gap-2 mb-2"><div class="flex-fill"><label class="small text-muted">Ancho (px)</label><input id="resize-w" type="number" class="form-control" min="1" placeholder="Ancho"></div><div class="flex-fill"><label class="small text-muted">Alto (px)</label><input id="resize-h" type="number" class="form-control" min="1" placeholder="Alto"></div></div>
-                        <label class="small text-muted d-flex align-items-center gap-2 mb-1"><input id="resize-lock" type="checkbox" checked> Mantener proporción</label>
-                        <div class="small text-muted mb-2">Si no sabes qué tamaño usar, prueba un preset y mira la proporción antes de descargar.</div>
-                        <select id="resize-format" class="form-select mt-2"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select><button class="btn btn-ams w-100 mt-2" id="btn-resize">Redimensionar</button>
+                        <div class="d-flex gap-2 mb-2">
+                            <input id="resize-w" type="number" class="form-control" min="1" placeholder="Ancho">
+                            <input id="resize-h" type="number" class="form-control" min="1" placeholder="Alto">
+                        </div>
+                        <label class="small text-muted"><input id="resize-lock" type="checkbox" checked> Mantener proporción</label>
+                        <select id="resize-format" class="form-select mt-2"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select>
+                        <button class="btn btn-ams w-100 mt-2" id="btn-resize">Redimensionar</button>
                     </div>
                 </div>
             </div>
@@ -1060,7 +910,7 @@
                 <div class="tool-card" id="tool-compress-pdf">
                     <div class="icon-box orange"><i class="fa-solid fa-file-zipper"></i></div>
                     <h3 class="h4 fw-bold">Comprimir PDF</h3>
-                    <p class="text-muted small">Reduce el peso del PDF rasterizando sus páginas como imágenes optimizadas. Puede eliminar texto seleccionable, enlaces y elementos interactivos.</p>
+                    <p class="text-muted small">Reduce el peso del PDF (convierte páginas a imágenes optimizadas).</p>
                     
                     <label class="drop-zone" id="dz-compress-pdf">
                         <i class="fa-solid fa-file-arrow-down text-warning"></i>
@@ -1070,7 +920,7 @@
                     <div class="workspace-container" id="ws-compress-pdf"><div class="file-grid" id="grid-compress-pdf"></div></div>
 
                     <div class="micro-options mb-2">
-                        <label class="form-label d-flex justify-content-between mb-0">Calidad de compresión: <span id="pdf-comp-val">60%</span></label>
+                        <label class="form-label d-flex justify-content-between mb-0">Nivel Calidad: <span id="pdf-comp-val">60%</span></label>
                         <input type="range" class="form-range" id="pdf-comp-quality" min="0.1" max="1" step="0.1" value="0.6" disabled>
                     </div>
                     <button class="btn btn-ams mt-auto" id="btn-compress-pdf" disabled>Comprimir Archivo</button>
@@ -1093,36 +943,6 @@
                         <button class="btn btn-sm btn-outline-secondary mt-2 w-100" onclick="document.getElementById('inp-merge').click()">Añadir más PDFs</button>
                     </div>
                     <button class="btn btn-ams mt-auto" id="btn-merge" disabled>Unir Archivos</button>
-                </div>
-
-                <!-- Organizador visual de PDF -->
-                <div class="tool-card" id="tool-pdf-organizer" data-category="pdf">
-                    <div class="icon-box purple"><i class="fa-solid fa-table-cells-large"></i></div>
-                    <h3 class="h4 fw-bold">Organizar PDF</h3>
-                    <p class="text-muted small">Previsualiza, reordena, gira y elimina páginas antes de crear tu PDF final.</p>
-                    <label class="drop-zone" id="dz-pdf-organizer">
-                        <i class="fa-solid fa-file-pdf text-purple"></i>
-                        <div class="small fw-bold mt-1">Seleccionar uno o varios PDFs</div>
-                        <div class="small text-muted mt-1">También puedes soltarlos aquí</div>
-                        <input type="file" id="inp-pdf-organizer" accept="application/pdf" multiple>
-                    </label>
-                    <div class="pdf-organizer-workspace" id="pdf-organizer-workspace" hidden>
-                        <div class="pdf-organizer-toolbar">
-                            <span id="pdf-organizer-count">0 páginas</span>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" id="pdf-organizer-add">
-                                <i class="fa-solid fa-plus me-1"></i>Añadir PDF
-                            </button>
-                        </div>
-                        <div class="pdf-page-grid" id="pdf-page-grid" aria-live="polite"></div>
-                        <div class="pdf-organizer-actions">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" id="pdf-organizer-clear">
-                                <i class="fa-solid fa-trash-can me-1"></i>Vaciar
-                            </button>
-                            <button type="button" class="btn btn-ams" id="btn-pdf-organizer" disabled>
-                                <i class="fa-solid fa-file-arrow-down me-1"></i>Crear PDF
-                            </button>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Imágenes a PDF -->
@@ -1232,8 +1052,7 @@
                         <input type="text" class="form-control text-center mb-2" id="watermark-text" placeholder="Ej: CONFIDENCIAL" disabled>
                         <div class="d-flex gap-2">
                             <input type="color" class="form-control-color border-0 rounded w-25" id="watermark-color" value="#4a4a4a" disabled title="Color">
-                            <div class="d-flex justify-content-between align-items-center mb-1"><label class="form-label mb-0" for="watermark-opacity">Transparencia: <span id="watermark-opacity-val">30%</span></label><span class="small text-muted">10–100%</span></div>
-                            <input type="range" class="form-range flex-grow-1 mt-1" id="watermark-opacity" min="0.1" max="1" step="0.1" value="0.3" disabled title="Transparencia de la marca de agua" aria-label="Transparencia de la marca de agua">
+                            <input type="range" class="form-range flex-grow-1 mt-1" id="watermark-opacity" min="0.1" max="1" step="0.1" value="0.3" disabled title="Transparencia">
                         </div>
                     </div>
                     <button class="btn btn-ams mt-auto" id="btn-watermark" disabled>Sellar</button>
@@ -1316,7 +1135,7 @@
                                 <div class="tool-card" id="tool-favicon">
                     <div class="icon-box purple"><i class="fa-solid fa-icons"></i></div>
                     <h3 class="h4 fw-bold">Generador Favicon</h3>
-                    <p class="text-muted small">Crea un favicon PNG cuadrado recortando el centro de cualquier imagen.</p>
+                    <p class="text-muted small">Convierte una imagen cuadrada en un favicon PNG.</p>
                     <label class="drop-zone" id="dz-favicon"><i class="fa-solid fa-image text-info"></i><div class="small fw-bold mt-1">Seleccionar imagen</div><input type="file" id="inp-favicon" accept="image/*"></label>
                     <div id="favicon-preview" class="text-center mt-2" style="display:none"></div>
                     <button class="btn btn-ams w-100 mt-2" id="btn-favicon" disabled>Generar favicon</button>
@@ -1339,7 +1158,7 @@
                     <div id="uuid-output" class="result-box text-center py-3 mb-2 small text-break">Pulsa generar</div>
                     <div class="d-flex gap-2">
                         <button class="btn btn-ams w-100" id="btn-uuid">Generar UUID</button>
-                        <button class="btn btn-outline-light" id="btn-uuid-copy" type="button" aria-label="Copiar UUID"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
+                        <button class="btn btn-outline-light" id="btn-uuid-copy"><i class="fa-regular fa-copy"></i></button>
                     </div>
                 </div>
             </div>
@@ -1412,7 +1231,7 @@
                     
                     <div class="result-box text-center fs-6 py-2 mb-2 d-flex justify-content-between align-items-center" style="letter-spacing: 1px;">
                         <span id="pass-output" class="text-white text-truncate">Genera una clave segura</span>
-                        <button class="btn btn-sm btn-outline-info ms-2 py-0 px-2" id="btn-copy-pass" type="button" aria-label="Copiar contraseña"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
+                        <button class="btn btn-sm btn-outline-info ms-2 py-0 px-2" id="btn-copy-pass"><i class="fa-regular fa-copy"></i></button>
                     </div>
 
                     <div class="micro-options mb-2">
@@ -1455,135 +1274,44 @@
         /* ===== Tema claro/oscuro AMS ===== */
         (() => {
             const THEME_KEY = 'ams-herramientas-theme';
-            const toggle = document.getElementById('toolsThemeToggle');
+            const lightBtn = document.getElementById('themeLightBtn');
+            const darkBtn = document.getElementById('themeDarkBtn');
             const meta = document.querySelector('meta[name="theme-color"]');
 
             const applyTheme = (theme) => {
                 const isLight = theme === 'light';
                 document.body.classList.toggle('light-theme', isLight);
-                document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
-                document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+                if (lightBtn) lightBtn.classList.toggle('active', isLight);
+                if (darkBtn) darkBtn.classList.toggle('active', !isLight);
                 if (meta) meta.setAttribute('content', isLight ? '#f4f7fb' : '#070b18');
-                if (toggle) {
-                    toggle.setAttribute('aria-pressed', String(isLight));
-                    toggle.setAttribute('aria-label', isLight ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro');
-                    toggle.title = isLight ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro';
-                }
+                document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
             };
 
-            let saved = null;
-            try { saved = localStorage.getItem('ams-theme-preference') || localStorage.getItem(THEME_KEY); } catch (_) {}
+            const saved = localStorage.getItem(THEME_KEY);
             applyTheme(saved === 'light' ? 'light' : 'dark');
 
-            toggle?.addEventListener('click', () => {
-                const next = document.body.classList.contains('light-theme') ? 'dark' : 'light';
-                try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
-                applyTheme(next);
+            lightBtn?.addEventListener('click', () => {
+                localStorage.setItem(THEME_KEY, 'light');
+                applyTheme('light');
+            });
+
+            darkBtn?.addEventListener('click', () => {
+                localStorage.setItem(THEME_KEY, 'dark');
+                applyTheme('dark');
             });
         })();
     </script>
 
-    <!-- Filtros independientes: no dependen del resto del JavaScript de herramientas. -->
-    <script id="ams-tools-filters">
-    (() => {
-        const buttons = Array.from(document.querySelectorAll('.tool-filter'));
-        const cards = Array.from(document.querySelectorAll('.tool-card'));
-        const count = document.getElementById('filter-count');
-        const search = document.getElementById('tool-search-input');
-        const clearSearch = document.getElementById('tool-search-clear');
-        if (!cards.length) return;
-
-        cards.forEach(card => {
-            const grid = card.closest('.tool-grid');
-            const header = grid?.previousElementSibling?.classList.contains('section-header') ? grid.previousElementSibling : null;
-            const title = (header?.querySelector('h2')?.textContent || '').toLocaleLowerCase('es');
-            const key = title.includes('pdf') ? 'pdf' : title.includes('multimedia') || title.includes('imágenes') ? 'images' : title.includes('web y desarrollo') ? 'web' : 'utils';
-            card.dataset.toolCategory = key;
-            card.dataset.searchText = [card.querySelector('h3,h4')?.textContent || '', card.querySelector('p')?.textContent || '', key].join(' ').toLocaleLowerCase('es');
-        });
-
-        const noResults = document.createElement('div');
-        noResults.className = 'no-results';
-        noResults.setAttribute('aria-live', 'polite');
-        noResults.innerHTML = '<i class="fa-solid fa-magnifying-glass fa-2x mb-2"></i><br>No encontramos herramientas con esa búsqueda.';
-        const container = document.querySelector('main .container.pb-5');
-        if (container) container.appendChild(noResults);
-
-        let activeFilter = 'all';
-
-        const render = () => {
-            const query = (search?.value || '').trim().toLocaleLowerCase('es');
-            let visible = 0;
-
-            cards.forEach(card => {
-                const matchesFilter = activeFilter === 'all' || card.dataset.toolCategory === activeFilter;
-                const matchesSearch = !query || card.dataset.searchText.includes(query);
-                const show = matchesFilter && matchesSearch;
-                card.hidden = !show;
-                if (show) visible++;
-            });
-
-            document.querySelectorAll('.section-header').forEach(header => {
-                const grid = header.nextElementSibling?.classList.contains('tool-grid') ? header.nextElementSibling : null;
-                if (grid) header.hidden = !Array.from(grid.querySelectorAll('.tool-card')).some(card => !card.hidden);
-            });
-
-            buttons.forEach(btn => {
-                const active = btn.dataset.filter === activeFilter;
-                btn.classList.toggle('active', active);
-                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-            });
-
-            if (count) {
-                const suffix = visible === 1 ? ' herramienta disponible' : ' herramientas disponibles';
-                count.textContent = query ? visible + suffix + ' para “' + query + '”' : visible + suffix;
-            }
-            if (noResults) noResults.hidden = visible !== 0;
-            if (clearSearch) clearSearch.hidden = !query;
-        };
-
-        buttons.forEach(btn => btn.addEventListener('click', () => {
-            activeFilter = btn.dataset.filter || 'all';
-            render();
-        }));
-
-        search?.addEventListener('input', render);
-        clearSearch?.addEventListener('click', () => {
-            if (!search) return;
-            search.value = '';
-            search.focus();
-            render();
-        });
-
-        document.addEventListener('keydown', event => {
-            if (event.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName || '')) {
-                event.preventDefault();
-                search?.focus();
-            }
-            if (event.key === 'Escape' && document.activeElement === search && search.value) {
-                search.value = '';
-                render();
-            }
-        });
-
-        render();
-    })();
-    </script>    <script>
+    <script>
         document.getElementById('current-year').textContent = new Date().getFullYear();
         const { PDFDocument, rgb, degrees } = PDFLib;
 
         // Utilidad global: Descargar
-        function downloadFile(byteData, fileName, mimeType = 'application/octet-stream') {
-            const blob = byteData instanceof Blob && (!mimeType || byteData.type === mimeType)
-                ? byteData
-                : new Blob([byteData], { type: mimeType });
+        function downloadFile(byteData, fileName, mimeType = 'application/pdf') {
+            const blob = new Blob([byteData], { type: mimeType });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            a.rel = 'noopener';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            const a = document.createElement('a'); a.href = url; a.download = fileName;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         }
 
         // Utilidad global: Formatear Bytes
@@ -1592,12 +1320,6 @@
             const k = 1024, dm = decimals < 0 ? 0 : decimals, sizes = ['B', 'KB', 'MB', 'GB'];
             const i = Math.floor(Math.log(bytes) / Math.log(k));
             return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
-        }
-
-        function escapeHtmlText(value) {
-            return String(value ?? '').replace(/[&<>"']/g, character => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[character]);
         }
 
         /* ========================================================
@@ -1684,59 +1406,19 @@
                 this.filesArray.forEach((file, index) => {
                     const card = document.createElement('div');
                     card.className = `file-card ${this.isMultiple ? '' : 'single-file'}`;
-                    const safeFileName = escapeHtmlText(file.name);
                     
                     let sizeHtml = showSize ? `<div class="file-sizes"><span class="size-original">${formatBytes(file.size)}</span><span class="size-estimated est-size-${index}" data-original="${file.size}"></span></div>` : '';
                     
                     card.innerHTML = `
-                        <button class="remove-btn" type="button" aria-label="Quitar ${safeFileName}" onclick="${this.extraConfig.instanceName}.removeFile(${index})"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                        <button class="remove-btn" onclick="${this.extraConfig.instanceName}.removeFile(${index})"><i class="fa-solid fa-xmark"></i></button>
                         <i class="${iconClass}"></i>
-                        <div class="file-name" title="${safeFileName}">${safeFileName}</div>
+                        <div class="file-name" title="${file.name}">${file.name}</div>
                         ${sizeHtml}
                     `;
                     this.grid.appendChild(card);
                 });
 
                 if(this.extraConfig.onRender) this.extraConfig.onRender();
-            }
-        }
-
-        /* ========================================================
-           ROBUSTEZ GLOBAL DE HERRAMIENTAS
-           ======================================================== */
-        function amsErrorText(error, fallback='No se pudo completar la operación.'){
-            const msg=String(error?.message||error||'').trim();
-            if(!msg)return fallback;
-            if(/password|encrypted|encryption|passwordexception/i.test(msg)){
-                return 'El PDF está protegido con contraseña o cifrado. Para esta herramienta necesitas un PDF sin contraseña.';
-            }
-            if(/invalid pdf|malformed|corrupt|xref|trailer|unexpected end|invalid object/i.test(msg)){
-                return 'El archivo parece estar dañado o no es un PDF válido. Intenta abrirlo en un lector de PDF y volver a guardarlo.';
-            }
-            if(/memory|out of memory|allocation|quota/i.test(msg)){
-                return 'El archivo es demasiado grande para procesarlo en este dispositivo. Prueba con un PDF más pequeño o divídelo en partes.';
-            }
-            if(/worker|pdf\.worker|setting up fake worker/i.test(msg)){
-                return 'No se pudo cargar el motor PDF. Comprueba tu conexión, recarga la página e inténtalo de nuevo.';
-            }
-            return msg.length>220 ? fallback : msg;
-        }
-        function amsToastError(error,fallback){
-            const message=amsErrorText(error,fallback);
-            if(window.amsToast) amsToast(message,'error'); else console.error(message,error);
-            if(window.amsLoading) window.amsLoading(false);
-        }
-        async function amsLoadEditablePdf(file){
-            if(!file) throw new Error('Selecciona un PDF primero.');
-            if(file.type && file.type!=='application/pdf' && !/\.pdf$/i.test(file.name||'')) throw new Error('El archivo "'+(file.name||'sin nombre')+'" no parece ser un PDF.');
-            try{
-                return await PDFDocument.load(await file.arrayBuffer());
-            }catch(error){
-                const name=file.name||'el PDF';
-                const wrapped=new Error('No se pudo abrir "'+name+'". '+amsErrorText(error,'El PDF puede estar protegido, dañado o usar una estructura no compatible.'));
-                wrapped.name=error?.name||'PDFLoadError';
-                wrapped.cause=error;
-                throw wrapped;
             }
         }
 
@@ -1769,49 +1451,25 @@
                 for (let file of files) {
                     const img = await createImageBitmap(file), canvas = document.createElement('canvas');
                     let w = img.width, h = img.height;
-                    if (w > 1920 || h > 1920) { const ratio = Math.min(1920/w, 1920/h); w = Math.max(1, Math.round(w * ratio)); h = Math.max(1, Math.round(h * ratio)); }
-                    canvas.width = w; canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    if (!ctx) throw new Error('No se pudo preparar la imagen.');
-                    ctx.fillStyle = '#fff';
-                    ctx.fillRect(0, 0, w, h);
-                    ctx.drawImage(img, 0, 0, w, h);
-                    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', q));
-                    if (img.close) img.close();
-                    if (!blob) throw new Error('No se pudo generar la imagen comprimida.'); 
+                    if (w > 1920 || h > 1920) { const ratio = Math.min(1920/w, 1920/h); w *= ratio; h *= ratio; }
+                    canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', q)); 
                     const name = file.name.replace(/\.[^/.]+$/, "") + "_AMS.jpg";
                     if (files.length > 1) zip.file(name, blob); else downloadFile(blob, name, 'image/jpeg');
                 }
                 if (files.length > 1) downloadFile(await zip.generateAsync({type: 'blob'}), 'AMS_Comprimidas.zip', 'application/zip');
-            } catch(e) { amsToastError(e,'No se pudieron comprimir las imágenes.'); } finally { btn.innerHTML = 'Reducir Peso'; if(window.amsLoading) window.amsLoading(false); }
+            } catch(e) { alert('Error'); } finally { btn.innerHTML = 'Reducir Peso'; }
         });
 
         // 2. Convertir Imágenes
         const wsConv = new WorkspaceManager('conv', true, { instanceName: 'wsConv', fileIcon: 'fa-solid fa-shuffle text-success', controlsToToggle: ['conv-format', 'conv-quality'] });
         document.getElementById('conv-quality').addEventListener('input', e => document.getElementById('conv-val').textContent = Math.round(e.target.value * 100) + '%');
-        (async () => {
-            const avifOption = document.querySelector('#conv-format option[value="image/avif"]');
-            if (!avifOption) return;
-            try {
-                const testCanvas = document.createElement('canvas');
-                testCanvas.width = testCanvas.height = 1;
-                const blob = await new Promise(resolve => testCanvas.toBlob(resolve, 'image/avif', 0.8));
-                if (!blob || blob.type !== 'image/avif') {
-                    avifOption.disabled = true;
-                    if (document.getElementById('conv-format').value === 'image/avif') document.getElementById('conv-format').value = 'image/webp';
-                    avifOption.textContent = 'AVIF (no disponible en este navegador)';
-                }
-            } catch {
-                avifOption.disabled = true;
-                avifOption.textContent = 'AVIF (no disponible en este navegador)';
-            }
-        })();
         
         document.getElementById('btn-conv').addEventListener('click', async () => {
             const btn = document.getElementById('btn-conv'); btn.innerHTML = 'Convirtiendo...';
             try {
                 const zip = new JSZip(), targetFormat = document.getElementById('conv-format').value;
-                const extMap = { 'image/webp': '.webp', 'image/jpeg': '.jpg', 'image/png': '.png', 'image/avif': '.avif' };
+                const extMap = { 'image/webp': '.webp', 'image/jpeg': '.jpg', 'image/png': '.png', 'image/avif': '.avif', 'image/x-icon': '.ico' };
                 const extension = extMap[targetFormat], quality = parseFloat(document.getElementById('conv-quality').value);
                 const files = wsConv.getFiles(), isMultiple = files.length > 1;
                 
@@ -1821,12 +1479,11 @@
                     const blob = await new Promise(res => canvas.toBlob(res, targetFormat, quality));
                     if (img.close) img.close();
                     if (!blob) throw new Error('El navegador no admite el formato de salida seleccionado.');
-                    if (!extension || blob.type !== targetFormat) throw new Error('El navegador no admite el formato de salida seleccionado.');
                     const newName = file.name.replace(/\.[^/.]+$/, "") + extension;
                     if(isMultiple) zip.file(newName, blob); else downloadFile(blob, newName, targetFormat);
                 }
                 if(isMultiple) downloadFile(await zip.generateAsync({type: 'blob'}), 'AMS_Conversiones.zip', 'application/zip');
-            } catch(e) { amsToastError(e,'No se pudieron convertir las imágenes.'); } finally { btn.innerHTML = 'Convertir'; if(window.amsLoading) window.amsLoading(false); }
+            } catch(e) { alert('Error al convertir'); } finally { btn.innerHTML = 'Convertir'; }
         });
 
         // 3. Recorte Circular
@@ -1852,39 +1509,63 @@
             const canvas = cropperInstance.getCroppedCanvas(), circCanvas = document.createElement('canvas');
             circCanvas.width = canvas.width; circCanvas.height = canvas.height; const ctx = circCanvas.getContext('2d');
             ctx.beginPath(); ctx.arc(canvas.width/2, canvas.height/2, canvas.width/2, 0, Math.PI * 2); ctx.closePath(); ctx.clip(); ctx.drawImage(canvas, 0, 0);
-            circCanvas.toBlob((blob) => { if(!blob){amsToastError(new Error('No se pudo generar la imagen recortada.')); circBtn.innerHTML='Recortar'; if(window.amsLoading) window.amsLoading(false); return;} downloadFile(blob, 'AMS_Circular.png', 'image/png'); circBtn.innerHTML = 'Recortar'; if(window.amsLoading) window.amsLoading(false); }, 'image/png');
+            circCanvas.toBlob((blob) => { downloadFile(blob, 'AMS_Circular.png', 'image/png'); circBtn.innerHTML = 'Recortar'; }, 'image/png');
         });
 
         // 4. NUEVA HERRAMIENTA: Comprimir PDF
         const wsCompressPdf = new WorkspaceManager('compress-pdf', false, { instanceName: 'wsCompressPdf', fileIcon: 'fa-solid fa-file-zipper text-warning', controlsToToggle: ['pdf-comp-quality'] });
         const pdfCompQuality = document.getElementById('pdf-comp-quality');
         pdfCompQuality.addEventListener('input', e => document.getElementById('pdf-comp-val').textContent = Math.round(e.target.value * 100) + '%');
+
         document.getElementById('btn-compress-pdf').addEventListener('click', async () => {
-            const btn = document.getElementById('btn-compress-pdf'); btn.innerHTML = 'Comprimiendo... (Puede tardar)'; btn.disabled = true;
-            if (window.amsLoading) window.amsLoading(true, 'Procesando cada página del PDF…', 'Comprimiendo PDF');
+            const btn = document.getElementById('btn-compress-pdf'); 
+            btn.innerHTML = 'Comprimiendo... (Puede tardar)';
+            btn.disabled = true;
+
             try {
                 const file = wsCompressPdf.getFile();
-                if (!file) throw new Error('Selecciona un PDF primero.');
-                if (!window.pdfjsLib) throw new Error('No se pudo cargar el motor PDF. Recarga la página e inténtalo de nuevo.');
-                const quality = Math.min(1, Math.max(0.1, parseFloat(pdfCompQuality.value) || 0.6));
-                const pdfjs = window.pdfjsLib;
-                const loadingTask = pdfjs.getDocument({ data: await file.arrayBuffer() });
-                const pdf = await loadingTask.promise;
+                const quality = parseFloat(pdfCompQuality.value);
+                
+                // Lee el PDF con pdf.js
+                const fileArrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: fileArrayBuffer }).promise;
+                
+                // Crea un PDF nuevo con pdf-lib
                 const newPdf = await PDFDocument.create();
-                for (let i = 1; i <= pdf.numPages; i++) {
-                    const page = await pdf.getPage(i), viewport = page.getViewport({scale: 1.5});
-                    const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.ceil(viewport.width)); canvas.height = Math.max(1, Math.ceil(viewport.height));
-                    const ctx = canvas.getContext('2d', {alpha:false}); if (!ctx) throw new Error('No se pudo preparar la página ' + i + '.');
-                    await page.render({canvasContext:ctx, viewport}).promise;
-                    const jpegBlob = await new Promise((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No se pudo generar la página ' + i + '.')), 'image/jpeg', quality));
-                    const img = await newPdf.embedJpg(new Uint8Array(await jpegBlob.arrayBuffer()));
+
+                // Iterar páginas, rasterizar a JPEG y guardar en el nuevo PDF
+                for(let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    // Usamos escala 1.5. Es un buen balance para que el texto sea legible y el archivo ligero.
+                    const viewport = page.getViewport({scale: 1.5}); 
+                    
+                    const canvas = document.createElement('canvas');
+                    canvas.width = viewport.width; 
+                    canvas.height = viewport.height;
+                    const ctx = canvas.getContext('2d');
+                    
+                    await page.render({canvasContext: ctx, viewport: viewport}).promise;
+
+                    // Comprime el canvas como JPEG
+                    const imgDataUrl = canvas.toDataURL('image/jpeg', quality);
+                    
+                    // Incrustar en el nuevo PDF
+                    const img = await newPdf.embedJpg(imgDataUrl);
                     const newPage = newPdf.addPage([viewport.width, viewport.height]);
-                    newPage.drawImage(img,{x:0,y:0,width:viewport.width,height:viewport.height});
-                    page.cleanup(); canvas.width=1; canvas.height=1;
+                    newPage.drawImage(img, { x: 0, y: 0, width: viewport.width, height: viewport.height });
                 }
-                downloadFile(await newPdf.save(), file.name.replace(/\.pdf$/i,'_AMS_Comprimido.pdf'), 'application/pdf');
-            } catch(error) { console.error("Error al comprimir PDF:",error); var isPassword=error && (error.name==='PasswordException' || error.code===pdfjsLib.PasswordResponses?.NEED_PASSWORD || error.code===pdfjsLib.PasswordResponses?.INCORRECT_PASSWORD || /password/i.test(error.message||'')); amsToast(isPassword?'Este PDF está protegido con contraseña y no se puede comprimir sin la contraseña.':(error?.message||'No se pudo comprimir el PDF.'),'error'); }
-            finally { btn.innerHTML='Comprimir Archivo'; btn.disabled=false; if(window.amsLoading) window.amsLoading(false); }
+                
+                // Guardar y descargar
+                const pdfBytes = await newPdf.save();
+                downloadFile(pdfBytes, file.name.replace('.pdf', '_AMS_Comprimido.pdf'), 'application/pdf');
+
+            } catch(error) { 
+                console.error(error); 
+                alert('Error al comprimir el PDF.'); 
+            } finally { 
+                btn.innerHTML = 'Comprimir Archivo';
+                btn.disabled = false;
+            }
         });
 
         // 5. Unir PDF
@@ -1893,151 +1574,9 @@
             const btn = document.getElementById('btn-merge'); btn.innerHTML = 'Uniendo...';
             try {
                 const doc = await PDFDocument.create(), files = wsMerge.getFiles();
-                if(files.length < 2) throw new Error('Selecciona al menos dos PDFs para unirlos.');
-                for (let index=0; index<files.length; index++) {
-                    const f=files[index];
-                    let pdf;
-                    try{ pdf=await amsLoadEditablePdf(f); }
-                    catch(error){ throw new Error('No se pudo unir el archivo '+(index+1)+' ('+(f.name||'sin nombre')+'). '+amsErrorText(error,'El PDF no es compatible o está protegido.')); }
-                    const pages = await doc.copyPages(pdf, pdf.getPageIndices());
-                    pages.forEach(p => doc.addPage(p));
-                }
+                for (let f of files) { const pdf = await PDFDocument.load(await f.arrayBuffer()); const pages = await doc.copyPages(pdf, pdf.getPageIndices()); pages.forEach(p => doc.addPage(p)); }
                 downloadFile(await doc.save(), 'AMS_Unidos.pdf');
-            } catch(e) { amsToastError(e,'No se pudieron unir los archivos.'); } finally { btn.innerHTML = 'Unir Archivos'; if(window.amsLoading) window.amsLoading(false); }
-        });
-
-        // 6. Organizador visual de PDF
-        const pdfOrganizerState = { pages: [], busy: false };
-        const pdfOrganizerInput = document.getElementById('inp-pdf-organizer');
-        const pdfOrganizerDrop = document.getElementById('dz-pdf-organizer');
-        const pdfOrganizerGrid = document.getElementById('pdf-page-grid');
-        const pdfOrganizerWorkspace = document.getElementById('pdf-organizer-workspace');
-        const pdfOrganizerCount = document.getElementById('pdf-organizer-count');
-        const pdfOrganizerCreate = document.getElementById('btn-pdf-organizer');
-
-        function pdfOrganizerFormatBytes(n){
-            if(n < 1024) return n+' B';
-            if(n < 1048576) return (n/1024).toFixed(1)+' KB';
-            return (n/1048576).toFixed(1)+' MB';
-        }
-        function pdfOrganizerUpdate(){
-            const count=pdfOrganizerState.pages.length;
-            pdfOrganizerCount.textContent=count+' '+(count===1?'página':'páginas');
-            pdfOrganizerWorkspace.hidden=count===0;
-            pdfOrganizerCreate.disabled=count===0 || pdfOrganizerState.busy;
-            pdfOrganizerCreate.innerHTML='<i class="fa-solid fa-file-arrow-down me-1"></i>'+(pdfOrganizerState.busy?'Creando...':'Crear PDF');
-        }
-        async function pdfOrganizerRenderPage(pdf,pageNumber){
-            const page=await pdf.getPage(pageNumber);
-            const base=page.getViewport({scale:1});
-            const maxWidth=150;
-            const scale=Math.min(maxWidth/base.width,.62);
-            const viewport=page.getViewport({scale});
-            const canvas=document.createElement('canvas');
-            canvas.width=Math.max(1,Math.ceil(viewport.width));
-            canvas.height=Math.max(1,Math.ceil(viewport.height));
-            const ctx=canvas.getContext('2d',{alpha:false});
-            await page.render({canvasContext:ctx,viewport}).promise;
-            const dataUrl=canvas.toDataURL('image/jpeg',.65);
-            page.cleanup();
-            canvas.width=1; canvas.height=1;
-            return dataUrl;
-        }
-        async function pdfOrganizerAddFiles(fileList){
-            if(pdfOrganizerState.busy)return;
-            const files=Array.from(fileList||[]).filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'));
-            if(!files.length){amsToast('Selecciona al menos un PDF','error');return;}
-            pdfOrganizerState.busy=true; pdfOrganizerUpdate();
-            try{
-                for(const file of files){
-                    const bytes=await file.arrayBuffer();
-                    const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
-                    for(let n=1;n<=pdf.numPages;n++){
-                        const thumb=await pdfOrganizerRenderPage(pdf,n);
-                        pdfOrganizerState.pages.push({file,page:n,thumb,name:file.name});
-                        const item=pdfOrganizerCreateItem(pdfOrganizerState.pages.length-1,thumb,file.name,n,pdf.numPages);
-                        pdfOrganizerGrid.appendChild(item);
-                    }
-                    await pdf.destroy();
-                }
-                if(typeof Sortable!=='undefined' && !pdfOrganizerGrid._amsSortable){
-                    pdfOrganizerGrid._amsSortable=new Sortable(pdfOrganizerGrid,{animation:160,delay:60,delayOnTouchOnly:true,onEnd(){
-                        const order=Array.from(pdfOrganizerGrid.children).map(el=>Number(el.dataset.pageIndex));
-                        pdfOrganizerState.pages=order.map(i=>pdfOrganizerState.pages[i]);
-                        Array.from(pdfOrganizerGrid.children).forEach((el,i)=>{el.dataset.pageIndex=i;});
-                        pdfOrganizerRefreshLabels();
-                    }});
-                }
-            }catch(e){
-                console.error(e); amsToastError(e,'No se pudo leer uno de los PDFs. Puede estar protegido, dañado o no ser compatible.');
-            }finally{pdfOrganizerState.busy=false;pdfOrganizerUpdate();if(window.amsLoading) window.amsLoading(false);}
-        }
-        function pdfOrganizerCreateItem(index,thumb,name,page,total){
-            const item=document.createElement('article'); item.className='pdf-page-item'; item.dataset.pageIndex=index;
-            const img=document.createElement('img'); img.className='pdf-page-thumb'; img.src=thumb; img.alt='Vista previa página '+page+' de '+total; img.loading='lazy';
-            const remove=document.createElement('button'); remove.type='button'; remove.className='pdf-page-remove'; remove.setAttribute('aria-label','Eliminar página'); remove.innerHTML='<i class="fa-solid fa-xmark"></i>';
-            remove.addEventListener('click',e=>{e.stopPropagation();pdfOrganizerRemove(index);});
-            const meta=document.createElement('div'); meta.className='pdf-page-meta';
-            const label=document.createElement('span'); label.textContent='Página '+page;
-            const tools=document.createElement('div'); tools.className='pdf-page-tools';
-            const rotate=document.createElement('button'); rotate.type='button'; rotate.setAttribute('aria-label','Girar página'); rotate.innerHTML='<i class="fa-solid fa-rotate-right"></i>';
-            rotate.addEventListener('click',e=>{e.stopPropagation();pdfOrganizerRotate(index,img);});
-            tools.appendChild(rotate); meta.append(label,tools); item.append(img,remove,meta);
-            return item;
-        }
-        function pdfOrganizerRefreshLabels(){
-            Array.from(pdfOrganizerGrid.children).forEach((el,i)=>{
-                el.dataset.pageIndex=i;
-                const p=pdfOrganizerState.pages[i];
-                const label=el.querySelector('.pdf-page-meta span');
-                if(label) label.textContent='Página '+p.page;
-                const img=el.querySelector('.pdf-page-thumb');
-                if(img) img.alt='Vista previa página '+p.page;
-                el.querySelector('.pdf-page-remove')?.replaceWith(el.querySelector('.pdf-page-remove').cloneNode(true));
-                const remove=el.querySelector('.pdf-page-remove');
-                remove.addEventListener('click',e=>{e.stopPropagation();pdfOrganizerRemove(i);});
-                const rotate=el.querySelector('.pdf-page-tools button');
-                rotate.onclick=e=>{e.stopPropagation();pdfOrganizerRotate(i,img);};
-            });
-            pdfOrganizerUpdate();
-        }
-        function pdfOrganizerRemove(index){
-            pdfOrganizerState.pages.splice(index,1);
-            pdfOrganizerGrid.children[index]?.remove();
-            pdfOrganizerRefreshLabels();
-        }
-        async function pdfOrganizerRotate(index,img){
-            const p=pdfOrganizerState.pages[index];
-            if(!p)return;
-            p.rotation=(p.rotation||0)+90;
-            img.style.transform='rotate('+p.rotation+'deg)';
-        }
-        pdfOrganizerInput?.addEventListener('change',e=>{pdfOrganizerAddFiles(e.target.files);e.target.value='';});
-        document.getElementById('pdf-organizer-add')?.addEventListener('click',()=>pdfOrganizerInput?.click());
-        document.getElementById('pdf-organizer-clear')?.addEventListener('click',()=>{
-            pdfOrganizerState.pages=[]; pdfOrganizerGrid.innerHTML=''; pdfOrganizerUpdate();
-        });
-        pdfOrganizerDrop?.addEventListener('dragover',e=>{e.preventDefault();pdfOrganizerDrop.classList.add('dragover');});
-        pdfOrganizerDrop?.addEventListener('dragleave',()=>pdfOrganizerDrop.classList.remove('dragover'));
-        pdfOrganizerDrop?.addEventListener('drop',e=>{e.preventDefault();pdfOrganizerDrop.classList.remove('dragover');pdfOrganizerAddFiles(e.dataTransfer.files);});
-        pdfOrganizerCreate?.addEventListener('click',async()=>{
-            if(pdfOrganizerState.busy||!pdfOrganizerState.pages.length)return;
-            pdfOrganizerState.busy=true; pdfOrganizerUpdate();
-            try{
-                const out=await PDFDocument.create();
-                const cache=new Map();
-                for(const p of pdfOrganizerState.pages){
-                    const key=p.file;
-                    let src=cache.get(key);
-                    if(!src){src=await amsLoadEditablePdf(p.file);cache.set(key,src);}
-                    const [page]=await out.copyPages(src,[p.page-1]);
-                    if(p.rotation) page.setRotation(PDFLib.degrees((page.getRotation().angle+p.rotation)%360));
-                    out.addPage(page);
-                }
-                downloadFile(await out.save(), 'AMS_PDF_Organizado.pdf','application/pdf');
-                amsToast('PDF creado correctamente');
-            }catch(e){console.error(e);amsToast('No se pudo crear el PDF','error');}
-            finally{pdfOrganizerState.busy=false;pdfOrganizerUpdate();}
+            } catch(e) { alert('Error'); } finally { btn.innerHTML = 'Unir Archivos'; }
         });
 
         // 6. Imágenes a PDF (CON SOPORTE PARA JPG Y PNG)
@@ -2055,12 +1594,12 @@
 
                     if (isJpg) { img = await doc.embedJpg(bytes); } 
                     else if (isPng) { img = await doc.embedPng(bytes); } 
-                    else { amsToast(`El archivo ${f.name} no es un formato soportado.`,'error'); continue; }
+                    else { alert(`El archivo ${f.name} no es un formato soportado.`); continue; }
                     
                     if (img) { const page = doc.addPage([img.width, img.height]); page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height }); }
                 }
                 downloadFile(await doc.save(), 'AMS_Fotos_a_PDF.pdf');
-            } catch(e) { console.error(e); amsToastError(e,'No se pudieron convertir las imágenes a PDF.'); } finally { btn.innerHTML = 'Generar PDF'; if(window.amsLoading) window.amsLoading(false); }
+            } catch(e) { console.error(e); alert('Error al convertir imágenes.'); } finally { btn.innerHTML = 'Generar PDF'; }
         });
 
         function parsePdfRanges(str) {
@@ -2079,13 +1618,11 @@
             try {
                 const file = wsSplit.getFile(), rng = document.getElementById('split-ranges').value;
                 const toExt = parsePdfRanges(rng).map(p=>p-1);
-                if (!toExt.length) { amsToast('Indica al menos una página válida. Ejemplo: 1, 3, 5-8','error'); return; }
-                const src = await amsLoadEditablePdf(file); const doc = await PDFDocument.create();
-                const validPages = toExt.filter(p => p >= 0 && p < src.getPageCount());
-                if (!validPages.length) { amsToast('Ninguna de las páginas indicadas existe en este PDF.','error'); return; }
-                const pages = await doc.copyPages(src, validPages); pages.forEach(p => doc.addPage(p));
+                if (!toExt.length) { alert('Indica al menos una página válida. Ejemplo: 1, 3, 5-8'); return; }
+                const src = await PDFDocument.load(await file.arrayBuffer()); const doc = await PDFDocument.create();
+                const pages = await doc.copyPages(src, toExt.filter(p => p>=0 && p<src.getPageCount())); pages.forEach(p => doc.addPage(p));
                 downloadFile(await doc.save(), 'AMS_Extraido.pdf');
-            } catch(e) { amsToastError(e,'No se pudieron extraer las páginas.'); } finally { btn.innerHTML = 'Extraer'; if(window.amsLoading) window.amsLoading(false); }
+            } catch(e) { alert('Error'); } finally { btn.innerHTML = 'Extraer'; }
         });
 
         // 8. PDF a Imágenes (SINGLE FILE)
@@ -2101,7 +1638,7 @@
                     zip.file(`pagina_${i}.png`, await new Promise(res => canvas.toBlob(res, 'image/png')));
                 }
                 downloadFile(await zip.generateAsync({type: 'blob'}), file.name.replace(/\.pdf$/i, '_AMS_Fotos.zip'), 'application/zip');
-            } catch(e) { amsToastError(e,'No se pudieron extraer las imágenes del PDF.'); } finally { btn.innerHTML = 'Extraer Fotos'; if(window.amsLoading) window.amsLoading(false); }
+            } catch(e) { alert('Error al extraer'); } finally { btn.innerHTML = 'Extraer Fotos'; }
         });
 
         // 9. Borrar Páginas (SINGLE FILE)
@@ -2111,13 +1648,12 @@
             try {
                 const file = wsRemove.getFile(), rng = document.getElementById('remove-ranges').value;
                 const toRemove = parsePdfRanges(rng).map(p=>p-1);
-                if (!toRemove.length) { amsToast('Indica al menos una página válida. Ejemplo: 2, 4-6','error'); return; }
-                const src = await amsLoadEditablePdf(file); const doc = await PDFDocument.create();
+                if (!toRemove.length) { alert('Indica al menos una página válida. Ejemplo: 2, 4-6'); return; }
+                const src = await PDFDocument.load(await file.arrayBuffer()); const doc = await PDFDocument.create();
                 const toKeep = Array.from({length: src.getPageCount()}, (_, i) => i).filter(i => !toRemove.includes(i));
-                if (!toKeep.length) { amsToast('Debes conservar al menos una página del PDF.','error'); return; }
                 const pages = await doc.copyPages(src, toKeep); pages.forEach(p => doc.addPage(p));
                 downloadFile(await doc.save(), 'AMS_Limpio.pdf');
-            } catch(e) { amsToastError(e,'No se pudieron eliminar las páginas.'); } finally { btn.innerHTML = 'Eliminar Hojas'; if(window.amsLoading) window.amsLoading(false); }
+            } catch(e) { alert('Error'); } finally { btn.innerHTML = 'Eliminar Hojas'; }
         });
 
         // 10. Girar PDF (SINGLE FILE)
@@ -2125,33 +1661,24 @@
         document.getElementById('btn-rotate').addEventListener('click', async () => {
             const btn = document.getElementById('btn-rotate'); btn.innerHTML = 'Procesando...';
             try {
-                const doc = await amsLoadEditablePdf(wsRotate.getFile()), ang = document.getElementById('rotate-angle').value;
+                const doc = await PDFDocument.load(await wsRotate.getFile().arrayBuffer()), ang = document.getElementById('rotate-angle').value;
                 doc.getPages().forEach(p => p.setRotation(degrees(parseInt(ang))));
                 downloadFile(await doc.save(), 'AMS_Girado.pdf');
-            } catch(e) { amsToastError(e,'No se pudo girar el PDF.'); } finally { btn.innerHTML = 'Aplicar Giro'; if(window.amsLoading) window.amsLoading(false); }
+            } catch(e) { alert('Error'); } finally { btn.innerHTML = 'Aplicar Giro'; }
         });
 
         // 11. Marca de Agua (SINGLE FILE)
         const wsWatermark = new WorkspaceManager('watermark', false, { instanceName: 'wsWatermark', fileIcon: 'fa-solid fa-file-pdf text-primary', controlsToToggle: ['watermark-text', 'watermark-color', 'watermark-opacity'] });
-        const watermarkOpacity = document.getElementById('watermark-opacity');
-        const watermarkOpacityVal = document.getElementById('watermark-opacity-val');
-        const updateWatermarkOpacity = () => {
-            if (watermarkOpacityVal && watermarkOpacity) {
-                watermarkOpacityVal.textContent = Math.round(parseFloat(watermarkOpacity.value) * 100) + '%';
-            }
-        };
-        watermarkOpacity?.addEventListener('input', updateWatermarkOpacity);
-        updateWatermarkOpacity();
         function hexToRgb(hex) { const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex); return result ? { r: parseInt(result[1], 16)/255, g: parseInt(result[2], 16)/255, b: parseInt(result[3], 16)/255 } : { r: 0, g: 0, b: 0 }; }
         document.getElementById('btn-watermark').addEventListener('click', async () => {
             const btn = document.getElementById('btn-watermark'); btn.innerHTML = 'Procesando...';
             try {
-                const doc = await amsLoadEditablePdf(wsWatermark.getFile()); 
+                const doc = await PDFDocument.load(await wsWatermark.getFile().arrayBuffer()); 
                 const text = document.getElementById('watermark-text').value.trim() || "CONFIDENCIAL";
                 const c = hexToRgb(document.getElementById('watermark-color').value), op = parseFloat(document.getElementById('watermark-opacity').value);
                 doc.getPages().forEach(p => { const { width, height } = p.getSize(); p.drawText(text, { x: width/4, y: height/2, size: 50, color: rgb(c.r, c.g, c.b), opacity: op, rotate: degrees(45) }); });
                 downloadFile(await doc.save(), 'AMS_Sellado.pdf');
-            } catch(e) { amsToastError(e,'No se pudo añadir la marca de agua.'); } finally { btn.innerHTML = 'Sellar'; if(window.amsLoading) window.amsLoading(false); }
+            } catch(e) { alert('Error'); } finally { btn.innerHTML = 'Sellar'; }
         });
 
         // 12. Minificador (SINGLE FILE)
@@ -2163,9 +1690,9 @@
                 if (ext === 'css') minified = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([\{\}\:\;\,])\s*/g, '$1');
                 else if (ext === 'html') minified = text.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/>\s+</g, '><');
                 else if (ext === 'js') minified = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/\n+/g, '\n').replace(/\s{2,}/g, ' ');
-                else { amsToast('Sube un archivo HTML, CSS o JS.','error'); return; }
+                else { alert('Sube HTML, CSS o JS.'); return; }
                 const blob = new Blob([minified], { type: 'text/plain' }); downloadFile(blob, file.name.replace(`.${ext}`, `.min.${ext}`), 'text/plain');
-            } catch(e) { amsToastError(e,'No se pudo minificar el archivo.'); } finally { btn.innerHTML = 'Minificar'; if(window.amsLoading) window.amsLoading(false); }
+            } catch(e) { alert('Error.'); } finally { btn.innerHTML = 'Minificar'; }
         });
 
         // 13. Generador QR
@@ -2173,7 +1700,7 @@
         const qrCanvas = document.getElementById('qr-canvas'), qrContainer = document.getElementById('qr-result-container');
         let qrcode = null;
         btnGenQr.addEventListener('click', () => {
-            const text = qrInp.value.trim(); if(!text){ amsToast("Ingresa texto o enlace.","error"); return; }
+            const text = qrInp.value.trim(); if(!text) return alert("Ingresa texto o enlace.");
             qrContainer.style.display = 'block'; qrCanvas.innerHTML = '';
             qrcode = new QRCode(qrCanvas, { text: text, width: 160, height: 160, colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H });
             btnDlQr.style.display = 'block';
@@ -2193,16 +1720,15 @@
                     do { window.crypto.getRandomValues(array); } while (array[0] >= limit);
                     return array[0] % max;
                 }
-                throw new Error('Generación criptográfica no disponible.');
+                return Math.floor(Math.random() * max);
             };
             const lower = 'abcdefghijklmnopqrstuvwxyz', upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', numbers = '0123456789', symbols = '!@#$%^&*()_+~`|}{[]:;?><,./-=';
             let chars = lower; if(passUp.checked) chars += upper; if(passNum.checked) chars += numbers; if(passSym.checked) chars += symbols;
-            if (!window.crypto?.getRandomValues) { amsToast('Este navegador no admite generación segura de contraseñas.','error'); return; }
             let pass = ''; for(let i = 0; i < Number(passLen.value); i++) pass += chars.charAt(secureRandomIndex(chars.length)); passOut.textContent = pass;
         }
         btnGenPass.addEventListener('click', generatePass);
         btnCopyPass.addEventListener('click', () => {
-            amsCopy(passOut.textContent);
+            navigator.clipboard.writeText(passOut.textContent);
             const icon = btnCopyPass.querySelector('i'); icon.className = 'fa-solid fa-check text-success'; setTimeout(() => icon.className = 'fa-regular fa-copy', 2000);
         });
         generatePass();
@@ -2213,16 +1739,37 @@
         const jsonOutCont = document.getElementById('json-output-container');
         btnFormatJson.addEventListener('click', () => {
             try { const parsed = JSON.parse(jsonInp.value); jsonOut.value = JSON.stringify(parsed, null, 4); jsonOutCont.style.display = 'block'; btnMinifyJson.style.display = 'inline-block';
-            btnFormatJson.textContent = 'Exitoso'; setTimeout(() => btnFormatJson.textContent = 'Formatear', 2000); } catch(e) { amsToast("JSON inválido. Revisa comas, llaves, comillas y corchetes.","error"); }
+            btnFormatJson.textContent = 'Exitoso'; setTimeout(() => btnFormatJson.textContent = 'Formatear', 2000); } catch(e) { alert("JSON Inválido."); }
         });
         btnMinifyJson.addEventListener('click', () => { try { jsonOut.value = JSON.stringify(JSON.parse(jsonInp.value)); } catch(e) {} });
-        btnCopyJson.addEventListener('click', () => { amsCopy(jsonOut.value); btnCopyJson.textContent = '¡Copiado!'; setTimeout(() => btnCopyJson.textContent = 'Copiar', 2000); });
+        btnCopyJson.addEventListener('click', () => { navigator.clipboard.writeText(jsonOut.value); btnCopyJson.textContent = '¡Copiado!'; setTimeout(() => btnCopyJson.textContent = 'Copiar', 2000); });
 
 
-        // PWA: registro del Service Worker para caché básica (solo http/https).
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        // Búsqueda rápida de herramientas
+        const toolSearch = document.getElementById('tool-search');
+        const searchCount = document.getElementById('search-count');
+        const toolCards = Array.from(document.querySelectorAll('.tool-card')); if (searchCount) searchCount.textContent = toolCards.length + ' herramientas disponibles';
+        const noResults = document.createElement('div');
+        noResults.className = 'no-results';
+        noResults.innerHTML = '<i class="fa-solid fa-magnifying-glass-minus fa-2x mb-2"></i><br>No encontramos una herramienta con ese nombre.';
+        const toolContainer = document.querySelector('main .container.pb-5');
+        if (toolContainer) toolContainer.appendChild(noResults);
+        if (toolSearch) toolSearch.addEventListener('input', () => {
+            const q = toolSearch.value.trim().toLowerCase();
+            let visible = 0;
+            toolCards.forEach(card => {
+                const match = !q || card.textContent.toLowerCase().includes(q);
+                card.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+            if (searchCount) searchCount.textContent = q ? (visible + ' de ' + toolCards.length + ' herramientas') : (toolCards.length + ' herramientas disponibles');
+            if (noResults) noResults.style.display = visible ? 'none' : 'block';
+        });
+
+        // PWA: registro del Service Worker para caché básica.
+        if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=19').catch(err => console.warn('AMS PWA:', err));
+                navigator.serviceWorker.register('./sw.js?v=12').catch(err => console.warn('AMS PWA:', err));
             });
         }
 
@@ -2245,45 +1792,37 @@
             window.__amsToast=setTimeout(function(){el.className='ams-toast';},2600);
         }
 
-        var resizeFile=null, resizeImg=null, resizeObjectUrl=null;
-        (function initResizeTool(){
-            var input=ams$('inp-resize'), workspace=ams$('resize-workspace');
-            if(!input||!workspace)return;
-            function updateResizePreview(){
-                if(!resizeImg)return;
-                var w=Math.max(1,Number(ams$('resize-w').value)||resizeImg.naturalWidth), h=Math.max(1,Number(ams$('resize-h').value)||resizeImg.naturalHeight);
-                ams$('resize-dimensions').textContent=w+' × '+h+' px';
-                var scale=(w/resizeImg.naturalWidth)*100;
-                ams$('resize-scale-label').textContent=scale===100?'Tamaño original':(scale<100?'Reducido al ':'Ampliado al ')+Math.round(scale)+'%';
-                document.querySelectorAll('.resize-preset').forEach(function(btn){btn.classList.toggle('active',Number(btn.dataset.width)===w&&ams$('resize-lock').checked);});
-            }
-            input.addEventListener('change',function(e){
-                var file=e.target.files&&e.target.files[0]; if(!file)return;
-                resizeFile=file;
-                if(resizeObjectUrl)URL.revokeObjectURL(resizeObjectUrl);
-                resizeObjectUrl=URL.createObjectURL(file);
-                resizeImg=new Image();
-                resizeImg.onload=function(){
-                    ams$('resize-w').value=resizeImg.naturalWidth; ams$('resize-h').value=resizeImg.naturalHeight;
-                    ams$('resize-preview').src=resizeObjectUrl; workspace.style.display='block'; updateResizePreview();
-                };
-                resizeImg.onerror=function(){resizeImg=null;amsToast('No se pudo leer esta imagen.','error');};
-                resizeImg.src=resizeObjectUrl;
-            });
-            ams$('resize-w').addEventListener('input',function(){if(ams$('resize-lock').checked&&resizeImg)ams$('resize-h').value=Math.max(1,Math.round(Number(this.value)*resizeImg.naturalHeight/resizeImg.naturalWidth));updateResizePreview();});
-            ams$('resize-h').addEventListener('input',function(){if(ams$('resize-lock').checked&&resizeImg)ams$('resize-w').value=Math.max(1,Math.round(Number(this.value)*resizeImg.naturalWidth/resizeImg.naturalHeight));updateResizePreview();});
-            ams$('resize-lock').addEventListener('change',updateResizePreview);
-            document.querySelectorAll('.resize-preset').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();if(!resizeImg)return;var target=Math.min(Number(btn.dataset.width),resizeImg.naturalWidth);ams$('resize-w').value=target;if(ams$('resize-lock').checked)ams$('resize-h').value=Math.max(1,Math.round(target*resizeImg.naturalHeight/resizeImg.naturalWidth));updateResizePreview();});});
-            ams$('btn-resize').addEventListener('click',function(){
-                if(!resizeImg||!resizeFile){amsToast('Selecciona una imagen primero.','error');return;}
-                var w=Math.max(1,Math.round(Number(ams$('resize-w').value))),h=Math.max(1,Math.round(Number(ams$('resize-h').value)));
-                var canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-                var ctx=canvas.getContext('2d');if(!ctx){amsToast('Tu navegador no puede procesar esta imagen.','error');return;}
-                ctx.drawImage(resizeImg,0,0,w,h);
-                var mime=ams$('resize-format').value,ext=mime==='image/png'?'.png':mime==='image/jpeg'?'.jpg':'.webp';
-                canvas.toBlob(function(blob){if(!blob){amsToast('No se pudo generar la imagen.','error');return;}downloadFile(blob,resizeFile.name.replace(/\.[^.]+$/,'')+'_AMS'+ext,mime);},mime,.9);
-            });
-        })();
+        var resizeFile=null, resizeImg=null;
+        ams$('inp-resize')?.addEventListener('change',function(e){
+            resizeFile=e.target.files[0];
+            if(!resizeFile)return;
+            resizeImg=new Image();
+            resizeImg.onload=function(){
+                ams$('resize-w').value=resizeImg.naturalWidth;
+                ams$('resize-h').value=resizeImg.naturalHeight;
+                ams$('resize-workspace').style.display='block';
+            };
+            resizeImg.src=URL.createObjectURL(resizeFile);
+        });
+        ams$('resize-w')?.addEventListener('input',function(){
+            if(ams$('resize-lock').checked && resizeImg) ams$('resize-h').value=Math.round(Number(ams$('resize-w').value)*resizeImg.naturalHeight/resizeImg.naturalWidth);
+        });
+        ams$('resize-h')?.addEventListener('input',function(){
+            if(ams$('resize-lock').checked && resizeImg) ams$('resize-w').value=Math.round(Number(ams$('resize-h').value)*resizeImg.naturalWidth/resizeImg.naturalHeight);
+        });
+        ams$('btn-resize')?.addEventListener('click',function(){
+            if(!resizeImg)return;
+            var w=Math.max(1,Number(ams$('resize-w').value)), h=Math.max(1,Number(ams$('resize-h').value));
+            var canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
+            canvas.getContext('2d').drawImage(resizeImg,0,0,w,h);
+            var mime=ams$('resize-format').value;
+            var ext=mime==='image/png'?'.png':mime==='image/jpeg'?'.jpg':'.webp';
+            canvas.toBlob(function(blob){
+                if(blob) downloadFile(blob,resizeFile.name.replace(/\.[^.]+$/,'')+'_AMS'+ext,mime);
+                else amsToast('Formato no soportado','error');
+            },mime,.9);
+        });
+
         ams$('btn-b64-encode')?.addEventListener('click',function(){
             try{ ams$('base64-output').value=btoa(unescape(encodeURIComponent(ams$('base64-input').value))); }
             catch(e){ amsToast('No se pudo codificar','error'); }
@@ -2295,21 +1834,9 @@
         ams$('btn-b64-copy')?.addEventListener('click',function(){amsCopy(ams$('base64-output').value);});
 
         ams$('btn-uuid')?.addEventListener('click',function(){
-            if(!window.crypto?.randomUUID && !window.crypto?.getRandomValues){
-                amsToast('Este navegador no admite generación segura de UUID.','error');
-                return;
-            }
-            var value;
-            if(window.crypto.randomUUID){
-                value=window.crypto.randomUUID();
-            }else{
-                var bytes=new Uint8Array(16);
-                window.crypto.getRandomValues(bytes);
-                bytes[6]=(bytes[6]&15)|64;
-                bytes[8]=(bytes[8]&63)|128;
-                value=Array.from(bytes).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-                value=value.slice(0,8)+'-'+value.slice(8,12)+'-'+value.slice(12,16)+'-'+value.slice(16,20)+'-'+value.slice(20);
-            }
+            var value=window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){
+                var r=new Uint8Array(1); window.crypto.getRandomValues(r); var n=r[0]%16; return (c==='x'?n:(n&3)|8).toString(16);
+            });
             ams$('uuid-output').textContent=value;
         });
         ams$('btn-uuid-copy')?.addEventListener('click',function(){amsCopy(ams$('uuid-output').textContent);});
@@ -2383,26 +1910,9 @@
         ams$('regex-text')?.addEventListener('input',testAmsRegex);
 
         ams$('btn-meta')?.addEventListener('click',function(){
-            var title=ams$('meta-title').value.trim() || 'Herramientas online gratis | Avila Mora Soluciones',
-                desc=ams$('meta-desc').value.trim() || 'Herramientas online gratuitas para trabajar con PDF, imágenes, texto, archivos y utilidades prácticas directamente desde el navegador.',
-                url=ams$('meta-url').value.trim() || 'https://avilamorasoluciones.com/herramientas/';
-            function esc(v){return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+            var title=ams$('meta-title').value.trim(), desc=ams$('meta-desc').value.trim(), url=ams$('meta-url').value.trim();
+            function esc(v){return v.replace(/"/g,'&quot;');}
             ams$('meta-output').value=[
-                '<meta property="og:type" content="website" />',
-                '<meta property="og:title" content="'+esc(title)+'" />',
-                '<meta property="og:description" content="'+esc(desc)+'" />',
-                '<meta property="og:url" content="'+esc(url)+'" />',
-                '<meta property="og:site_name" content="Avila Mora Soluciones" />',
-                '<meta property="og:locale" content="es_CO" />',
-                '<meta property="og:image" content="https://avilamorasoluciones.com/img/AMS.webp?v=1" />',
-                '<meta property="og:image:type" content="image/webp" />',
-                '<meta property="og:image:width" content="640" />',
-                '<meta property="og:image:height" content="640" />',
-                '<meta property="og:image:alt" content="Avila Mora Soluciones" />',
-                '<meta name="twitter:card" content="summary_large_image" />',
-                '<meta name="twitter:title" content="'+esc(title)+'" />',
-                '<meta name="twitter:description" content="'+esc(desc)+'" />',
-                '<meta name="twitter:image" content="https://avilamorasoluciones.com/img/AMS.webp?v=1" />',
                 '<title>Herramientas online gratis | Avila Mora Soluciones</title>',
                 '<meta name="description" content="Herramientas online gratuitas para trabajar con PDF, imágenes, texto, archivos y utilidades prácticas directamente desde el navegador.">',
                 '<meta property="og:title" content="'+esc(title)+'">',
@@ -2415,26 +1925,18 @@
         var faviconImg=null, faviconFile=null;
         ams$('inp-favicon')?.addEventListener('change',function(e){
             faviconFile=e.target.files[0]; if(!faviconFile)return;
-            var reader=new FileReader();
-            reader.onload=function(event){
-                faviconImg=new Image();
-                faviconImg.onload=function(){
-                    ams$('favicon-preview').style.display='block';
-                    ams$('favicon-preview').innerHTML='<img src="'+event.target.result+'" alt="Vista previa" style="width:72px;height:72px;object-fit:cover;border-radius:14px">';
-                    ams$('btn-favicon').disabled=false;
-                };
-                faviconImg.src=event.target.result;
+            faviconImg=new Image();
+            faviconImg.onload=function(){
+                ams$('favicon-preview').style.display='block';
+                ams$('favicon-preview').innerHTML='<img src="'+faviconImg.src+'" alt="Vista previa" style="width:72px;height:72px;object-fit:cover;border-radius:14px">';
+                ams$('btn-favicon').disabled=false;
             };
-            reader.readAsDataURL(faviconFile);
+            faviconImg.src=URL.createObjectURL(faviconFile);
         });
         ams$('btn-favicon')?.addEventListener('click',function(){
             if(!faviconImg)return;
             var canvas=document.createElement('canvas'); canvas.width=512; canvas.height=512;
-            var ctx=canvas.getContext('2d');
-            if(!ctx)return;
-            var size=Math.min(faviconImg.naturalWidth,faviconImg.naturalHeight);
-            var sx=(faviconImg.naturalWidth-size)/2, sy=(faviconImg.naturalHeight-size)/2;
-            ctx.drawImage(faviconImg,sx,sy,size,size,0,0,512,512);
+            canvas.getContext('2d').drawImage(faviconImg,0,0,512,512);
             canvas.toBlob(function(blob){if(blob)downloadFile(blob,'AMS_Favicon_512.png','image/png');},'image/png');
         });
 
@@ -2462,16 +1964,21 @@
         });
         ams$('btn-csv-copy')?.addEventListener('click',function(){amsCopy(ams$('csv-output').value);});
 
-        window.addEventListener('error',function(event){
-            if(window.amsLoading) window.amsLoading(false);
-            if(event?.error) console.error('AMS error:',event.error);
-        });
-        window.addEventListener('unhandledrejection',function(event){
-            if(window.amsLoading) window.amsLoading(false);
-            const reason=event?.reason;
-            console.error('AMS promise rejection:',reason);
-            if(window.amsToast) amsToastError(reason,'La operación no pudo completarse. Inténtalo de nuevo.');
-        });
+        (function(){
+            const loader=document.getElementById('ams-loader');
+            if(!loader)return;
+            const started=performance.now();
+            const minimum=700;
+            function finishEntry(){
+                const wait=Math.max(0,minimum-(performance.now()-started));
+                setTimeout(function(){
+                    loader.classList.add('leaving');
+                    setTimeout(function(){loader.classList.remove('active');loader.setAttribute('aria-hidden','true');loader.classList.remove('leaving');},380);
+                },wait);
+            }
+            if(document.readyState==='complete') finishEntry();
+            else window.addEventListener('load',finishEntry,{once:true});
+        })();
 
         // Loader visual AMS para operaciones que requieren procesamiento
         (function(){
@@ -2480,7 +1987,7 @@
             const message=document.getElementById('ams-loader-message');
             window.amsLoading=function(show,msg,titleText){
                 if(!loader)return;
-                if(show){title.textContent=titleText||'Operación en curso';message.textContent=msg||'Espera un momento, estamos haciendo los cambios…';loader.classList.add('active');loader.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+                if(show){title.textContent=titleText||'Procesando';message.textContent=msg||'Estamos trabajando localmente en tu archivo…';loader.classList.add('active');loader.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
                 else{loader.classList.remove('active');loader.setAttribute('aria-hidden','true');document.body.style.overflow='';}
             };
             const originalDownload=window.downloadFile;
@@ -2495,7 +2002,7 @@
                 const isProcess=id.startsWith('btn-') && !/format-json|minify-json|gen-qr|gen-pass|ts-now|ts-date|copy|meta|csv|uuid|b64/i.test(id);
                 const looksHeavy=/procesar|convertir|comprimir|unir|separar|eliminar|recortar|redimensionar|descargar|generar|sellar|minificar/i.test(label);
                 if(isProcess||looksHeavy){
-                    window.amsLoading(true,'Estamos haciendo los cambios…','Operación en curso');
+                    window.amsLoading(true,'Procesando localmente…','Un momento');
                     clearTimeout(window.__amsLoaderFallback);
                     window.__amsLoaderFallback=setTimeout(()=>window.amsLoading(false),15000);
                 }
@@ -2515,7 +2022,7 @@
                         const canShow=()=>!isStandalone()&&!sessionStorage.getItem(dismissedKey);
             function show(title,text,action){
                 document.getElementById('ams-install-title').textContent=title;
-                document.getElementById('ams-install-text').textContent=text;
+                document.getElementById('ams-install-text').innerHTML=text;
                 btn.textContent=action||'Instalar';
                 banner.classList.add('show');
             }
@@ -2541,52 +2048,35 @@
 
     </script>
 <script src="../contacto.js?v=20260928-4"></script>
-      <!-- BARRA DE NAVEGACIÓN INFERIOR PWA (Móvil) -->
-    <nav class="ams-pwa-bottom-bar" aria-label="Categorías de herramientas">
-        <div class="bottom-bar-grid">
-            <button class="bottom-bar-btn active" type="button" data-ams-target-filter="all" title="Todas las herramientas">
-                <i class="fa-solid fa-border-all" aria-hidden="true"></i>
-                <span>Todas</span>
-            </button>
-            <button class="bottom-bar-btn" type="button" data-ams-target-filter="pdf" title="Herramientas PDF">
-                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
-                <span>PDF</span>
-            </button>
-            <button class="bottom-bar-btn" type="button" data-ams-target-filter="images" title="Herramientas de imágenes">
-                <i class="fa-solid fa-images" aria-hidden="true"></i>
-                <span>Imágenes</span>
-            </button>
-            <button class="bottom-bar-btn" type="button" data-ams-target-filter="web" title="Desarrollo Web">
-                <i class="fa-solid fa-code" aria-hidden="true"></i>
-                <span>Web</span>
-            </button>
-            <button class="bottom-bar-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuHerramientas" aria-controls="menuHerramientas" title="Abrir menú de herramientas">
-                <i class="fa-solid fa-toolbox" aria-hidden="true"></i>
-                <span>Menú</span>
-            </button>
-        </div>
-    </nav>
-    <script>
-    (() => {
-        document.querySelectorAll('[data-ams-target-filter]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const f = btn.getAttribute('data-ams-target-filter');
-                const targetBtn = document.querySelector(".tool-filter[data-filter=\"" + f + "\"]");
-                if (targetBtn) {
-                    targetBtn.click();
-                    document.querySelectorAll('[data-ams-target-filter]').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-            });
-        });
-    })();
-    </script>
 
-    <script src="../ams-shared.js?v=20261201-1" defer></script>
+<script id="ams-open-links-blank">
+(function(){
+  function makeBlank(link){
+    if(!link || !link.getAttribute) return;
+    var href=link.getAttribute('href') || '';
+    if(!href || href.startsWith('javascript:')) return;
+    link.setAttribute('target','_blank');
+    var rel=new Set((link.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
+    rel.add('noopener');
+    link.setAttribute('rel',Array.from(rel).join(' '));
+  }
+  function forceBlankLinks(root){
+    if(root && root.matches && root.matches('a[href]')) makeBlank(root);
+    (root || document).querySelectorAll('a[href]').forEach(makeBlank);
+  }
+  forceBlankLinks(document);
+  document.addEventListener('click',function(e){
+    var link=e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(link) makeBlank(link);
+  },true);
+  new MutationObserver(function(mutations){
+    mutations.forEach(function(m){
+      m.addedNodes.forEach(function(node){
+        if(node.nodeType===1) forceBlankLinks(node);
+      });
+    });
+  }).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
-
-
-
-
