@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Detective</title>
+  <desc id="desc">Lupa minimalista para representar investigación y búsqueda.</desc>
+  <defs>
+    <linearGradient id="glass" x1="30" y1="24" x2="82" y2="82" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67e8f9"/>
+      <stop offset=".5" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <circle cx="56" cy="54" r="31" fill="#0b1224" stroke="url(#glass)" stroke-width="7"/>
+  <circle cx="56" cy="54" r="20" fill="none" stroke="#c4f5ff" stroke-width="3" opacity=".72"/>
+  <path d="M78 77 L105 104" fill="none" stroke="#8b5cf6" stroke-width="10" stroke-linecap="round"/>
+  <path d="M82 81 L104 103" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+  <path d="M40 38 C46 31 57 28 67 32" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <circle cx="56" cy="54" r="4" fill="#fff" opacity=".9"/>
+</svg>

@@ -1,0 +1,2592 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <script>
+      (() => {
+        try {
+          const migrationKey = 'ams-theme-dark-default-v2';
+          if (localStorage.getItem(migrationKey) !== '1') {
+            localStorage.setItem('ams-theme-preference', 'dark');
+            localStorage.setItem(migrationKey, '1');
+          }
+          const theme = localStorage.getItem('ams-theme-preference') === 'light' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (_) {}
+      })();
+    </script>
+  <script src="../github-redirect.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b18">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Avila Mora Soluciones - Herramientas" />
+    <link rel="icon" href="icon-192.svg?v=19" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon-192.svg?v=19">
+    <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=19";document.head.appendChild(m);}</script>    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"></noscript>
+    <!-- Google Fonts -->
+    <noscript></noscript>
+    <!-- Cropper.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+    
+    <!-- Librerías JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}</script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- SortableJS para Drag & Drop de tarjetas -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+
+    <style>
+        /* =========================================
+           VARIABLES ESTÉTICA FUTURISTA AMS
+           ========================================= */
+        :root {
+            --bg-deep: #080b18;
+            --bg-card: #11172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --cyan: #25c9dc;
+            --cyan-glow: rgba(37, 201, 220, 0.24);
+            --purple: #7657ff;
+            --purple-glow: rgba(118, 87, 255, 0.26);
+            --magenta: #ed4ca6;
+            --green: #10b981;
+            --gold: #f59e0b;
+            --border-glass: rgba(255, 255, 255, 0.09);
+            --border-hover: rgba(118, 87, 255, 0.55);
+            --ams-gradient: linear-gradient(135deg, #7657ff, #ed4ca6);
+            --ams-gradient-tech: linear-gradient(135deg, #25c9dc, #7657ff 52%, #ed4ca6);
+        }
+
+        html { scroll-behavior: smooth; }
+        html, body { max-width: 100%; overflow-x: hidden; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 240, 255, 0.03), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(138, 43, 226, 0.03), transparent 25%);
+        }
+
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.5px; }
+        .text-muted { color: var(--text-muted) !important; }
+        
+        /* NAVBAR Y MENÚ LATERAL */
+        .navbar { background: rgba(5, 8, 16, 0.95); backdrop-filter: blur(15px); border-bottom: 1px solid var(--border-glass); z-index: 1030; padding: 0.5rem 1rem; }
+        .brand-logo { background: linear-gradient(90deg, var(--cyan), var(--purple)); color: #000 !important; padding: 3px 10px; border-radius: 4px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; font-size: 0.8rem; }
+        
+        .offcanvas { background-color: var(--bg-deep) !important; border-left: 1px solid var(--border-glass); z-index: 1045; }
+        .menu-link { display: flex; align-items: center; padding: 10px 15px; color: var(--text-main); text-decoration: none; border-radius: 8px; transition: background 0.2s; margin-bottom: 4px; background: rgba(255,255,255,0.02); border: 1px solid transparent; font-size: 0.9rem; }
+        .menu-link:hover { background: var(--bg-card); border-color: var(--border-glass); color: white; }
+        .menu-icon { width: 25px; text-align: center; font-size: 1.1rem; }
+
+        /* HERO Y GLOBALES */
+        .hero-section { padding: 40px 15px 30px; text-align: center; }
+        .hero-section h1 { font-size: 2.2rem; }
+        .text-gradient { background: linear-gradient(90deg, var(--cyan), #B026FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 30px var(--purple-glow); }
+        .badge-core { background: rgba(0, 240, 255, 0.1); color: var(--cyan); border: 1px solid var(--cyan-glow); padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 600; display: inline-block; margin-bottom: 15px; }
+
+        .section-header { display: flex; align-items: center; gap: 15px; margin-top: 40px; margin-bottom: 20px; }
+        .section-header h2 { font-size: 1.25rem; margin: 0; color: var(--text-main); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .section-header hr { flex-grow: 1; border-color: var(--border-glass); opacity: 1; margin: 0; }
+        .section-header i { color: var(--cyan); }
+
+        .tool-grid { display:grid; grid-template-columns:1fr; gap:20px; padding-bottom:24px; align-items:start; }
+        @media (min-width: 576px) { .tool-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; } }
+        @media (min-width: 820px) { .tool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (min-width: 1100px) { .tool-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px; } }
+
+        .tool-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; transition: transform 0.3s, border-color 0.3s; position: relative; scroll-margin-top: 90px; }
+        .tool-card:hover { transform: translateY(-3px); border-color: var(--border-hover); }
+        
+        .icon-box { width: 45px; height: 45px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-glass); }
+        .tool-card .h4 { font-size: 1.1rem; margin-bottom: 5px; }
+        .tool-card p.small { font-size: 0.8rem; margin-bottom: 12px; line-height: 1.4; }
+
+        .text-cyan-ams { color: var(--cyan) !important; } .icon-box.cyan { color: var(--cyan); box-shadow: 0 0 10px var(--cyan-glow); }
+        .text-purple-ams { color: #B026FF !important; } .icon-box.purple { color: #B026FF; box-shadow: 0 0 10px var(--purple-glow); }
+        .text-green-ams { color: #10B981 !important; } .icon-box.green { color: #10B981; box-shadow: 0 0 10px rgba(16, 185, 129, 0.3); }
+        .text-orange-ams { color: #F59E0B !important; } .icon-box.orange { color: #F59E0B; box-shadow: 0 0 10px rgba(245, 158, 11, 0.3); }
+        .text-pink-ams { color: #EC4899 !important; } .icon-box.pink { color: #EC4899; box-shadow: 0 0 10px rgba(236, 72, 153, 0.3); }
+        .text-blue-ams { color: #3B82F6 !important; } .icon-box.blue { color: #3B82F6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+        .text-yellow-ams { color: #EAB308 !important; } .icon-box.yellow { color: #EAB308; box-shadow: 0 0 10px rgba(234, 179, 8, 0.3); }
+        .text-red-ams { color: #EF4444 !important; } .icon-box.red { color: #EF4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+
+        .resize-preview-wrap{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.25);border:1px solid var(--border-glass);border-radius:9px;padding:8px}.resize-preview-frame{width:92px;height:72px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(rgba(255,255,255,.045) 0 25%,transparent 0 50%) 50%/12px 12px;border-radius:6px;overflow:hidden}.resize-preview-frame img{max-width:100%;max-height:100%;display:block}.resize-preview-info{min-width:0}.resize-preview-info .small:first-child{color:var(--cyan)}.resize-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}.resize-preset{flex:1 1 calc(50% - 6px);font-size:.7rem}.resize-preset.active{border-color:var(--cyan);color:var(--cyan);background:rgba(34,211,238,.08)}
+        .result-box { background: rgba(0, 0, 0, 0.4); border: 1px dashed rgba(255, 255, 255, 0.15); padding: 8px 10px; border-radius: 6px; font-size: 0.75rem; margin-bottom: 12px; color: #E2E8F0; line-height: 1.3; word-wrap: break-word; }
+        .result-box b { color: var(--cyan); font-weight: 700; }
+
+        /* =========================================
+           ÁREA DE TRABAJO (ESTILO ILOVEPDF)
+           ========================================= */
+        .drop-zone { background: rgba(0,0,0,0.3); border: 1px dashed rgba(255,255,255,0.15); border-radius: 10px; padding: 20px 10px; text-align: center; cursor: pointer; transition: all 0.3s; margin-bottom: 10px; display: block; }
+        .drop-zone:hover, .drop-zone.dragover { border-color: var(--cyan); background: rgba(0, 240, 255, 0.05); }
+        .drop-zone input[type="file"] { display: none; }
+        .drop-zone i { font-size: 1.5rem !important; margin-bottom: 8px !important; }
+
+        .workspace-container { display: none; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-glass); border-radius: 10px; padding: 12px; margin-bottom: 12px; max-height: 220px; overflow-y: auto; }
+        .file-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+        
+        .file-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 8px; padding: 10px; width: calc(50% - 5px); text-align: center; cursor: grab; position: relative; transition: transform 0.2s, border-color 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80px;}
+        .file-card:active { cursor: grabbing; }
+        .file-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+        .file-card.single-file { width: 100%; cursor: default; } 
+        
+        .file-card .remove-btn { position: absolute; top: -6px; right: -6px; background: #EF4444; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 10px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 5px rgba(0,0,0,0.5); z-index: 2;}
+        .file-card i.file-icon { font-size: 1.8rem; color: var(--text-muted); margin-bottom: 5px; }
+        .file-name { font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; color: var(--text-main); }
+        
+        .file-sizes { font-size: 0.65rem; margin-top: 4px; display: flex; flex-direction: column; line-height: 1.2; }
+        .size-original { color: var(--text-muted); text-decoration: line-through; }
+        .size-estimated { color: var(--cyan); font-weight: bold; }
+
+        /* INPUTS Y MICRO-INTERFACES */
+        .form-control, .form-select, .form-control-color { background: rgba(0,0,0,0.3); border: 1px solid var(--border-glass); color: var(--text-main); border-radius: 6px; font-size: 0.85rem; padding: 6px 10px; }
+        .form-control:focus, .form-select:focus { background: rgba(0,0,0,0.5); border-color: var(--cyan); color: var(--text-main); box-shadow: none; outline: 1px solid var(--cyan); }
+        .form-control-color { padding: 0.1rem; height: 30px; width: 100%; cursor: pointer; }
+        textarea.form-control { resize: none; font-family: monospace; font-size: 0.8rem; }
+        
+        .form-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+        .form-range::-webkit-slider-thumb { background: var(--cyan); }
+        .form-range::-moz-range-thumb { background: var(--cyan); }
+        
+        .micro-options { background: rgba(255,255,255,0.02); border-radius: 8px; padding: 10px; margin-bottom: 12px; border: 1px solid var(--border-glass); }
+
+        .btn-ams { background: linear-gradient(90deg, var(--cyan), var(--purple)); color: #000 !important; border: none; font-weight: 700; padding: 10px; border-radius: 6px; width: 100%; margin-top: auto; text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem; transition: transform 0.2s, filter 0.2s; }
+        .btn-ams:hover { filter: brightness(1.1); transform: scale(1.02); }
+        .btn-ams:disabled { background: #1E293B; color: #64748B !important; cursor: not-allowed; transform: none; filter: none; }
+
+        .form-check-input { width: 1.5em; height: 1.5em; margin-top: 0; }
+        .form-check-input:checked { background-color: var(--cyan); border-color: var(--cyan); }
+        .form-check-label { font-size: 0.8rem !important; margin-left: 5px; margin-top: 2px;}
+
+        /* CROPPER JS */
+        .cropper-view-box, .cropper-face { border-radius: 50%; }
+        .cropper-container { margin-bottom: 10px; }
+    
+    /* AMS DESIGN SYSTEM */
+    body {
+        background:
+          radial-gradient(circle at 8% 10%, rgba(99,102,241,.11), transparent 28%),
+          radial-gradient(circle at 92% 8%, rgba(236,72,153,.08), transparent 25%),
+          linear-gradient(180deg,#070b18 0%,#0a1020 48%,#070b18 100%);
+    }
+    body::before {
+        content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+        background:
+          radial-gradient(650px 650px at 10% 15%, rgba(99, 102, 241, 0.12), transparent 60%),
+          radial-gradient(550px 550px at 90% 12%, rgba(236, 72, 153, 0.08), transparent 60%),
+          radial-gradient(700px 700px at 50% 90%, rgba(34, 211, 238, 0.06), transparent 65%);
+        animation: herrBgFloat 18s ease-in-out infinite;
+    }
+    @keyframes herrBgFloat { 0%,100%{opacity:.7;transform:scale(1)} 50%{opacity:1;transform:scale(1.02)} }
+
+    .navbar {
+        background: rgba(7,11,24,.88) !important;
+        backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important;
+        border-bottom: 1px solid rgba(99,102,241,.18) !important;
+        box-shadow: 0 12px 40px rgba(0,0,0,.26) !important;
+    }
+    .brand-logo-img {
+        width: 38px; height: 38px; border-radius: 12px; object-fit: contain; flex: 0 0 auto;
+        filter: drop-shadow(0 0 10px rgba(99,102,241,.35));
+        transition: transform .4s cubic-bezier(.34,1.56,.64,1), filter .4s ease;
+    }
+    .navbar-brand:hover .brand-logo-img {
+        transform: rotate(-8deg) scale(1.08);
+        filter: drop-shadow(0 0 18px rgba(99,102,241,.65));
+    }
+    .brand-text-main { font-weight:900; letter-spacing:-.5px; }
+    .hero-section { padding:58px 15px 30px; }
+    .hero-section h1 { font-size:clamp(2rem,5vw,3.35rem); letter-spacing:-1.5px; }
+    .text-gradient { background:var(--ams-gradient-tech); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:none; }
+    .badge-core { background:rgba(99,102,241,.10); color:#c7d2fe; border:1px solid rgba(99,102,241,.32); box-shadow:0 8px 30px rgba(99,102,241,.08); }
+    .tool-search { max-width:720px; margin:24px auto 0; position:relative; }
+    .tool-search i { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:#94a3b8; pointer-events:none; }
+    .tool-search input { width:100%; padding:14px 46px; border-radius:16px; background:rgba(15,23,42,.78); border:1px solid rgba(255,255,255,.10); color:#f8fafc; outline:none; box-shadow:0 12px 35px rgba(0,0,0,.16); }
+    .tool-search input:focus { border-color:rgba(99,102,241,.6); box-shadow:0 0 0 4px rgba(99,102,241,.10); }
+    .tool-search-clear{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:#94a3b8;cursor:pointer}
+    .tool-search-clear:hover{background:rgba(255,255,255,.10);color:#fff}
+    .tool-search-clear:focus-visible{outline:3px solid rgba(99,102,241,.28);outline-offset:2px}
+    .tool-search.has-value input{padding-right:52px}
+    body.light-theme .tool-search-clear{background:rgba(15,23,42,.06);color:#64748b}
+    body.light-theme .tool-search-clear:hover{background:rgba(15,23,42,.10);color:#172033}
+    .search-count { margin-top:8px; color:#64748b; font-size:.76rem; }
+    .tool-card {
+        position: relative; overflow: hidden;
+        background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(9,14,28,.94));
+        border:1px solid rgba(255,255,255,.08); border-radius:18px;
+        box-shadow:0 16px 45px rgba(0,0,0,.18);
+        transition: transform .32s cubic-bezier(.34,1.56,.64,1), border-color .32s ease, box-shadow .32s ease;
+    }
+    .tool-card:hover { transform:translateY(-5px); border-color:rgba(99,102,241,.48); box-shadow:0 22px 55px rgba(0,0,0,.28),0 0 28px rgba(99,102,241,.12); }
+    .tool-card::after {
+        content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px;
+        background: linear-gradient(90deg, transparent, #6366f1, transparent);
+        opacity: .7;
+    }
+    .icon-box { border-radius:13px; background:linear-gradient(145deg,rgba(99,102,241,.10),rgba(236,72,153,.06)); transition: transform .25s ease; }
+    .tool-card:hover .icon-box { transform: scale(1.08); }
+    .section-header { margin-top:50px; }
+    .section-header h2 { letter-spacing:.3px; }
+    .section-header i { color:#a5b4fc; }
+    .btn-ams {
+        background: linear-gradient(135deg, #6366f1, #ec4899) !important;
+        color:#fff !important; border-radius:12px; border:none;
+        box-shadow:0 12px 28px rgba(99,102,241,.24);
+        position: relative; overflow: hidden;
+        transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .btn-ams:hover { filter:brightness(1.08); transform:translateY(-2px); box-shadow:0 16px 36px rgba(99,102,241,.34); }
+    .btn-ams::after {
+        content: ""; position: absolute; inset: 0;
+        transform: translateX(-120%);
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+        animation: btnSheen 4.5s infinite; pointer-events: none;
+    }
+    .menu-link:hover { border-color:rgba(99,102,241,.25); }
+    .drop-zone:hover,.drop-zone.dragover { border-color:#818cf8; background:rgba(99,102,241,.07); }
+    .form-control:focus,.form-select:focus { border-color:#818cf8; outline:1px solid #818cf8; }
+    .result-box b,.size-estimated { color:#67e8f9; }
+    .footer-ams { margin-top:auto; border-top:1px solid rgba(255,255,255,.07); background:rgba(7,11,24,.72); padding:28px 15px; color:#64748b; text-align:center; font-size:.78rem; }
+    .footer-ams strong { color:#c7d2fe; }
+    .pdf-organizer-workspace{margin-top:10px;background:rgba(0,0,0,.18);border:1px solid var(--border-glass);border-radius:12px;padding:10px}
+    .pdf-organizer-toolbar,.pdf-organizer-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .pdf-organizer-toolbar{margin-bottom:10px;font-size:.75rem;color:var(--text-muted)}
+    .pdf-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:390px;overflow:auto;padding:2px}
+    .pdf-page-item{position:relative;background:var(--bg-card);border:1px solid var(--border-glass);border-radius:9px;padding:6px;cursor:grab;touch-action:none;user-select:none}
+    .pdf-page-item:active{cursor:grabbing}.pdf-page-item.sortable-ghost{opacity:.35}.pdf-page-item.sortable-chosen{border-color:rgba(99,102,241,.65)}
+    .pdf-page-thumb{display:block;width:100%;height:125px;object-fit:contain;background:#fff;border-radius:5px}
+    .pdf-page-meta{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:5px;font-size:.62rem;color:var(--text-muted)}
+    .pdf-page-tools{display:flex;gap:3px}
+    .pdf-page-tools button{width:25px;height:25px;padding:0;border:0;border-radius:6px;background:rgba(255,255,255,.07);color:#cbd5e1}
+    .pdf-page-tools button:hover{background:rgba(99,102,241,.2);color:#fff}
+    .pdf-page-remove{position:absolute;right:3px;top:3px;width:23px!important;height:23px!important;border-radius:50%!important;background:#ef4444!important;color:#fff!important;z-index:2}
+    @media (max-width:575px){.pdf-page-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:360px}.pdf-page-thumb{height:105px}}
+    .no-results { display:none; text-align:center; padding:35px 15px; color:#94a3b8; border:1px dashed rgba(255,255,255,.10); border-radius:16px; margin:10px 0 30px; }
+    @media (max-width:575px) { .hero-section { padding-top:42px; } .hero-section h1 { font-size:2.05rem; } .tool-card { border-radius:16px; } .section-header { margin-top:38px; } }
+
+    .ams-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:9999;padding:11px 18px;border-radius:12px;background:#111827;color:#f8fafc;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 45px rgba(0,0,0,.3);font-size:.82rem;transition:.2s}.ams-toast.show{opacity:1;transform:translate(-50%,0)}.ams-toast.error{border-color:rgba(236,72,153,.45)}.button-pulse{transform:translateY(-1px);filter:brightness(1.08)}
+
+    
+    /* ===== Tema claro ===== */
+    body.light-theme {
+        --bg-deep:#f5f6fc;
+        --bg-card:#ffffff;
+        --text-main:#172033;
+        --text-muted:#64748b;
+        --border-glass:rgba(15,23,42,.11);
+        --border-hover:rgba(101,65,217,.42);
+        --cyan-glow:rgba(8,145,178,.18);
+        background:
+          radial-gradient(circle at 8% 10%,rgba(99,102,241,.09),transparent 28%),
+          radial-gradient(circle at 92% 8%,rgba(236,72,153,.07),transparent 25%),
+          linear-gradient(180deg,#f8fafc 0%,#eef2f7 52%,#f8fafc 100%);
+        color:var(--text-main);
+    }
+    body.light-theme .navbar {
+        background:rgba(248,250,252,.88);
+        border-bottom-color:rgba(15,23,42,.10);
+        box-shadow:0 10px 30px rgba(15,23,42,.08);
+    }
+    body.light-theme .brand-text-sub { color:#64748b; }
+    body.light-theme .offcanvas.text-bg-dark,
+    body.light-theme .offcanvas {
+        background:#f8fafc !important;
+        color:#172033 !important;
+        border-left-color:rgba(15,23,42,.10);
+    }
+    body.light-theme .offcanvas .offcanvas-header { border-bottom-color:rgba(15,23,42,.10) !important; }
+    body.light-theme .offcanvas .btn-close { filter:none; }
+    body.light-theme .menu-link {
+        color:#334155;
+        background:rgba(15,23,42,.025);
+        border-color:rgba(15,23,42,.07);
+    }
+    body.light-theme .menu-link:hover { background:#fff; color:#111827; border-color:rgba(99,102,241,.25); }
+    body.light-theme .tool-card {
+        background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(248,250,252,.98));
+        border-color:rgba(15,23,42,.09);
+        box-shadow:0 14px 35px rgba(15,23,42,.08);
+    }
+    body.light-theme .tool-card:hover { border-color:rgba(99,102,241,.42); box-shadow:0 20px 45px rgba(15,23,42,.12); }
+    body.light-theme .section-header hr { border-color:rgba(15,23,42,.12); }
+    body.light-theme .section-header h2 { color:#172033; }
+    body.light-theme .badge-core { background:rgba(99,102,241,.08); color:#4338ca; border-color:rgba(99,102,241,.22); }
+    body.light-theme .tool-search input {
+        background:rgba(255,255,255,.92);
+        color:#172033;
+        border-color:rgba(15,23,42,.12);
+        box-shadow:0 10px 28px rgba(15,23,42,.07);
+    }
+    body.light-theme .tool-search input::placeholder { color:#94a3b8; }
+    body.light-theme .drop-zone {
+        background:rgba(15,23,42,.025);
+        border-color:rgba(15,23,42,.13);
+    }
+    body.light-theme .drop-zone:hover,
+    body.light-theme .drop-zone.dragover { background:rgba(99,102,241,.06); border-color:#6366f1; }
+    body.light-theme .workspace-container,
+    body.light-theme .micro-options {
+        background:rgba(15,23,42,.025);
+        border-color:rgba(15,23,42,.09);
+    }
+    body.light-theme .file-card {
+        background:#fff;
+        border-color:rgba(15,23,42,.09);
+    }
+    body.light-theme .form-control,
+    body.light-theme .form-select,
+    body.light-theme .form-control-color {
+        background:#fff;
+        color:#172033;
+        border-color:rgba(15,23,42,.13);
+    }
+    body.light-theme .form-control:focus,
+    body.light-theme .form-select:focus {
+        background:#fff;
+        color:#172033;
+    }
+    body.light-theme .form-control::placeholder,
+    body.light-theme textarea::placeholder { color:#94a3b8; }
+    body.light-theme .result-box {
+        background:rgba(15,23,42,.035);
+        color:#475569;
+        border-color:rgba(15,23,42,.12);
+    }
+    body.light-theme .footer-ams {
+        background:rgba(248,250,252,.86);
+        border-top-color:rgba(15,23,42,.09);
+        color:#64748b;
+    }
+    body.light-theme .footer-ams strong { color:#4338ca; }
+    body.light-theme .ams-toast {
+        background:#fff;
+        color:#172033;
+        border-color:rgba(15,23,42,.12);
+        box-shadow:0 18px 45px rgba(15,23,42,.16);
+    }
+    body.light-theme .no-results {
+        color:#64748b;
+        border-color:rgba(15,23,42,.12);
+    }
+
+    
+    /* ===== Refinado visual del tema claro ===== */
+    body.light-theme .brand-text-main {
+        color:#172033 !important;
+    }
+    body.light-theme .navbar-toggler-icon {
+        filter: invert(1);
+    }
+    body.light-theme .navbar-toggler {
+        background:rgba(15,23,42,.05);
+        border-radius:10px;
+    }
+    body.light-theme .hero-section p,
+    body.light-theme .tool-card p,
+    body.light-theme .section-header,
+    body.light-theme .search-count {
+        color:#64748b;
+    }
+    body.light-theme .tool-card .h4,
+    body.light-theme .tool-card h3,
+    body.light-theme .tool-card h4 {
+        color:#172033;
+    }
+    body.light-theme .icon-box {
+        background:linear-gradient(145deg,rgba(99,102,241,.07),rgba(236,72,153,.05));
+        border-color:rgba(15,23,42,.08);
+    }
+    body.light-theme .result-box b,
+    body.light-theme .size-estimated {
+        color:#0891b2;
+    }
+    body.light-theme .btn-ams:disabled {
+        background:#e2e8f0;
+        color:#94a3b8 !important;
+    }
+    body.light-theme .form-check-label {
+        color:#475569;
+    }
+    body.light-theme .form-check-input {
+        background-color:#fff;
+        border-color:#cbd5e1;
+    }
+    body.light-theme .form-check-input:checked {
+        background-color:#4f46e5;
+        border-color:#4f46e5;
+    }
+    body.light-theme .footer-ams {
+        background:#f1f5f9;
+        border-top-color:rgba(15,23,42,.10);
+    }
+    body.light-theme .footer-ams > div:first-child {
+        background:linear-gradient(180deg,#eef2ff,#f8fafc) !important;
+        border-top-color:rgba(99,102,241,.12) !important;
+        color:#172033;
+    }
+    body.light-theme .footer-ams > div:last-child {
+        background:#e2e8f0 !important;
+        border-top-color:rgba(15,23,42,.08) !important;
+    }
+    body.light-theme .footer-ams h4 {
+        color:#172033;
+    }
+    body.light-theme .footer-ams .btn-outline-light {
+        color:#334155;
+        border-color:#94a3b8;
+        background:rgba(255,255,255,.65);
+    }
+    body.light-theme .footer-ams .btn-outline-light:hover {
+        color:#fff;
+        border-color:#4f46e5;
+        background:#4f46e5;
+    }
+    body.light-theme .footer-ams strong {
+        color:#4338ca !important;
+    }
+    body.light-theme .ams-toast {
+        color:#172033;
+    }
+
+    /* ===== Ajustes responsive AMS: navbar, footer y formularios ===== */
+    @media (max-width: 991.98px) {
+        .navbar > .container {
+            flex-wrap: nowrap !important;
+            min-width: 0;
+            width: 100%;
+        }
+        .navbar-brand {
+            min-width: 0;
+            flex: 1 1 auto;
+            overflow: hidden;
+        }
+        .brand-logo {
+            min-width: 0;
+            max-width: 100%;
+        }
+        .brand-logo > span {
+            min-width: 0;
+            overflow: hidden;
+        }
+        .brand-text-main,
+        .brand-text-sub {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .navbar-toggler {
+            flex: 0 0 auto;
+            margin-left: 7px;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+
+    /* Placeholders legibles en modo oscuro */
+    body:not(.light-theme) input::placeholder,
+    body:not(.light-theme) textarea::placeholder,
+    body:not(.light-theme) .form-control::placeholder,
+    body:not(.light-theme) .tool-search input::placeholder {
+        color: #aebbd0 !important;
+        opacity: 1 !important;
+    }
+    body:not(.light-theme) .form-control,
+    body:not(.light-theme) .form-select,
+    body:not(.light-theme) textarea {
+        color: #f8fafc;
+    }
+
+    /* Footer limpio: sin contenedores visuales innecesarios */
+    .footer-ams {
+        margin-top: 42px !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border-top: 1px solid rgba(255,255,255,.07);
+        color: #64748b;
+    }
+    .footer-promo {
+        padding: 38px 20px 32px;
+        background: transparent !important;
+        border: 0 !important;
+    }
+    .footer-promo h4 {
+        color: #94a3b8;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.2rem;
+    }
+    .footer-country {
+        margin-top: 18px;
+        display: flex;
+        justify-content: center;
+    }
+    .footer-country img {
+        display: block;
+        width: 30px;
+        height: 20px;
+        object-fit: cover;
+        border-radius: 3px;
+    }
+    .footer-copy {
+        padding: 18px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+        background: rgba(2,4,8,.72) !important;
+        border-top: 1px solid rgba(255,255,255,.045);
+    }
+    .footer-copy strong {
+        color: #c7d2fe;
+    }
+    @media (max-width:575px) {
+        .footer-promo {
+            padding: 34px 16px 28px;
+        }
+        .footer-promo .btn {
+            max-width: 100%;
+        }
+        .footer-copy {
+            line-height: 1.6;
+        }
+    }
+
+    /* Tema claro del footer */
+    body.light-theme .footer-ams {
+        border-top-color: rgba(15,23,42,.09);
+    }
+    body.light-theme .footer-promo h4 {
+        color: #475569;
+    }
+    body.light-theme .footer-copy {
+        background: rgba(241,245,249,.82) !important;
+        border-top-color: rgba(15,23,42,.08);
+    }
+    /* Controles AMS: una sola superficie para todas las herramientas. */
+    :root {
+        --field-bg: rgba(15,23,42,.78);
+        --field-text: #f8fafc;
+        --field-border: rgba(255,255,255,.12);
+        --field-placeholder: #94a3b8;
+        --field-focus: #818cf8;
+    }
+    .form-control,
+    .form-select,
+    textarea.form-control,
+    input.form-control,
+    input.form-control[type="text"],
+    input.form-control[type="search"],
+    input.form-control[type="number"] {
+        min-height: 42px;
+        width: 100%;
+        background: var(--field-bg) !important;
+        color: var(--field-text) !important;
+        border: 1px solid var(--field-border) !important;
+        border-radius: 12px !important;
+        padding: 10px 12px;
+        font: inherit;
+        font-size: .9rem;
+        line-height: 1.35;
+        box-shadow: none !important;
+        opacity: 1;
+    }
+    textarea.form-control { min-height: 92px; resize: vertical; }
+    .form-control::placeholder,
+    textarea.form-control::placeholder { color: var(--field-placeholder) !important; opacity: 1 !important; }
+    .form-control:focus,
+    .form-select:focus,
+    textarea.form-control:focus {
+        background: var(--field-bg) !important;
+        color: var(--field-text) !important;
+        border-color: var(--field-focus) !important;
+        outline: 0 !important;
+        box-shadow: 0 0 0 3px rgba(99,102,241,.14) !important;
+    }
+    .form-select { color-scheme: dark; }
+    .form-select option { background: #0f172a; color: #f8fafc; }
+    .form-control:disabled,
+    .form-select:disabled,
+    textarea.form-control:disabled { opacity: .58; cursor: not-allowed; }
+    #json-output { background: var(--field-bg) !important; color: #67e8f9 !important; }
+    body.light-theme {
+        --field-bg: #fff;
+        --field-text: #172033;
+        --field-border: rgba(15,23,42,.13);
+        --field-placeholder: #64748b;
+        --field-focus: #6366f1;
+    }
+    body.light-theme .form-select { color-scheme: light; }
+    body.light-theme .form-select option { background: #fff; color: #172033; }
+    body.light-theme #json-output { color: #0f766e !important; }
+    body.light-theme .form-control:focus,
+    body.light-theme .form-select:focus,
+    body.light-theme textarea.form-control:focus { background: #fff !important; color: #172033 !important; }
+    @media (max-width: 575px) {
+        .form-control, .form-select, textarea.form-control { min-height: 44px; }
+    }
+
+    </style>
+  <link rel="canonical" href="https://avilamorasoluciones.com/herramientas/" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="author" content="Avila Mora Soluciones" />
+  <meta property="og:url" content="https://avilamorasoluciones.com/herramientas/" />
+  <meta property="og:site_name" content="Avila Mora Soluciones" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Herramientas online gratuitas | Avila Mora Soluciones" />
+  <meta property="og:description" content="Utilidades prácticas para PDF, imágenes, texto y archivos, directamente desde el navegador." />
+  <meta property="og:locale" content="es_CO" />
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"WebApplication",
+    "name":"Herramientas PDF e imágenes",
+    "url":"https://avilamorasoluciones.com/herramientas/",
+    "description":"Herramientas gratuitas para trabajar con PDF, imágenes y archivos directamente desde el navegador.",
+    "applicationCategory":"UtilitiesApplication",
+    "operatingSystem":"Web",
+    "inLanguage":"es-CO",
+    "author":{"@type":"Organization","name":"Avila Mora Soluciones","url":"https://avilamorasoluciones.com/"}
+  }
+  </script>
+
+<style id="ams-loader-style">
+.ams-loader{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;background:rgba(4,7,18,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);padding:20px}.ams-loader.active{display:flex;animation:amsLoaderIn .18s ease-out}.ams-loader-card{width:min(390px,100%);padding:30px 26px 24px;text-align:center;border:1px solid rgba(255,255,255,.12);border-radius:24px;background:linear-gradient(145deg,rgba(15,23,42,.97),rgba(10,15,30,.98));box-shadow:0 30px 90px rgba(0,0,0,.48),0 0 55px rgba(99,102,241,.12)}.ams-loader-orbit{width:76px;height:76px;margin:0 auto 20px;position:relative;display:grid;place-items:center}.ams-loader-orbit:before,.ams-loader-orbit:after{content:"";position:absolute;border-radius:50%;border:2px solid transparent}.ams-loader-orbit:before{inset:3px;border-top-color:#22d3ee;border-right-color:#6366f1;animation:amsSpin 1s linear infinite}.ams-loader-orbit:after{inset:12px;border-bottom-color:#ec4899;border-left-color:#22d3ee;animation:amsSpinReverse .75s linear infinite}.ams-loader-core{width:25px;height:25px;border-radius:9px;background:var(--ams-gradient-tech);box-shadow:0 0 28px rgba(34,211,238,.45);animation:amsPulse 1.1s ease-in-out infinite}.ams-loader-title{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:700;color:#f8fafc;margin-bottom:5px}.ams-loader-message{font-size:.82rem;color:#94a3b8;margin-bottom:18px}.ams-loader-bar{height:5px;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.08)}.ams-loader-bar span{display:block;width:42%;height:100%;border-radius:inherit;background:var(--ams-gradient-tech);box-shadow:0 0 16px rgba(99,102,241,.4);animation:amsBar 1.15s ease-in-out infinite}.ams-loader-hint{margin-top:13px;font-size:.68rem;color:#64748b}@keyframes amsSpin{to{transform:rotate(360deg)}}@keyframes amsSpinReverse{to{transform:rotate(-360deg)}}@keyframes amsPulse{0%,100%{transform:scale(.82);opacity:.75}50%{transform:scale(1);opacity:1}}@keyframes amsBar{0%{transform:translateX(-125%)}100%{transform:translateX(265%)}}@keyframes amsLoaderIn{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.ams-loader-orbit:before,.ams-loader-orbit:after,.ams-loader-core,.ams-loader-bar span{animation:none}.ams-loader-bar span{width:100%}}
+</style>
+<style id="ams-entry-loader-style">
+.ams-entry-loader .ams-loader-card{position:relative;overflow:hidden}
+.ams-entry-loader .ams-loader-card:before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 62%,rgba(34,211,238,.10) 70%,rgba(99,102,241,.14) 78%,rgba(236,72,153,.10) 86%,transparent 94%);animation:amsEntryHalo 3s linear infinite}
+.ams-entry-loader .ams-loader-card>*{position:relative;z-index:1}
+.ams-entry-logo{width:66px;height:66px;margin:0 auto 16px;padding:8px;border-radius:18px;background:linear-gradient(145deg,rgba(34,211,238,.14),rgba(99,102,241,.18),rgba(236,72,153,.12));border:1px solid rgba(255,255,255,.13);box-shadow:0 0 38px rgba(99,102,241,.20);animation:amsEntryLogo 1.5s ease-in-out infinite}
+.ams-entry-logo img{width:100%;height:100%;display:block}
+.ams-entry-kicker{font-size:.68rem;letter-spacing:2.5px;text-transform:uppercase;color:#67e8f9;font-weight:800;margin-bottom:7px}
+.ams-entry-title{font-family:'Space Grotesk',sans-serif;font-size:1.45rem;font-weight:800;letter-spacing:-.6px;color:#f8fafc;margin-bottom:5px}
+.ams-entry-title span{background:var(--ams-gradient-tech);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ams-entry-message{font-size:.78rem;color:#94a3b8;margin-bottom:18px}
+.ams-entry-dots{display:flex;justify-content:center;gap:7px;margin-top:14px}
+.ams-entry-dots span{width:6px;height:6px;border-radius:50%;background:#64748b;animation:amsDot 1s ease-in-out infinite}
+.ams-entry-dots span:nth-child(2){animation-delay:.14s}.ams-entry-dots span:nth-child(3){animation-delay:.28s}
+@keyframes amsEntryHalo{to{transform:rotate(360deg)}}
+@keyframes amsEntryLogo{0%,100%{transform:translateY(0) scale(1);box-shadow:0 0 28px rgba(99,102,241,.18)}50%{transform:translateY(-4px) scale(1.04);box-shadow:0 0 48px rgba(34,211,238,.26)}}
+@keyframes amsDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.ams-entry-loader.leaving{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}
+@media (prefers-reduced-motion:reduce){.ams-entry-loader .ams-loader-card:before,.ams-entry-logo,.ams-entry-dots span{animation:none}.ams-entry-loader.leaving{transition:none}}
+</style>
+<style id="ams-install-style">
+.ams-install{position:fixed;right:18px;bottom:18px;z-index:9998;width:min(390px,calc(100vw - 28px));display:none;opacity:0;transform:translateY(18px) scale(.98);transition:opacity .28s ease,transform .28s ease}
+.ams-install.show{display:block;opacity:1;transform:none}
+.ams-install-card{display:flex;align-items:center;gap:13px;padding:13px 14px;border:1px solid rgba(129,140,248,.28);border-radius:18px;background:rgba(10,15,30,.96);backdrop-filter:blur(18px);box-shadow:0 20px 55px rgba(0,0,0,.42),0 0 28px rgba(99,102,241,.10)}
+.ams-install-icon{width:45px;height:45px;flex:0 0 45px;border-radius:12px;padding:5px;background:linear-gradient(145deg,rgba(34,211,238,.14),rgba(99,102,241,.18),rgba(236,72,153,.12));border:1px solid rgba(255,255,255,.1)}
+.ams-install-icon img{width:100%;height:100%;display:block}
+.ams-install-copy{min-width:0;flex:1}.ams-install-title{font-weight:800;font-size:.84rem;color:#f8fafc;margin-bottom:0}.ams-install-text{display:none}
+.ams-install-actions{display:flex;align-items:center;gap:6px;margin-left:auto}.ams-install-btn{border:0;border-radius:10px;padding:8px 11px;background:var(--ams-gradient);color:#fff;font-size:.72rem;font-weight:800;white-space:nowrap}.ams-install-close{border:0;background:transparent;color:#64748b;width:28px;height:28px;border-radius:8px}.ams-install-close:hover{background:rgba(255,255,255,.06);color:#fff}
+.ams-install-ios{font-size:.68rem;color:#cbd5e1;margin-top:4px}.ams-install-ios i{color:#67e8f9}
+@media(max-width:575px){.ams-install{right:10px;bottom:10px;width:calc(100vw - 20px)}.ams-install-card{padding:12px}.ams-install-icon{width:40px;height:40px;flex-basis:40px}.ams-install-actions{flex-direction:column;gap:2px}.ams-install-btn{padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){.ams-install{transition:none}}
+.ams-loader-card{width:min(390px,100%);padding:22px 24px;background:transparent;border:0;box-shadow:none}.ams-entry-loader .ams-loader-card:before{display:none}.ams-loader-bar{height:4px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;box-shadow:0 0 18px rgba(99,102,241,.12)}.ams-loader-bar span{display:block;width:38%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#22d3ee,#6366f1 52%,#ec4899);box-shadow:0 0 14px #6366f1,0 0 24px rgba(236,72,153,.42);animation:amsBar 1.15s ease-in-out infinite}@keyframes amsBar{0%{transform:translateX(-125%)}100%{transform:translateX(330%)}}@media(prefers-reduced-motion:reduce){.ams-loader-bar span{animation:none;width:100%}}</style>
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Herramientas online gratuitas | Avila Mora Soluciones">
+<meta name="twitter:description" content="Utilidades prácticas para PDF, imágenes, texto y archivos, directamente desde el navegador.">
+<style id="ams-tools-filter-style">
+    .tool-filters{
+        display:flex;
+        justify-content:center;
+        flex-wrap:wrap;
+        gap:9px;
+        max-width:980px;
+        margin:24px auto 0;
+    }
+    .tool-filter{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:8px;
+        min-height:42px;
+        padding:9px 14px;
+        border:1px solid rgba(255,255,255,.10);
+        border-radius:999px;
+        background:rgba(15,23,42,.72);
+        color:#cbd5e1;
+        font:700 .78rem/1 'Inter',sans-serif;
+        cursor:pointer;
+        transition:transform .18s ease,border-color .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease;
+    }
+    .tool-filter:hover{
+        transform:translateY(-1px);
+        border-color:rgba(99,102,241,.42);
+        color:#f8fafc;
+    }
+    .tool-filter i{font-size:.88rem}
+    .tool-filter b{
+        min-width:22px;
+        padding:3px 6px;
+        border-radius:999px;
+        background:rgba(255,255,255,.07);
+        color:#94a3b8;
+        font-size:.68rem;
+    }
+    .tool-filter.active{
+        color:#fff;
+        background:linear-gradient(135deg,#6366f1,#ec4899);
+        border-color:transparent;
+        box-shadow:0 10px 24px rgba(99,102,241,.20);
+    }
+    .tool-filter.active b{background:rgba(255,255,255,.18);color:#fff}
+    .tool-filter:focus-visible{outline:3px solid rgba(99,102,241,.28);outline-offset:2px}
+    #filter-count{text-align:center;margin-top:9px}
+    @media(max-width:575px){
+        .tool-filters{
+            justify-content:flex-start;
+            flex-wrap:nowrap;
+            overflow-x:auto;
+            padding:0 2px 5px;
+            margin-top:20px;
+            scrollbar-width:none;
+        }
+        .tool-filters::-webkit-scrollbar{display:none}
+        .tool-filter{flex:0 0 auto;min-height:40px;padding:8px 12px}
+    }
+    body.light-theme .tool-filter{
+        background:rgba(255,255,255,.92);
+        border-color:rgba(15,23,42,.10);
+        color:#475569;
+        box-shadow:0 6px 18px rgba(15,23,42,.05);
+    }
+    body.light-theme .tool-filter:hover{color:#172033;border-color:rgba(99,102,241,.28)}
+    body.light-theme .tool-filter b{background:rgba(15,23,42,.06);color:#64748b}
+    body.light-theme .tool-filter.active{
+        color:#fff;
+        background:linear-gradient(135deg,#4f46e5,#db2777);
+        border-color:transparent;
+    }
+    body.light-theme .tool-filter.active b{background:rgba(255,255,255,.18);color:#fff}
+</style>
+  <link rel="stylesheet" href="../ams-shared.css?v=20261201-1">
+  <link rel="stylesheet" href="../ams-font.css?v=20261116-2" />
+<style id="ams-tools-logo-alignment">
+.navbar>.container{justify-content:space-between!important;align-items:center!important}
+.navbar .navbar-brand{flex:0 0 auto!important;width:auto!important;max-width:calc(100% - 260px);margin-right:auto!important;margin-left:0!important;justify-content:flex-start!important;text-align:left!important}
+.navbar .navbar-brand .brand-logo-img{margin-left:0!important}
+@media(max-width:575.98px){.navbar>.container{padding-left:12px!important;padding-right:12px!important}.navbar .navbar-brand{max-width:calc(100% - 210px)}}
+</style></head>
+<body class="d-flex flex-column min-vh-100 ams-shared" data-ams-app="herramientas">
+    <div class="ams-bg-blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+    <div class="ams-loader active ams-entry-loader" id="ams-loader" aria-hidden="false" role="status" aria-live="polite">
+        <div class="ams-loader-card" aria-label="Cargando">
+            <div class="ams-loader-title" id="ams-loader-title">Preparando herramientas</div>
+            <div class="ams-loader-message" id="ams-loader-message">Espera un momento, estamos preparando todo…</div>
+            <div class="ams-loader-bar" aria-hidden="true"><span></span></div>
+        </div>
+    </div>
+
+    <script id="ams-entry-loader-guard">
+      (() => {
+        const loader = document.getElementById('ams-loader');
+        if (!loader) return;
+        const release = () => {
+          loader.classList.remove('active','leaving');
+          loader.setAttribute('aria-hidden','true');
+          document.documentElement.classList.add('ams-tools-ready');
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', release, {once:true});
+        } else {
+          release();
+        }
+        window.setTimeout(release, 1200);
+      })();
+    </script>
+
+    <div class="ams-install" id="ams-install" role="dialog" aria-label="Instalar Herramientas">
+  <div class="ams-install-card">
+    <div class="ams-install-icon"><img src="icon-192.svg" alt=""></div>
+    <div class="ams-install-copy">
+      <div class="ams-install-title" id="ams-install-title">Instala Herramientas</div>
+      <div class="ams-install-text" id="ams-install-text"></div>
+    </div>
+    <div class="ams-install-actions">
+      <button class="ams-install-btn" id="ams-install-btn" type="button">Instalar</button>
+      <button class="ams-install-close" id="ams-install-close" type="button" aria-label="Cerrar">×</button>
+    </div>
+  </div>
+</div>
+
+    <!-- NAVEGACIÓN -->
+    <nav class="navbar navbar-dark navbar-expand-lg sticky-top">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a class="navbar-brand d-flex align-items-center gap-2 m-0 text-decoration-none" href="../" aria-label="Avila Mora Soluciones">
+                <img class="brand-logo-img" src="../img/AMS-circle.svg?v=2" alt="AMS" width="38" height="38" />
+                <span class="d-flex align-items-center gap-2 flex-nowrap">
+                    <span class="brand-text-main brand-text-animated">Avila Mora Soluciones</span>
+                    <span class="brand-badge-pwa"><i class="fa-solid fa-toolbox me-1" style="font-size:.7rem"></i> Herramientas</span>
+                </span>
+            </a>
+            
+            <div class="d-flex align-items-center gap-2">
+                <!-- Accesos directos a soluciones AMS -->
+                <div class="nav-pwa-shortcuts" role="navigation" aria-label="Soluciones AMS">
+                    <a class="nav-pwa-btn" href="../" title="Web Principal · Avila Mora Soluciones" aria-label="Web Principal">
+                        <svg class="nav-pwa-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                        <span class="nav-pwa-label">Web</span>
+                    </a>
+                    <a class="nav-pwa-btn" href="../juegos/" title="Juegos para grupos" aria-label="Juegos">
+                        <svg class="nav-pwa-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S20.17 9 21 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                        <span class="nav-pwa-label">Juegos</span>
+                    </a>
+                    <a class="nav-pwa-btn" href="../ayukcal/" title="AyuKcal · Salud y Hábitos" aria-label="AyuKcal">
+                        <span style="font-size:13px;line-height:1">🥑</span>
+                        <span class="nav-pwa-label">AyuKcal</span>
+                    </a>
+                    <a class="nav-pwa-btn active" href="../herramientas/" title="Herramientas (Actual)" aria-current="page" aria-label="Herramientas">
+                        <svg class="nav-pwa-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>
+                        <span class="nav-pwa-label">Herramientas</span>
+                    </a>
+                </div>
+                
+                <button type="button" class="ams-pwa-theme-button" id="toolsThemeToggle" data-theme-toggle aria-pressed="false" aria-label="Cambiar a tema claro" title="Cambiar a tema claro">
+                    <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8C12.92 3.04 12.46 3 12 3z"/></svg>
+                    <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.22 5.64l1.42-1.42 2.12 2.12-1.42 1.42zm12.02 12.02 1.42-1.42 2.12 2.12-1.42 1.42zm1.42-11.32 2.12-2.12 1.42 1.42-2.12 2.12zM4.22 18.36l2.12-2.12 1.42 1.42-2.12 2.12z"/></svg>
+                </button>
+                
+                <button class="navbar-toggler shadow-none border-0 p-1" type="button" aria-label="Abrir menú de herramientas" data-bs-toggle="offcanvas" data-bs-target="#menuHerramientas" aria-controls="menuHerramientas">
+                    <span class="navbar-toggler-icon" style="width: 1.2em; height: 1.2em;"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MENÚ OFFCANVAS -->
+    <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="menuHerramientas" aria-labelledby="menuHerramientasLabel">
+        <div class="offcanvas-header border-bottom border-secondary py-3">
+            <h5 class="offcanvas-title fw-bold" id="menuHerramientasLabel" style="font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem;">Nuestras Herramientas</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+        </div>
+        <div class="offcanvas-body" style="overflow-y: auto;">
+            
+            <p class="text-muted small mb-2 fw-bold" style="font-size: 0.75rem;">📸 MULTIMEDIA E IMÁGENES</p>
+            <a href="#tool-compress" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-orange-ams"><i class="fa-solid fa-minimize"></i></div> Comprimir Imágenes</a>
+            <a href="#tool-conv" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-green-ams"><i class="fa-solid fa-shuffle"></i></div> Convertir Formatos</a>
+            <a href="#tool-circle" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-pink-ams"><i class="fa-solid fa-crop-simple"></i></div> Recorte Circular</a>
+            <a href="#tool-resize" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-cyan-ams"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></div> Redimensionar Imagen</a>
+
+            <p class="text-muted small mt-4 mb-2 fw-bold" style="font-size: 0.75rem;">📄 DOCUMENTOS PDF</p>
+            <a href="#tool-compress-pdf" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-orange-ams"><i class="fa-solid fa-file-zipper"></i></div> Comprimir PDF</a>
+            <a href="#tool-merge" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-cyan-ams"><i class="fa-solid fa-layer-group"></i></div> Unir Documentos</a>
+            <a href="#tool-img2pdf" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-purple-ams"><i class="fa-regular fa-image"></i></div> Imágenes a PDF</a>
+            <a href="#tool-split" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-cyan-ams"><i class="fa-solid fa-scissors"></i></div> Extraer Páginas</a>
+            <a href="#tool-pdf2img" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-red-ams"><i class="fa-solid fa-file-image"></i></div> Extraer Fotos de PDF</a>
+            <a href="#tool-remove" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-pink-ams"><i class="fa-solid fa-trash-can-arrow-up"></i></div> Borrar Páginas</a>
+            <a href="#tool-rotate" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-yellow-ams"><i class="fa-solid fa-arrows-rotate"></i></div> Girar Documento</a>
+            <a href="#tool-watermark" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-blue-ams"><i class="fa-solid fa-fingerprint"></i></div> Marca de Agua</a>
+
+            <p class="text-muted small mt-4 mb-2 fw-bold" style="font-size: 0.75rem;">💻 WEB Y DESARROLLO</p>
+            <a href="#tool-minify" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-yellow-ams"><i class="fa-solid fa-file-zipper"></i></div> Minificador de Código</a>
+            <a href="#tool-base64" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-purple-ams"><i class="fa-solid fa-code"></i></div> Base64</a>
+            <a href="#tool-json" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-purple-ams"><i class="fa-solid fa-file-code"></i></div> Formateador JSON</a>
+            <a href="#tool-regex" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-red-ams"><i class="fa-solid fa-code-compare"></i></div> Probador Regex</a>
+            <a href="#tool-meta" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-cyan-ams"><i class="fa-solid fa-tags"></i></div> Generador Meta Tags</a>
+            <a href="#tool-favicon" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-purple-ams"><i class="fa-solid fa-icons"></i></div> Generador Favicon</a>
+            <a href="#tool-csv" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-green-ams"><i class="fa-solid fa-table"></i></div> CSV → JSON</a>
+            <a href="#tool-uuid" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-green-ams"><i class="fa-solid fa-fingerprint"></i></div> UUID v4</a>
+
+            <p class="text-muted small mt-4 mb-2 fw-bold" style="font-size: 0.75rem;">🧰 UTILIDADES Y CONVERSIÓN</p>
+            <a href="#tool-timestamp" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-orange-ams"><i class="fa-solid fa-clock"></i></div> Timestamp / Fechas</a>
+            <a href="#tool-units" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-yellow-ams"><i class="fa-solid fa-scale-balanced"></i></div> Conversor de Unidades</a>
+            <a href="#tool-text" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-blue-ams"><i class="fa-solid fa-font"></i></div> Contador de Texto</a>
+            <a href="#tool-color" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-cyan-ams"><i class="fa-solid fa-palette"></i></div> Colores HEX / RGB / HSL</a>
+            <a href="#tool-qr" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-green-ams"><i class="fa-solid fa-qrcode"></i></div> Generador QR</a>
+            <a href="#tool-pass" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-purple-ams"><i class="fa-solid fa-key"></i></div> Generador de Contraseñas</a>
+
+            <hr class="border-secondary my-4">
+            <a href="../" class="btn btn-outline-light w-100 rounded-pill mb-4" style="font-size: 0.85rem; padding: 8px;">
+                <i class="fa-solid fa-globe me-2"></i> Web principal
+            </a>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow-1 w-100">
+        <section class="container hero-section">
+            <div class="badge-core"><i class="fa-solid fa-wand-magic-sparkles me-1"></i> Herramientas de Avila Mora Soluciones</div>
+            <h1 class="fw-bold mb-2">Trabaja mejor con tus <span class="text-gradient">Archivos</span></h1>
+            <p class="text-muted mx-auto mb-0" style="max-width: 600px;">
+                Herramientas prácticas para documentos, imágenes y utilidades de desarrollo. Tus archivos se procesan localmente en el navegador, sin subirlos a un servidor.
+            </p>
+            <div class="tool-filters" aria-label="Filtrar herramientas por categoría">
+                <button class="tool-filter active" type="button" data-filter="all" aria-pressed="true">
+                    <i class="fa-solid fa-border-all" aria-hidden="true"></i><span>Todas</span><b>27</b>
+                </button>
+                <button class="tool-filter" type="button" data-filter="pdf" aria-pressed="false">
+                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span><b>9</b>
+                </button>
+                <button class="tool-filter" type="button" data-filter="images" aria-pressed="false">
+                    <i class="fa-solid fa-images" aria-hidden="true"></i><span>Imágenes</span><b>4</b>
+                </button>
+                <button class="tool-filter" type="button" data-filter="web" aria-pressed="false">
+                    <i class="fa-solid fa-code" aria-hidden="true"></i><span>Web y Desarrollo</span><b>8</b>
+                </button>
+                <button class="tool-filter" type="button" data-filter="utils" aria-pressed="false">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Utilidades</span><b>6</b>
+                </button>
+            </div>
+            <div class="tool-search" role="search" aria-label="Buscar herramientas">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input id="tool-search-input" type="search" inputmode="search" autocomplete="off" placeholder="Buscar una herramienta…" aria-label="Buscar una herramienta" enterkeyhint="search">
+                <button id="tool-search-clear" type="button" class="tool-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" hidden>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div id="filter-count" class="search-count" aria-live="polite">27 herramientas disponibles</div>
+        </section>
+
+        <div class="container pb-5">
+            
+            <!-- SECCIÓN 1: MULTIMEDIA E IMÁGENES -->
+            <div class="section-header">
+                <h2><i class="fa-solid fa-image me-2"></i> Multimedia e Imágenes</h2>
+                <hr>
+            </div>
+            <div class="tool-grid">
+                
+                <!-- Comprimir Imágenes -->
+                <div class="tool-card" id="tool-compress">
+                    <div class="icon-box orange"><i class="fa-solid fa-minimize"></i></div>
+                    <h3 class="h4 fw-bold">Comprimir Imágenes</h3>
+                    <p class="text-muted small">Reduce el peso ajustando la calidad.</p>
+                    
+                    <label class="drop-zone" id="dz-compress">
+                        <i class="fa-solid fa-weight-hanging text-warning"></i>
+                        <div class="small fw-bold mt-1">Soltar fotos pesadas</div>
+                        <input type="file" id="inp-compress" accept="image/jpeg, image/png" multiple>
+                    </label>
+
+                    <div class="workspace-container" id="ws-compress">
+                        <div class="file-grid" id="grid-compress"></div>
+                        <button class="btn btn-sm btn-outline-secondary mt-2 w-100" onclick="document.getElementById('inp-compress').click()">Añadir más fotos</button>
+                    </div>
+
+                    <div class="micro-options">
+                        <label class="form-label d-flex justify-content-between">Calidad de compresión: <span id="comp-val">60%</span></label>
+                        <input type="range" class="form-range" id="comp-quality" min="0.1" max="1" step="0.05" value="0.6" disabled>
+                    </div>
+                    <button class="btn btn-ams mt-auto" id="btn-compress" disabled>Reducir Peso</button>
+                </div>
+
+                <!-- Convertidor de Imágenes -->
+                <div class="tool-card" id="tool-conv">
+                    <div class="icon-box green"><i class="fa-solid fa-shuffle"></i></div>
+                    <h3 class="h4 fw-bold">Convertir Formatos</h3>
+                    <p class="text-muted small">Transforma fotos a JPG, PNG, WebP, etc.</p>
+                    
+                    <label class="drop-zone" id="dz-conv">
+                        <i class="fa-regular fa-images text-success"></i>
+                        <div class="small fw-bold mt-1">Soltar imágenes</div>
+                        <input type="file" id="inp-conv" accept="image/jpeg, image/png, image/webp, image/avif" multiple>
+                    </label>
+
+                    <div class="workspace-container" id="ws-conv">
+                        <div class="file-grid" id="grid-conv"></div>
+                        <button class="btn btn-sm btn-outline-secondary mt-2 w-100" onclick="document.getElementById('inp-conv').click()">Añadir más fotos</button>
+                    </div>
+                    
+                    <div class="micro-options">
+                        <select class="form-select mb-2" id="conv-format" disabled>
+                            <option value="image/webp">A WebP (Recomendado)</option>
+                            <option value="image/jpeg">A JPG</option>
+                            <option value="image/png">A PNG</option>
+                            <option value="image/avif">A AVIF</option>
+                        </select>
+                        <label class="form-label d-flex justify-content-between mb-0">Calidad: <span id="conv-val">85%</span></label>
+                        <input type="range" class="form-range" id="conv-quality" min="0.1" max="1" step="0.05" value="0.85" disabled>
+                    </div>
+                    <button class="btn btn-ams mt-auto" id="btn-conv" disabled>Convertir</button>
+                </div>
+
+                <!-- Recorte Circular -->
+                <div class="tool-card" id="tool-circle">
+                    <div class="icon-box pink"><i class="fa-solid fa-crop-simple"></i></div>
+                    <h3 class="h4 fw-bold">Recorte Circular</h3>
+                    <p class="text-muted small">Convierte cualquier foto en un círculo.</p>
+                    
+                    <label class="drop-zone" id="drop-zone-circ">
+                        <i class="fa-solid fa-user-astronaut text-pink-ams"></i>
+                        <div class="small fw-bold mt-1">Seleccionar Imagen</div>
+                        <input type="file" id="circle-input" accept="image/*">
+                    </label>
+
+                    <div id="cropper-container" style="display: none; width: 100%; max-height: 200px; margin-bottom: 10px; text-align: center;">
+                        <img id="cropper-image" alt="Vista previa para recorte circular" style="max-width: 100%; max-height: 150px; display: block; margin: 0 auto;">
+                        <button class="btn btn-sm btn-outline-danger mt-2 w-100" id="btn-cancel-crop">Quitar Foto</button>
+                    </div>
+                    <button class="btn btn-ams mt-auto" id="btn-circle" disabled>Recortar</button>
+                </div>
+
+                                <div class="tool-card" id="tool-resize">
+                    <div class="icon-box cyan"><i class="fa-solid fa-expand"></i></div>
+                    <h3 class="h4 fw-bold">Redimensionar Imagen</h3>
+                    <p class="text-muted small">Cambia ancho y alto manteniendo la proporción.</p>
+                    <label class="drop-zone" id="dz-resize"><i class="fa-regular fa-image text-info"></i><div class="small fw-bold mt-1">Seleccionar imagen</div><input type="file" id="inp-resize" accept="image/*"></label>
+                    <div id="resize-workspace" class="mt-2" style="display:none">
+                        <div class="resize-preview-wrap mb-2"><div class="resize-preview-frame"><img id="resize-preview" alt="Vista previa de la imagen"></div><div class="resize-preview-info"><div class="small fw-bold" id="resize-dimensions">—</div><div class="small text-muted" id="resize-scale-label">Tamaño original</div></div></div>
+                        <div class="resize-presets" aria-label="Tamaños rápidos"><button type="button" class="btn btn-sm btn-outline-secondary resize-preset" data-width="1920">1920 px</button><button type="button" class="btn btn-sm btn-outline-secondary resize-preset" data-width="1280">1280 px</button><button type="button" class="btn btn-sm btn-outline-secondary resize-preset" data-width="1080">1080 px</button><button type="button" class="btn btn-sm btn-outline-secondary resize-preset" data-width="800">800 px</button></div>
+                        <div class="d-flex gap-2 mb-2"><div class="flex-fill"><label class="small text-muted">Ancho (px)</label><input id="resize-w" type="number" class="form-control" min="1" placeholder="Ancho"></div><div class="flex-fill"><label class="small text-muted">Alto (px)</label><input id="resize-h" type="number" class="form-control" min="1" placeholder="Alto"></div></div>
+                        <label class="small text-muted d-flex align-items-center gap-2 mb-1"><input id="resize-lock" type="checkbox" checked> Mantener proporción</label>
+                        <div class="small text-muted mb-2">Si no sabes qué tamaño usar, prueba un preset y mira la proporción antes de descargar.</div>
+                        <select id="resize-format" class="form-select mt-2"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select><button class="btn btn-ams w-100 mt-2" id="btn-resize">Redimensionar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: DOCUMENTOS PDF -->
+            <div class="section-header">
+                <h2><i class="fa-solid fa-file-pdf me-2"></i> Documentos PDF</h2>
+                <hr>
+            </div>
+            <div class="tool-grid">
+                
+                <!-- NUEVO: COMPRIMIR PDF -->
+                <div class="tool-card" id="tool-compress-pdf">
+                    <div class="icon-box orange"><i class="fa-solid fa-file-zipper"></i></div>
+                    <h3 class="h4 fw-bold">Comprimir PDF</h3>
+                    <p class="text-muted small">Reduce el peso del PDF rasterizando sus páginas como imágenes optimizadas. Puede eliminar texto seleccionable, enlaces y elementos interactivos.</p>
+                    
+                    <label class="drop-zone" id="dz-compress-pdf">
+                        <i class="fa-solid fa-file-arrow-down text-warning"></i>
+                        <div class="small fw-bold mt-1">Seleccionar PDF pesado</div>
+                        <input type="file" id="inp-compress-pdf" accept="application/pdf">
+                    </label>
+                    <div class="workspace-container" id="ws-compress-pdf"><div class="file-grid" id="grid-compress-pdf"></div></div>
+
+                    <div class="micro-options mb-2">
+                        <label class="form-label d-flex justify-content-between mb-0">Calidad de compresión: <span id="pdf-comp-val">60%</span></label>
+                        <input type="range" class="form-range" id="pdf-comp-quality" min="0.1" max="1" step="0.1" value="0.6" disabled>
+                    </div>
+                    <button class="btn btn-ams mt-auto" id="btn-compress-pdf" disabled>Comprimir Archivo</button>
+                </div>
+
+                <!-- Unir PDF -->
+                <div class="tool-card" id="tool-merge">
+                    <div class="icon-box cyan"><i class="fa-solid fa-layer-group"></i></div>
+                    <h3 class="h4 fw-bold">Unir Documentos</h3>
+                    <p class="text-muted small">Combina PDFs en el orden que desees.</p>
+                    
+                    <label class="drop-zone" id="dz-merge">
+                        <i class="fa-solid fa-cloud-arrow-up text-cyan"></i>
+                        <div class="small fw-bold mt-1">Soltar PDFs aquí</div>
+                        <input type="file" id="inp-merge" accept="application/pdf" multiple>
+                    </label>
+
+                    <div class="workspace-container" id="ws-merge">
+                        <div class="file-grid" id="grid-merge"></div>
+                        <button class="btn btn-sm btn-outline-secondary mt-2 w-100" onclick="document.getElementById('inp-merge').click()">Añadir más PDFs</button>
+                    </div>
+                    <button class="btn btn-ams mt-auto" id="btn-merge" disabled>Unir Archivos</button>
+                </div>
+
+                <!-- Organizador visual de PDF -->
+                <div class="tool-card" id="tool-pdf-organizer" data-category="pdf">
+                    <div class="icon-box purple"><i class="fa-solid fa-table-cells-large"></i></div>
+                    <h3 class="h4 fw-bold">Organizar PDF</h3>
+                    <p class="text-muted small">Previsualiza, reordena, gira y elimina páginas antes de crear tu PDF final.</p>
+                    <label class="drop-zone" id="dz-pdf-organizer">
+                        <i class="fa-solid fa-file-pdf text-purple"></i>
+                        <div class="small fw-bold mt-1">Seleccionar uno o varios PDFs</div>
+                        <div class="small text-muted mt-1">También puedes soltarlos aquí</div>
+                        <input type="file" id="inp-pdf-organizer" accept="application/pdf" multiple>
+                    </label>
+                    <div class="pdf-organizer-workspace" id="pdf-organizer-workspace" hidden>
+                        <div class="pdf-organizer-toolbar">
+                            <span id="pdf-organizer-count">0 páginas</span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="pdf-organizer-add">
+                                <i class="fa-solid fa-plus me-1"></i>Añadir PDF
+                            </button>
+                        </div>
+                        <div class="pdf-page-grid" id="pdf-page-grid" aria-live="polite"></div>
+                        <div class="pdf-organizer-actions">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="pdf-organizer-clear">
+                                <i class="fa-solid fa-trash-can me-1"></i>Vaciar
+                            </button>
+                            <button type="button" class="btn btn-ams" id="btn-pdf-organizer" disabled>
+                                <i class="fa-solid fa-file-arrow-down me-1"></i>Crear PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Imágenes a PDF -->
+                <div class="tool-card" id="tool-img2pdf">
+                    <div class="icon-box purple"><i class="fa-regular fa-image"></i></div>
+                    <h3 class="h4 fw-bold">Imágenes a PDF</h3>
+                    <p class="text-muted small">Convierte fotos en un archivo PDF.</p>
+                    
+                    <label class="drop-zone" id="dz-img2pdf">
+                        <i class="fa-regular fa-images text-purple"></i>
+                        <div class="small fw-bold mt-1">Soltar fotos</div>
+                        <input type="file" id="inp-img2pdf" accept="image/jpeg, image/png" multiple>
+                    </label>
+
+                    <div class="workspace-container" id="ws-img2pdf">
+                        <div class="file-grid" id="grid-img2pdf"></div>
+                        <button class="btn btn-sm btn-outline-secondary mt-2 w-100" onclick="document.getElementById('inp-img2pdf').click()">Añadir más fotos</button>
+                    </div>
+                    <button class="btn btn-ams mt-auto" id="btn-img2pdf" disabled>Generar PDF</button>
+                </div>
+
+                <!-- Extraer Páginas -->
+                <div class="tool-card" id="tool-split">
+                    <div class="icon-box cyan"><i class="fa-solid fa-scissors"></i></div>
+                    <h3 class="h4 fw-bold">Extraer Páginas</h3>
+                    <p class="text-muted small">Rescata hojas específicas de un PDF.</p>
+                    
+                    <label class="drop-zone" id="dz-split">
+                        <i class="fa-solid fa-file-pdf text-cyan"></i>
+                        <div class="small fw-bold mt-1">Seleccionar PDF</div>
+                        <input type="file" id="inp-split" accept="application/pdf">
+                    </label>
+                    <div class="workspace-container" id="ws-split"><div class="file-grid" id="grid-split"></div></div>
+
+                    <input type="text" class="form-control text-center mb-2" id="split-ranges" placeholder="Ej: 1, 3, 5-8" disabled>
+                    <button class="btn btn-ams mt-auto" id="btn-split" disabled>Extraer</button>
+                </div>
+
+                <!-- Extraer Fotos de PDF -->
+                <div class="tool-card" id="tool-pdf2img">
+                    <div class="icon-box red"><i class="fa-solid fa-file-image"></i></div>
+                    <h3 class="h4 fw-bold">Extraer Fotos</h3>
+                    <p class="text-muted small">Separa las páginas en imágenes (ZIP).</p>
+                    
+                    <label class="drop-zone" id="dz-pdf2img">
+                        <i class="fa-solid fa-file-pdf text-danger"></i>
+                        <div class="small fw-bold mt-1">Seleccionar PDF</div>
+                        <input type="file" id="inp-pdf2img" accept="application/pdf">
+                    </label>
+                    <div class="workspace-container" id="ws-pdf2img"><div class="file-grid" id="grid-pdf2img"></div></div>
+
+                    <button class="btn btn-ams mt-auto" id="btn-pdf2img" disabled>Extraer Fotos</button>
+                </div>
+
+                <!-- Borrar Páginas -->
+                <div class="tool-card" id="tool-remove">
+                    <div class="icon-box pink"><i class="fa-solid fa-trash-can-arrow-up"></i></div>
+                    <h3 class="h4 fw-bold">Borrar Páginas</h3>
+                    <p class="text-muted small">Elimina hojas en blanco o confidenciales.</p>
+                    
+                    <label class="drop-zone" id="dz-remove">
+                        <i class="fa-solid fa-file-pdf text-pink-ams"></i>
+                        <div class="small fw-bold mt-1">Seleccionar PDF</div>
+                        <input type="file" id="inp-remove" accept="application/pdf">
+                    </label>
+                    <div class="workspace-container" id="ws-remove"><div class="file-grid" id="grid-remove"></div></div>
+
+                    <input type="text" class="form-control text-center mb-2" id="remove-ranges" placeholder="Ej: 2, 4-6" disabled>
+                    <button class="btn btn-ams mt-auto" id="btn-remove" disabled>Eliminar Hojas</button>
+                </div>
+
+                <!-- Girar PDF -->
+                <div class="tool-card" id="tool-rotate">
+                    <div class="icon-box yellow"><i class="fa-solid fa-arrows-rotate"></i></div>
+                    <h3 class="h4 fw-bold">Girar Documento</h3>
+                    <p class="text-muted small">Corrige la orientación de escaneos.</p>
+                    
+                    <label class="drop-zone" id="dz-rotate">
+                        <i class="fa-solid fa-file-pdf text-warning"></i>
+                        <div class="small fw-bold mt-1">Seleccionar PDF</div>
+                        <input type="file" id="inp-rotate" accept="application/pdf">
+                    </label>
+                    <div class="workspace-container" id="ws-rotate"><div class="file-grid" id="grid-rotate"></div></div>
+
+                    <select class="form-select text-center mb-2" id="rotate-angle" disabled>
+                        <option value="90">Derecha (+90°)</option>
+                        <option value="180">De Cabeza (180°)</option>
+                        <option value="270">Izquierda (-90°)</option>
+                    </select>
+                    <button class="btn btn-ams mt-auto" id="btn-rotate" disabled>Aplicar Giro</button>
+                </div>
+
+                <!-- Marca de Agua -->
+                <div class="tool-card" id="tool-watermark">
+                    <div class="icon-box blue"><i class="fa-solid fa-fingerprint"></i></div>
+                    <h3 class="h4 fw-bold">Marca de Agua</h3>
+                    <p class="text-muted small">Sella tu PDF con un texto diagonal.</p>
+                    
+                    <label class="drop-zone mb-2" id="dz-watermark">
+                        <i class="fa-solid fa-shield-halved text-primary"></i>
+                        <div class="small fw-bold mt-1">Seleccionar PDF</div>
+                        <input type="file" id="inp-watermark" accept="application/pdf">
+                    </label>
+                    <div class="workspace-container mb-2" id="ws-watermark"><div class="file-grid" id="grid-watermark"></div></div>
+
+                    <div class="micro-options mb-2">
+                        <input type="text" class="form-control text-center mb-2" id="watermark-text" placeholder="Ej: CONFIDENCIAL" disabled>
+                        <div class="d-flex gap-2">
+                            <input type="color" class="form-control-color border-0 rounded w-25" id="watermark-color" value="#4a4a4a" disabled title="Color">
+                            <div class="d-flex justify-content-between align-items-center mb-1"><label class="form-label mb-0" for="watermark-opacity">Transparencia: <span id="watermark-opacity-val">30%</span></label><span class="small text-muted">10–100%</span></div>
+                            <input type="range" class="form-range flex-grow-1 mt-1" id="watermark-opacity" min="0.1" max="1" step="0.1" value="0.3" disabled title="Transparencia de la marca de agua" aria-label="Transparencia de la marca de agua">
+                        </div>
+                    </div>
+                    <button class="btn btn-ams mt-auto" id="btn-watermark" disabled>Sellar</button>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 3: WEB Y DESARROLLO -->
+            <div class="section-header">
+                <h2><i class="fa-solid fa-code me-2"></i> Web y Desarrollo</h2>
+                <hr>
+            </div>
+            <div class="tool-grid">
+                                <div class="tool-card" id="tool-minify">
+                    <div class="icon-box yellow"><i class="fa-solid fa-file-zipper"></i></div>
+                    <h3 class="h4 fw-bold">Minificador Código</h3>
+                    <p class="text-muted small">Quita espacios de HTML, CSS o JS.</p>
+                    
+                    <label class="drop-zone" id="dz-minify">
+                        <i class="fa-solid fa-file-code text-warning"></i>
+                        <div class="small fw-bold mt-1">Soltar archivo web</div>
+                        <input type="file" id="inp-minify" accept=".html,.css,.js">
+                    </label>
+                    <div class="workspace-container" id="ws-minify"><div class="file-grid" id="grid-minify"></div></div>
+
+                    <button class="btn btn-ams mt-auto" id="btn-minify" disabled>Minificar</button>
+                </div>
+                
+                                <div class="tool-card" id="tool-base64">
+                    <div class="icon-box purple"><i class="fa-solid fa-code"></i></div>
+                    <h3 class="h4 fw-bold">Base64</h3>
+                    <p class="text-muted small">Codifica texto o decodifica Base64 directamente en tu navegador.</p>
+                    <textarea id="base64-input" class="form-control mb-2" rows="3" placeholder="Texto o Base64..."></textarea>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-ams w-100" id="btn-b64-encode">Codificar</button>
+                        <button class="btn btn-outline-light w-100" id="btn-b64-decode">Decodificar</button>
+                    </div>
+                    <textarea id="base64-output" class="form-control mt-2" rows="3" readonly placeholder="Resultado..."></textarea>
+                    <button class="btn btn-sm btn-link text-info w-100" id="btn-b64-copy">Copiar resultado</button>
+                </div>
+                
+                                <div class="tool-card" id="tool-json">
+                    <div class="icon-box purple"><i class="fa-solid fa-file-code"></i></div>
+                    <h3 class="h4 fw-bold">Formateador JSON</h3>
+                    <p class="text-muted small">Pega un código JSON desordenado y organízalo con indentación perfecta.</p>
+                    
+                    <textarea class="form-control mb-2" id="json-input" rows="3" placeholder='{"ejemplo": "pega aquí"}'></textarea>
+                    
+                    <div class="d-flex gap-2 mb-2">
+                        <button class="btn btn-ams w-100" id="btn-format-json">Formatear</button>
+                        <button class="btn btn-outline-danger w-100" id="btn-minify-json" style="display:none; padding: 10px; font-size: 0.8rem; font-weight: bold;">Minificar</button>
+                    </div>
+
+                    <div id="json-output-container" style="display:none;">
+                        <label class="form-label d-flex justify-content-between">Resultado: <button class="btn btn-sm btn-link text-info p-0 text-decoration-none" id="btn-copy-json">Copiar</button></label>
+                        <textarea class="form-control bg-dark text-success" id="json-output" rows="3" readonly></textarea>
+                    </div>
+                </div>
+                
+                                <div class="tool-card" id="tool-regex">
+                    <div class="icon-box yellow"><i class="fa-solid fa-filter"></i></div>
+                    <h3 class="h4 fw-bold">Regex Tester</h3>
+                    <p class="text-muted small">Prueba expresiones regulares sobre texto local.</p>
+                    <input id="regex-pattern" class="form-control mb-2" placeholder="Ej: ^[A-Z].*$">
+                    <textarea id="regex-text" class="form-control mb-2" rows="3" placeholder="Texto de prueba..."></textarea>
+                    <div id="regex-output" class="result-box p-2 small">Escribe una expresión.</div>
+                </div>
+                
+                                <div class="tool-card" id="tool-meta">
+                    <div class="icon-box cyan"><i class="fa-solid fa-globe"></i></div>
+                    <h3 class="h4 fw-bold">Meta Tags</h3>
+                    <p class="text-muted small">Genera etiquetas SEO básicas para una página web.</p>
+                    <input id="meta-title" class="form-control mb-2" placeholder="Título">
+                    <input id="meta-desc" class="form-control mb-2" placeholder="Descripción">
+                    <input id="meta-url" class="form-control mb-2" placeholder="https://ejemplo.com/">
+                    <button class="btn btn-ams w-100" id="btn-meta">Generar código</button>
+                    <textarea id="meta-output" class="form-control mt-2" rows="5" readonly></textarea>
+                    <button class="btn btn-sm btn-link text-info w-100" id="btn-meta-copy">Copiar</button>
+                </div>
+                
+                                <div class="tool-card" id="tool-favicon">
+                    <div class="icon-box purple"><i class="fa-solid fa-icons"></i></div>
+                    <h3 class="h4 fw-bold">Generador Favicon</h3>
+                    <p class="text-muted small">Crea un favicon PNG cuadrado recortando el centro de cualquier imagen.</p>
+                    <label class="drop-zone" id="dz-favicon"><i class="fa-solid fa-image text-info"></i><div class="small fw-bold mt-1">Seleccionar imagen</div><input type="file" id="inp-favicon" accept="image/*"></label>
+                    <div id="favicon-preview" class="text-center mt-2" style="display:none"></div>
+                    <button class="btn btn-ams w-100 mt-2" id="btn-favicon" disabled>Generar favicon</button>
+                </div>
+                
+                                <div class="tool-card" id="tool-csv">
+                    <div class="icon-box green"><i class="fa-solid fa-table"></i></div>
+                    <h3 class="h4 fw-bold">CSV → JSON</h3>
+                    <p class="text-muted small">Convierte CSV simple con encabezados a JSON.</p>
+                    <textarea id="csv-input" class="form-control mb-2" rows="5" placeholder="nombre,edad,ciudad&#10;Diego,28,Bogotá"></textarea>
+                    <button class="btn btn-ams w-100" id="btn-csv">Convertir a JSON</button>
+                    <textarea id="csv-output" class="form-control mt-2" rows="5" readonly></textarea>
+                    <button class="btn btn-sm btn-link text-info w-100" id="btn-csv-copy">Copiar</button>
+                </div>
+                
+                                <div class="tool-card" id="tool-uuid">
+                    <div class="icon-box green"><i class="fa-solid fa-fingerprint"></i></div>
+                    <h3 class="h4 fw-bold">UUID</h3>
+                    <p class="text-muted small">Genera identificadores UUID v4 localmente.</p>
+                    <div id="uuid-output" class="result-box text-center py-3 mb-2 small text-break">Pulsa generar</div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-ams w-100" id="btn-uuid">Generar UUID</button>
+                        <button class="btn btn-outline-light" id="btn-uuid-copy" type="button" aria-label="Copiar UUID"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 4: UTILIDADES Y CONVERSIÓN -->
+            <div class="section-header">
+                <h2><i class="fa-solid fa-wand-magic-sparkles me-2"></i> Utilidades y Conversión</h2>
+                <hr>
+            </div>
+            <div class="tool-grid">
+                                <div class="tool-card" id="tool-timestamp">
+                    <div class="icon-box yellow"><i class="fa-solid fa-clock"></i></div>
+                    <h3 class="h4 fw-bold">Timestamp</h3>
+                    <p class="text-muted small">Convierte fechas y timestamps Unix.</p>
+                    <input id="timestamp-input" class="form-control mb-2" placeholder="Ej: 2026-09-26 15:30">
+                    <div class="d-flex gap-2 mb-2"><button class="btn btn-ams w-100" id="btn-ts-now">Ahora</button><button class="btn btn-outline-light w-100" id="btn-ts-date">Convertir fecha</button></div>
+                    <div id="timestamp-output" class="result-box p-2 small text-break">—</div>
+                </div>
+                
+                                <div class="tool-card" id="tool-units">
+                    <div class="icon-box purple"><i class="fa-solid fa-right-left"></i></div>
+                    <h3 class="h4 fw-bold">Conversor de Unidades</h3>
+                    <p class="text-muted small">Longitud, peso y temperatura sin conexión.</p>
+                    <div class="d-flex gap-2 mb-2">
+                        <input id="unit-value" type="number" class="form-control" value="1">
+                        <select id="unit-type" class="form-select"><option value="km-mi">km → millas</option><option value="mi-km">millas → km</option><option value="kg-lb">kg → lb</option><option value="lb-kg">lb → kg</option><option value="c-f">°C → °F</option><option value="f-c">°F → °C</option></select>
+                    </div>
+                    <div id="unit-output" class="result-box text-center py-3 fw-bold">1</div>
+                </div>
+                
+                                <div class="tool-card" id="tool-text">
+                    <div class="icon-box green"><i class="fa-solid fa-align-left"></i></div>
+                    <h3 class="h4 fw-bold">Contador de Texto</h3>
+                    <p class="text-muted small">Caracteres, palabras, líneas y bytes.</p>
+                    <textarea id="text-counter-input" class="form-control mb-2" rows="5" placeholder="Escribe o pega tu texto..."></textarea>
+                    <div id="text-counter-output" class="result-box p-2 small">0 caracteres · 0 palabras · 0 líneas · 0 bytes</div>
+                </div>
+                
+                                <div class="tool-card" id="tool-color">
+                    <div class="icon-box cyan"><i class="fa-solid fa-palette"></i></div>
+                    <h3 class="h4 fw-bold">Color</h3>
+                    <p class="text-muted small">Convierte HEX, RGB y HSL para tus diseños.</p>
+                    <input id="color-picker" type="color" class="form-control form-control-color mb-2" value="#6366f1" title="Elegir color">
+                    <input id="color-hex" class="form-control mb-2" value="#6366F1" placeholder="#6366F1">
+                    <div id="color-values" class="result-box p-2 small">RGB: —<br>HSL: —</div>
+                    <button class="btn btn-outline-light w-100 mt-2" id="btn-copy-color">Copiar HEX</button>
+                </div>
+                
+                                <div class="tool-card" id="tool-qr">
+                    <div class="icon-box green"><i class="fa-solid fa-qrcode"></i></div>
+                    <h3 class="h4 fw-bold">Generador QR</h3>
+                    <p class="text-muted small">Convierte cualquier texto o enlace en un código QR escaneable listo para compartir.</p>
+                    
+                    <textarea class="form-control mb-2" id="qr-input-text" rows="2" placeholder="Escribe tu enlace aquí..."></textarea>
+                    
+                    <div id="qr-result-container" class="text-center bg-white p-2 rounded mb-2" style="display: none;">
+                        <div id="qr-canvas" class="d-flex justify-content-center"></div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-auto">
+                        <button class="btn btn-ams w-100" id="btn-gen-qr">Generar</button>
+                        <button class="btn btn-outline-light w-100" id="btn-dl-qr" style="display: none; padding: 10px; font-size: 0.8rem; font-weight: bold;">Descargar</button>
+                    </div>
+                </div>
+                
+                                <div class="tool-card" id="tool-pass">
+                    <div class="icon-box cyan"><i class="fa-solid fa-key"></i></div>
+                    <h3 class="h4 fw-bold">Contraseñas</h3>
+                    <p class="text-muted small">Crea contraseñas ultraseguras generadas localmente en tu dispositivo.</p>
+                    
+                    <div class="result-box text-center fs-6 py-2 mb-2 d-flex justify-content-between align-items-center" style="letter-spacing: 1px;">
+                        <span id="pass-output" class="text-white text-truncate">Genera una clave segura</span>
+                        <button class="btn btn-sm btn-outline-info ms-2 py-0 px-2" id="btn-copy-pass" type="button" aria-label="Copiar contraseña"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
+                    </div>
+
+                    <div class="micro-options mb-2">
+                        <label class="form-label d-flex justify-content-between mb-0">Longitud: <span id="pass-len-val">16</span></label>
+                        <input type="range" class="form-range mb-2" id="pass-length" min="8" max="32" value="16">
+                        <div class="d-flex justify-content-between">
+                            <div class="form-check d-flex align-items-center p-0"><input type="checkbox" id="pass-upper" checked class="m-0"><label class="text-muted small ms-1 mb-0">A-Z</label></div>
+                            <div class="form-check d-flex align-items-center p-0"><input type="checkbox" id="pass-num" checked class="m-0"><label class="text-muted small ms-1 mb-0">0-9</label></div>
+                            <div class="form-check d-flex align-items-center p-0"><input type="checkbox" id="pass-sym" checked class="m-0"><label class="text-muted small ms-1 mb-0">@#$</label></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-ams mt-auto" id="btn-gen-pass">Generar Clave</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER AMS -->
+    <footer class="footer-ams mt-auto w-100">
+        <div class="footer-promo text-center">
+            <h4 class="fw-bold mb-1">Arquitectura Digital a Medida</h4>
+            <p class="text-muted mb-3 small">¿Necesitas automatizar procesos complejos para tu empresa?</p>
+            <a href="../" class="btn btn-outline-light rounded-pill px-4 btn-sm">
+                Conoce nuestros servicios <i class="fa-solid fa-arrow-right ms-2"></i>
+            </a>
+            <div class="footer-country">
+                <img src="../img/colombia-flag.svg" alt="Colombia" width="30" height="20" />
+            </div>
+        </div>
+        <div class="footer-copy text-center">
+            <div class="text-muted small">
+                &copy; <span id="current-year"></span> <strong>Avila Mora Soluciones</strong> · Herramientas que respetan tus archivos.
+            </div><div style="margin-top:10px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:.74rem;"><a href="../legal_privacidad.html">Privacidad</a><a href="../legal_terminos.html">Términos</a><a href="../legal_cookies.html">Cookies</a></div>
+        </div>
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        /* ===== Tema claro/oscuro AMS ===== */
+        (() => {
+            const THEME_KEY = 'ams-herramientas-theme';
+            const toggle = document.getElementById('toolsThemeToggle');
+            const meta = document.querySelector('meta[name="theme-color"]');
+
+            const applyTheme = (theme) => {
+                const isLight = theme === 'light';
+                document.body.classList.toggle('light-theme', isLight);
+                document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+                document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+                if (meta) meta.setAttribute('content', isLight ? '#f4f7fb' : '#070b18');
+                if (toggle) {
+                    toggle.setAttribute('aria-pressed', String(isLight));
+                    toggle.setAttribute('aria-label', isLight ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro');
+                    toggle.title = isLight ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro';
+                }
+            };
+
+            let saved = null;
+            try { saved = localStorage.getItem('ams-theme-preference') || localStorage.getItem(THEME_KEY); } catch (_) {}
+            applyTheme(saved === 'light' ? 'light' : 'dark');
+
+            toggle?.addEventListener('click', () => {
+                const next = document.body.classList.contains('light-theme') ? 'dark' : 'light';
+                try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+                applyTheme(next);
+            });
+        })();
+    </script>
+
+    <!-- Filtros independientes: no dependen del resto del JavaScript de herramientas. -->
+    <script id="ams-tools-filters">
+    (() => {
+        const buttons = Array.from(document.querySelectorAll('.tool-filter'));
+        const cards = Array.from(document.querySelectorAll('.tool-card'));
+        const count = document.getElementById('filter-count');
+        const search = document.getElementById('tool-search-input');
+        const clearSearch = document.getElementById('tool-search-clear');
+        if (!cards.length) return;
+
+        cards.forEach(card => {
+            const grid = card.closest('.tool-grid');
+            const header = grid?.previousElementSibling?.classList.contains('section-header') ? grid.previousElementSibling : null;
+            const title = (header?.querySelector('h2')?.textContent || '').toLocaleLowerCase('es');
+            const key = title.includes('pdf') ? 'pdf' : title.includes('multimedia') || title.includes('imágenes') ? 'images' : title.includes('web y desarrollo') ? 'web' : 'utils';
+            card.dataset.toolCategory = key;
+            card.dataset.searchText = [card.querySelector('h3,h4')?.textContent || '', card.querySelector('p')?.textContent || '', key].join(' ').toLocaleLowerCase('es');
+        });
+
+        const noResults = document.createElement('div');
+        noResults.className = 'no-results';
+        noResults.setAttribute('aria-live', 'polite');
+        noResults.innerHTML = '<i class="fa-solid fa-magnifying-glass fa-2x mb-2"></i><br>No encontramos herramientas con esa búsqueda.';
+        const container = document.querySelector('main .container.pb-5');
+        if (container) container.appendChild(noResults);
+
+        let activeFilter = 'all';
+
+        const render = () => {
+            const query = (search?.value || '').trim().toLocaleLowerCase('es');
+            let visible = 0;
+
+            cards.forEach(card => {
+                const matchesFilter = activeFilter === 'all' || card.dataset.toolCategory === activeFilter;
+                const matchesSearch = !query || card.dataset.searchText.includes(query);
+                const show = matchesFilter && matchesSearch;
+                card.hidden = !show;
+                if (show) visible++;
+            });
+
+            document.querySelectorAll('.section-header').forEach(header => {
+                const grid = header.nextElementSibling?.classList.contains('tool-grid') ? header.nextElementSibling : null;
+                if (grid) header.hidden = !Array.from(grid.querySelectorAll('.tool-card')).some(card => !card.hidden);
+            });
+
+            buttons.forEach(btn => {
+                const active = btn.dataset.filter === activeFilter;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+
+            if (count) {
+                const suffix = visible === 1 ? ' herramienta disponible' : ' herramientas disponibles';
+                count.textContent = query ? visible + suffix + ' para “' + query + '”' : visible + suffix;
+            }
+            if (noResults) noResults.hidden = visible !== 0;
+            if (clearSearch) clearSearch.hidden = !query;
+        };
+
+        buttons.forEach(btn => btn.addEventListener('click', () => {
+            activeFilter = btn.dataset.filter || 'all';
+            render();
+        }));
+
+        search?.addEventListener('input', render);
+        clearSearch?.addEventListener('click', () => {
+            if (!search) return;
+            search.value = '';
+            search.focus();
+            render();
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName || '')) {
+                event.preventDefault();
+                search?.focus();
+            }
+            if (event.key === 'Escape' && document.activeElement === search && search.value) {
+                search.value = '';
+                render();
+            }
+        });
+
+        render();
+    })();
+    </script>    <script>
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+        const { PDFDocument, rgb, degrees } = PDFLib;
+
+        // Utilidad global: Descargar
+        function downloadFile(byteData, fileName, mimeType = 'application/octet-stream') {
+            const blob = byteData instanceof Blob && (!mimeType || byteData.type === mimeType)
+                ? byteData
+                : new Blob([byteData], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.rel = 'noopener';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        // Utilidad global: Formatear Bytes
+        function formatBytes(bytes, decimals = 2) {
+            if (!+bytes) return '0 B';
+            const k = 1024, dm = decimals < 0 ? 0 : decimals, sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+        }
+
+        function escapeHtmlText(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[character]);
+        }
+
+        /* ========================================================
+           EL CEREBRO: CLASE WORKSPACEMANAGER
+           ======================================================== */
+        class WorkspaceManager {
+            constructor(toolId, isMultiple = true, extraConfig = {}) {
+                this.filesArray = [];
+                this.isMultiple = isMultiple;
+                this.extraConfig = extraConfig; 
+                
+                this.inp = document.getElementById(`inp-${toolId}`);
+                this.dz = document.getElementById(`dz-${toolId}`);
+                this.ws = document.getElementById(`ws-${toolId}`);
+                this.grid = document.getElementById(`grid-${toolId}`);
+                this.actionBtn = document.getElementById(`btn-${toolId}`);
+                
+                if(this.dz) {
+                    this.dz.addEventListener('dragover', e => { e.preventDefault(); this.dz.classList.add('dragover'); });
+                    ['dragleave', 'dragend'].forEach(t => this.dz.addEventListener(t, () => this.dz.classList.remove('dragover')));
+                    this.dz.addEventListener('drop', e => {
+                        e.preventDefault(); this.dz.classList.remove('dragover');
+                        if (e.dataTransfer.files.length) this.handleFiles(e.dataTransfer.files);
+                    });
+                }
+
+                if(this.inp) {
+                    this.inp.addEventListener('change', (e) => {
+                        if (e.target.files.length) this.handleFiles(e.target.files);
+                        this.inp.value = ''; 
+                    });
+                }
+
+                if (this.isMultiple && this.grid) {
+                    new Sortable(this.grid, {
+                        animation: 150,
+                        ghostClass: 'bg-secondary',
+                        onEnd: (evt) => {
+                            const itemEl = this.filesArray.splice(evt.oldIndex, 1)[0];
+                            this.filesArray.splice(evt.newIndex, 0, itemEl);
+                        }
+                    });
+                }
+            }
+
+            handleFiles(fileList) {
+                if (!this.isMultiple) {
+                    this.filesArray = [fileList[0]]; 
+                } else {
+                    Array.from(fileList).forEach(f => this.filesArray.push(f));
+                }
+                this.render();
+            }
+
+            removeFile(index) {
+                this.filesArray.splice(index, 1);
+                this.render();
+            }
+
+            getFiles() { return this.filesArray; }
+            getFile() { return this.filesArray[0]; } 
+
+            render() {
+                this.grid.innerHTML = '';
+                
+                const hasFiles = this.filesArray.length > 0;
+                this.ws.style.display = hasFiles ? 'block' : 'none';
+                this.dz.style.display = (hasFiles && !this.isMultiple) ? 'none' : 'block'; 
+                if (hasFiles && this.isMultiple) this.dz.style.display = 'none';
+
+                if(this.actionBtn) this.actionBtn.disabled = !hasFiles;
+                if(this.extraConfig.controlsToToggle) {
+                    this.extraConfig.controlsToToggle.forEach(id => {
+                        const el = document.getElementById(id);
+                        if(el) el.disabled = !hasFiles;
+                    });
+                }
+
+                if (!hasFiles) return;
+
+                const iconClass = this.extraConfig.fileIcon || 'fa-solid fa-file';
+                const showSize = this.extraConfig.showSize || false;
+
+                this.filesArray.forEach((file, index) => {
+                    const card = document.createElement('div');
+                    card.className = `file-card ${this.isMultiple ? '' : 'single-file'}`;
+                    const safeFileName = escapeHtmlText(file.name);
+                    
+                    let sizeHtml = showSize ? `<div class="file-sizes"><span class="size-original">${formatBytes(file.size)}</span><span class="size-estimated est-size-${index}" data-original="${file.size}"></span></div>` : '';
+                    
+                    card.innerHTML = `
+                        <button class="remove-btn" type="button" aria-label="Quitar ${safeFileName}" onclick="${this.extraConfig.instanceName}.removeFile(${index})"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                        <i class="${iconClass}"></i>
+                        <div class="file-name" title="${safeFileName}">${safeFileName}</div>
+                        ${sizeHtml}
+                    `;
+                    this.grid.appendChild(card);
+                });
+
+                if(this.extraConfig.onRender) this.extraConfig.onRender();
+            }
+        }
+
+        /* ========================================================
+           ROBUSTEZ GLOBAL DE HERRAMIENTAS
+           ======================================================== */
+        function amsErrorText(error, fallback='No se pudo completar la operación.'){
+            const msg=String(error?.message||error||'').trim();
+            if(!msg)return fallback;
+            if(/password|encrypted|encryption|passwordexception/i.test(msg)){
+                return 'El PDF está protegido con contraseña o cifrado. Para esta herramienta necesitas un PDF sin contraseña.';
+            }
+            if(/invalid pdf|malformed|corrupt|xref|trailer|unexpected end|invalid object/i.test(msg)){
+                return 'El archivo parece estar dañado o no es un PDF válido. Intenta abrirlo en un lector de PDF y volver a guardarlo.';
+            }
+            if(/memory|out of memory|allocation|quota/i.test(msg)){
+                return 'El archivo es demasiado grande para procesarlo en este dispositivo. Prueba con un PDF más pequeño o divídelo en partes.';
+            }
+            if(/worker|pdf\.worker|setting up fake worker/i.test(msg)){
+                return 'No se pudo cargar el motor PDF. Comprueba tu conexión, recarga la página e inténtalo de nuevo.';
+            }
+            return msg.length>220 ? fallback : msg;
+        }
+        function amsToastError(error,fallback){
+            const message=amsErrorText(error,fallback);
+            if(window.amsToast) amsToast(message,'error'); else console.error(message,error);
+            if(window.amsLoading) window.amsLoading(false);
+        }
+        async function amsLoadEditablePdf(file){
+            if(!file) throw new Error('Selecciona un PDF primero.');
+            if(file.type && file.type!=='application/pdf' && !/\.pdf$/i.test(file.name||'')) throw new Error('El archivo "'+(file.name||'sin nombre')+'" no parece ser un PDF.');
+            try{
+                return await PDFDocument.load(await file.arrayBuffer());
+            }catch(error){
+                const name=file.name||'el PDF';
+                const wrapped=new Error('No se pudo abrir "'+name+'". '+amsErrorText(error,'El PDF puede estar protegido, dañado o usar una estructura no compatible.'));
+                wrapped.name=error?.name||'PDFLoadError';
+                wrapped.cause=error;
+                throw wrapped;
+            }
+        }
+
+        /* ========================================================
+           INICIALIZACIÓN DE HERRAMIENTAS
+           ======================================================== */
+
+        // 1. Comprimir Imágenes
+        const compQuality = document.getElementById('comp-quality');
+        const compVal = document.getElementById('comp-val');
+        const wsCompress = new WorkspaceManager('compress', true, {
+            instanceName: 'wsCompress', fileIcon: 'fa-regular fa-image text-warning', showSize: true, controlsToToggle: ['comp-quality'],
+            onRender: () => updateCompressEstimates()
+        });
+        
+        function updateCompressEstimates() {
+            const quality = parseFloat(compQuality.value);
+            compVal.textContent = Math.round(quality * 100) + '%';
+            document.querySelectorAll('#grid-compress .size-estimated').forEach(span => {
+                const orig = parseFloat(span.getAttribute('data-original'));
+                span.textContent = `~${formatBytes(orig * quality)}`;
+            });
+        }
+        compQuality.addEventListener('input', updateCompressEstimates);
+
+        document.getElementById('btn-compress').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-compress'); btn.innerHTML = 'Procesando...';
+            try {
+                const zip = new JSZip(), files = wsCompress.getFiles(), q = parseFloat(compQuality.value);
+                for (let file of files) {
+                    const img = await createImageBitmap(file), canvas = document.createElement('canvas');
+                    let w = img.width, h = img.height;
+                    if (w > 1920 || h > 1920) { const ratio = Math.min(1920/w, 1920/h); w = Math.max(1, Math.round(w * ratio)); h = Math.max(1, Math.round(h * ratio)); }
+                    canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) throw new Error('No se pudo preparar la imagen.');
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', q));
+                    if (img.close) img.close();
+                    if (!blob) throw new Error('No se pudo generar la imagen comprimida.'); 
+                    const name = file.name.replace(/\.[^/.]+$/, "") + "_AMS.jpg";
+                    if (files.length > 1) zip.file(name, blob); else downloadFile(blob, name, 'image/jpeg');
+                }
+                if (files.length > 1) downloadFile(await zip.generateAsync({type: 'blob'}), 'AMS_Comprimidas.zip', 'application/zip');
+            } catch(e) { amsToastError(e,'No se pudieron comprimir las imágenes.'); } finally { btn.innerHTML = 'Reducir Peso'; if(window.amsLoading) window.amsLoading(false); }
+        });
+
+        // 2. Convertir Imágenes
+        const wsConv = new WorkspaceManager('conv', true, { instanceName: 'wsConv', fileIcon: 'fa-solid fa-shuffle text-success', controlsToToggle: ['conv-format', 'conv-quality'] });
+        document.getElementById('conv-quality').addEventListener('input', e => document.getElementById('conv-val').textContent = Math.round(e.target.value * 100) + '%');
+        (async () => {
+            const avifOption = document.querySelector('#conv-format option[value="image/avif"]');
+            if (!avifOption) return;
+            try {
+                const testCanvas = document.createElement('canvas');
+                testCanvas.width = testCanvas.height = 1;
+                const blob = await new Promise(resolve => testCanvas.toBlob(resolve, 'image/avif', 0.8));
+                if (!blob || blob.type !== 'image/avif') {
+                    avifOption.disabled = true;
+                    if (document.getElementById('conv-format').value === 'image/avif') document.getElementById('conv-format').value = 'image/webp';
+                    avifOption.textContent = 'AVIF (no disponible en este navegador)';
+                }
+            } catch {
+                avifOption.disabled = true;
+                avifOption.textContent = 'AVIF (no disponible en este navegador)';
+            }
+        })();
+        
+        document.getElementById('btn-conv').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-conv'); btn.innerHTML = 'Convirtiendo...';
+            try {
+                const zip = new JSZip(), targetFormat = document.getElementById('conv-format').value;
+                const extMap = { 'image/webp': '.webp', 'image/jpeg': '.jpg', 'image/png': '.png', 'image/avif': '.avif' };
+                const extension = extMap[targetFormat], quality = parseFloat(document.getElementById('conv-quality').value);
+                const files = wsConv.getFiles(), isMultiple = files.length > 1;
+                
+                for (let file of files) {
+                    const img = await createImageBitmap(file), canvas = document.createElement('canvas');
+                    canvas.width = img.width; canvas.height = img.height; canvas.getContext('2d').drawImage(img, 0, 0);
+                    const blob = await new Promise(res => canvas.toBlob(res, targetFormat, quality));
+                    if (img.close) img.close();
+                    if (!blob) throw new Error('El navegador no admite el formato de salida seleccionado.');
+                    if (!extension || blob.type !== targetFormat) throw new Error('El navegador no admite el formato de salida seleccionado.');
+                    const newName = file.name.replace(/\.[^/.]+$/, "") + extension;
+                    if(isMultiple) zip.file(newName, blob); else downloadFile(blob, newName, targetFormat);
+                }
+                if(isMultiple) downloadFile(await zip.generateAsync({type: 'blob'}), 'AMS_Conversiones.zip', 'application/zip');
+            } catch(e) { amsToastError(e,'No se pudieron convertir las imágenes.'); } finally { btn.innerHTML = 'Convertir'; if(window.amsLoading) window.amsLoading(false); }
+        });
+
+        // 3. Recorte Circular
+        let cropperInstance = null;
+        const circInp = document.getElementById('circle-input'), circBtn = document.getElementById('btn-circle');
+        const cropperContainer = document.getElementById('cropper-container'), cropperImage = document.getElementById('cropper-image');
+        const dropZoneCirc = document.getElementById('drop-zone-circ'), btnCancelCrop = document.getElementById('btn-cancel-crop');
+        circInp.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    dropZoneCirc.style.display = 'none'; cropperContainer.style.display = 'block'; cropperImage.src = event.target.result;
+                    if(cropperInstance) cropperInstance.destroy();
+                    cropperInstance = new Cropper(cropperImage, { aspectRatio: 1, viewMode: 1, dragMode: 'move', background: false, autoCropArea: 0.8 });
+                    circBtn.disabled = false;
+                }; reader.readAsDataURL(file);
+            }
+        });
+        btnCancelCrop.addEventListener('click', () => { if(cropperInstance) cropperInstance.destroy(); cropperContainer.style.display = 'none'; dropZoneCirc.style.display = 'block'; circBtn.disabled = true; circInp.value = ''; });
+        circBtn.addEventListener('click', () => {
+            if(!cropperInstance) return; circBtn.innerHTML = 'Procesando...';
+            const canvas = cropperInstance.getCroppedCanvas(), circCanvas = document.createElement('canvas');
+            circCanvas.width = canvas.width; circCanvas.height = canvas.height; const ctx = circCanvas.getContext('2d');
+            ctx.beginPath(); ctx.arc(canvas.width/2, canvas.height/2, canvas.width/2, 0, Math.PI * 2); ctx.closePath(); ctx.clip(); ctx.drawImage(canvas, 0, 0);
+            circCanvas.toBlob((blob) => { if(!blob){amsToastError(new Error('No se pudo generar la imagen recortada.')); circBtn.innerHTML='Recortar'; if(window.amsLoading) window.amsLoading(false); return;} downloadFile(blob, 'AMS_Circular.png', 'image/png'); circBtn.innerHTML = 'Recortar'; if(window.amsLoading) window.amsLoading(false); }, 'image/png');
+        });
+
+        // 4. NUEVA HERRAMIENTA: Comprimir PDF
+        const wsCompressPdf = new WorkspaceManager('compress-pdf', false, { instanceName: 'wsCompressPdf', fileIcon: 'fa-solid fa-file-zipper text-warning', controlsToToggle: ['pdf-comp-quality'] });
+        const pdfCompQuality = document.getElementById('pdf-comp-quality');
+        pdfCompQuality.addEventListener('input', e => document.getElementById('pdf-comp-val').textContent = Math.round(e.target.value * 100) + '%');
+        document.getElementById('btn-compress-pdf').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-compress-pdf'); btn.innerHTML = 'Comprimiendo... (Puede tardar)'; btn.disabled = true;
+            if (window.amsLoading) window.amsLoading(true, 'Procesando cada página del PDF…', 'Comprimiendo PDF');
+            try {
+                const file = wsCompressPdf.getFile();
+                if (!file) throw new Error('Selecciona un PDF primero.');
+                if (!window.pdfjsLib) throw new Error('No se pudo cargar el motor PDF. Recarga la página e inténtalo de nuevo.');
+                const quality = Math.min(1, Math.max(0.1, parseFloat(pdfCompQuality.value) || 0.6));
+                const pdfjs = window.pdfjsLib;
+                const loadingTask = pdfjs.getDocument({ data: await file.arrayBuffer() });
+                const pdf = await loadingTask.promise;
+                const newPdf = await PDFDocument.create();
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i), viewport = page.getViewport({scale: 1.5});
+                    const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.ceil(viewport.width)); canvas.height = Math.max(1, Math.ceil(viewport.height));
+                    const ctx = canvas.getContext('2d', {alpha:false}); if (!ctx) throw new Error('No se pudo preparar la página ' + i + '.');
+                    await page.render({canvasContext:ctx, viewport}).promise;
+                    const jpegBlob = await new Promise((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No se pudo generar la página ' + i + '.')), 'image/jpeg', quality));
+                    const img = await newPdf.embedJpg(new Uint8Array(await jpegBlob.arrayBuffer()));
+                    const newPage = newPdf.addPage([viewport.width, viewport.height]);
+                    newPage.drawImage(img,{x:0,y:0,width:viewport.width,height:viewport.height});
+                    page.cleanup(); canvas.width=1; canvas.height=1;
+                }
+                downloadFile(await newPdf.save(), file.name.replace(/\.pdf$/i,'_AMS_Comprimido.pdf'), 'application/pdf');
+            } catch(error) { console.error("Error al comprimir PDF:",error); var isPassword=error && (error.name==='PasswordException' || error.code===pdfjsLib.PasswordResponses?.NEED_PASSWORD || error.code===pdfjsLib.PasswordResponses?.INCORRECT_PASSWORD || /password/i.test(error.message||'')); amsToast(isPassword?'Este PDF está protegido con contraseña y no se puede comprimir sin la contraseña.':(error?.message||'No se pudo comprimir el PDF.'),'error'); }
+            finally { btn.innerHTML='Comprimir Archivo'; btn.disabled=false; if(window.amsLoading) window.amsLoading(false); }
+        });
+
+        // 5. Unir PDF
+        const wsMerge = new WorkspaceManager('merge', true, { instanceName: 'wsMerge', fileIcon: 'fa-solid fa-file-pdf text-cyan' });
+        document.getElementById('btn-merge').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-merge'); btn.innerHTML = 'Uniendo...';
+            try {
+                const doc = await PDFDocument.create(), files = wsMerge.getFiles();
+                if(files.length < 2) throw new Error('Selecciona al menos dos PDFs para unirlos.');
+                for (let index=0; index<files.length; index++) {
+                    const f=files[index];
+                    let pdf;
+                    try{ pdf=await amsLoadEditablePdf(f); }
+                    catch(error){ throw new Error('No se pudo unir el archivo '+(index+1)+' ('+(f.name||'sin nombre')+'). '+amsErrorText(error,'El PDF no es compatible o está protegido.')); }
+                    const pages = await doc.copyPages(pdf, pdf.getPageIndices());
+                    pages.forEach(p => doc.addPage(p));
+                }
+                downloadFile(await doc.save(), 'AMS_Unidos.pdf');
+            } catch(e) { amsToastError(e,'No se pudieron unir los archivos.'); } finally { btn.innerHTML = 'Unir Archivos'; if(window.amsLoading) window.amsLoading(false); }
+        });
+
+        // 6. Organizador visual de PDF
+        const pdfOrganizerState = { pages: [], busy: false };
+        const pdfOrganizerInput = document.getElementById('inp-pdf-organizer');
+        const pdfOrganizerDrop = document.getElementById('dz-pdf-organizer');
+        const pdfOrganizerGrid = document.getElementById('pdf-page-grid');
+        const pdfOrganizerWorkspace = document.getElementById('pdf-organizer-workspace');
+        const pdfOrganizerCount = document.getElementById('pdf-organizer-count');
+        const pdfOrganizerCreate = document.getElementById('btn-pdf-organizer');
+
+        function pdfOrganizerFormatBytes(n){
+            if(n < 1024) return n+' B';
+            if(n < 1048576) return (n/1024).toFixed(1)+' KB';
+            return (n/1048576).toFixed(1)+' MB';
+        }
+        function pdfOrganizerUpdate(){
+            const count=pdfOrganizerState.pages.length;
+            pdfOrganizerCount.textContent=count+' '+(count===1?'página':'páginas');
+            pdfOrganizerWorkspace.hidden=count===0;
+            pdfOrganizerCreate.disabled=count===0 || pdfOrganizerState.busy;
+            pdfOrganizerCreate.innerHTML='<i class="fa-solid fa-file-arrow-down me-1"></i>'+(pdfOrganizerState.busy?'Creando...':'Crear PDF');
+        }
+        async function pdfOrganizerRenderPage(pdf,pageNumber){
+            const page=await pdf.getPage(pageNumber);
+            const base=page.getViewport({scale:1});
+            const maxWidth=150;
+            const scale=Math.min(maxWidth/base.width,.62);
+            const viewport=page.getViewport({scale});
+            const canvas=document.createElement('canvas');
+            canvas.width=Math.max(1,Math.ceil(viewport.width));
+            canvas.height=Math.max(1,Math.ceil(viewport.height));
+            const ctx=canvas.getContext('2d',{alpha:false});
+            await page.render({canvasContext:ctx,viewport}).promise;
+            const dataUrl=canvas.toDataURL('image/jpeg',.65);
+            page.cleanup();
+            canvas.width=1; canvas.height=1;
+            return dataUrl;
+        }
+        async function pdfOrganizerAddFiles(fileList){
+            if(pdfOrganizerState.busy)return;
+            const files=Array.from(fileList||[]).filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'));
+            if(!files.length){amsToast('Selecciona al menos un PDF','error');return;}
+            pdfOrganizerState.busy=true; pdfOrganizerUpdate();
+            try{
+                for(const file of files){
+                    const bytes=await file.arrayBuffer();
+                    const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+                    for(let n=1;n<=pdf.numPages;n++){
+                        const thumb=await pdfOrganizerRenderPage(pdf,n);
+                        pdfOrganizerState.pages.push({file,page:n,thumb,name:file.name});
+                        const item=pdfOrganizerCreateItem(pdfOrganizerState.pages.length-1,thumb,file.name,n,pdf.numPages);
+                        pdfOrganizerGrid.appendChild(item);
+                    }
+                    await pdf.destroy();
+                }
+                if(typeof Sortable!=='undefined' && !pdfOrganizerGrid._amsSortable){
+                    pdfOrganizerGrid._amsSortable=new Sortable(pdfOrganizerGrid,{animation:160,delay:60,delayOnTouchOnly:true,onEnd(){
+                        const order=Array.from(pdfOrganizerGrid.children).map(el=>Number(el.dataset.pageIndex));
+                        pdfOrganizerState.pages=order.map(i=>pdfOrganizerState.pages[i]);
+                        Array.from(pdfOrganizerGrid.children).forEach((el,i)=>{el.dataset.pageIndex=i;});
+                        pdfOrganizerRefreshLabels();
+                    }});
+                }
+            }catch(e){
+                console.error(e); amsToastError(e,'No se pudo leer uno de los PDFs. Puede estar protegido, dañado o no ser compatible.');
+            }finally{pdfOrganizerState.busy=false;pdfOrganizerUpdate();if(window.amsLoading) window.amsLoading(false);}
+        }
+        function pdfOrganizerCreateItem(index,thumb,name,page,total){
+            const item=document.createElement('article'); item.className='pdf-page-item'; item.dataset.pageIndex=index;
+            const img=document.createElement('img'); img.className='pdf-page-thumb'; img.src=thumb; img.alt='Vista previa página '+page+' de '+total; img.loading='lazy';
+            const remove=document.createElement('button'); remove.type='button'; remove.className='pdf-page-remove'; remove.setAttribute('aria-label','Eliminar página'); remove.innerHTML='<i class="fa-solid fa-xmark"></i>';
+            remove.addEventListener('click',e=>{e.stopPropagation();pdfOrganizerRemove(index);});
+            const meta=document.createElement('div'); meta.className='pdf-page-meta';
+            const label=document.createElement('span'); label.textContent='Página '+page;
+            const tools=document.createElement('div'); tools.className='pdf-page-tools';
+            const rotate=document.createElement('button'); rotate.type='button'; rotate.setAttribute('aria-label','Girar página'); rotate.innerHTML='<i class="fa-solid fa-rotate-right"></i>';
+            rotate.addEventListener('click',e=>{e.stopPropagation();pdfOrganizerRotate(index,img);});
+            tools.appendChild(rotate); meta.append(label,tools); item.append(img,remove,meta);
+            return item;
+        }
+        function pdfOrganizerRefreshLabels(){
+            Array.from(pdfOrganizerGrid.children).forEach((el,i)=>{
+                el.dataset.pageIndex=i;
+                const p=pdfOrganizerState.pages[i];
+                const label=el.querySelector('.pdf-page-meta span');
+                if(label) label.textContent='Página '+p.page;
+                const img=el.querySelector('.pdf-page-thumb');
+                if(img) img.alt='Vista previa página '+p.page;
+                el.querySelector('.pdf-page-remove')?.replaceWith(el.querySelector('.pdf-page-remove').cloneNode(true));
+                const remove=el.querySelector('.pdf-page-remove');
+                remove.addEventListener('click',e=>{e.stopPropagation();pdfOrganizerRemove(i);});
+                const rotate=el.querySelector('.pdf-page-tools button');
+                rotate.onclick=e=>{e.stopPropagation();pdfOrganizerRotate(i,img);};
+            });
+            pdfOrganizerUpdate();
+        }
+        function pdfOrganizerRemove(index){
+            pdfOrganizerState.pages.splice(index,1);
+            pdfOrganizerGrid.children[index]?.remove();
+            pdfOrganizerRefreshLabels();
+        }
+        async function pdfOrganizerRotate(index,img){
+            const p=pdfOrganizerState.pages[index];
+            if(!p)return;
+            p.rotation=(p.rotation||0)+90;
+            img.style.transform='rotate('+p.rotation+'deg)';
+        }
+        pdfOrganizerInput?.addEventListener('change',e=>{pdfOrganizerAddFiles(e.target.files);e.target.value='';});
+        document.getElementById('pdf-organizer-add')?.addEventListener('click',()=>pdfOrganizerInput?.click());
+        document.getElementById('pdf-organizer-clear')?.addEventListener('click',()=>{
+            pdfOrganizerState.pages=[]; pdfOrganizerGrid.innerHTML=''; pdfOrganizerUpdate();
+        });
+        pdfOrganizerDrop?.addEventListener('dragover',e=>{e.preventDefault();pdfOrganizerDrop.classList.add('dragover');});
+        pdfOrganizerDrop?.addEventListener('dragleave',()=>pdfOrganizerDrop.classList.remove('dragover'));
+        pdfOrganizerDrop?.addEventListener('drop',e=>{e.preventDefault();pdfOrganizerDrop.classList.remove('dragover');pdfOrganizerAddFiles(e.dataTransfer.files);});
+        pdfOrganizerCreate?.addEventListener('click',async()=>{
+            if(pdfOrganizerState.busy||!pdfOrganizerState.pages.length)return;
+            pdfOrganizerState.busy=true; pdfOrganizerUpdate();
+            try{
+                const out=await PDFDocument.create();
+                const cache=new Map();
+                for(const p of pdfOrganizerState.pages){
+                    const key=p.file;
+                    let src=cache.get(key);
+                    if(!src){src=await amsLoadEditablePdf(p.file);cache.set(key,src);}
+                    const [page]=await out.copyPages(src,[p.page-1]);
+                    if(p.rotation) page.setRotation(PDFLib.degrees((page.getRotation().angle+p.rotation)%360));
+                    out.addPage(page);
+                }
+                downloadFile(await out.save(), 'AMS_PDF_Organizado.pdf','application/pdf');
+                amsToast('PDF creado correctamente');
+            }catch(e){console.error(e);amsToast('No se pudo crear el PDF','error');}
+            finally{pdfOrganizerState.busy=false;pdfOrganizerUpdate();}
+        });
+
+        // 6. Imágenes a PDF (CON SOPORTE PARA JPG Y PNG)
+        const wsImg2Pdf = new WorkspaceManager('img2pdf', true, { instanceName: 'wsImg2Pdf', fileIcon: 'fa-regular fa-image text-purple' });
+        document.getElementById('btn-img2pdf').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-img2pdf'); btn.innerHTML = 'Generando...';
+            try {
+                const doc = await PDFDocument.create();
+                const files = wsImg2Pdf.getFiles();
+                for (let f of files) {
+                    const bytes = await f.arrayBuffer();
+                    let img;
+                    const isJpg = f.type === 'image/jpeg' || f.name.toLowerCase().endsWith('.jpg') || f.name.toLowerCase().endsWith('.jpeg');
+                    const isPng = f.type === 'image/png' || f.name.toLowerCase().endsWith('.png');
+
+                    if (isJpg) { img = await doc.embedJpg(bytes); } 
+                    else if (isPng) { img = await doc.embedPng(bytes); } 
+                    else { amsToast(`El archivo ${f.name} no es un formato soportado.`,'error'); continue; }
+                    
+                    if (img) { const page = doc.addPage([img.width, img.height]); page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height }); }
+                }
+                downloadFile(await doc.save(), 'AMS_Fotos_a_PDF.pdf');
+            } catch(e) { console.error(e); amsToastError(e,'No se pudieron convertir las imágenes a PDF.'); } finally { btn.innerHTML = 'Generar PDF'; if(window.amsLoading) window.amsLoading(false); }
+        });
+
+        function parsePdfRanges(str) {
+            const pages = new Set();
+            for (let part of str.split(',')) {
+                part = part.trim();
+                if (part.includes('-')) { const [start, end] = part.split('-').map(Number); if (start && end && start <= end) for (let i = start; i <= end; i++) pages.add(i); } 
+                else if (Number(part)) pages.add(Number(part));
+            } return Array.from(pages).sort((a, b) => a - b);
+        }
+
+        // 7. Extraer Páginas (SINGLE FILE)
+        const wsSplit = new WorkspaceManager('split', false, { instanceName: 'wsSplit', fileIcon: 'fa-solid fa-file-pdf text-cyan', controlsToToggle: ['split-ranges'] });
+        document.getElementById('btn-split').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-split'); btn.innerHTML = 'Procesando...';
+            try {
+                const file = wsSplit.getFile(), rng = document.getElementById('split-ranges').value;
+                const toExt = parsePdfRanges(rng).map(p=>p-1);
+                if (!toExt.length) { amsToast('Indica al menos una página válida. Ejemplo: 1, 3, 5-8','error'); return; }
+                const src = await amsLoadEditablePdf(file); const doc = await PDFDocument.create();
+                const validPages = toExt.filter(p => p >= 0 && p < src.getPageCount());
+                if (!validPages.length) { amsToast('Ninguna de las páginas indicadas existe en este PDF.','error'); return; }
+                const pages = await doc.copyPages(src, validPages); pages.forEach(p => doc.addPage(p));
+                downloadFile(await doc.save(), 'AMS_Extraido.pdf');
+            } catch(e) { amsToastError(e,'No se pudieron extraer las páginas.'); } finally { btn.innerHTML = 'Extraer'; if(window.amsLoading) window.amsLoading(false); }
+        });
+
+        // 8. PDF a Imágenes (SINGLE FILE)
+        const wsPdf2Img = new WorkspaceManager('pdf2img', false, { instanceName: 'wsPdf2Img', fileIcon: 'fa-solid fa-file-pdf text-danger' });
+        document.getElementById('btn-pdf2img').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-pdf2img'); btn.innerHTML = 'Procesando...';
+            try {
+                const file = wsPdf2Img.getFile(); const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise; const zip = new JSZip(); 
+                for(let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i); const viewport = page.getViewport({scale: 2.0}); const canvas = document.createElement('canvas');
+                    canvas.width = viewport.width; canvas.height = viewport.height;
+                    await page.render({canvasContext: canvas.getContext('2d'), viewport: viewport}).promise;
+                    zip.file(`pagina_${i}.png`, await new Promise(res => canvas.toBlob(res, 'image/png')));
+                }
+                downloadFile(await zip.generateAsync({type: 'blob'}), file.name.replace(/\.pdf$/i, '_AMS_Fotos.zip'), 'application/zip');
+            } catch(e) { amsToastError(e,'No se pudieron extraer las imágenes del PDF.'); } finally { btn.innerHTML = 'Extraer Fotos'; if(window.amsLoading) window.amsLoading(false); }
+        });
+
+        // 9. Borrar Páginas (SINGLE FILE)
+        const wsRemove = new WorkspaceManager('remove', false, { instanceName: 'wsRemove', fileIcon: 'fa-solid fa-file-pdf text-pink-ams', controlsToToggle: ['remove-ranges'] });
+        document.getElementById('btn-remove').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-remove'); btn.innerHTML = 'Procesando...';
+            try {
+                const file = wsRemove.getFile(), rng = document.getElementById('remove-ranges').value;
+                const toRemove = parsePdfRanges(rng).map(p=>p-1);
+                if (!toRemove.length) { amsToast('Indica al menos una página válida. Ejemplo: 2, 4-6','error'); return; }
+                const src = await amsLoadEditablePdf(file); const doc = await PDFDocument.create();
+                const toKeep = Array.from({length: src.getPageCount()}, (_, i) => i).filter(i => !toRemove.includes(i));
+                if (!toKeep.length) { amsToast('Debes conservar al menos una página del PDF.','error'); return; }
+                const pages = await doc.copyPages(src, toKeep); pages.forEach(p => doc.addPage(p));
+                downloadFile(await doc.save(), 'AMS_Limpio.pdf');
+            } catch(e) { amsToastError(e,'No se pudieron eliminar las páginas.'); } finally { btn.innerHTML = 'Eliminar Hojas'; if(window.amsLoading) window.amsLoading(false); }
+        });
+
+        // 10. Girar PDF (SINGLE FILE)
+        const wsRotate = new WorkspaceManager('rotate', false, { instanceName: 'wsRotate', fileIcon: 'fa-solid fa-file-pdf text-warning', controlsToToggle: ['rotate-angle'] });
+        document.getElementById('btn-rotate').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-rotate'); btn.innerHTML = 'Procesando...';
+            try {
+                const doc = await amsLoadEditablePdf(wsRotate.getFile()), ang = document.getElementById('rotate-angle').value;
+                doc.getPages().forEach(p => p.setRotation(degrees(parseInt(ang))));
+                downloadFile(await doc.save(), 'AMS_Girado.pdf');
+            } catch(e) { amsToastError(e,'No se pudo girar el PDF.'); } finally { btn.innerHTML = 'Aplicar Giro'; if(window.amsLoading) window.amsLoading(false); }
+        });
+
+        // 11. Marca de Agua (SINGLE FILE)
+        const wsWatermark = new WorkspaceManager('watermark', false, { instanceName: 'wsWatermark', fileIcon: 'fa-solid fa-file-pdf text-primary', controlsToToggle: ['watermark-text', 'watermark-color', 'watermark-opacity'] });
+        const watermarkOpacity = document.getElementById('watermark-opacity');
+        const watermarkOpacityVal = document.getElementById('watermark-opacity-val');
+        const updateWatermarkOpacity = () => {
+            if (watermarkOpacityVal && watermarkOpacity) {
+                watermarkOpacityVal.textContent = Math.round(parseFloat(watermarkOpacity.value) * 100) + '%';
+            }
+        };
+        watermarkOpacity?.addEventListener('input', updateWatermarkOpacity);
+        updateWatermarkOpacity();
+        function hexToRgb(hex) { const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex); return result ? { r: parseInt(result[1], 16)/255, g: parseInt(result[2], 16)/255, b: parseInt(result[3], 16)/255 } : { r: 0, g: 0, b: 0 }; }
+        document.getElementById('btn-watermark').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-watermark'); btn.innerHTML = 'Procesando...';
+            try {
+                const doc = await amsLoadEditablePdf(wsWatermark.getFile()); 
+                const text = document.getElementById('watermark-text').value.trim() || "CONFIDENCIAL";
+                const c = hexToRgb(document.getElementById('watermark-color').value), op = parseFloat(document.getElementById('watermark-opacity').value);
+                doc.getPages().forEach(p => { const { width, height } = p.getSize(); p.drawText(text, { x: width/4, y: height/2, size: 50, color: rgb(c.r, c.g, c.b), opacity: op, rotate: degrees(45) }); });
+                downloadFile(await doc.save(), 'AMS_Sellado.pdf');
+            } catch(e) { amsToastError(e,'No se pudo añadir la marca de agua.'); } finally { btn.innerHTML = 'Sellar'; if(window.amsLoading) window.amsLoading(false); }
+        });
+
+        // 12. Minificador (SINGLE FILE)
+        const wsMinify = new WorkspaceManager('minify', false, { instanceName: 'wsMinify', fileIcon: 'fa-solid fa-file-code text-warning' });
+        document.getElementById('btn-minify').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-minify'); btn.innerHTML = 'Procesando...';
+            try {
+                const file = wsMinify.getFile(); const text = await file.text(); const ext = file.name.split('.').pop().toLowerCase(); let minified = text;
+                if (ext === 'css') minified = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([\{\}\:\;\,])\s*/g, '$1');
+                else if (ext === 'html') minified = text.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/>\s+</g, '><');
+                else if (ext === 'js') minified = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/\n+/g, '\n').replace(/\s{2,}/g, ' ');
+                else { amsToast('Sube un archivo HTML, CSS o JS.','error'); return; }
+                const blob = new Blob([minified], { type: 'text/plain' }); downloadFile(blob, file.name.replace(`.${ext}`, `.min.${ext}`), 'text/plain');
+            } catch(e) { amsToastError(e,'No se pudo minificar el archivo.'); } finally { btn.innerHTML = 'Minificar'; if(window.amsLoading) window.amsLoading(false); }
+        });
+
+        // 13. Generador QR
+        const qrInp = document.getElementById('qr-input-text'), btnGenQr = document.getElementById('btn-gen-qr'), btnDlQr = document.getElementById('btn-dl-qr');
+        const qrCanvas = document.getElementById('qr-canvas'), qrContainer = document.getElementById('qr-result-container');
+        let qrcode = null;
+        btnGenQr.addEventListener('click', () => {
+            const text = qrInp.value.trim(); if(!text){ amsToast("Ingresa texto o enlace.","error"); return; }
+            qrContainer.style.display = 'block'; qrCanvas.innerHTML = '';
+            qrcode = new QRCode(qrCanvas, { text: text, width: 160, height: 160, colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H });
+            btnDlQr.style.display = 'block';
+        });
+        btnDlQr.addEventListener('click', () => { const cvs = qrCanvas.querySelector('canvas'); if(cvs) cvs.toBlob(blob => downloadFile(blob, 'AMS_QRCode.png', 'image/png')); });
+
+        // 14. Generador Contraseñas
+        const passLen = document.getElementById('pass-length'), passLenVal = document.getElementById('pass-len-val');
+        const passUp = document.getElementById('pass-upper'), passNum = document.getElementById('pass-num'), passSym = document.getElementById('pass-sym');
+        const passOut = document.getElementById('pass-output'), btnGenPass = document.getElementById('btn-gen-pass'), btnCopyPass = document.getElementById('btn-copy-pass');
+        passLen.addEventListener('input', (e) => passLenVal.textContent = e.target.value);
+        function generatePass() {
+            const secureRandomIndex = (max) => {
+                if (window.crypto?.getRandomValues) {
+                    const array = new Uint32Array(1);
+                    const limit = Math.floor(0x100000000 / max) * max;
+                    do { window.crypto.getRandomValues(array); } while (array[0] >= limit);
+                    return array[0] % max;
+                }
+                throw new Error('Generación criptográfica no disponible.');
+            };
+            const lower = 'abcdefghijklmnopqrstuvwxyz', upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', numbers = '0123456789', symbols = '!@#$%^&*()_+~`|}{[]:;?><,./-=';
+            let chars = lower; if(passUp.checked) chars += upper; if(passNum.checked) chars += numbers; if(passSym.checked) chars += symbols;
+            if (!window.crypto?.getRandomValues) { amsToast('Este navegador no admite generación segura de contraseñas.','error'); return; }
+            let pass = ''; for(let i = 0; i < Number(passLen.value); i++) pass += chars.charAt(secureRandomIndex(chars.length)); passOut.textContent = pass;
+        }
+        btnGenPass.addEventListener('click', generatePass);
+        btnCopyPass.addEventListener('click', () => {
+            amsCopy(passOut.textContent);
+            const icon = btnCopyPass.querySelector('i'); icon.className = 'fa-solid fa-check text-success'; setTimeout(() => icon.className = 'fa-regular fa-copy', 2000);
+        });
+        generatePass();
+
+        // 15. Formateador JSON
+        const jsonInp = document.getElementById('json-input'), jsonOut = document.getElementById('json-output');
+        const btnFormatJson = document.getElementById('btn-format-json'), btnMinifyJson = document.getElementById('btn-minify-json'), btnCopyJson = document.getElementById('btn-copy-json');
+        const jsonOutCont = document.getElementById('json-output-container');
+        btnFormatJson.addEventListener('click', () => {
+            try { const parsed = JSON.parse(jsonInp.value); jsonOut.value = JSON.stringify(parsed, null, 4); jsonOutCont.style.display = 'block'; btnMinifyJson.style.display = 'inline-block';
+            btnFormatJson.textContent = 'Exitoso'; setTimeout(() => btnFormatJson.textContent = 'Formatear', 2000); } catch(e) { amsToast("JSON inválido. Revisa comas, llaves, comillas y corchetes.","error"); }
+        });
+        btnMinifyJson.addEventListener('click', () => { try { jsonOut.value = JSON.stringify(JSON.parse(jsonInp.value)); } catch(e) {} });
+        btnCopyJson.addEventListener('click', () => { amsCopy(jsonOut.value); btnCopyJson.textContent = '¡Copiado!'; setTimeout(() => btnCopyJson.textContent = 'Copiar', 2000); });
+
+
+        // PWA: registro del Service Worker para caché básica (solo http/https).
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js?v=19').catch(err => console.warn('AMS PWA:', err));
+            });
+        }
+
+
+        // ========================================================
+        // HERRAMIENTAS AMS — utilidades adicionales
+        // ========================================================
+        function ams$(id){ return document.getElementById(id); }
+        function amsCopy(value){
+            if(!value) return;
+            if(navigator.clipboard && navigator.clipboard.writeText){
+                navigator.clipboard.writeText(value).then(function(){ amsToast('Copiado al portapapeles'); }).catch(function(){ amsToast('No se pudo copiar','error'); });
+            } else { amsToast('Tu navegador no permite copiar automáticamente','error'); }
+        }
+        function amsToast(message,type){
+            var el=ams$('ams-toast');
+            if(!el){ el=document.createElement('div'); el.id='ams-toast'; el.className='ams-toast'; document.body.appendChild(el); }
+            el.textContent=message; el.className='ams-toast show '+(type||'ok');
+            clearTimeout(window.__amsToast);
+            window.__amsToast=setTimeout(function(){el.className='ams-toast';},2600);
+        }
+
+        var resizeFile=null, resizeImg=null, resizeObjectUrl=null;
+        (function initResizeTool(){
+            var input=ams$('inp-resize'), workspace=ams$('resize-workspace');
+            if(!input||!workspace)return;
+            function updateResizePreview(){
+                if(!resizeImg)return;
+                var w=Math.max(1,Number(ams$('resize-w').value)||resizeImg.naturalWidth), h=Math.max(1,Number(ams$('resize-h').value)||resizeImg.naturalHeight);
+                ams$('resize-dimensions').textContent=w+' × '+h+' px';
+                var scale=(w/resizeImg.naturalWidth)*100;
+                ams$('resize-scale-label').textContent=scale===100?'Tamaño original':(scale<100?'Reducido al ':'Ampliado al ')+Math.round(scale)+'%';
+                document.querySelectorAll('.resize-preset').forEach(function(btn){btn.classList.toggle('active',Number(btn.dataset.width)===w&&ams$('resize-lock').checked);});
+            }
+            input.addEventListener('change',function(e){
+                var file=e.target.files&&e.target.files[0]; if(!file)return;
+                resizeFile=file;
+                if(resizeObjectUrl)URL.revokeObjectURL(resizeObjectUrl);
+                resizeObjectUrl=URL.createObjectURL(file);
+                resizeImg=new Image();
+                resizeImg.onload=function(){
+                    ams$('resize-w').value=resizeImg.naturalWidth; ams$('resize-h').value=resizeImg.naturalHeight;
+                    ams$('resize-preview').src=resizeObjectUrl; workspace.style.display='block'; updateResizePreview();
+                };
+                resizeImg.onerror=function(){resizeImg=null;amsToast('No se pudo leer esta imagen.','error');};
+                resizeImg.src=resizeObjectUrl;
+            });
+            ams$('resize-w').addEventListener('input',function(){if(ams$('resize-lock').checked&&resizeImg)ams$('resize-h').value=Math.max(1,Math.round(Number(this.value)*resizeImg.naturalHeight/resizeImg.naturalWidth));updateResizePreview();});
+            ams$('resize-h').addEventListener('input',function(){if(ams$('resize-lock').checked&&resizeImg)ams$('resize-w').value=Math.max(1,Math.round(Number(this.value)*resizeImg.naturalWidth/resizeImg.naturalHeight));updateResizePreview();});
+            ams$('resize-lock').addEventListener('change',updateResizePreview);
+            document.querySelectorAll('.resize-preset').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();if(!resizeImg)return;var target=Math.min(Number(btn.dataset.width),resizeImg.naturalWidth);ams$('resize-w').value=target;if(ams$('resize-lock').checked)ams$('resize-h').value=Math.max(1,Math.round(target*resizeImg.naturalHeight/resizeImg.naturalWidth));updateResizePreview();});});
+            ams$('btn-resize').addEventListener('click',function(){
+                if(!resizeImg||!resizeFile){amsToast('Selecciona una imagen primero.','error');return;}
+                var w=Math.max(1,Math.round(Number(ams$('resize-w').value))),h=Math.max(1,Math.round(Number(ams$('resize-h').value)));
+                var canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+                var ctx=canvas.getContext('2d');if(!ctx){amsToast('Tu navegador no puede procesar esta imagen.','error');return;}
+                ctx.drawImage(resizeImg,0,0,w,h);
+                var mime=ams$('resize-format').value,ext=mime==='image/png'?'.png':mime==='image/jpeg'?'.jpg':'.webp';
+                canvas.toBlob(function(blob){if(!blob){amsToast('No se pudo generar la imagen.','error');return;}downloadFile(blob,resizeFile.name.replace(/\.[^.]+$/,'')+'_AMS'+ext,mime);},mime,.9);
+            });
+        })();
+        ams$('btn-b64-encode')?.addEventListener('click',function(){
+            try{ ams$('base64-output').value=btoa(unescape(encodeURIComponent(ams$('base64-input').value))); }
+            catch(e){ amsToast('No se pudo codificar','error'); }
+        });
+        ams$('btn-b64-decode')?.addEventListener('click',function(){
+            try{ ams$('base64-output').value=decodeURIComponent(escape(atob(ams$('base64-input').value.trim()))); }
+            catch(e){ amsToast('Base64 inválido','error'); }
+        });
+        ams$('btn-b64-copy')?.addEventListener('click',function(){amsCopy(ams$('base64-output').value);});
+
+        ams$('btn-uuid')?.addEventListener('click',function(){
+            if(!window.crypto?.randomUUID && !window.crypto?.getRandomValues){
+                amsToast('Este navegador no admite generación segura de UUID.','error');
+                return;
+            }
+            var value;
+            if(window.crypto.randomUUID){
+                value=window.crypto.randomUUID();
+            }else{
+                var bytes=new Uint8Array(16);
+                window.crypto.getRandomValues(bytes);
+                bytes[6]=(bytes[6]&15)|64;
+                bytes[8]=(bytes[8]&63)|128;
+                value=Array.from(bytes).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+                value=value.slice(0,8)+'-'+value.slice(8,12)+'-'+value.slice(12,16)+'-'+value.slice(16,20)+'-'+value.slice(20);
+            }
+            ams$('uuid-output').textContent=value;
+        });
+        ams$('btn-uuid-copy')?.addEventListener('click',function(){amsCopy(ams$('uuid-output').textContent);});
+
+        ams$('btn-ts-now')?.addEventListener('click',function(){
+            var d=new Date();
+            ams$('timestamp-input').value=d.toISOString().slice(0,16).replace('T',' ');
+            ams$('timestamp-output').textContent='Unix: '+Math.floor(d.getTime()/1000)+' · ISO: '+d.toISOString();
+        });
+        ams$('btn-ts-date')?.addEventListener('click',function(){
+            var raw=ams$('timestamp-input').value.trim();
+            var d=/^\d+$/.test(raw) ? new Date(Number(raw)*(raw.length<=10?1000:1)) : new Date(raw);
+            if(isNaN(d.getTime())){amsToast('Fecha inválida','error');return;}
+            ams$('timestamp-output').textContent='Unix: '+Math.floor(d.getTime()/1000)+' · ISO: '+d.toISOString();
+        });
+
+        function amsColorInfo(hex){
+            var h=hex.replace('#',''); if(h.length!==6)return null;
+            var r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+            var max=Math.max(r,g,b)/255, min=Math.min(r,g,b)/255, l=(max+min)/2, d=max-min, hue=0, sat=0;
+            if(d){
+                sat=l>.5?d/(2-max-min):d/(max+min);
+                if(max===r/255) hue=((g-b)/255/d)%6;
+                else if(max===g/255) hue=(b/255-r/255)/d+2;
+                else hue=(r/255-g/255)/d+4;
+                hue=Math.round(hue*60); if(hue<0)hue+=360;
+            }
+            return {r:r,g:g,b:b,h:Math.round(hue),s:Math.round(sat*100),l:Math.round(l*100)};
+        }
+        function refreshAmsColor(){
+            var value=ams$('color-hex').value.trim();
+            if(!/^#[0-9a-f]{6}$/i.test(value))return;
+            var x=amsColorInfo(value);
+            ams$('color-picker').value=value;
+            ams$('color-values').textContent='RGB: '+x.r+', '+x.g+', '+x.b+' · HSL: '+x.h+'°, '+x.s+'%, '+x.l+'%';
+        }
+        ams$('color-picker')?.addEventListener('input',function(e){ams$('color-hex').value=e.target.value.toUpperCase();refreshAmsColor();});
+        ams$('color-hex')?.addEventListener('input',refreshAmsColor);
+        ams$('btn-copy-color')?.addEventListener('click',function(){amsCopy(ams$('color-hex').value);});
+        refreshAmsColor();
+
+        function calculateAmsUnit(){
+            var v=Number(ams$('unit-value').value), t=ams$('unit-type').value, result;
+            if(!isFinite(v)){ams$('unit-output').textContent='—';return;}
+            if(t==='km-mi')result=v*0.621371;
+            else if(t==='mi-km')result=v*1.609344;
+            else if(t==='kg-lb')result=v*2.2046226218;
+            else if(t==='lb-kg')result=v*0.45359237;
+            else if(t==='c-f')result=v*9/5+32;
+            else result=(v-32)*5/9;
+            ams$('unit-output').textContent=result.toLocaleString('es-CO',{maximumFractionDigits:6});
+        }
+        ams$('unit-value')?.addEventListener('input',calculateAmsUnit);
+        ams$('unit-type')?.addEventListener('change',calculateAmsUnit);
+        calculateAmsUnit();
+
+        ams$('text-counter-input')?.addEventListener('input',function(e){
+            var v=e.target.value, words=v.trim()?v.trim().split(/\s+/).length:0, lines=v?v.split(/\r?\n/).length:0;
+            ams$('text-counter-output').textContent=v.length+' caracteres · '+words+' palabras · '+lines+' líneas · '+new Blob([v]).size+' bytes';
+        });
+
+        function testAmsRegex(){
+            var pattern=ams$('regex-pattern').value, text=ams$('regex-text').value;
+            if(!pattern){ams$('regex-output').textContent='Escribe una expresión.';return;}
+            try{
+                var re=new RegExp(pattern,'g'), matches=text.match(re)||[];
+                ams$('regex-output').textContent=matches.length+' coincidencia(s): '+matches.slice(0,20).join(' · ');
+            }catch(e){ams$('regex-output').textContent='Regex inválida: '+e.message;}
+        }
+        ams$('regex-pattern')?.addEventListener('input',testAmsRegex);
+        ams$('regex-text')?.addEventListener('input',testAmsRegex);
+
+        ams$('btn-meta')?.addEventListener('click',function(){
+            var title=ams$('meta-title').value.trim() || 'Herramientas online gratis | Avila Mora Soluciones',
+                desc=ams$('meta-desc').value.trim() || 'Herramientas online gratuitas para trabajar con PDF, imágenes, texto, archivos y utilidades prácticas directamente desde el navegador.',
+                url=ams$('meta-url').value.trim() || 'https://avilamorasoluciones.com/herramientas/';
+            function esc(v){return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+            ams$('meta-output').value=[
+                '<meta property="og:type" content="website" />',
+                '<meta property="og:title" content="'+esc(title)+'" />',
+                '<meta property="og:description" content="'+esc(desc)+'" />',
+                '<meta property="og:url" content="'+esc(url)+'" />',
+                '<meta property="og:site_name" content="Avila Mora Soluciones" />',
+                '<meta property="og:locale" content="es_CO" />',
+                '<meta property="og:image" content="https://avilamorasoluciones.com/img/AMS.webp?v=1" />',
+                '<meta property="og:image:type" content="image/webp" />',
+                '<meta property="og:image:width" content="640" />',
+                '<meta property="og:image:height" content="640" />',
+                '<meta property="og:image:alt" content="Avila Mora Soluciones" />',
+                '<meta name="twitter:card" content="summary_large_image" />',
+                '<meta name="twitter:title" content="'+esc(title)+'" />',
+                '<meta name="twitter:description" content="'+esc(desc)+'" />',
+                '<meta name="twitter:image" content="https://avilamorasoluciones.com/img/AMS.webp?v=1" />',
+                '<title>Herramientas online gratis | Avila Mora Soluciones</title>',
+                '<meta name="description" content="Herramientas online gratuitas para trabajar con PDF, imágenes, texto, archivos y utilidades prácticas directamente desde el navegador.">',
+                '<meta property="og:title" content="'+esc(title)+'">',
+                '<meta property="og:description" content="'+esc(desc)+'">',
+                '<meta property="og:url" content="'+esc(url)+'">'
+            ].join('\n');
+        });
+        ams$('btn-meta-copy')?.addEventListener('click',function(){amsCopy(ams$('meta-output').value);});
+
+        var faviconImg=null, faviconFile=null;
+        ams$('inp-favicon')?.addEventListener('change',function(e){
+            faviconFile=e.target.files[0]; if(!faviconFile)return;
+            var reader=new FileReader();
+            reader.onload=function(event){
+                faviconImg=new Image();
+                faviconImg.onload=function(){
+                    ams$('favicon-preview').style.display='block';
+                    ams$('favicon-preview').innerHTML='<img src="'+event.target.result+'" alt="Vista previa" style="width:72px;height:72px;object-fit:cover;border-radius:14px">';
+                    ams$('btn-favicon').disabled=false;
+                };
+                faviconImg.src=event.target.result;
+            };
+            reader.readAsDataURL(faviconFile);
+        });
+        ams$('btn-favicon')?.addEventListener('click',function(){
+            if(!faviconImg)return;
+            var canvas=document.createElement('canvas'); canvas.width=512; canvas.height=512;
+            var ctx=canvas.getContext('2d');
+            if(!ctx)return;
+            var size=Math.min(faviconImg.naturalWidth,faviconImg.naturalHeight);
+            var sx=(faviconImg.naturalWidth-size)/2, sy=(faviconImg.naturalHeight-size)/2;
+            ctx.drawImage(faviconImg,sx,sy,size,size,0,0,512,512);
+            canvas.toBlob(function(blob){if(blob)downloadFile(blob,'AMS_Favicon_512.png','image/png');},'image/png');
+        });
+
+        function parseAmsCsvLine(line){
+            var out=[], current='', quoted=false;
+            for(var i=0;i<line.length;i++){
+                var ch=line[i];
+                if(ch==='"' && line[i+1]==='"'){current+='"';i++;}
+                else if(ch==='"'){quoted=!quoted;}
+                else if(ch===',' && !quoted){out.push(current);current='';}
+                else current+=ch;
+            }
+            out.push(current); return out;
+        }
+        ams$('btn-csv')?.addEventListener('click',function(){
+            var raw=ams$('csv-input').value.trim(), lines=raw?raw.split(/\r?\n/).filter(Boolean):[];
+            if(lines.length<2){amsToast('Necesitas encabezados y al menos una fila','error');return;}
+            var headers=parseAmsCsvLine(lines[0]);
+            var data=lines.slice(1).map(function(line){
+                var cells=parseAmsCsvLine(line), row={};
+                headers.forEach(function(header,i){row[header.trim()]=(cells[i]||'').trim();});
+                return row;
+            });
+            ams$('csv-output').value=JSON.stringify(data,null,2);
+        });
+        ams$('btn-csv-copy')?.addEventListener('click',function(){amsCopy(ams$('csv-output').value);});
+
+        window.addEventListener('error',function(event){
+            if(window.amsLoading) window.amsLoading(false);
+            if(event?.error) console.error('AMS error:',event.error);
+        });
+        window.addEventListener('unhandledrejection',function(event){
+            if(window.amsLoading) window.amsLoading(false);
+            const reason=event?.reason;
+            console.error('AMS promise rejection:',reason);
+            if(window.amsToast) amsToastError(reason,'La operación no pudo completarse. Inténtalo de nuevo.');
+        });
+
+        // Loader visual AMS para operaciones que requieren procesamiento
+        (function(){
+            const loader=document.getElementById('ams-loader');
+            const title=document.getElementById('ams-loader-title');
+            const message=document.getElementById('ams-loader-message');
+            window.amsLoading=function(show,msg,titleText){
+                if(!loader)return;
+                if(show){title.textContent=titleText||'Operación en curso';message.textContent=msg||'Espera un momento, estamos haciendo los cambios…';loader.classList.add('active');loader.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+                else{loader.classList.remove('active');loader.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+            };
+            const originalDownload=window.downloadFile;
+            if(typeof originalDownload==='function'){
+                window.downloadFile=function(){const result=originalDownload.apply(this,arguments);window.amsLoading(false);return result;};
+            }
+            const ignored=/copy|copiar|uuid-copy|b64-copy|meta-copy|csv-copy|dl-qr|copy-pass|copy-json/i;
+            document.addEventListener('click',function(e){
+                const btn=e.target.closest('button');
+                if(!btn||btn.disabled||ignored.test(btn.id||''))return;
+                const id=btn.id||'', label=(btn.textContent||'').trim().toLowerCase();
+                const isProcess=id.startsWith('btn-') && !/format-json|minify-json|gen-qr|gen-pass|ts-now|ts-date|copy|meta|csv|uuid|b64/i.test(id);
+                const looksHeavy=/procesar|convertir|comprimir|unir|separar|eliminar|recortar|redimensionar|descargar|generar|sellar|minificar/i.test(label);
+                if(isProcess||looksHeavy){
+                    window.amsLoading(true,'Estamos haciendo los cambios…','Operación en curso');
+                    clearTimeout(window.__amsLoaderFallback);
+                    window.__amsLoaderFallback=setTimeout(()=>window.amsLoading(false),15000);
+                }
+            },true);
+        })();
+
+
+
+                (function(){
+            const banner=document.getElementById('ams-install'), btn=document.getElementById('ams-install-btn'), close=document.getElementById('ams-install-close');
+            if(!banner||!btn)return;
+            let deferredPrompt=null;
+            let manualHelp=false;
+            const dismissedKey='ams-install-dismissed-v1';
+            const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+            const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+                        const canShow=()=>!isStandalone()&&!sessionStorage.getItem(dismissedKey);
+            function show(title,text,action){
+                document.getElementById('ams-install-title').textContent=title;
+                document.getElementById('ams-install-text').textContent=text;
+                btn.textContent=action||'Instalar';
+                banner.classList.add('show');
+            }
+            function hide(){banner.classList.remove('show');}
+            close.addEventListener('click',()=>{sessionStorage.setItem(dismissedKey,'1');hide();});
+            window.addEventListener('beforeinstallprompt',e=>{
+                e.preventDefault(); deferredPrompt=e;
+                if(canShow()) setTimeout(()=>show('Instala Herramientas','', 'Instalar'),500);
+            });
+            btn.addEventListener('click',async()=>{
+                if(deferredPrompt){
+                    deferredPrompt.prompt();
+                    try{await deferredPrompt.userChoice;}catch(e){}
+                    deferredPrompt=null; hide(); return;
+                }
+
+            });
+            window.addEventListener('appinstalled',()=>{sessionStorage.setItem(dismissedKey,'1');hide();deferredPrompt=null;manualHelp=false;});
+
+        })();
+
+                document.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{if(btn.id.startsWith('btn-')&&!btn.disabled){btn.classList.add('button-pulse');setTimeout(()=>btn.classList.remove('button-pulse'),350)}}));
+
+    </script>
+<script src="../contacto.js?v=20260928-4"></script>
+      <!-- BARRA DE NAVEGACIÓN INFERIOR PWA (Móvil) -->
+    <nav class="ams-pwa-bottom-bar" aria-label="Categorías de herramientas">
+        <div class="bottom-bar-grid">
+            <button class="bottom-bar-btn active" type="button" data-ams-target-filter="all" title="Todas las herramientas">
+                <i class="fa-solid fa-border-all" aria-hidden="true"></i>
+                <span>Todas</span>
+            </button>
+            <button class="bottom-bar-btn" type="button" data-ams-target-filter="pdf" title="Herramientas PDF">
+                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+                <span>PDF</span>
+            </button>
+            <button class="bottom-bar-btn" type="button" data-ams-target-filter="images" title="Herramientas de imágenes">
+                <i class="fa-solid fa-images" aria-hidden="true"></i>
+                <span>Imágenes</span>
+            </button>
+            <button class="bottom-bar-btn" type="button" data-ams-target-filter="web" title="Desarrollo Web">
+                <i class="fa-solid fa-code" aria-hidden="true"></i>
+                <span>Web</span>
+            </button>
+            <button class="bottom-bar-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuHerramientas" aria-controls="menuHerramientas" title="Abrir menú de herramientas">
+                <i class="fa-solid fa-toolbox" aria-hidden="true"></i>
+                <span>Menú</span>
+            </button>
+        </div>
+    </nav>
+    <script>
+    (() => {
+        document.querySelectorAll('[data-ams-target-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const f = btn.getAttribute('data-ams-target-filter');
+                const targetBtn = document.querySelector(".tool-filter[data-filter=\"" + f + "\"]");
+                if (targetBtn) {
+                    targetBtn.click();
+                    document.querySelectorAll('[data-ams-target-filter]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+        });
+    })();
+    </script>
+
+    <script src="../ams-shared.js?v=20261201-1" defer></script>
+</body>
+</html>
+
+
+
+

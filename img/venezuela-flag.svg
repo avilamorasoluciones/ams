@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 24" width="36" height="24" role="img" aria-label="Venezuela">
+  <defs>
+    <clipPath id="r"><rect width="36" height="24" rx="3"/></clipPath>
+    <linearGradient id="s" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".18"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".07"/>
+    </linearGradient>
+    <path id="star" d="M0-1.05 0.235-.324 0.998-.324 0.381.123 0.617.85 0 .402-.617.85-.381.123-.998-.324-.235-.324Z"/>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="36" height="8" fill="#FCD116"/>
+    <rect y="8" width="36" height="8" fill="#003893"/>
+    <rect y="16" width="36" height="8" fill="#CE1126"/>
+    <g fill="#fff">
+      <use href="#star" transform="translate(14.3 13.1)"/>
+      <use href="#star" transform="translate(16.1 11.8)"/>
+      <use href="#star" transform="translate(18.1 10.8)"/>
+      <use href="#star" transform="translate(20.2 10.35)"/>
+      <use href="#star" transform="translate(22.3 10.35)"/>
+      <use href="#star" transform="translate(24.4 10.8)"/>
+      <use href="#star" transform="translate(26.4 11.8)"/>
+      <use href="#star" transform="translate(28.2 13.1)"/>
+    </g>
+    <rect width="36" height="24" fill="url(#s)"/>
+  </g>
+  <rect x=".5" y=".5" width="35" height="23" rx="2.5" fill="none" stroke="#fff" stroke-opacity=".2"/>
+</svg>
