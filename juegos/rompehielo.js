@@ -1,6 +1,5 @@
 const RompehieloGame = (() => {
   let pool = [];
-  let currentQuestion = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -16,9 +15,10 @@ const RompehieloGame = (() => {
   }
 
   function startGame() {
+    const limit = $("r-selLimit").value;
     const shuffled = window.Utils.shuffleArray([...DB_ROMPEHIELO]);
     
-    pool = shuffled;
+    pool = limit === "all" ? shuffled : shuffled.slice(0, parseInt(limit));
     if(pool.length === 0) return;
     
     window.emitSound(450, 0.1, "square");
@@ -29,7 +29,6 @@ const RompehieloGame = (() => {
   function nextQuestion() {
     if (pool.length === 0) {
       alert("¡Se acabaron las preguntas!");
-      window.GameSession?.clear("rompehielo");
       changeScreen("r-scr-lobby");
       return;
     }

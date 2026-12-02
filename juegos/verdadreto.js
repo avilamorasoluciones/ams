@@ -21,7 +21,7 @@ const VerdadRetoGame = (() => {
   }
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "vr-scr-lobby") {
-    window.GameSession?.save("verdadreto", { players, poolVerdad, poolReto, currentPlayerIndex, turnsPlayed, maxTurns, screen, actionText: $("vr-txtAction")?.textContent || "", actionBadge: $("vr-catBadge")?.innerHTML || "" });
+    window.GameSession?.save("verdadreto", { players, poolVerdad, poolReto, currentPlayerIndex, turnsPlayed, maxTurns, screen, actionText: $("vr-txtAction")?.textContent || "", actionBadge: $("vr-catBadge")?.textContent || "" });
   }
 
   function changeScreen(id) {
@@ -63,7 +63,8 @@ const VerdadRetoGame = (() => {
   function startGame() {
     if (players.length < 2) return alert("Se necesitan al menos 2 jugadores.");
     
-    maxTurns = 9999;
+    const limit = $("vr-selLimit").value;
+    maxTurns = limit === "all" ? 9999 : parseInt(limit);
     turnsPlayed = 0;
     currentPlayerIndex = 0;
 
@@ -76,7 +77,6 @@ const VerdadRetoGame = (() => {
   function startTurn() {
     if (turnsPlayed >= maxTurns || (poolVerdad.length === 0 && poolReto.length === 0)) {
       alert("¡El juego ha terminado!");
-      window.GameSession?.clear("verdadreto");
       changeScreen("vr-scr-lobby");
       return;
     }
@@ -103,7 +103,7 @@ const VerdadRetoGame = (() => {
       colorClass = "color-danger";
     }
 
-    $("vr-catBadge").innerHTML = badge;
+    $("vr-catBadge").textContent = badge;
     $("vr-txtAction").textContent = text;
     saveSession("vr-scr-action");
     $("vr-txtAction").className = `prompt-main ${colorClass}`;
@@ -151,7 +151,7 @@ const VerdadRetoGame = (() => {
       renderPlayers();
       if (saved.screen === "vr-scr-action") {
         $("vr-txtCurrentPlayer").textContent = players[currentPlayerIndex] || "";
-        $("vr-catBadge").innerHTML = saved.actionBadge || "";
+        $("vr-catBadge").textContent = saved.actionBadge || "";
         $("vr-txtAction").textContent = saved.actionText || "";
       } else {
         $("vr-txtCurrentPlayer").textContent = players[currentPlayerIndex] || "";

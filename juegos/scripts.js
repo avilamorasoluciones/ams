@@ -1,4 +1,4 @@
-﻿/********************
+/********************
  * UTILIDADES GLOBALES
  ********************/
 const Utils = (() => {
@@ -66,45 +66,30 @@ window.uiIcon = uiIcon;
  ********************/
 let audioCtx;
 
-function unlockAudioContext() {
-  if (audioCtx && audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
-  }
-}
-if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
-  window.addEventListener("pointerdown", unlockAudioContext, { once: true, passive: true });
-  window.addEventListener("keydown", unlockAudioContext, { once: true, passive: true });
-}
-
 function emitSound(frequency, duration, waveType = "sine", volume = 0.5) {
   try {
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
 
-    const play = () => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      osc.type = waveType;
-      osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-
-      osc.start(audioCtx.currentTime);
-      osc.stop(audioCtx.currentTime + duration);
-    };
-
     if (audioCtx.state === "suspended") {
-      Promise.resolve(audioCtx.resume()).then(play).catch(() => {});
-      return;
+      audioCtx.resume();
     }
 
-    play();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = waveType;
+    osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+    osc.start(audioCtx.currentTime);
+    osc.stop(audioCtx.currentTime + duration);
   } catch (e) {
     // Silencioso a propósito
   }
@@ -151,12 +136,10 @@ const PWA = (() => {
 
     if ("serviceWorker" in navigator &&
         (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=20261005-49", {
-          scope: "./",
-          updateViaCache: "none"
-        }).catch(() => {});
-      }, { once: true });
+      navigator.serviceWorker.register("./sw.js?v=20260929-42", {
+        scope: "./",
+        updateViaCache: "none"
+      }).then(registration => registration.update()).catch(() => {});
     }
   }
 
@@ -236,13 +219,9 @@ const Theme = (() => {
   function apply(mode, persist = true) {
     const light = mode === "light";
     document.body.classList.toggle("light-theme", light);
-    document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
     document.documentElement.style.colorScheme = light ? "light" : "dark";
     if (persist) {
-      try {
-        localStorage.setItem(KEY, light ? "light" : "dark");
-        localStorage.setItem("ams-theme-preference", light ? "light" : "dark");
-      } catch {}
+      try { localStorage.setItem(KEY, light ? "light" : "dark"); } catch {}
     }
     updateMeta();
     updateButtons();
@@ -256,7 +235,7 @@ const Theme = (() => {
 
   function init() {
     let saved = "dark";
-    try { saved = localStorage.getItem("ams-theme-preference") || localStorage.getItem(KEY) || localStorage.getItem("avila_mora_theme_v2") || "dark"; } catch {}
+    try { saved = localStorage.getItem(KEY) || localStorage.getItem("avila_mora_theme_v2") || "dark"; } catch {}
     apply(saved === "light" ? "light" : "dark", false);
     document.querySelectorAll("[data-theme-toggle]").forEach(btn => {
       btn.addEventListener("click", toggle);
@@ -360,8 +339,7 @@ const Nav = (() => {
       ["rompehielo.html", "Rompehielo", "question"],
       ["tabu.html", "Tabú", "close"],
       ["verdadreto.html", "Verdad o Reto", "flame"],
-      ["yonunca.html", "Yo Nunca", "question"],
-      ["batalla.html", "Batalla de Palabras", "question"],
+      ["yonunca.html", "Yo Nunca", "question"]
     ];
 
     inner.innerHTML = games.map(([href, label, icon]) =>
@@ -613,8 +591,12 @@ const GamesMenu = (() => {
   let renderedListKey = "";
   let rafId = 0;
 
+  function isMobileLayout() {
+    return window.matchMedia("(max-width: 700px)").matches;
+  }
+
   function isAvailableOnCurrentDevice(slide) {
-    return true;
+    return isMobileLayout() || slide.dataset.mobileOnly !== "true";
   }
 
   function visibleSlides() {

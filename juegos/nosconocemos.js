@@ -66,8 +66,9 @@ const NosConocemosGame = (() => {
   function startGame() {
     if (players.length < 3) return alert("Se necesitan al menos 3 jugadores.");
     
+    const limit = $("nc-selLimit").value;
     const shuffled = window.Utils.shuffleArray([...DB_NOS_CONOCEMOS]);
-    pool = shuffled;
+    pool = limit === "all" ? shuffled : shuffled.slice(0, parseInt(limit));
     
     if(pool.length === 0) return;
     currentMainIndex = 0;
@@ -77,7 +78,6 @@ const NosConocemosGame = (() => {
   function startTurn() {
     if (pool.length === 0) {
       alert("¡Se acabaron las preguntas!");
-      window.GameSession?.clear("nosconocemos");
       changeScreen("nc-scr-lobby");
       return;
     }
@@ -163,19 +163,12 @@ const NosConocemosGame = (() => {
     
     for (const [name, guess] of Object.entries(guesses)) {
       const isCorrect = guess === mainAnswer;
-      const row = document.createElement("div");
-      row.className = `res-item ${isCorrect ? "correct" : "incorrect"}`;
-
-      const nameSpan = document.createElement("span");
-      nameSpan.textContent = name;
-
-      const resultSpan = document.createElement("span");
-      resultSpan.className = "result-detail";
-      resultSpan.innerHTML = `${isCorrect ? window.uiIcon("check") : window.uiIcon("close")} <strong>${window.Utils.escapeHTML(guess)}</strong> · ${isCorrect ? "Acertó" : "Falló"}`;
-
-      row.appendChild(nameSpan);
-      row.appendChild(resultSpan);
-      resultsContainer.appendChild(row);
+      resultsContainer.innerHTML += `
+        <div class="res-item ${isCorrect ? 'correct' : 'incorrect'}">
+          <span>${window.Utils.escapeHTML(name)}</span>
+          <span>${isCorrect ? '${window.uiIcon("check")} Acertó' : '${window.uiIcon("close")} Falló'}</span>
+        </div>
+      `;
     }
     
     window.emitSound(1000, 0.3, "triangle");

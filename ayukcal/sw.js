@@ -1,11 +1,7 @@
-﻿const CACHE_NAME = "ayukcal-app-v25-20261201-1";
-const CACHE_PREFIX = "ayukcal-app-";
+const CACHE_NAME = "ayukcal-app-v7";
 const APP_SHELL = [
-  "../ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
   "./",
   "./index.html",
-  "../ams-shared.css?v=20261201-1",
-  "../ams-shared.js?v=20261201-1",
   "./db.js",
   "./supabase/config.js",
   "./manifest.webmanifest",
@@ -14,6 +10,8 @@ const APP_SHELL = [
 
 const STATIC_THIRD_PARTY = [
   "cdn.jsdelivr.net",
+  "fonts.googleapis.com",
+  "fonts.gstatic.com",
   "tesseract.projectnaptha.com",
   "unpkg.com"
 ];
@@ -29,7 +27,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -64,6 +62,3 @@ self.addEventListener("fetch", event => {
     }
   })());
 });
-
-
-

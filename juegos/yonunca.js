@@ -15,9 +15,10 @@ const YoNuncaGame = (() => {
   }
 
   function startGame() {
+    const limit = $("yn-selLimit").value;
     const shuffled = window.Utils.shuffleArray([...DB_YONUNCA]);
     
-    pool = shuffled;
+    pool = limit === "all" ? shuffled : shuffled.slice(0, parseInt(limit));
     if(pool.length === 0) return;
     
     window.emitSound(450, 0.1, "square");
@@ -27,7 +28,6 @@ const YoNuncaGame = (() => {
   function nextTurn() {
     if (pool.length === 0) {
       alert("¡Se acabaron las frases! Volviendo al menú.");
-      window.GameSession?.clear("yonunca");
       changeScreen("yn-scr-lobby");
       return;
     }
