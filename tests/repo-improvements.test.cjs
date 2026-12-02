@@ -178,7 +178,7 @@ test("Game pages permit zoom and the service worker does not cache out-of-scope 
 });
 
 test("Public-site mobile navigation can be dismissed with Escape and returns focus", () => {
-  const scripts = read("scripts.js");
+  const scripts = read("assets/js/scripts.js");
 
   assert.match(scripts, /e\.key === "Escape" && mobilePanel\.classList\.contains\("open"\)/);
   assert.match(scripts, /closeMobile\(true\)/);
@@ -187,21 +187,21 @@ test("Public-site mobile navigation can be dismissed with Escape and returns foc
 
 test("Homepage loads the current site stylesheet and bundled brand typography", () => {
   const html = read("index.html");
-  const scripts = read("scripts.js");
-  const styles = read("styles.css");
+  const scripts = read("assets/js/scripts.js");
+  const styles = read("assets/css/styles.css");
 
-  assert.match(html, /<link rel="preload" href="styles\.css\?v=20261106-2" as="style" fetchpriority="high"\s*\/>\s*<title>/);
-  assert.match(html, /<link rel="stylesheet" href="styles\.css\?v=20261106-2"/);
-  assert.match(html, /<link rel="stylesheet" href="ams-font\.css\?v=20261116-2"/);
-  assert.match(read("ams-font.css"), /font-family: "AMS Plus Jakarta Sans"/);
-  assert.match(read("ams-font.css"), /plus-jakarta-sans-latin\.woff2/);
+  assert.match(html, /<link rel="preload" href="assets/css/styles\.css\?v=20261202-3" as="style" fetchpriority="high"\s*\/>\s*<title>/);
+  assert.match(html, /<link rel="stylesheet" href="assets/css/styles\.css\?v=20261202-3"/);
+  assert.match(html, /<link rel="stylesheet" href="assets/css/ams-font\.css\?v=20261116-2"/);
+  assert.match(read("assets/css/ams-font.css"), /font-family: "AMS Plus Jakarta Sans"/);
+  assert.match(read("assets/css/ams-font.css"), /plus-jakarta-sans-latin\.woff2/);
   assert.match(scripts, /window\.addEventListener\("load", queueActiveSectionUpdate, \{ once: true \}\);\s*setActive\("inicio"\);/);
   assert.doesNotMatch(styles, /@keyframes pulse\s*\{[^}]*box-shadow/s);
 });
 
 test("Homepage founder names meet contrast requirements in both themes", () => {
   const html = read("index.html");
-  const styles = read("styles.css");
+  const styles = read("assets/css/styles.css");
   const rgb = hex => hex.match(/[a-f\d]{2}/gi).map(channel => parseInt(channel, 16) / 255)
     .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
   const luminance = hex => {
