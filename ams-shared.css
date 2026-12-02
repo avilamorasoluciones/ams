@@ -1752,3 +1752,16 @@ body.ams-shared[data-ams-app="herramientas"]:not(.light-theme):not([data-theme="
 body.ams-shared[data-ams-app="herramientas"]:not(.light-theme):not([data-theme="light"])::before {
   display:none !important;
 }
+
+
+/* Logo AMS: sombra uniforme con la identidad visual de la web principal. */
+body.ams-shared[data-ams-app="juegos"] .topbar .brand .brand-logo-img,
+body.ams-shared[data-ams-app="ayukcal"] header .header-content .header-left .brand .brand-logo-img,
+body.ams-shared[data-ams-app="herramientas"] .navbar .navbar-brand .brand-logo-img {
+  filter: drop-shadow(0 0 10px rgba(99,102,241,.45)) !important;
+}
+body.ams-shared[data-ams-app="juegos"] .topbar .brand:hover .brand-logo-img,
+body.ams-shared[data-ams-app="ayukcal"] header .header-content .header-left .brand:hover .brand-logo-img,
+body.ams-shared[data-ams-app="herramientas"] .navbar .navbar-brand:hover .brand-logo-img {
+  filter: drop-shadow(0 0 18px rgba(236,72,153,.65)) !important;
+}
