@@ -184,75 +184,23 @@ body.ams-shared[data-ams-app=herramientas] .navbar{
   filter:drop-shadow(0 0 18px rgba(99,102,241,.65));
 }
 /* ===== Animación Fluido Químico Vivo AMS ===== */
-.brand-text-animated,
-.brand-text-main,
-.brand-text {
-  font-weight: 900 !important;
-  letter-spacing: -0.5px !important;
-  white-space: nowrap !important;
-  background-image:
-    radial-gradient(ellipse 55% 95% at 18% 45%,rgba(236,72,153,.95) 0%,rgba(236,72,153,.65) 30%,transparent 68%),
-    radial-gradient(ellipse 48% 85% at 76% 55%,rgba(37,201,220,.95) 0%,rgba(168,85,247,.78) 35%,transparent 70%),
-    linear-gradient(110deg,#7657ff 0%,#ec4899 24%,#25c9dc 48%,#a855f7 68%,#f43f5e 86%,#7657ff 100%) !important;
-  background-size: 220% 220%,260% 260%,300% 300% !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  animation: amsChemicalFluid 4.8s cubic-bezier(0.42, 0, 0.58, 1) infinite !important;
-  filter: drop-shadow(0 0 10px rgba(118, 87, 255, 0.45));
-  transition: filter 0.3s ease;
-  display: inline-block !important;
+.brand-text-animated,.brand-text-main,.brand-text{
+  font-weight:900!important;letter-spacing:-.5px!important;white-space:nowrap!important;
+  background-image:radial-gradient(ellipse 55% 95% at 18% 45%,rgba(236,72,153,.95) 0%,rgba(236,72,153,.65) 30%,transparent 68%),radial-gradient(ellipse 48% 85% at 76% 55%,rgba(37,201,220,.95) 0%,rgba(168,85,247,.78) 35%,transparent 70%),linear-gradient(110deg,#7657ff 0%,#ec4899 24%,#25c9dc 48%,#a855f7 68%,#f43f5e 86%,#7657ff 100%)!important;
+  background-size:220% 220%,260% 260%,300% 300%!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
+  animation:amsChemicalFluid 4.8s cubic-bezier(.42,0,.58,1) infinite!important;filter:none!important;transition:none!important;display:inline-block!important;
 }
-
-:is(.brand, .navbar-brand, .ams-shared-brand):hover :is(.brand-text-animated, .brand-text-main, .brand-text) {
-  filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.7)) drop-shadow(0 0 24px rgba(37, 201, 220, 0.5));
+@keyframes amsChemicalFluid{
+  0%{background-position:0% 45%,100% 55%,0% 50%}
+  25%{background-position:78% 0%,18% 100%,42% 100%}
+  50%{background-position:100% 65%,0% 10%,100% 48%}
+  75%{background-position:20% 100%,84% 0%,48% 0%}
+  100%{background-position:0% 45%,100% 55%,0% 50%}
 }
-
-@keyframes amsChemicalFluid {
-  0% {
-    background-position: 0% 45%,100% 55%,0% 50%;
-    filter: drop-shadow(0 0 10px rgba(118, 87, 255, 0.5));
-  }
-  25% {
-    background-position: 78% 0%,18% 100%,42% 100%;
-    filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.65)) drop-shadow(0 0 4px rgba(236, 72, 153, 0.35));
-  }
-  50% {
-    background-position: 100% 65%,0% 10%,100% 48%;
-    filter: drop-shadow(0 0 16px rgba(37, 201, 220, 0.65)) drop-shadow(0 0 4px rgba(37, 201, 220, 0.35));
-  }
-  75% {
-    background-position: 20% 100%,84% 0%,48% 0%;
-    filter: drop-shadow(0 0 16px rgba(168, 85, 247, 0.65)) drop-shadow(0 0 4px rgba(168, 85, 247, 0.35));
-  }
-  100% {
-    background-position: 0% 45%,100% 55%,0% 50%;
-    filter: drop-shadow(0 0 10px rgba(118, 87, 255, 0.5));
-  }
-}
-
 /* En tema claro se conserva el fluido con tonos más oscuros para mantener contraste. */
-body.light-theme :is(.brand-text-animated, .brand-text-main, .brand-text),
-[data-theme="light"] :is(.brand-text-animated, .brand-text-main, .brand-text) {
-  background-image:
-    radial-gradient(ellipse 55% 95% at 18% 45%,rgba(190,24,93,.96) 0%,rgba(190,24,93,.65) 30%,transparent 68%),
-    radial-gradient(ellipse 48% 85% at 76% 55%,rgba(14,116,144,.96) 0%,rgba(109,40,217,.78) 35%,transparent 70%),
-    linear-gradient(110deg,#4338ca 0%,#be185d 24%,#0e7490 48%,#6d28d9 68%,#be123c 86%,#4338ca 100%) !important;
-  background-size: 220% 220%,260% 260%,300% 300% !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  color: transparent !important;
-  filter: drop-shadow(0 1px 3px rgba(79,70,229,.32)) !important;
-  animation: amsChemicalFluid 4.8s cubic-bezier(0.42, 0, 0.58, 1) infinite !important;
-}
-
-@keyframes amsChemicalFluidLight {
-  0% { background-position: 0% 50%; }
-  25% { background-position: 50% 100%; }
-  50% { background-position: 100% 50%; }
-  75% { background-position: 50% 0%; }
-  100% { background-position: 0% 50%; }
+body.light-theme :is(.brand-text-animated,.brand-text-main,.brand-text),[data-theme="light"] :is(.brand-text-animated,.brand-text-main,.brand-text){
+  background-image:radial-gradient(ellipse 55% 95% at 18% 45%,rgba(190,24,93,.96) 0%,rgba(190,24,93,.65) 30%,transparent 68%),radial-gradient(ellipse 48% 85% at 76% 55%,rgba(14,116,144,.96) 0%,rgba(109,40,217,.78) 35%,transparent 70%),linear-gradient(110deg,#4338ca 0%,#be185d 24%,#0e7490 48%,#6d28d9 68%,#be123c 86%,#4338ca 100%)!important;
+  background-size:220% 220%,260% 260%,300% 300%!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;filter:none!important;animation:amsChemicalFluid 4.8s cubic-bezier(.42,0,.58,1) infinite!important;
 }
 
 /* ===== Barra de accesos directos entre PWAs ===== */

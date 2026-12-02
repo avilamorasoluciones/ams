@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <link rel="preload" href="styles.css?v=20261106-2" as="style" fetchpriority="high" />
+  <link rel="preload" href="styles.css?v=20261202-1" as="style" fetchpriority="high" />
   <title>Avila Mora Soluciones | Desarrollo web y sistemas Colombia</title>
   <meta name="description" content="Páginas web, tiendas y sistemas a medida para negocios en Colombia. Desarrollo y administración en un solo equipo." />
   <meta name="theme-color" content="#0f172a" />
@@ -114,7 +114,7 @@
   })();
 </script>
   <!-- CSS principal local: descubrimiento temprano para reducir el LCP en conexiones lentas. -->
-  <link rel="stylesheet" href="styles.css?v=20261106-2" />
+  <link rel="stylesheet" href="styles.css?v=20261202-1" />
 
   <style>
     @media (max-width: 740px){
@@ -492,13 +492,13 @@
       background-size:220% 220%,260% 260%,300% 300%!important;
       -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
       animation:amsChemicalFluid 4.8s cubic-bezier(0.42, 0, 0.58, 1) infinite!important;
-      filter:drop-shadow(0 0 10px rgba(118,87,255,.45));
+      filter:none!important;
     }
     @keyframes amsChemicalFluid {
-      0%,100% { background-position:0% 45%,100% 55%,0% 50%;filter:drop-shadow(0 0 10px rgba(118,87,255,.55)); }
-      25% { background-position:78% 0%,18% 100%,42% 100%;filter:drop-shadow(0 0 15px rgba(236,72,153,.68)); }
-      50% { background-position:100% 65%,0% 10%,100% 48%;filter:drop-shadow(0 0 15px rgba(37,201,220,.68)); }
-      75% { background-position:20% 100%,84% 0%,48% 0%;filter:drop-shadow(0 0 15px rgba(168,85,247,.68)); }
+      0%,100% { background-position:0% 45%,100% 55%,0% 50%; }
+      25% { background-position:78% 0%,18% 100%,42% 100%; }
+      50% { background-position:100% 65%,0% 10%,100% 48%; }
+      75% { background-position:20% 100%,84% 0%,48% 0%; }
     }
     body.light-theme .brand-text-animated{
       background-image:radial-gradient(ellipse 55% 95% at 18% 45%,rgba(190,24,93,.96) 0%,rgba(190,24,93,.65) 30%,transparent 68%),radial-gradient(ellipse 48% 85% at 76% 55%,rgba(14,116,144,.96) 0%,rgba(109,40,217,.78) 35%,transparent 70%),linear-gradient(110deg,#4338ca 0%,#be185d 24%,#0e7490 48%,#6d28d9 68%,#be123c 86%,#4338ca 100%)!important;
@@ -506,12 +506,12 @@
       -webkit-background-clip:text!important;background-clip:text!important;
       -webkit-text-fill-color:transparent!important;color:transparent!important;
       animation:amsChemicalFluid 4.8s cubic-bezier(0.42, 0, 0.58, 1) infinite!important;
-      filter:drop-shadow(0 1px 3px rgba(79,70,229,.32));
+      filter:none!important;
     }
     .brand-sub{font-size:.6rem!important;color:var(--muted)!important;margin-top:2px!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase!important;white-space:nowrap!important}
     body.light-theme .brand-logo-img{filter:drop-shadow(0 0 8px rgba(99,102,241,.22))}
   </style>
-  <link rel="stylesheet" href="planes.css?v=20261106-2" />
+  <link rel="stylesheet" href="planes.css?v=20261202-1" />
   <link rel="stylesheet" href="ams-font.css?v=20261116-2" />
 </head>
 
@@ -744,7 +744,6 @@
         <div class="hero-card-inner">
           <div class="mini-title">
             <h2>De la idea a la solución.</h2>
-            <span class="pill">AMS</span>
           </div>
           <ul class="hero-checklist">
             <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><div class="chk-text"><strong>Entendemos:</strong> qué necesitas y cómo trabajas.</div></li>
@@ -764,11 +763,9 @@
         <p class="section-sub">Digitalizamos procesos manuales y herramientas que ya no alcanzan.</p>
       </div>
       <div class="grid-2">
-        <article class="card" data-aos="fade-right">
-          <div class="card-media">
-            <img src="img/ams-excel-chaos.svg" alt="Información y procesos de negocio repartidos entre hojas de cálculo y documentos" loading="lazy" decoding="async">
-          </div>
+        <article class="card system-card system-card-problem" data-aos="fade-right">
           <div class="card-body">
+            <div class="system-card-icon system-card-icon-problem" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></div>
             <h3 style="color:#ef4444;">El problema</h3>
             <ul class="bullets danger">
               <li><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Datos duplicados.</li>
@@ -777,11 +774,9 @@
             </ul>
           </div>
         </article>
-        <article class="card" data-aos="fade-left">
-          <div class="card-media">
-            <img src="img/ams-system-unified.svg" alt="Sistema digital que organiza datos, procesos y tareas de un negocio" loading="lazy" decoding="async">
-          </div>
+        <article class="card system-card system-card-solution" data-aos="fade-left">
           <div class="card-body">
+            <div class="system-card-icon system-card-icon-solution" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></div>
             <h3 class="accent-heading accent-tertiary">Lo convertimos en un sistema</h3>
             <ul class="bullets success">
               <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Datos y procesos en un solo lugar.</li>
@@ -852,16 +847,16 @@
           <div class="ams-plan-prices">
             <div class="ams-plan-price-block">
               <span>Desarrollo · una sola vez</span>
-              <strong><span class="ams-price-value" data-cop-value="500000" data-usd-value="125">COP $500.000</span></strong>
+              <strong><span class="ams-price-value" data-cop-value="150000" data-usd-value="40">COP $150.000</span></strong>
             </div>
             <div class="ams-plan-monthly">
               <span>Administración mensual</span>
-              <strong><span class="ams-price-value" data-cop-value="60000" data-usd-value="15">COP $60.000</span><small>/mes</small></strong>
+              <strong><span class="ams-price-value" data-cop-value="40000" data-usd-value="10">COP $40.000</span><small>/mes</small></strong>
             </div>
             <div class="ams-plan-annual">
               <span>Administración anual · 2 meses gratis</span>
-              <strong><span class="ams-price-value" data-cop-value="600000" data-usd-value="150">COP $600.000</span><small>/año</small></strong>
-              <em><span class="ams-price-value" data-cop-value="120000" data-usd-value="30" data-prefix="Ahorras ">Ahorras COP $120.000</span></em>
+              <strong><span class="ams-price-value" data-cop-value="400000" data-usd-value="100">COP $400.000</span><small>/año</small></strong>
+              <em><span class="ams-price-value" data-cop-value="80000" data-usd-value="20" data-prefix="Ahorras ">Ahorras COP $80.000</span></em>
             </div>
           </div>
           <ul class="ams-plan-features">
@@ -883,16 +878,16 @@
           <div class="ams-plan-prices">
             <div class="ams-plan-price-block">
               <span>Desarrollo · una sola vez</span>
-              <strong><span class="ams-price-value" data-cop-value="1000000" data-usd-value="250">COP $1.000.000</span></strong>
+              <strong><span class="ams-price-value" data-cop-value="300000" data-usd-value="75">COP $300.000</span></strong>
             </div>
             <div class="ams-plan-monthly">
               <span>Administración mensual</span>
-              <strong><span class="ams-price-value" data-cop-value="100000" data-usd-value="25">COP $100.000</span><small>/mes</small></strong>
+              <strong><span class="ams-price-value" data-cop-value="70000" data-usd-value="20">COP $70.000</span><small>/mes</small></strong>
             </div>
             <div class="ams-plan-annual">
               <span>Administración anual · 2 meses gratis</span>
-              <strong><span class="ams-price-value" data-cop-value="1000000" data-usd-value="250">COP $1.000.000</span><small>/año</small></strong>
-              <em><span class="ams-price-value" data-cop-value="200000" data-usd-value="50" data-prefix="Ahorras ">Ahorras COP $200.000</span></em>
+              <strong><span class="ams-price-value" data-cop-value="700000" data-usd-value="175">COP $700.000</span><small>/año</small></strong>
+              <em><span class="ams-price-value" data-cop-value="140000" data-usd-value="35" data-prefix="Ahorras ">Ahorras COP $140.000</span></em>
             </div>
           </div>
           <ul class="ams-plan-features">
@@ -912,16 +907,16 @@
           <div class="ams-plan-prices">
             <div class="ams-plan-price-block">
               <span>Desarrollo · una sola vez</span>
-              <strong><span class="ams-price-value" data-cop-value="2400000" data-usd-value="600">COP $2.400.000</span></strong>
+              <strong><span class="ams-price-value" data-cop-value="500000" data-usd-value="125">COP $500.000</span></strong>
             </div>
             <div class="ams-plan-monthly">
               <span>Administración mensual</span>
-              <strong><span class="ams-price-value" data-cop-value="200000" data-usd-value="50">COP $200.000</span><small>/mes</small></strong>
+              <strong><span class="ams-price-value" data-cop-value="100000" data-usd-value="25">COP $100.000</span><small>/mes</small></strong>
             </div>
             <div class="ams-plan-annual">
               <span>Administración anual · 2 meses gratis</span>
-              <strong><span class="ams-price-value" data-cop-value="2000000" data-usd-value="500">COP $2.000.000</span><small>/año</small></strong>
-              <em><span class="ams-price-value" data-cop-value="400000" data-usd-value="100" data-prefix="Ahorras ">Ahorras COP $400.000</span></em>
+              <strong><span class="ams-price-value" data-cop-value="1000000" data-usd-value="250">COP $1.000.000</span><small>/año</small></strong>
+              <em><span class="ams-price-value" data-cop-value="200000" data-usd-value="50" data-prefix="Ahorras ">Ahorras COP $200.000</span></em>
             </div>
           </div>
           <ul class="ams-plan-features">
@@ -934,36 +929,9 @@
           <a class="ams-plan-button" href="https://wa.me/573052547072?text=Hola%20AMS%2C%20quiero%20informaci%C3%B3n%20del%20Plan%20Gesti%C3%B3n." rel="noopener" target="_blank"><i class="fa-brands fa-whatsapp"></i> Elegir Gestión</a>
         </article>
 
-        <article class="ams-plan-card ams-plan-card-custom ams-plan-card-featured" data-aos="fade-up" data-aos-delay="190">
-          <div class="ams-plan-ribbon">MÁS ELEGIDO</div>
-          <div class="ams-plan-top"><span class="ams-plan-icon"><i class="fa-solid fa-building"></i></span></div>
-          <h3>Personalizado</h3>
-          <p class="ams-plan-description">Para proyectos con procesos o integraciones especiales.</p>
-          <div class="ams-plan-prices">
-            <div class="ams-plan-price-block">
-              <span>Desarrollo del proyecto · pago único</span>
-              <strong>Cotizado según el alcance</strong>
-            </div>
-            <div class="ams-plan-monthly">
-              <span>Administración mensual</span>
-              <strong>Cotizado según el proyecto</strong>
-            </div>
-            <div class="ams-plan-annual">
-              <span>Modalidad de pago</span>
-              <strong>Se define en la propuesta</strong>
-              <em>Sin tarifas estándar ni cargos automáticos</em>
-            </div>
-          </div>
-          <ul class="ams-plan-features">
-            <li><i class="fa-solid fa-check"></i> Usuarios y procesos según tu negocio.</li>
-            <li><i class="fa-solid fa-check"></i> Conexión con otras herramientas.</li>
-            <li><i class="fa-solid fa-check"></i> Automatización de tareas y reportes.</li>
-            <li><i class="fa-solid fa-check"></i> Pagos en línea cuando el proyecto lo requiera.</li>
-          </ul>
-          <div class="ams-plan-fit"><strong>Ideal para:</strong> empresas y negocios con procesos, integraciones o necesidades que requieren un alcance a medida.</div>
-          <a class="ams-plan-button" href="https://wa.me/573052547072?text=Hola%20AMS%2C%20quiero%20cotizar%20un%20proyecto%20personalizado." rel="noopener" target="_blank"><i class="fa-brands fa-whatsapp"></i> Cotizar mi proyecto</a>
-        </article>
       </div>
+
+      <div class="ams-plan-custom-note" data-aos="fade-up"><p><strong>¿Necesitas algo más específico?</strong> Podemos ampliar cualquiera de estos planes con integraciones, automatizaciones, pagos en línea o procesos especiales, según el alcance de tu proyecto. Solicita una cotización.</p></div>
 
       <div class="ams-plan-includes" data-aos="fade-up">
         <div class="ams-plan-includes-title"><i class="fa-solid fa-shield-halved"></i><span>La administración incluye</span></div>
@@ -978,7 +946,7 @@
       </div>
 
       <div class="ams-plan-terms">
-        <p class="ams-currency-note" id="amsFxStatusNote">COP y USD son tarifas fijas independientes. Personalizado se cotiza según cada proyecto.</p>
+        <p class="ams-currency-note" id="amsFxStatusNote">Los valores en USD son equivalencias redondeadas hacia arriba al siguiente múltiplo de US$5. En el pago anual abonas 10 mensualidades y recibes 12 meses de administración.</p>
       </div>
 
       <div class="briefing-box" data-aos="fade-up">
@@ -1117,7 +1085,7 @@
           <div class="ams-resource-glow" aria-hidden="true"></div>
           <div class="ams-resource-top">
             <span class="ams-resource-index">01</span>
-            <span class="ams-resource-status"><i class="fa-solid fa-circle"></i> EN LÍNEA</span>
+            <span class="ams-resource-status"><i class="fa-solid fa-circle"></i> SALUD</span>
           </div>
           <div class="ams-resource-icon"><i class="fa-solid fa-heart-pulse"></i></div>
           <div class="ams-resource-copy">
@@ -1204,7 +1172,7 @@
         <div class="faq-list" data-aos="fade-right">
           <details>
             <summary>¿Cuánto cuesta desarrollar mi proyecto? <i class="fa-solid fa-chevron-down chev" aria-hidden="true"></i></summary>
-            <p>Presencia, Comercio y Gestión tienen precios publicados. Personalizado se cotiza según alcance, usuarios e integraciones.</p>
+            <p>Presencia, Comercio y Gestión tienen precios publicados. Si necesitas integraciones o procesos especiales, podemos ajustar el alcance mediante una cotización.</p>
           </details>
           <details>
             <summary>¿Qué cubre la administración mensual? <i class="fa-solid fa-chevron-down chev" aria-hidden="true"></i></summary>
@@ -1212,7 +1180,7 @@
           </details>
           <details>
             <summary>¿Cómo funciona el pago anual? <i class="fa-solid fa-chevron-down chev" aria-hidden="true"></i></summary>
-            <p>En los tres planes con precio fijo pagas 10 meses y recibes 12. El desarrollo se cobra aparte. Personalizado se acuerda en la propuesta.</p>
+            <p>En los tres planes pagas 10 mensualidades y recibes 12 meses de administración. El desarrollo se cobra aparte.</p>
           </details>
           <details>
             <summary>¿Puedo conservar mi dominio o migrar mi sitio actual? <i class="fa-solid fa-chevron-down chev" aria-hidden="true"></i></summary>

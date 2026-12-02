@@ -161,7 +161,7 @@ section.section { padding: 64px 0; }
 .card-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; transform: scale(1.03); filter: saturate(1.04) contrast(1.04); }
 
 /* ===== Services ===== */
-.services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.services-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .service { border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); padding: 22px; transition: 0.25s ease; position: relative; overflow: hidden; min-height: 230px; display: flex; flex-direction: column; }
 .service::before { content: ""; position: absolute; inset: -2px; background: radial-gradient(340px 180px at 20% 0%, rgba(99,102,241,0.18), transparent 60%), radial-gradient(340px 180px at 80% 10%, rgba(236,72,153,0.12), transparent 60%); opacity: 0.85; pointer-events: none; }
 .service:hover { transform: translateY(-6px); border-color: rgba(236,72,153,0.28); background: rgba(255,255,255,0.055); }
@@ -662,3 +662,15 @@ body.light-theme .mobile-panel .menu-group-links a.active{
   border-color:rgba(15,23,42,.08);
 }
 body.light-theme .mobile-panel .mobile-payment{color:#065f46;background:#ecfdf5}
+
+
+/* Comparación de procesos: tarjetas limpias sin ilustraciones grandes. */
+.system-card{display:flex;min-height:100%;align-items:stretch}
+.system-card .card-body{display:flex;flex-direction:column;width:100%;padding:clamp(22px,3vw,32px)}
+.system-card-icon{width:54px;height:54px;display:grid;place-items:center;margin-bottom:18px;border:1px solid rgba(148,163,184,.22);border-radius:17px;background:rgba(148,163,184,.09)}
+.system-card-icon i{width:auto;height:auto;margin:0;padding:0;border:0;background:transparent;font-size:1.3rem}
+.system-card-icon-problem{color:#ef4444;background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.18)}
+.system-card-icon-solution{color:#10b981;background:rgba(16,185,129,.09);border-color:rgba(16,185,129,.2)}
+body.light-theme .system-card-icon-problem{color:#dc2626;background:#fef2f2;border-color:#fecaca}
+body.light-theme .system-card-icon-solution{color:#047857;background:#ecfdf5;border-color:#a7f3d0}
+@media(max-width:740px){.system-card .card-body{padding:20px}}
