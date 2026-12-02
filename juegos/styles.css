@@ -4450,3 +4450,12 @@ body.light-theme .game-slide-copy p,body.light-theme .slide-hint,body.light-them
     margin-left: auto !important;
   }
 }
+
+/* Tabú: elimina la sombra negra desplazada que sobresale por los laterales en móvil. */
+@media (max-width: 700px) {
+  body.ams-shared[data-ams-app="juegos"] .card-word,
+  body.ams-shared[data-ams-app="juegos"].appearance-arcade .card-word {
+    box-shadow: none !important;
+    filter: none !important;
+  }
+}
