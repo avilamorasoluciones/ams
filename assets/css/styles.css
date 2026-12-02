@@ -1,7 +1,7 @@
-@import url("css/variables.css?v=20261105-2");
-@import url("css/layout.css?v=20261202-1");
-@import url("css/components.css?v=20261105-2");
-@import url("css/themes.css?v=20261105-2");
+@import url("variables.css?v=20261105-2");
+@import url("layout.css?v=20261202-1");
+@import url("components.css?v=20261105-2");
+@import url("themes.css?v=20261105-2");
 
 body.light-theme footer .ams-footer-person > span { background: transparent !important; color: inherit !important; }
 
