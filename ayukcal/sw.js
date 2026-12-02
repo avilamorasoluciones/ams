@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ayukcal-app-v26-20261202-3";
+﻿const CACHE_NAME = "ayukcal-app-v27-20261202-4";
 const CACHE_PREFIX = "ayukcal-app-";
 const APP_SHELL = [
   "../ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
