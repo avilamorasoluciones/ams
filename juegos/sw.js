@@ -4,7 +4,7 @@ const APP_SHELL = [
   "../ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
   "./",
   "./index.html",
-  "./styles.css?v=20261202-6",
+  "./styles.css?v=20261202-7",
   "../ams-shared.css?v=20261202-7",
   "../ams-shared.js?v=20261201-1",
   "./apuesta.html",
