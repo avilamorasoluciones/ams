@@ -1712,3 +1712,25 @@ body.ams-shared[data-ams-app="herramientas"].light-theme .badge-core {
 body.ams-shared{--primary:var(--ams-violet);--secondary:var(--ams-magenta);--tertiary:var(--ams-cyan)}
 html:not([data-theme=light]) body.ams-shared:not(.light-theme):not([data-theme=light]){color-scheme:dark}
 body.ams-shared.light-theme,html[data-theme=light] body.ams-shared,body.ams-shared[data-theme=light]{color-scheme:light}
+
+
+/* ===== Fondo global AMS: mismo degradado oscuro de la página Venezuela ===== */
+html[data-theme="dark"] body.ams-shared,
+body.ams-shared:not(.light-theme):not([data-theme="light"]) {
+  background:
+    radial-gradient(900px 500px at 8% 0%,rgba(99,102,241,.20),transparent 60%),
+    radial-gradient(800px 500px at 92% 8%,rgba(236,72,153,.14),transparent 58%),
+    radial-gradient(700px 500px at 50% 55%,rgba(34,211,238,.055),transparent 65%),
+    linear-gradient(180deg,#070A12,#0B1020 55%,#070A12) !important;
+  background-attachment:fixed !important;min-height:100vh;
+}
+html[data-theme="dark"] body.ams-shared::before,
+body.ams-shared:not(.light-theme):not([data-theme="light"])::before {
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:42px 42px;
+  -webkit-mask-image:linear-gradient(to bottom,black,transparent 72%);
+  mask-image:linear-gradient(to bottom,black,transparent 72%);
+}
