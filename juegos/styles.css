@@ -4459,3 +4459,10 @@ body.light-theme .game-slide-copy p,body.light-theme .slide-hint,body.light-them
     filter: none !important;
   }
 }
+/* Tabú se sirve en una página independiente (body.game-tabu). */
+@media (max-width: 700px) {
+  body.game-tabu .card-word {
+    box-shadow: none !important;
+    filter: none !important;
+  }
+}
