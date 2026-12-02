@@ -1793,3 +1793,12 @@ body.ams-shared[data-ams-app="herramientas"] .navbar .navbar-brand:hover .brand-
   border-radius: 50% !important;
   clip-path: circle(50%) !important;
 }
+/* La página independiente de Tabú también comparte el isotipo AMS. */
+body.game-tabu .topbar .brand .brand-logo-img,
+body.game-tabu .topbar .brand:hover .brand-logo-img {
+  filter: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 50% !important;
+  clip-path: circle(50%) !important;
+}
