@@ -1,11 +1,8 @@
-﻿const CACHE_NAME = "ayukcal-app-v25-20261201-1";
+const CACHE_NAME = "ayukcal-app-v7";
 const CACHE_PREFIX = "ayukcal-app-";
 const APP_SHELL = [
-  "../ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
   "./",
   "./index.html",
-  "../ams-shared.css?v=20261201-1",
-  "../ams-shared.js?v=20261201-1",
   "./db.js",
   "./supabase/config.js",
   "./manifest.webmanifest",
@@ -14,6 +11,8 @@ const APP_SHELL = [
 
 const STATIC_THIRD_PARTY = [
   "cdn.jsdelivr.net",
+  "fonts.googleapis.com",
+  "fonts.gstatic.com",
   "tesseract.projectnaptha.com",
   "unpkg.com"
 ];
@@ -64,6 +63,3 @@ self.addEventListener("fetch", event => {
     }
   })());
 });
-
-
-
