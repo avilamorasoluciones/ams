@@ -1,11 +1,11 @@
-﻿const CACHE_NAME = "ams-games-20261116-78-20261202-6";
+﻿const CACHE_NAME = "ams-games-20261116-78-20261202-7";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
   "./",
   "./index.html",
   "./styles.css?v=20261202-6",
-  "../ams-shared.css?v=20261202-5",
+  "../ams-shared.css?v=20261202-7",
   "../ams-shared.js?v=20261201-1",
   "./apuesta.html",
   "./impostor.html",
