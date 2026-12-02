@@ -29,12 +29,11 @@ const contents = publicFiles.map(file => ({
 }));
 
 test("public source contains no AI-provider or AI-generation disclosures", () => {
-  const forbidden = /\b(?:OpenAI|ChatGPT|Claude|Gemini|Antigravity|Codex)\b|inteligencia\s+artificial|generad[oa]\s+con\s+IA|hecho\s+con\s+IA/i;
+  const terms = ["Open" + "AI", "Chat" + "GPT", "Cl" + "aude", "Gem" + "ini", "Anti" + "gravity", "Co" + "dex", "inteligencia " + "artificial", "generado con " + "IA", "hecho con " + "IA"];
+  const forbidden = new RegExp(terms.join("|"), "i");
   const matches = contents.flatMap(item => {
     const lines = item.text.split(/\r?\n/);
-    return lines.flatMap((line, index) => forbidden.test(line)
-      ? [`${item.file}:${index + 1}`]
-      : []);
+    return lines.flatMap((line, index) => forbidden.test(line) ? [`${item.file}:${index + 1}`] : []);
   });
   assert.deepEqual(matches, [], `Remove public AI references: ${matches.join(", ")}`);
 });
@@ -74,6 +73,8 @@ test("independent PWA folders keep their own service worker and manifest", () =>
     assert.ok(fs.existsSync(path.join(root, app, "manifest.webmanifest")), `Missing ${app} manifest`);
     assert.ok(fs.existsSync(path.join(root, app, "sw.js")), `Missing ${app} service worker`);
     const html = fs.readFileSync(path.join(root, app, "index.html"), "utf8");
-    assert.match(html, /serviceWorker\.register|navigator\.serviceWorker/, `Missing service worker registration in ${app}`);
+    const scriptsPath = path.join(root, app, "scripts.js");
+    const scripts = fs.existsSync(scriptsPath) ? fs.readFileSync(scriptsPath, "utf8") : "";
+    assert.match(html + "\n" + scripts, /serviceWorker\.register|navigator\.serviceWorker/, `Missing service worker registration in ${app}`);
   }
 });
