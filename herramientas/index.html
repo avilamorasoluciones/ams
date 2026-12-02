@@ -775,28 +775,37 @@
 </style>
   <link rel="stylesheet" href="../ams-shared.css?v=20261202-3">
   <link rel="stylesheet" href="../ams-font.css?v=20261116-2" />
-<style id="ams-tools-logo-alignment">
-.navbar>.container{justify-content:space-between!important;align-items:center!important}
-.navbar .navbar-brand{flex:0 0 auto!important;width:auto!important;max-width:calc(100% - 260px);margin-right:auto!important;margin-left:0!important;justify-content:flex-start!important;text-align:left!important}
-.navbar .navbar-brand .brand-logo-img{margin-left:0!important}
-@media(max-width:575.98px){.navbar>.container{padding-left:12px!important;padding-right:12px!important}.navbar .navbar-brand{max-width:calc(100% - 210px)}}
-</style>
 <style id="ams-tools-navbar-final-adjustments">
-/* Herramientas: marca alineada al borde izquierdo y sin sombra en el isotipo */
+/* Herramientas: misma alineación lateral que Juegos y sin sombra en el isotipo */
 body.ams-shared[data-ams-app="herramientas"] .navbar > .container {
-    padding-left: 0 !important;
+    width: 100% !important;
+    max-width: 1400px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    box-sizing: border-box !important;
+    justify-content: space-between !important;
+    align-items: center !important;
 }
 body.ams-shared[data-ams-app="herramientas"] .navbar .navbar-brand {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    max-width: calc(100% - 260px) !important;
     margin-left: 0 !important;
+    margin-right: auto !important;
+    padding-left: 0 !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
 }
 body.ams-shared[data-ams-app="herramientas"] .navbar .brand-logo-img,
 body.ams-shared[data-ams-app="herramientas"] .navbar .navbar-brand:hover .brand-logo-img {
+    margin-left: 0 !important;
     filter: none !important;
 }
 @media (max-width: 575.98px) {
-    body.ams-shared[data-ams-app="herramientas"] .navbar > .container {
-        padding-left: 0 !important;
-        padding-right: 12px !important;
+    body.ams-shared[data-ams-app="herramientas"] .navbar .navbar-brand {
+        max-width: calc(100% - 210px) !important;
     }
 }
 </style></head>
@@ -849,7 +858,7 @@ body.ams-shared[data-ams-app="herramientas"] .navbar .navbar-brand:hover .brand-
                 <img class="brand-logo-img" src="../img/AMS-circle.svg?v=2" alt="AMS" width="38" height="38" />
                 <span class="d-flex align-items-center gap-2 flex-nowrap">
                     <span class="brand-text-main brand-text-animated">Avila Mora Soluciones</span>
-                    <span class="brand-badge-pwa"><i class="fa-solid fa-toolbox me-1" style="font-size:.7rem"></i> Herramientas</span>
+                    <span class="brand-badge-pwa">Herramientas</span>
                 </span>
             </a>
             
