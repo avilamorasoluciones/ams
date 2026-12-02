@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090817">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="AMS Fly · El vuelo arcade de Avila Mora Soluciones. Elige tu ave, vuela, supera obstáculos y rompe tu récord.">
+  <meta property="og:title" content="AMS Fly · Avila Mora Soluciones">
+  <meta property="og:description" content="Un pequeño vuelo arcade de Avila Mora Soluciones. ¿Hasta dónde llegas?">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://avilamorasoluciones.com/juegos/ams-fly/">
+  <meta property="og:image" content="https://avilamorasoluciones.com/juegos/ams-fly/og-ams-fly.svg">
+  <meta property="og:image:alt" content="AMS Fly · Juego arcade de Avila Mora Soluciones">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AMS Fly · Avila Mora Soluciones">
+  <meta name="twitter:description" content="Vuela, supera el ranking y participa por el desarrollo de una Landing Page profesional.">
+  <meta name="twitter:image" content="https://avilamorasoluciones.com/juegos/ams-fly/og-ams-fly.svg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AMS Fly","applicationCategory":"GameApplication","operatingSystem":"Web","url":"https://avilamorasoluciones.com/juegos/ams-fly/","description":"Juego arcade web de Avila Mora Soluciones."}</script>
+  <link rel="canonical" href="https://avilamorasoluciones.com/juegos/ams-fly/">
+  <link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest?v=6">
+  <link rel="stylesheet" href="styles.css?v=38">
+  <title>AMS Fly · Avila Mora Soluciones</title>
+</head>
+<body>
+  <div id="loadingScreen" class="screen loading-screen">
+    <div class="loading-orbit"></div>
+    <div class="ams-mark">AMS</div>
+    <div class="loading-bird" id="loadingBird">✦</div>
+    <p>PREPARANDO EL VUELO</p>
+  </div>
+
+  <main class="app-shell">
+
+    <section id="amsFlyDeviceGate" class="ams-fly-device-gate" hidden aria-labelledby="amsFlyDeviceGateTitle">
+      <div class="device-gate-glow"></div>
+      <div class="device-gate-card">
+        <div class="device-gate-mark" aria-hidden="true">
+          <span>✦</span>
+        </div>
+        <span class="eyebrow">AMS FLY · EXPERIENCIA MÓVIL</span>
+        <h1 id="amsFlyDeviceGateTitle">Este vuelo es solo para celulares.</h1>
+        <p>Para que todos compitan con la misma dificultad, <strong>el juego y el evento solo están disponibles desde un celular</strong>.</p>
+        <div class="device-gate-divider" aria-hidden="true"></div>
+        <p class="device-gate-hint">📱 Abre AMS Fly desde tu teléfono para entrar al vuelo.</p>
+        <div class="device-gate-bird" aria-hidden="true"><span>🪽</span></div>
+        <small>Computadores y tablets no pueden iniciar el juego.</small>
+      </div>
+    </section>
+
+    <section id="homeScreen" class="screen app-screen active">
+      <div class="game-menu-heading">
+        <span class="eyebrow">AMS FLY</span>
+        <h1>Elige tu ave</h1>
+        <p>Selecciona tu personaje y entra directo al vuelo.</p>
+      </div>
+      <div id="birdGrid" class="bird-grid game-bird-grid" role="radiogroup" aria-label="Elegir ave"></div>
+      <div id="selectedBirdInfo" class="selected-bird-info"></div>
+      <button id="startBtn" class="primary-button" type="button">EMPEZAR A JUGAR <span>✦</span></button>
+      <div class="home-stats">
+        <div><span>RÉCORD</span><strong id="homeBest">0</strong></div>
+        <div><span>PARTIDAS</span><strong id="homeGames">0</strong></div>
+      </div>
+    </section>
+
+    <section id="profileScreen" class="screen app-screen" hidden>
+      <div class="section-heading">
+        <span class="eyebrow">CUENTA</span>
+        <h2 id="accountTitle">Inicia sesión</h2>
+        <p id="accountSubtitle">Usa tu correo y contraseña para participar en el evento y guardar tu piloto.</p>
+      </div>
+      <div class="profile-card account-card">
+        <div id="loginFields">
+          <label>Correo electrónico
+            <input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com">
+          </label>
+          <label>Contraseña
+            <input id="authPassword" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres">
+          </label>
+          <button id="authSignInBtn" class="primary-button" type="button">INICIAR SESIÓN <span>→</span></button>
+          <button id="authCreateAccountBtn" class="secondary-button" type="button">CREAR UNA CUENTA</button>
+          <p id="authStatus" class="auth-status" role="status"></p>
+        </div>
+
+        <div id="registerFields" hidden>
+          <div class="account-mode-badge">CREAR CUENTA</div>
+          <p class="field-hint">Completa tus datos para registrarte. El correo quedará vinculado a tu cuenta.</p>
+          <label>Correo electrónico
+            <input id="registerEmail" type="email" autocomplete="email" readonly>
+          </label>
+          <label>Nombre
+            <input id="playerName" maxlength="30" autocomplete="given-name" placeholder="Tu nombre">
+          </label>
+          <label>Apellido
+            <input id="playerLastName" maxlength="40" autocomplete="family-name" placeholder="Tu apellido">
+          </label>
+          <label>Celular
+            <div class="phone-input-row">
+              <select id="playerDialCode" aria-label="Código de país"></select>
+              <input id="playerPhone" inputmode="tel" autocomplete="tel-national" placeholder="300 123 4567">
+            </div>
+          </label>
+          <label>País
+            <select id="playerCountry" required></select>
+          </label>
+          <label>Crear contraseña
+            <input id="registerPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+          </label>
+          <label>Repetir contraseña
+            <input id="registerPasswordRepeat" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Repite tu contraseña">
+          </label>
+          <button id="authSignUpBtn" class="primary-button" type="button">CREAR CUENTA <span>✓</span></button>
+          <button id="backToLoginBtn" class="secondary-button" type="button">VOLVER AL INICIO DE SESIÓN</button>
+          <p id="registerStatus" class="auth-status" role="status"></p>
+        </div>
+
+        <div id="accountDetails" hidden>
+          <div class="account-mode-badge">SESIÓN ACTIVA</div>
+          <div class="account-email-row"><span>Correo de la cuenta</span><strong id="accountEmail">—</strong></div>
+          <p class="field-hint">El correo no se puede cambiar por seguridad y para conservar la identidad de tu participación.</p>
+          <label>Nombre
+            <input id="accountName" maxlength="30" autocomplete="given-name">
+          </label>
+          <label>Apellido
+            <input id="accountLastName" maxlength="40" autocomplete="family-name">
+          </label>
+          <label>Celular
+            <div class="phone-input-row">
+              <select id="accountDialCode" aria-label="Código de país"></select>
+              <input id="accountPhone" inputmode="tel" autocomplete="tel-national">
+            </div>
+          </label>
+          <label>País
+            <select id="accountCountry"></select>
+          </label>
+          <button id="saveAccountBtn" class="primary-button" type="button">GUARDAR CAMBIOS <span>✓</span></button>
+          <button id="authSignOutBtn" class="secondary-button" type="button">CERRAR SESIÓN</button>
+          <p id="accountStatus" class="auth-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="factScreen" class="screen fact-screen" hidden>
+      <div class="fact-mark">✦</div>
+      <span class="eyebrow">PAUSA ENTRE VUELOS · COLOMBIA</span>
+      <h2 id="factTitle">¿Sabías que…?</h2>
+      <p id="factText"></p>
+      <small id="factSourceHint">Un dato para volar sabiendo un poquito más.</small>
+      <button id="factContinueBtn" class="primary-button" type="button">SIGUIENTE VUELO <span>→</span></button>
+    </section>
+
+    <section id="gameScreen" class="screen game-screen" hidden>
+      <canvas id="gameCanvas" aria-label="Juego AMS Fly"></canvas>
+      <div class="hud">
+        <div class="hud-pill"><span>PUNTOS</span><strong id="scoreValue">0</strong></div>
+        <div class="hud-center" id="difficultyValue">VUELO 1</div>
+        <button id="pauseBtn" class="hud-button" type="button" aria-label="Pausar juego">Ⅱ</button>
+      </div>
+      <div id="gameStartHint" class="game-start-hint">
+        <strong>TOCA PARA VOLAR</strong>
+        <span>Evita los portales y mantén el ritmo.</span>
+      </div>
+    </section>
+
+    <section id="pauseScreen" class="screen overlay-screen" hidden>
+      <div class="overlay-card">
+        <span class="eyebrow">VUELO EN PAUSA</span>
+        <h2>Respira. El cielo espera.</h2>
+        <p id="pauseScore">0 puntos</p>
+        <button id="resumeBtn" class="primary-button" type="button">CONTINUAR</button>
+        <p class="pause-warning">Si vuelves al menú, esta partida terminará y perderás los puntos acumulados.</p>
+        <button id="quitBtn" class="secondary-button" type="button">VOLVER AL MENÚ</button>
+      </div>
+    </section>
+
+    <section id="gameOverScreen" class="screen overlay-screen" hidden>
+      <div class="overlay-card result-card">
+        <div id="resultBird" class="result-bird"></div>
+        <span class="eyebrow" id="resultEyebrow">VUELO TERMINADO</span>
+        <h2 id="resultTitle">Buen vuelo.</h2>
+        <div class="result-score"><span>PUNTOS</span><strong id="finalScore">0</strong></div>
+        <div class="result-grid">
+          <div><span>RÉCORD</span><strong id="resultBest">0</strong></div>
+          <div><span>PARTIDAS</span><strong id="resultGames">0</strong></div>
+        </div>
+        <p id="newRecord" class="new-record" hidden>🏆 NUEVO RÉCORD</p>
+        <button id="submitScoreBtn" class="primary-button" type="button" hidden aria-hidden="true">PUBLICAR PUNTUACIÓN</button>
+        <span id="submitScoreStatus" class="submit-status" role="status" hidden aria-hidden="true"></span>
+        <button id="againBtn" class="primary-button" type="button">OTRA PARTIDA <span>↻</span></button>
+        <div class="result-share-gap"></div>
+        <button id="shareResultBtn" class="secondary-button" type="button">↗ COMPARTIR EN WHATSAPP</button>
+      </div>
+    </section>
+
+    <section id="rankingScreen" class="screen ranking-screen" hidden>
+      <div class="ranking-heading">
+        <span class="eyebrow">AMS FLY · MUNDO</span>
+        <h2>Ranking mundial</h2>
+        <p>Los pilotos, sus aves y sus puntos.</p>
+      </div>
+      <div class="ranking-toolbar">
+        <button id="rankingRefreshBtn" class="secondary-button" type="button">↻ ACTUALIZAR</button>
+        <button id="rankingBackBtn" class="secondary-button" type="button">← VOLVER</button>
+      </div>
+      <div id="rankingList" class="ranking-list" aria-live="polite">
+        <div class="ranking-loading">Cargando pilotos...</div>
+      </div>
+      <p id="rankingStatus" class="ranking-status"></p>
+    </section>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Navegación principal">
+      <button class="bottom-nav-item is-active" data-nav="play" type="button" aria-label="Jugar" title="Jugar"><span>🪽</span></button>
+      <button class="bottom-nav-item" data-nav="event" type="button" aria-label="Evento" title="Evento"><span>📅</span></button>
+      <button id="soundBtn" class="bottom-nav-item bottom-nav-sound" type="button" aria-label="Activar o desactivar sonido" title="Sonido"><span>♪</span></button>
+      <button id="themeBtn" class="bottom-nav-item bottom-nav-theme" type="button" aria-label="Activar tema claro" title="Tema claro"><span id="themeIcon" aria-hidden="true">☼</span></button>
+      <button class="bottom-nav-item" data-nav="ranking" type="button" aria-label="Ranking" title="Ranking"><span>🏆</span></button>
+      <button class="bottom-nav-item" data-nav="account" type="button" aria-label="Cuenta" title="Cuenta"><span>👤</span></button>
+    </nav>
+    <footer class="game-footer">
+      <span>AMS Fly · Avila Mora Soluciones</span>
+      <span><a href="terminos.html" target="_blank" rel="noopener noreferrer">Términos</a> · <a href="privacidad.html" target="_blank" rel="noopener noreferrer">Privacidad</a></span>
+    </footer>
+  </main>
+
+  <script src="neon-config.js?v=5"></script>
+  <script src="neon-client.js?v=8"></script>
+  <script src="game.js?v=95"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
