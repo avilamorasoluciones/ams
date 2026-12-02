@@ -104,7 +104,7 @@ const DB_NOS_CONOCEMOS = [
   {q:"¿Cómo prefiere el almuerzo si no tiene tiempo?", opts:["Arroz con pollo","Un Crepe rápido","Ramen instantáneo","Hamburguesa"]},
   {q:"¿Qué mascota tendría si tuviera el espacio infinito?", opts:["Un Husky siberiano","Un Chihuahua inquieto","Un gato perezoso","Una mini granja"]},
   {q:"¿Qué haría si un juego tiene un trofeo/platino casi imposible?", opts:["Lo intenta hasta sacarlo","Busca una guía urgente","Se rinde y juega otra cosa","Rompe el control de rabia"]},
-  {q:"¿Qué hace cuando se frustra con un error o bug en el trabajo?", opts:["Pelea con el monitor","Sale a caminar/respirar","Le pide ayuda a la IA","Lo deja para el lunes"]},
+  {q:"¿Qué hace cuando se frustra con un error o bug en el trabajo?", opts:["Pelea con el monitor","Sale a caminar/respirar","Busca una solución en internet","Lo deja para el lunes"]},
   {q:"¿Qué prefiere usar para organizar su vida?", opts:["Google Tasks/Keep","Un cuaderno de papel","Alarmas en el celular","Su propia memoria (y se le olvida)"]},
   {q:"¿Cuál es su tema favorito para trabajar o leer en el PC?", opts:["Tema Oscuro (Dark mode)","Tema Claro (Blanco total)","Modo alto contraste","El que venga por defecto"]},
   {q:"¿Qué tipo de apps le gustaría inventar o diseñar?", opts:["Juegos móviles","Apps de finanzas o transporte","Redes sociales","Guías interactivas"]},
@@ -1665,13 +1665,13 @@ const DB_TABU = [
   },
   {
     "cat": "internet",
-    "word": "ChatGpt",
+    "word": "Buscador",
     "forbidden": [
-      "IA",
-      "Inteligencia",
+      "Internet",
+      "Google",
       "Preguntar",
-      "Bot",
-      "Escribir"
+      "Escribir",
+      "Resultados"
     ]
   },
   {
