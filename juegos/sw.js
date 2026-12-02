@@ -1,31 +1,32 @@
-﻿const CACHE_NAME = "ams-games-20261116-77-20261201-1";
+const CACHE_NAME = 'ams-games-20261006-51';
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
-  "../ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
   "./",
   "./index.html",
-  "./styles.css?v=20261116-2",
-  "../ams-shared.css?v=20261201-1",
-  "../ams-shared.js?v=20261201-1",
   "./apuesta.html",
   "./impostor.html",
   "./bomba.html",
+  "./duelo.html",
   "./nosconocemos.html",
   "./rompehielo.html",
   "./tabu.html",
   "./verdadreto.html",
   "./yonunca.html",
-  "./scripts.js?v=20261006-55",
+  "./styles.css?v=20261006-50",
+  "./styles.css?v=20261004-01",
+  "./styles.css?v=20261006-53",
+  "./scripts.js?v=20261006-50",
   "./scripts.js?v=20261001-46",
   "./scripts.js?v=20261005-01",
-  "./scripts.js?v=20261006-54",
+  "./scripts.js?v=20261006-53",
   "./manifest.webmanifest?v=23",
   "./datos.js?v=20261001-46",
   "./datos.js?v=20261003-48",
   "./datos_nuevos.js?v=20261005-02",
-  "./apuesta.js?v=20261010-01",
+  "./apuesta.js?v=20261005-03",
   "./impostor.js?v=20261004-12",
   "./bomba.js?v=20261004-04",
+  "./duelo.js?v=20261006-07",
   "./nosconocemos.js?v=20261004-04",
   "./rompehielo.js?v=20261004-03",
   "./tabu.js?v=20261004-56",
@@ -36,7 +37,9 @@ const APP_SHELL = [
   "./pwa-icon-192.svg?v=22",
   "./pwa-icon-512.svg?v=22",
   "./icon-games.svg",
+  "./ams-fly/condor-colombia.svg",
   "./game-apuesta.svg",
+  "./game-duelo.svg",
   "./game-impostor.svg",
   "./game-bomba.svg",
   "./game-nosconocemos.svg",
@@ -110,7 +113,3 @@ self.addEventListener("fetch", event => {
     })()
   );
 });
-
-
-
-

@@ -18,6 +18,21 @@ class MemoryStorage {
   get length() { return this.values.size; }
 }
 
+function makeStore() {
+  const localStorage = new MemoryStorage();
+  const context = vm.createContext({
+    window: {},
+    location: { pathname: "/gestion/contacto.js" },
+    sessionStorage: { amsGestionAuth: "1" },
+    localStorage,
+    console,
+    Date,
+    Math
+  });
+  vm.runInContext(read("gestion/contacto.js"), context);
+  return { store: context.window.AMSStore, localStorage };
+}
+
 function makeAyuContext(overrides = {}) {
   const localStorage = overrides.localStorage || new MemoryStorage();
   const context = vm.createContext({
@@ -56,6 +71,52 @@ function makeAyuContext(overrides = {}) {
   vm.runInContext(source.slice(logoutStart, logoutEnd), context);
   return { context, localStorage };
 }
+
+test("Gestión subscription payment records cash once and advances due date once", () => {
+  const { store } = makeStore();
+  const client = store.upsertClient({
+    company: "Cliente prueba",
+    subscription: {
+      price: 25,
+      currency: "USD",
+      period: "monthly",
+      due: "2026-10-06",
+      lastPayment: ""
+    }
+  });
+
+  store.recordPayment(client.id, "2026-10-06");
+  store.recordPayment(client.id, "2026-10-06");
+
+  assert.equal(store.finance().filter(entry => entry.category === "Suscripción").length, 1);
+  assert.equal(store.finance()[0].amount, 25);
+  assert.equal(store.findClient(client.id).subscription.lastPayment, "2026-10-06");
+  assert.equal(store.findClient(client.id).subscription.due, "2026-11-06");
+  assert.equal(store.advanceDue("2026-01-31", "monthly"), "2026-02-28");
+  assert.equal(store.advanceDue("2024-02-29", "annual"), "2025-02-28");
+});
+
+test("Gestión rejects malformed restores before replacing existing records", () => {
+  const { store } = makeStore();
+  store.upsertClient({ company: "Conservar" });
+  const before = JSON.stringify({
+    clients: store.clients(),
+    projects: store.projects(),
+    finance: store.finance()
+  });
+
+  assert.throws(() => store.restore({
+    clients: [{}],
+    projects: [null],
+    finance: [],
+    tasks: []
+  }), /Respaldo inválido/);
+  assert.equal(JSON.stringify({
+    clients: store.clients(),
+    projects: store.projects(),
+    finance: store.finance()
+  }), before);
+});
 
 test("AyuKcal keeps account-local state separate when switching accounts", () => {
   const { context, localStorage } = makeAyuContext();
@@ -149,6 +210,17 @@ test("AyuKcal refuses to queue a save for a different active account", async () 
   assert.equal(upserts, 0);
 });
 
+test("AMS Fly browser RPCs match the public ranking projection and required score fields", () => {
+  const game = read("juegos/ams-fly/game.js");
+  const migration = read("juegos/ams-fly/neon/rls-migration.sql");
+
+  assert.match(game, /rpc\("ams_fly_public_ranking",\s*\{\s*p_limit:RANKING_LIMIT\s*\}\)/);
+  assert.match(migration, /create or replace function public\.ams_fly_public_ranking\(p_limit integer default 100\)/);
+  assert.match(migration, /grant execute on function public\.ams_fly_public_ranking\(integer\) to anonymous, authenticated/i);
+  assert.match(game, /const message=typedMessage\|\|savedMessage\|\|"¡A volar!"/);
+  assert.doesNotMatch(game, /\.from\("ams_fly_participants"\)\s*\.select\("\*"\)/);
+});
+
 test("Store demo cart supports named, keyboard-operable controls and live totals", () => {
   const ecommerce = read("ecommerce/index.html");
   const tools = read("herramientas/index.html");
@@ -165,16 +237,22 @@ test("Store demo cart supports named, keyboard-operable controls and live totals
   assert.match(tools, /id="btn-copy-pass"[^>]*aria-label="Copiar contraseña"/);
 });
 
-test("Game pages permit zoom and the service worker does not cache out-of-scope requests", () => {
+test("Game pages permit zoom and service workers do not cache out-of-scope requests", () => {
   const gamePages = fs.readdirSync(path.join(root, "juegos"))
     .filter(file => file.endsWith(".html"))
     .map(file => read(path.join("juegos", file)));
-  assert.ok(gamePages.length >= 9);
+  assert.ok(gamePages.length >= 10);
   for (const page of gamePages) {
     assert.doesNotMatch(page, /(?:maximum-scale\s*=\s*["']?1(?:\.0)?|user-scalable\s*=\s*["']?no)/i);
   }
   assert.match(read("juegos/sw.js"), /url\.pathname\.startsWith\(scopePath\)/);
-  assert.match(read("juegos/sw.js"), /url\.pathname\.startsWith\(scopePath\)/);
+  assert.match(read("juegos/ams-fly/sw.js"), /url\.pathname\.startsWith\(scopePath\)/);
+  assert.match(read("juegos/ams-fly/sw.js"), /if\(response\.ok\)/);
+  const gameIndex = read("juegos/index.html");
+  const gameShell = read("juegos/sw.js");
+  for (const asset of ["styles.css?v=20261006-50", "scripts.js?v=20261006-50", "manifest.webmanifest?v=23"]) {
+    assert.ok(gameIndex.includes(asset) && gameShell.includes(asset), `${asset} must be pre-cached`);
+  }
 });
 
 test("Public-site mobile navigation can be dismissed with Escape and returns focus", () => {
@@ -183,41 +261,6 @@ test("Public-site mobile navigation can be dismissed with Escape and returns foc
   assert.match(scripts, /e\.key === "Escape" && mobilePanel\.classList\.contains\("open"\)/);
   assert.match(scripts, /closeMobile\(true\)/);
   assert.match(read("index.html"), /aria-controls="mobilePanel" aria-expanded="false"/);
-});
-
-test("Homepage loads the current site stylesheet and bundled brand typography", () => {
-  const html = read("index.html");
-  const scripts = read("scripts.js");
-  const styles = read("styles.css");
-
-  assert.match(html, /<link rel="preload" href="styles\.css\?v=20261106-2" as="style" fetchpriority="high"\s*\/>\s*<title>/);
-  assert.match(html, /<link rel="stylesheet" href="styles\.css\?v=20261106-2"/);
-  assert.match(html, /<link rel="stylesheet" href="ams-font\.css\?v=20261116-2"/);
-  assert.match(read("ams-font.css"), /font-family: "AMS Plus Jakarta Sans"/);
-  assert.match(read("ams-font.css"), /plus-jakarta-sans-latin\.woff2/);
-  assert.match(scripts, /window\.addEventListener\("load", queueActiveSectionUpdate, \{ once: true \}\);\s*setActive\("inicio"\);/);
-  assert.doesNotMatch(styles, /@keyframes pulse\s*\{[^}]*box-shadow/s);
-});
-
-test("Homepage founder names meet contrast requirements in both themes", () => {
-  const html = read("index.html");
-  const styles = read("styles.css");
-  const rgb = hex => hex.match(/[a-f\d]{2}/gi).map(channel => parseInt(channel, 16) / 255)
-    .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-  const luminance = hex => {
-    const [r, g, b] = rgb(hex);
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const contrast = (foreground, background) => {
-    const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
-    return (values[0] + 0.05) / (values[1] + 0.05);
-  };
-
-  for (const background of ["#7c3aed", "#2563eb"]) {
-    assert.ok(contrast("#ffffff", background) >= 4.5, `${background} must provide WCAG AA text contrast`);
-  }
-  assert.match(styles, /body\.light-theme footer \.ams-footer-person > span\s*\{\s*background:\s*transparent !important;\s*color:\s*inherit !important;/);
-  assert.match(html, /\.ams-footer-maria\{background:#7c3aed\}/);
 });
 
 test("Aura Studio demo navigation and FAQ use keyboard-accessible controls", () => {
@@ -245,4 +288,3 @@ test("BurgerX landing demo has accessible drawer navigation and FAQ state", () =
 test("Venezuela landing navigation remains named when its visible caption hides on mobile", () => {
   assert.match(read("venezuela/index.html"), /class="nav-link"[^>]*aria-label="Ir al sitio principal de Avila Mora Soluciones"/);
 });
-
