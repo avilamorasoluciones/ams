@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <script src="../github-redirect.js" defer></script>
@@ -22,7 +22,9 @@
   <meta name="twitter:title" content="Aura Studio | Demo web multipágina | Avila Mora Soluciones" />
   <meta name="twitter:description" content="Demo de sitio web multipágina desarrollada por Avila Mora Soluciones para mostrar una experiencia visual y comercial completa." />
   <meta name="twitter:image" content="https://avilamorasoluciones.com/img/AMS.webp?v=1" />
-  <noscript></noscript>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" as="style" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" /></noscript>
 <title>Aura Studio | Demo web multipágina | Avila Mora Soluciones</title>
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -65,8 +67,7 @@
         .nav-links { display: flex; gap: 40px; list-style: none; }
         .nav-links a { color: var(--text-light); text-decoration: none; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
         .nav-links a:hover, .nav-links a.active { color: var(--primary-color); }
-        .menu-btn { display: none; border: 0; padding: 8px; background: transparent; color: var(--primary-color); font: inherit; font-size: 24px; cursor: pointer; }
-        .menu-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 4px; }
+        .menu-btn { display: none; color: var(--primary-color); font-size: 24px; cursor: pointer; }
 
         /* Botones */
         .btn { display: inline-block; padding: 15px 40px; background: transparent; color: var(--primary-color); border: 1px solid var(--primary-color); text-decoration: none; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; transition: 0.4s; }
@@ -125,7 +126,6 @@
 <meta property="og:locale" content="es_CO">
 <meta name="twitter:title" content="Aura Studio | Demo web multipágina">
 <link rel="canonical" href="https://avilamorasoluciones.com/multipages/">
-  <link rel="stylesheet" href="../ams-font.css?v=20261116-2" />
 </head>
 <body><div id="amsDemoNotice" class="ams-demo-notice" role="status" aria-label="Aviso de demostración"><span><strong>DEMO</strong> · contenido ficticio</span><button type="button" aria-label="Cerrar aviso">×</button></div>
 
@@ -133,7 +133,7 @@
 
     <header>
         <a href="index.html" class="logo">AURA STUDIO</a>
-        <button class="menu-btn" id="menu-btn" type="button" aria-label="Abrir menú" aria-controls="nav-links" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
+        <div class="menu-btn" id="menu-btn"><i class="fas fa-bars"></i></div>
         <ul class="nav-links" id="nav-links">
             <li><a href="index.html" class="active">Inicio</a></li>
             <li><a href="servicios.html">Servicios</a></li>
@@ -205,7 +205,7 @@
             <p>El estándar de oro en diseño y patronaje. Hacemos que tu marca vista al mundo con elegancia y proporción.</p>
             <div class="amtech-badge">Desarrollado por <strong>Avila Mora Soluciones</strong> 🚀</div>
         </div>
-    <div style="text-align:center;margin-top:12px;font-size:12px">Contacto AMS: <a href="mailto:equipo@avilamorasoluciones.com" target="_blank" rel="noopener">equipo@avilamorasoluciones.com</a></div></footer>
+    <div style="text-align:center;margin-top:12px;font-size:12px">Contacto AMS: <a href="mailto:equipo@avilamorasoluciones.com">equipo@avilamorasoluciones.com</a></div></footer>
 
     <script>
         // Loader
@@ -220,39 +220,9 @@
         // Mobile Menu
         const menuBtn = document.getElementById('menu-btn');
         const navLinks = document.getElementById('nav-links');
-        const mobileNavMedia = window.matchMedia('(max-width: 768px)');
-        function setMobileNav(open, restoreFocus = false) {
-            const isOpen = open && mobileNavMedia.matches;
-            navLinks.classList.toggle('active', isOpen);
-            menuBtn.setAttribute('aria-expanded', String(isOpen));
-            menuBtn.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
-            menuBtn.innerHTML = isOpen ? '<i class="fas fa-times" aria-hidden="true"></i>' : '<i class="fas fa-bars" aria-hidden="true"></i>';
-            if (mobileNavMedia.matches) {
-                navLinks.inert = !isOpen;
-                navLinks.setAttribute('aria-hidden', String(!isOpen));
-            } else {
-                navLinks.inert = false;
-                navLinks.removeAttribute('aria-hidden');
-            }
-            if (isOpen) navLinks.querySelector('a[href]')?.focus();
-            else if (restoreFocus) menuBtn.focus();
-        }
-        setMobileNav(false);
-        mobileNavMedia.addEventListener('change', event => {
-            const active = document.activeElement;
-            setMobileNav(false);
-            if (event.matches && navLinks.contains(active)) menuBtn.focus();
-            else if (!event.matches && active === menuBtn) navLinks.querySelector('a[href]')?.focus();
-        });
-        menuBtn.addEventListener('click', () => setMobileNav(!navLinks.classList.contains('active')));
-        navLinks.addEventListener('click', event => {
-            if (event.target.closest('a[href]') && mobileNavMedia.matches) setMobileNav(false);
-        });
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && mobileNavMedia.matches && navLinks.classList.contains('active')) {
-                event.preventDefault();
-                setMobileNav(false, true);
-            }
+        menuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            menuBtn.innerHTML = navLinks.classList.contains('active') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
         });
 
         // Scroll Reveal
