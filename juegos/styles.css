@@ -4421,3 +4421,32 @@ body.light-theme .game-slide-copy p,body.light-theme .slide-hint,body.light-them
     margin: 0 5px !important;
   }
 }
+
+
+/* Navbar de Juegos: misma alineación izquierda y ancho de cabecera que el resto de AMS en escritorio. */
+@media (min-width: 860px) {
+  body.ams-shared[data-ams-app="juegos"] .topbar-inner {
+    width: 100% !important;
+    max-width: 1400px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    box-sizing: border-box !important;
+  }
+  body.ams-shared[data-ams-app="juegos"] .topbar-inner > .brand {
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    margin: 0 auto 0 0 !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }
+  body.ams-shared[data-ams-app="juegos"] .topbar-inner > .brand .txt {
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+  }
+  body.ams-shared[data-ams-app="juegos"] .topbar-actions {
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+  }
+}
