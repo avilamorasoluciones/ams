@@ -4371,3 +4371,53 @@ body.light-theme .brand .txt .name {
 .game-slide-copy p,.slide-hint,.game-slide-index{color:#cbd5e1!important}
 body.light-theme .game-slide-copy h3{color:#172033!important}
 body.light-theme .game-slide-copy p,body.light-theme .slide-hint,body.light-theme .game-slide-index{color:#475569!important}
+
+
+/* Correcciones responsive: tarjetas sin halos laterales y footer íntegro. */
+@media (max-width: 700px) {
+  .game-slide,
+  .game-slide:hover,
+  .game-slide:focus-within,
+  .game-card,
+  .game-card:hover,
+  .card,
+  .box {
+    box-shadow: none !important;
+    filter: none !important;
+  }
+  .game-slide::before,
+  .game-slide::after,
+  .game-slide-glow,
+  .game-card::before,
+  .game-card::after {
+    box-shadow: none !important;
+    filter: none !important;
+    opacity: 0 !important;
+  }
+  #globalFooter {
+    box-sizing: border-box !important;
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 18px 14px calc(22px + var(--safe-bottom)) !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 7px 9px !important;
+    overflow: visible !important;
+    text-align: center !important;
+  }
+  #globalFooter > div {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    line-height: 1.8 !important;
+    overflow-wrap: anywhere !important;
+  }
+  #globalFooter > div a {
+    display: inline-block !important;
+    margin: 0 5px !important;
+  }
+}
