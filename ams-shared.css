@@ -1731,3 +1731,24 @@ body.ams-shared:not(.light-theme):not([data-theme="light"]) {
 body.ams-shared:not(.light-theme):not([data-theme="light"]) .ams-bg-blobs {
   display:none !important;
 }
+
+/* ===== Fondo oscuro idéntico a Venezuela y la web principal: Juegos + Herramientas ===== */
+html[data-theme="dark"] body.ams-shared[data-ams-app="juegos"],
+html[data-theme="dark"] body.ams-shared[data-ams-app="herramientas"],
+body.ams-shared[data-ams-app="juegos"]:not(.light-theme):not([data-theme="light"]),
+body.ams-shared[data-ams-app="herramientas"]:not(.light-theme):not([data-theme="light"]) {
+  background:
+    linear-gradient(rgba(255,255,255,.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.032) 1px, transparent 1px),
+    radial-gradient(800px 500px at 10% 0%, rgba(99,102,241,.20), transparent 60%),
+    radial-gradient(700px 500px at 90% 5%, rgba(236,72,153,.14), transparent 58%),
+    linear-gradient(180deg, #070A12, #0B1020) !important;
+  background-size:42px 42px,42px 42px,auto,auto,auto !important;
+  background-attachment:fixed !important;
+  background-repeat:repeat,repeat,no-repeat,no-repeat,no-repeat !important;
+  min-height:100vh;
+}
+/* El fondo flotante anterior de Herramientas no debe alterar el acabado unificado. */
+body.ams-shared[data-ams-app="herramientas"]:not(.light-theme):not([data-theme="light"])::before {
+  display:none !important;
+}
