@@ -8,3 +8,10 @@
 node_modules/
 .DS_Store
 Thumbs.db
+# Internal working material: do not publish
+/AGENTS.md
+/PROMPT_MAESTRO_ANTIGRAVITY_AMS.md
+/MANUAL_OPERATIVO.md
+/POLITICA_PLANES_Y_PRECIOS.md
+/LANZAMIENTO.md
+/gestion/
