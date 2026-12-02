@@ -50,7 +50,7 @@ test("public source contains no high-confidence private credentials", () => {
 
 test("homepage does not publish founder names or personal LinkedIn profiles", () => {
   const homepage = contents.find(item => item.file === "index.html")?.text || "";
-  assert.doesNotMatch(homepage, /Diego Andrés Avila Ríos|María José Mora Martínez/i);
+  assert.doesNotMatch(homepage, /Diego Andr\u00e9s Avila R\u00edos|Mar\u00eda Jos\u00e9 Mora Mart\u00ednez/i);
   assert.doesNotMatch(homepage, /linkedin\.com\/in\//i);
 });
 
