@@ -1765,3 +1765,17 @@ body.ams-shared[data-ams-app="ayukcal"] header .header-content .header-left .bra
 body.ams-shared[data-ams-app="herramientas"] .navbar .navbar-brand:hover .brand-logo-img {
   filter: drop-shadow(0 0 18px rgba(236,72,153,.65)) !important;
 }
+
+/* Isotipo AMS: sin sombra rectangular ni halo en las cabeceras de las PWAs. */
+body.ams-shared[data-ams-app="ayukcal"] .brand-logo-img,
+body.ams-shared[data-ams-app="ayukcal"] .brand:hover .brand-logo-img,
+body.ams-shared[data-ams-app="juegos"] .brand-logo-img,
+body.ams-shared[data-ams-app="juegos"] .brand:hover .brand-logo-img,
+body.ams-shared[data-ams-app="herramientas"] .navbar .brand-logo-img,
+body.ams-shared[data-ams-app="herramientas"] .navbar .navbar-brand:hover .brand-logo-img {
+  filter: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 50% !important;
+  clip-path: circle(50%) !important;
+}
