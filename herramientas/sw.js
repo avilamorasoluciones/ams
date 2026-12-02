@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-tools-v39-20261202-3";
+﻿const CACHE_NAME = "ams-tools-v40-20261202-4";
 const CACHE_PREFIX = 'ams-tools-';
 
 const APP_SHELL = [
