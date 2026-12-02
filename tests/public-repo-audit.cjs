@@ -28,7 +28,7 @@ const contents = publicFiles.map(file => ({
   text: fs.readFileSync(file, "utf8")
 }));
 
-test("public source contains no AI-provider or AI-generation disclosures", () => {
+test("public source contains no unrelated tool or generation disclosures", () => {
   const terms = ["Open" + "AI", "Chat" + "GPT", "Cl" + "aude", "Gem" + "ini", "Anti" + "gravity", "Co" + "dex", "inteligencia " + "artificial", "generado con " + "IA", "hecho con " + "IA"];
   const forbidden = new RegExp(terms.join("|"), "i");
   const matches = contents.flatMap(item => {
