@@ -1,4 +1,4 @@
-﻿/********************
+/********************
  * UTILIDADES GLOBALES
  ********************/
 const Utils = (() => {
@@ -236,13 +236,9 @@ const Theme = (() => {
   function apply(mode, persist = true) {
     const light = mode === "light";
     document.body.classList.toggle("light-theme", light);
-    document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
     document.documentElement.style.colorScheme = light ? "light" : "dark";
     if (persist) {
-      try {
-        localStorage.setItem(KEY, light ? "light" : "dark");
-        localStorage.setItem("ams-theme-preference", light ? "light" : "dark");
-      } catch {}
+      try { localStorage.setItem(KEY, light ? "light" : "dark"); } catch {}
     }
     updateMeta();
     updateButtons();
@@ -256,7 +252,7 @@ const Theme = (() => {
 
   function init() {
     let saved = "dark";
-    try { saved = localStorage.getItem("ams-theme-preference") || localStorage.getItem(KEY) || localStorage.getItem("avila_mora_theme_v2") || "dark"; } catch {}
+    try { saved = localStorage.getItem(KEY) || localStorage.getItem("avila_mora_theme_v2") || "dark"; } catch {}
     apply(saved === "light" ? "light" : "dark", false);
     document.querySelectorAll("[data-theme-toggle]").forEach(btn => {
       btn.addEventListener("click", toggle);
@@ -362,6 +358,7 @@ const Nav = (() => {
       ["verdadreto.html", "Verdad o Reto", "flame"],
       ["yonunca.html", "Yo Nunca", "question"],
       ["batalla.html", "Batalla de Palabras", "question"],
+      ["duelo.html", "Duelo", "question"],
     ];
 
     inner.innerHTML = games.map(([href, label, icon]) =>
