@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -16,9 +16,6 @@
   <meta property="og:type" content="website" />
   <meta property="og:image:type" content="image/webp" />
     <link rel="canonical" href="https://avilamorasoluciones.com/" />
-  <link rel="alternate" hreflang="es-CO" href="https://avilamorasoluciones.com/" />
-  <link rel="alternate" hreflang="es-VE" href="https://avilamorasoluciones.com/venezuela/" />
-  <link rel="alternate" hreflang="x-default" href="https://avilamorasoluciones.com/" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="author" content="Avila Mora Soluciones" />
   <meta name="keywords" content="desarrollo web Colombia, páginas web, sistemas a medida, software a medida, tiendas virtuales, automatización, hosting, mantenimiento web, soporte web, Avila Mora Soluciones" />
@@ -45,6 +42,18 @@
         "url":"https://avilamorasoluciones.com/",
         "logo":"https://avilamorasoluciones.com/img/AMS.webp?v=1",
         "areaServed":{"@type":"Country","name":"Colombia"},
+        "founder":[
+          {
+            "@type":"Person",
+            "name":"Diego Andrés Avila Ríos",
+            "sameAs":"https://co.linkedin.com/in/avilardiegoa"
+          },
+          {
+            "@type":"Person",
+            "name":"María José Mora Martínez",
+            "sameAs":"https://co.linkedin.com/in/morammariaj"
+          }
+        ],
         "sameAs":[]
       },
       {
@@ -87,12 +96,18 @@
   <link rel="alternate icon" type="image/svg+xml" href="img/AMS-circle-192.svg?v=2" />
   <link rel="apple-touch-icon" href="img/AMS-circle-192.svg?v=2" />
 
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
   <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" />
   <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" /></noscript>
-  <noscript></noscript>
+  <link rel="preload" href="https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WlhyyTh89Y.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800;900&display=swap" as="style" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800;900&display=swap" /></noscript>
   <script id="ams-aos-css-loader">
     (() => {
       if (!window.matchMedia("(min-width: 741px)").matches) return;
@@ -121,7 +136,7 @@
       [data-aos]{opacity:1!important;transform:none!important;pointer-events:auto!important;}
     }
     .nav-inner{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;width:100%!important;gap:15px!important}
-    .brand-wrap{white-space:nowrap!important;min-width:0!important;overflow:hidden!important;}
+    .brand-wrap{white-space:nowrap!important;min-width:max-content!important}
     .nav-links{display:flex!important;flex-wrap:nowrap!important;gap:16px!important;margin:0 auto!important;padding:0!important;align-items:center!important}
     .nav-links li{list-style:none!important;white-space:nowrap!important}
     .nav-links a{white-space:nowrap!important;font-size:.88rem!important;text-decoration:none!important}
@@ -166,61 +181,6 @@
     .nav-compact-payment{box-sizing:border-box!important;width:76px!important;height:34px!important;font-size:.70rem!important;gap:5px!important}
     .nav-compact-payment i{font-size:.72rem!important}.nav-venezuela{color:#F87171!important}.nav-venezuela:hover{border-color:rgba(248,113,113,.5)!important;box-shadow:0 7px 18px rgba(248,113,113,.12)!important}.nav-venezuela .flag-emoji{display:block!important;width:22px!important;height:16px!important;object-fit:contain!important}.nav-venezuela-compact{width:38px!important;min-width:38px!important;padding:0!important;font-size:.95rem!important}.nav-venezuela-compact .flag-emoji{width:22px!important;height:16px!important}.light-theme .nav-venezuela{color:#dc2626!important}.light-theme .nav-venezuela:hover{border-color:rgba(220,38,38,.35)!important}
     .nav-compact-divider{margin:0!important}
-        @media (max-width: 860px) {
-      /* LOGO SOLO: en celular y tablet se oculta el texto para que jamás se corte con '...' */
-      #nav .brand-wrap,
-      .brand-wrap {
-        display: none !important;
-      }
-      #nav .brand,
-      .brand {
-        display: inline-flex !important;
-        align-items: center !important;
-        flex: 0 0 auto !important;
-        min-width: 36px !important;
-        width: 36px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .brand-logo-img {
-        width: 36px !important;
-        height: 36px !important;
-        min-width: 36px !important;
-        display: block !important;
-        flex-shrink: 0 !important;
-      }
-      .nav-inner {
-        padding-inline: 12px !important;
-        height: 54px !important;
-        gap: 8px !important;
-        display: flex !important;
-        justify-content: space-between !important;
-        align-items: center !important;
-      }
-      .mobile-utilities {
-        gap: 5px !important;
-        margin-left: auto !important;
-        flex-shrink: 0 !important;
-        display: inline-flex !important;
-        align-items: center !important;
-      }
-      .mobile-utilities .nav-shortcut {
-        width: 32px !important;
-        height: 32px !important;
-      }
-      .nav-compact-payment,
-      .nav-venezuela-compact {
-        display: none !important;
-      }
-    }
-    @media (max-width: 400px) {
-      .brand-sub {
-        display: none !important;
-      }
-      .nav-venezuela-compact {
-        display: none !important;
-      }
-    }
     @media(max-width:740px){
       .nav-extra{display:none!important}
       .mobile-utilities{display:flex!important;align-items:center!important;gap:6px!important;margin-left:auto!important;flex-shrink:0!important}
@@ -482,50 +442,16 @@
       }
     }
 
-    /* ===== Brand AMS mejorado con Fluido Químico Vivo ===== */
-    .brand-logo-img{width:40px;height:40px;border-radius:12px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(99,102,241,.45));transition:transform .4s cubic-bezier(.34,1.56,.64,1),filter .4s ease}
-    .brand:hover .brand-logo-img{transform:rotate(-8deg) scale(1.08);filter:drop-shadow(0 0 18px rgba(236,72,153,.65))}
-    .brand-text-animated{
-      font-size:1.35rem!important;font-weight:900!important;line-height:1!important;letter-spacing:-.8px!important;white-space:nowrap!important;
-      display:inline-block!important;width:max-content!important;
-      background-image:radial-gradient(ellipse 55% 95% at 18% 45%,rgba(236,72,153,.95) 0%,rgba(236,72,153,.65) 30%,transparent 68%),radial-gradient(ellipse 48% 85% at 76% 55%,rgba(37,201,220,.95) 0%,rgba(168,85,247,.78) 35%,transparent 70%),linear-gradient(110deg,#7657ff 0%,#ec4899 24%,#25c9dc 48%,#a855f7 68%,#f43f5e 86%,#7657ff 100%)!important;
-      background-size:220% 220%,260% 260%,300% 300%!important;
-      -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
-      animation:amsChemicalFluid 4.8s cubic-bezier(0.42, 0, 0.58, 1) infinite!important;
-      filter:drop-shadow(0 0 10px rgba(118,87,255,.45));
-    }
-    @keyframes amsChemicalFluid {
-      0%,100% { background-position:0% 45%,100% 55%,0% 50%;filter:drop-shadow(0 0 10px rgba(118,87,255,.55)); }
-      25% { background-position:78% 0%,18% 100%,42% 100%;filter:drop-shadow(0 0 15px rgba(236,72,153,.68)); }
-      50% { background-position:100% 65%,0% 10%,100% 48%;filter:drop-shadow(0 0 15px rgba(37,201,220,.68)); }
-      75% { background-position:20% 100%,84% 0%,48% 0%;filter:drop-shadow(0 0 15px rgba(168,85,247,.68)); }
-    }
-    body.light-theme .brand-text-animated{
-      background-image:radial-gradient(ellipse 55% 95% at 18% 45%,rgba(190,24,93,.96) 0%,rgba(190,24,93,.65) 30%,transparent 68%),radial-gradient(ellipse 48% 85% at 76% 55%,rgba(14,116,144,.96) 0%,rgba(109,40,217,.78) 35%,transparent 70%),linear-gradient(110deg,#4338ca 0%,#be185d 24%,#0e7490 48%,#6d28d9 68%,#be123c 86%,#4338ca 100%)!important;
-      background-size:220% 220%,260% 260%,300% 300%!important;
-      -webkit-background-clip:text!important;background-clip:text!important;
-      -webkit-text-fill-color:transparent!important;color:transparent!important;
-      animation:amsChemicalFluid 4.8s cubic-bezier(0.42, 0, 0.58, 1) infinite!important;
-      filter:drop-shadow(0 1px 3px rgba(79,70,229,.32));
-    }
-    .brand-sub{font-size:.6rem!important;color:var(--muted)!important;margin-top:2px!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase!important;white-space:nowrap!important}
-    body.light-theme .brand-logo-img{filter:drop-shadow(0 0 8px rgba(99,102,241,.22))}
   </style>
   <link rel="stylesheet" href="planes.css?v=20261106-2" />
-  <link rel="stylesheet" href="ams-font.css?v=20261116-2" />
 </head>
 
 <body>
   <script id="ams-theme-boot">
     (() => {
       try {
-        const defaultKey = "ams-theme-dark-default-v2";
-        if (localStorage.getItem(defaultKey) !== "1") {
-          localStorage.setItem("ams-theme-preference", "dark");
-          localStorage.setItem(defaultKey, "1");
-        }
         const saved = localStorage.getItem("ams-theme-preference");
-        const theme = saved === "light" ? "light" : "dark";
+        const theme = saved || ((new Date().getHours() >= 6 && new Date().getHours() < 18) ? "light" : "dark");
         if (theme === "light") document.body.classList.add("light-theme");
         document.documentElement.style.colorScheme = theme;
         const meta = document.querySelector('meta[name="theme-color"]');
@@ -581,10 +507,10 @@
   <nav id="nav" aria-label="Navegación principal">
     <div class="container nav-inner">
       <a class="brand" href="#inicio" aria-label="Avila Mora Soluciones inicio">
-        <img class="brand-logo-img" src="img/AMS-circle.svg?v=2" alt="AMS" width="40" height="40" aria-hidden="true" />
+        <span class="brand-dot" aria-hidden="true"></span>
         <span class="brand-wrap">
-          <div class="brand-text brand-text-animated">Avila Mora Soluciones</div>
-          <div class="brand-sub">Desarrollo · Sistemas · Soluciones</div>
+          <div class="brand-text">Avila Mora</div>
+          <div class="brand-sub">Soluciones</div>
         </span>
       </a>
 
@@ -600,7 +526,7 @@
 
       <div class="nav-extra" aria-label="Accesos y recursos">
         <div class="nav-utility-group" aria-label="Contacto y tema">
-          <a class="nav-shortcut nav-utility-wa" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Quiero%20cotizar%20un%20proyecto." rel="noopener" aria-label="WhatsApp · Cotizar" title="WhatsApp · Cotizar" target="_blank">
+          <a class="nav-shortcut nav-utility-wa" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Quiero%20cotizar%20un%20proyecto." target="_blank" rel="noopener" aria-label="WhatsApp · Cotizar" title="WhatsApp · Cotizar">
             <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
           </a>
           <button class="nav-shortcut nav-utility-theme" id="themeToggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">
@@ -620,7 +546,7 @@
           </a>
         </div>
         <span class="nav-divider" aria-hidden="true">—</span>
-        <a class="nav-payment" href="#paymentModal" data-payment-trigger aria-label="Pagar" title="Pagar">
+        <a class="nav-payment" href="#pago" data-payment-trigger aria-label="Pagar" title="Pagar">
           <i class="fa-solid fa-credit-card" aria-hidden="true"></i>
           <span>Pagar</span>
           <b>Wompi</b>
@@ -632,13 +558,13 @@
       </div>
 
       <div class="nav-cta">
-        <a class="btn btn-primary" href="https://forms.cloud.microsoft/r/nrTBEJ1E3C" rel="noopener" target="_blank">
+        <a class="btn btn-primary" href="https://forms.cloud.microsoft/r/nrTBEJ1E3C" target="_blank" rel="noopener">
           <i class="fa-solid fa-clipboard-list"></i> Formulario de proyecto
         </a>
       </div>
 
       <div class="mobile-utilities" aria-label="Accesos rápidos">
-        <a class="nav-shortcut nav-utility-wa" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Quiero%20cotizar%20un%20proyecto." rel="noopener" aria-label="WhatsApp · Cotizar" title="WhatsApp · Cotizar" target="_blank">
+        <a class="nav-shortcut nav-utility-wa" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Quiero%20cotizar%20un%20proyecto." target="_blank" rel="noopener" aria-label="WhatsApp · Cotizar" title="WhatsApp · Cotizar">
           <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
         </a>
         <button class="nav-shortcut nav-utility-theme" type="button" id="themeToggleMobile" aria-label="Cambiar tema" title="Cambiar tema">
@@ -657,7 +583,7 @@
           </a>
         </div>
         <span class="nav-divider nav-compact-divider" aria-hidden="true">—</span>
-        <a class="nav-payment nav-compact-payment" href="#paymentModal" data-payment-trigger aria-label="Pagar" title="Pagar">
+        <a class="nav-payment nav-compact-payment" href="#pago" data-payment-trigger aria-label="Pagar" title="Pagar">
           <i class="fa-solid fa-credit-card" aria-hidden="true"></i>
           <span>Pagar</span>
         </a>
@@ -704,7 +630,7 @@
         </div>
       </div>
     </div>
-    <a class="mobile-payment" href="#paymentModal" data-payment-trigger aria-label="Abrir opciones de pago">
+    <a class="mobile-payment" href="#pago" data-payment-trigger aria-label="Abrir opciones de pago">
       <span><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Realizar un pago</span>
       <b>Wompi</b>
     </a>
@@ -712,7 +638,6 @@
       <a class="mobile-shortcut shortcut-ayukcal" href="./ayukcal/"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span>AyuKcal</span></a>
       <a class="mobile-shortcut shortcut-herramientas" href="./herramientas/"><i class="fa-solid fa-toolbox" aria-hidden="true"></i><span>Herramientas</span></a>
       <a class="mobile-shortcut shortcut-juegos" href="./juegos/"><i class="fa-solid fa-gamepad" aria-hidden="true"></i><span>Juegos</span></a>
-      <a class="mobile-shortcut shortcut-venezuela" href="./venezuela/"><img class="flag-emoji" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.3/assets/svg/1f1fb-1f1ea.svg" alt="Venezuela" width="20" height="15" /><span>Venezuela</span></a>
     </div>
   </div>
   <main id="main-content">
@@ -732,7 +657,7 @@
           Creamos soluciones a medida y, si lo necesitas, también las administramos.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://forms.cloud.microsoft/r/nrTBEJ1E3C" rel="noopener" target="_blank">
+          <a class="btn btn-primary" href="https://forms.cloud.microsoft/r/nrTBEJ1E3C" target="_blank" rel="noopener">
             <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Cuéntanos tu proyecto
           </a>
           <a class="btn btn-ghost" href="#planes">
@@ -872,7 +797,7 @@
             <li><i class="fa-solid fa-check"></i> Mini catálogo de hasta 10 productos.</li>
           </ul>
           <div class="ams-plan-fit"><strong>Ideal para:</strong> emprendimientos, profesionales y negocios locales.</div>
-          <a class="ams-plan-button" href="https://wa.me/573052547072?text=Hola%20AMS%2C%20quiero%20informaci%C3%B3n%20del%20Plan%20Presencia." rel="noopener" target="_blank"><i class="fa-brands fa-whatsapp"></i> Elegir Presencia</a>
+          <a class="ams-plan-button" href="https://wa.me/573052547072?text=Hola%20AMS%2C%20quiero%20informaci%C3%B3n%20del%20Plan%20Presencia." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Elegir Presencia</a>
         </article>
 
         <article class="ams-plan-card ams-plan-card-profitable" data-aos="fade-up" data-aos-delay="90">
@@ -902,7 +827,7 @@
             <li><i class="fa-solid fa-check"></i> Formularios y preparación para buscadores.</li>
           </ul>
           <div class="ams-plan-fit"><strong>Ideal para:</strong> tiendas por catálogo, restaurantes y comercios.</div>
-          <a class="ams-plan-button" href="https://wa.me/573052547072?text=Hola%20AMS%2C%20quiero%20informaci%C3%B3n%20del%20Plan%20Comercio." rel="noopener" target="_blank"><i class="fa-brands fa-whatsapp"></i> Elegir Comercio</a>
+          <a class="ams-plan-button" href="https://wa.me/573052547072?text=Hola%20AMS%2C%20quiero%20informaci%C3%B3n%20del%20Plan%20Comercio." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Elegir Comercio</a>
         </article>
 
         <article class="ams-plan-card" data-aos="fade-up" data-aos-delay="140">
@@ -931,7 +856,7 @@
             <li><i class="fa-solid fa-check"></i> Panel, reportes y exportaciones básicas.</li>
           </ul>
           <div class="ams-plan-fit"><strong>Ideal para:</strong> producción, inventario, pedidos y control administrativo.</div>
-          <a class="ams-plan-button" href="https://wa.me/573052547072?text=Hola%20AMS%2C%20quiero%20informaci%C3%B3n%20del%20Plan%20Gesti%C3%B3n." rel="noopener" target="_blank"><i class="fa-brands fa-whatsapp"></i> Elegir Gestión</a>
+          <a class="ams-plan-button" href="https://wa.me/573052547072?text=Hola%20AMS%2C%20quiero%20informaci%C3%B3n%20del%20Plan%20Gesti%C3%B3n." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Elegir Gestión</a>
         </article>
 
         <article class="ams-plan-card ams-plan-card-custom ams-plan-card-featured" data-aos="fade-up" data-aos-delay="190">
@@ -961,7 +886,7 @@
             <li><i class="fa-solid fa-check"></i> Pagos en línea cuando el proyecto lo requiera.</li>
           </ul>
           <div class="ams-plan-fit"><strong>Ideal para:</strong> empresas y negocios con procesos, integraciones o necesidades que requieren un alcance a medida.</div>
-          <a class="ams-plan-button" href="https://wa.me/573052547072?text=Hola%20AMS%2C%20quiero%20cotizar%20un%20proyecto%20personalizado." rel="noopener" target="_blank"><i class="fa-brands fa-whatsapp"></i> Cotizar mi proyecto</a>
+          <a class="ams-plan-button" href="https://wa.me/573052547072?text=Hola%20AMS%2C%20quiero%20cotizar%20un%20proyecto%20personalizado." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Cotizar mi proyecto</a>
         </article>
       </div>
 
@@ -983,7 +908,7 @@
 
       <div class="briefing-box" data-aos="fade-up">
         <p><strong>¿No sabes qué plan elegir?</strong><br>Cuéntanos qué necesita tu negocio y te ayudamos a elegir.</p>
-        <a class="btn btn-primary" href="https://forms.cloud.microsoft/r/nrTBEJ1E3C" rel="noopener" target="_blank"><i class="fa-solid fa-clipboard-list"></i> Cuéntanos tu proyecto</a>
+        <a class="btn btn-primary" href="https://forms.cloud.microsoft/r/nrTBEJ1E3C" target="_blank" rel="noopener"><i class="fa-solid fa-clipboard-list"></i> Cuéntanos tu proyecto</a>
       </div>
     </div>
   </section>
@@ -1038,7 +963,7 @@
             <div class="demo-body">
               <h4>Landing</h4>
               <p>Presenta una oferta y capta contactos.</p>
-              <div class="demo-actions"><a class="btn btn-primary btn-wide" href="./landing/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ver ejemplo</a></div>
+              <div class="demo-actions"><a class="btn btn-primary btn-wide" href="./landing/" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ver ejemplo</a></div>
             </div>
           </div>
 
@@ -1047,7 +972,7 @@
             <div class="demo-body">
               <h4>Web Corporativa</h4>
               <p>Presenta tu empresa, servicios y contacto.</p>
-              <div class="demo-actions"><a class="btn btn-primary btn-wide" href="./multipages/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ver ejemplo</a></div>
+              <div class="demo-actions"><a class="btn btn-primary btn-wide" href="./multipages/" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ver ejemplo</a></div>
             </div>
           </div>
 
@@ -1056,7 +981,7 @@
             <div class="demo-body">
               <h4>Tienda Virtual</h4>
               <p>Catálogo y pedidos por WhatsApp.</p>
-              <div class="demo-actions"><a class="btn btn-primary btn-wide" href="./ecommerce/"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ver ejemplo</a></div>
+              <div class="demo-actions"><a class="btn btn-primary btn-wide" href="./ecommerce/" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ver ejemplo</a></div>
             </div>
           </div>
         </div>
@@ -1070,7 +995,7 @@
             <div class="portfolio-info">
               <h4 class="accent-heading accent-primary">Control de Producción</h4>
               <p>Control de materiales, pedidos y etapas.</p>
-              <div class="portfolio-actions"><a class="btn btn-wa btn-wide" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Me%20interesa%20un%20sistema%20de%20producci%C3%B3n." rel="noopener" target="_blank"><i class="fa-brands fa-whatsapp"></i> Consultar</a></div>
+              <div class="portfolio-actions"><a class="btn btn-wa btn-wide" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Me%20interesa%20un%20sistema%20de%20producci%C3%B3n." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Consultar</a></div>
             </div>
           </div>
 
@@ -1079,7 +1004,7 @@
             <div class="portfolio-info">
               <h4 class="accent-heading accent-primary">LogiSuite / Cotizaciones</h4>
               <p>Clientes, productos y cotizaciones.</p>
-              <div class="portfolio-actions"><a class="btn btn-wa btn-wide" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Me%20interesa%20un%20sistema%20de%20cotizaciones." rel="noopener" target="_blank"><i class="fa-brands fa-whatsapp"></i> Consultar</a></div>
+              <div class="portfolio-actions"><a class="btn btn-wa btn-wide" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Me%20interesa%20un%20sistema%20de%20cotizaciones." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Consultar</a></div>
             </div>
           </div>
 
@@ -1088,7 +1013,7 @@
             <div class="portfolio-info">
               <h4 class="accent-heading accent-primary">Control de Parqueaderos</h4>
               <p>Registro, tiempos y cobros.</p>
-              <div class="portfolio-actions"><a class="btn btn-wa btn-wide" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Me%20interesa%20un%20sistema%20de%20parqueaderos." rel="noopener" target="_blank"><i class="fa-brands fa-whatsapp"></i> Consultar</a></div>
+              <div class="portfolio-actions"><a class="btn btn-wa btn-wide" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Me%20interesa%20un%20sistema%20de%20parqueaderos." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Consultar</a></div>
             </div>
           </div>
 
@@ -1097,7 +1022,7 @@
             <div class="portfolio-info">
               <h4 class="accent-heading accent-primary">Sistemas de Reportes</h4>
               <p>Datos claros para consultar y decidir.</p>
-              <div class="portfolio-actions"><a class="btn btn-wa btn-wide" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Me%20interesa%20un%20sistema%20de%20reportes." rel="noopener" target="_blank"><i class="fa-brands fa-whatsapp"></i> Consultar</a></div>
+              <div class="portfolio-actions"><a class="btn btn-wa btn-wide" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Me%20interesa%20un%20sistema%20de%20reportes." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Consultar</a></div>
             </div>
           </div>
         </div>
@@ -1244,7 +1169,7 @@
             <li><i class="fa-solid fa-laptop" aria-hidden="true"></i> Qué herramientas utilizas.</li>
             <li><i class="fa-solid fa-globe" aria-hidden="true"></i> Si ya tienes web o dominio.</li>
           </ul>
-          <a class="btn btn-primary btn-wide" href="https://forms.cloud.microsoft/r/nrTBEJ1E3C" rel="noopener" target="_blank"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Cuéntanos tu proyecto</a>
+          <a class="btn btn-primary btn-wide" href="https://forms.cloud.microsoft/r/nrTBEJ1E3C" target="_blank" rel="noopener"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Cuéntanos tu proyecto</a>
         </aside>
       </div>
     </div>
@@ -1255,8 +1180,8 @@
       <h2>¿Tienes un proyecto?</h2>
       <p>Cuéntanos qué necesitas y definimos el siguiente paso.</p>
       <div class="hero-actions" style="justify-content:center;">
-        <a class="btn btn-primary" href="https://forms.cloud.microsoft/r/nrTBEJ1E3C" rel="noopener" target="_blank"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Enviar proyecto</a>
-        <a class="btn btn-wa" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Quiero%20hablar%20sobre%20un%20proyecto." rel="noopener" target="_blank"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Hablar por WhatsApp</a>
+        <a class="btn btn-primary" href="https://forms.cloud.microsoft/r/nrTBEJ1E3C" target="_blank" rel="noopener"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Enviar proyecto</a>
+        <a class="btn btn-wa" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Quiero%20hablar%20sobre%20un%20proyecto." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Hablar por WhatsApp</a>
         <button class="btn btn-ghost" type="button" id="emailCta"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Escribir por correo</button>
         <div id="emailQuick" hidden style="width:100%;max-width:760px;margin:12px auto 0;padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.04)">
           <div style="font-size:.78rem;margin-bottom:9px"><strong>equipo@avilamorasoluciones.com</strong><br><span style="opacity:.72">Mensaje prellenado para que solo revises y envíes.</span></div>
@@ -1312,25 +1237,38 @@
       
       <span style="display:inline-flex;align-items:center;gap:9px;padding:6px 10px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.04);font-weight:900;">© 2026 Avila Mora Soluciones <img class="story-flag-emoji" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.3/assets/svg/1f1e8-1f1f4.svg" alt="Colombia" width="24" height="18" /></span>
       <div style="margin-top:10px;">Soluciones digitales claras, hechas para negocios reales.</div>
-      <div class="ams-story-signature" aria-label="Compromiso de Avila Mora Soluciones">
-        <span class="ams-story-message">Trabajamos para acercar soluciones digitales útiles, confiables y accesibles a cada negocio.</span>
+      <div class="ams-story-signature" aria-label="Historia de Avila Mora Soluciones">
+        <span class="ams-story-message">Un sueño que nació de dos corazones y hoy construimos juntos.</span>
+        <span class="ams-story-founders">
+          <span><img class="story-flag-emoji" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.3/assets/svg/1f1e8-1f1f4.svg" alt="Colombia" width="24" height="18" /> Diego Andrés</span>
+          <span aria-hidden="true">·</span>
+          <span>María José <img class="story-flag-emoji" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.3/assets/svg/1f1fb-1f1ea.svg" alt="Venezuela" width="24" height="18" /></span>
+        </span>
       </div>
       <div class="ams-footer-contact" aria-label="Contacto y redes">
         <div class="ams-footer-socials">
-          <a class="ams-footer-company-social" href="https://www.linkedin.com/company/avilamorasoluciones/" rel="noopener" aria-label="LinkedIn · Avila Mora Soluciones" target="_blank"><i class="fa-brands fa-linkedin" aria-hidden="true"></i></a>
-          <a class="ams-footer-company-social ams-footer-whatsapp" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Quiero%20información%20sobre%20sus%20servicios." rel="noopener" aria-label="WhatsApp · Información" target="_blank"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+          <a class="ams-footer-company-social" href="https://www.linkedin.com/company/avilamorasoluciones/" target="_blank" rel="noopener" aria-label="LinkedIn · Avila Mora Soluciones"><i class="fa-brands fa-linkedin" aria-hidden="true"></i></a>
+          <a class="ams-footer-company-social ams-footer-whatsapp" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Quiero%20información%20sobre%20sus%20servicios." target="_blank" rel="noopener" aria-label="WhatsApp · Información"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
         </div>
-        <a class="ams-footer-email" href="mailto:equipo@avilamorasoluciones.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i> equipo@avilamorasoluciones.com</a>
+        <a class="ams-footer-email" href="mailto:equipo@avilamorasoluciones.com" target="_blank" rel="noopener"><i class="fa-solid fa-envelope" aria-hidden="true"></i> equipo@avilamorasoluciones.com</a>
       </div>
     </div>
   <div class="ams-footer-links">
     <div class="ams-footer-legal">
-      <a href="./legal_privacidad.html">Privacidad</a>
-      <a href="./legal_terminos.html">Términos</a>
-      <a href="./legal_cookies.html">Cookies</a>
-      <a href="mailto:equipo@avilamorasoluciones.com?subject=PQR%20-%20Avila%20Mora%20Soluciones&body=Hola%20AMS,%0A%0AQuiero%20presentar%20una%20PQR.%0A%0ANombre:%0AAsunto:%0ADetalle:%0A">PQR</a>
+      <a href="./legal_privacidad.html" target="_blank" rel="noopener">Privacidad</a>
+      <a href="./legal_terminos.html" target="_blank" rel="noopener">Términos</a>
+      <a href="./legal_cookies.html" target="_blank" rel="noopener">Cookies</a>
+      <a href="mailto:equipo@avilamorasoluciones.com?subject=PQR%20-%20Avila%20Mora%20Soluciones&body=Hola%20AMS,%0A%0AQuiero%20presentar%20una%20PQR.%0A%0ANombre:%0AAsunto:%0ADetalle:%0A" target="_blank" rel="noopener">PQR</a>
     </div>
-    <div class="ams-footer-institutional">Trabajamos para acercar soluciones digitales útiles, confiables y accesibles a cada negocio.</div>
+    <div class="ams-footer-personal" aria-label="LinkedIn de los fundadores">
+      <a class="ams-footer-person ams-footer-maria" href="https://www.linkedin.com/in/morammariaj/" target="_blank" rel="noopener" aria-label="LinkedIn · María José Mora Martínez">
+        <i class="fa-brands fa-linkedin" aria-hidden="true"></i><span>María Mora</span>
+      </a>
+      <span class="ams-footer-person-separator" aria-hidden="true">-</span>
+      <a class="ams-footer-person ams-footer-diego" href="https://www.linkedin.com/in/avilardiegoa/" target="_blank" rel="noopener" aria-label="LinkedIn · Diego Andrés Avila Ríos">
+        <i class="fa-brands fa-linkedin" aria-hidden="true"></i><span>Diego Avila</span>
+      </a>
+    </div>
   </div></footer>
 
   <div class="payment-modal" id="paymentModal" hidden aria-hidden="true">
@@ -1344,7 +1282,7 @@
         <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
         <span>Si recibiste un enlace personalizado, utiliza ese enlace.</span>
       </div>
-      <a class="btn btn-primary payment-modal-action" href="https://checkout.wompi.co/l/VPOS_pHYnEG" rel="noopener" target="_blank">
+      <a class="btn btn-primary payment-modal-action" href="https://checkout.wompi.co/l/VPOS_pHYnEG" target="_blank" rel="noopener">
         <i class="fa-solid fa-lock"></i> Continuar con Wompi
       </a>
       <button class="payment-modal-cancel" type="button" data-payment-close>Cancelar</button>
@@ -1355,8 +1293,40 @@
 
 
   <script src="planes.js?v=20261105-5" defer></script>
-  <script src="scripts.js?v=20261116-3" defer></script>
+  <script src="scripts.js?v=20261106-1" defer></script>
   <script src="contacto.js?v=20260928-4" defer></script>
+<script id="ams-open-links-blank">
+(function(){
+  function normalize(link){
+    if(!link || !link.getAttribute) return;
+    var href=(link.getAttribute('href') || '').trim();
+    if(!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+    try{
+      var url=new URL(href, window.location.href);
+      link.setAttribute('target','_blank');
+      var rel=new Set((link.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
+      rel.add('noopener');
+      link.setAttribute('rel',Array.from(rel).join(' '));
+    }catch(_){}
+  }
+  function normalizeLinks(root){
+    if(root && root.matches && root.matches('a[href]')) normalize(root);
+    (root || document).querySelectorAll('a[href]').forEach(normalize);
+  }
+  normalizeLinks(document);
+  document.addEventListener('click',function(e){
+    var link=e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(link) normalize(link);
+  },true);
+  new MutationObserver(function(mutations){
+    mutations.forEach(function(m){
+      m.addedNodes.forEach(function(node){
+        if(node.nodeType===1) normalizeLinks(node);
+      });
+    });
+  }).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
   <script>
     document.getElementById("emailCta")?.addEventListener("click", () => {
       const panel = document.getElementById("emailQuick");

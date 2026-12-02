@@ -298,7 +298,8 @@ const THEME_KEY = "ams-theme-preference";
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
 function getAutoTheme() {
-  return "dark";
+  const hour = new Date().getHours();
+  return (hour >= 6 && hour < 18) ? "light" : "dark"; 
 }
 
 function applyTheme(theme) {
@@ -322,18 +323,9 @@ function applyTheme(theme) {
 }
 
 function initTheme() {
-  let savedTheme = null;
-  try { savedTheme = localStorage.getItem(THEME_KEY); } catch {}
+  const savedTheme = localStorage.getItem(THEME_KEY);
   applyTheme(savedTheme || getAutoTheme());
 }
-
-// Keep the main site in step with the PWAs when their theme changes in
-// another tab or installed app window.
-window.addEventListener("storage", (event) => {
-  if (event.key === THEME_KEY && (event.newValue === "light" || event.newValue === "dark")) {
-    applyTheme(event.newValue);
-  }
-});
 
 const themeToggles = [
   document.getElementById("themeToggle"),
@@ -343,7 +335,7 @@ const themeToggles = [
 themeToggles.forEach((toggle) => {
   toggle.addEventListener("click", () => {
     const nextTheme = document.body.classList.contains("light-theme") ? "dark" : "light";
-    try { localStorage.setItem(THEME_KEY, nextTheme); } catch {}
+    localStorage.setItem(THEME_KEY, nextTheme);
     applyTheme(nextTheme);
   });
 });
