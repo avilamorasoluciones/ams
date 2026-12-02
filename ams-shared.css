@@ -1779,3 +1779,17 @@ body.ams-shared[data-ams-app="herramientas"] .navbar .navbar-brand:hover .brand-
   border-radius: 50% !important;
   clip-path: circle(50%) !important;
 }
+
+/* Override final de isotipos: misma especificidad que las reglas de brillo anteriores. */
+body.ams-shared[data-ams-app="juegos"] .topbar .brand .brand-logo-img,
+body.ams-shared[data-ams-app="ayukcal"] header .header-content .header-left .brand-logo-img,
+body.ams-shared[data-ams-app="herramientas"] .navbar .navbar-brand .brand-logo-img,
+body.ams-shared[data-ams-app="juegos"] .topbar .brand:hover .brand-logo-img,
+body.ams-shared[data-ams-app="ayukcal"] header .header-content .header-left .brand:hover .brand-logo-img,
+body.ams-shared[data-ams-app="herramientas"] .navbar .navbar-brand:hover .brand-logo-img {
+  filter: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 50% !important;
+  clip-path: circle(50%) !important;
+}
