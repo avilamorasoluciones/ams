@@ -1,20 +1,6 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-    <script>
-      (() => {
-        try {
-          const migrationKey = 'ams-theme-dark-default-v2';
-          if (localStorage.getItem(migrationKey) !== '1') {
-            localStorage.setItem('ams-theme-preference', 'dark');
-            localStorage.setItem(migrationKey, '1');
-          }
-          const theme = localStorage.getItem('ams-theme-preference') === 'light' ? 'light' : 'dark';
-          document.documentElement.dataset.theme = theme;
-          document.documentElement.style.colorScheme = theme;
-        } catch (_) {}
-      })();
-    </script>
   <script src="../github-redirect.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,14 +11,16 @@
     <meta name="apple-mobile-web-app-title" content="Avila Mora Soluciones - Herramientas" />
     <link rel="icon" href="icon-192.svg?v=19" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icon-192.svg?v=19">
-    <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=19";document.head.appendChild(m);}</script>    <!-- Bootstrap 5 CSS -->
+    <link rel="manifest" href="manifest.webmanifest?v=19">    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"></noscript>
     <!-- Google Fonts -->
-    <noscript></noscript>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=Space+Grotesk:wght@700&display=swap" as="style" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=Space+Grotesk:wght@700&display=swap"></noscript>
     <!-- Cropper.js CSS -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     
@@ -53,21 +41,21 @@
            VARIABLES ESTÉTICA FUTURISTA AMS
            ========================================= */
         :root {
-            --bg-deep: #080b18;
-            --bg-card: #11172a;
+            --bg-deep: #070b18;
+            --bg-card: #0f172a;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
-            --cyan: #25c9dc;
-            --cyan-glow: rgba(37, 201, 220, 0.24);
-            --purple: #7657ff;
-            --purple-glow: rgba(118, 87, 255, 0.26);
-            --magenta: #ed4ca6;
+            --cyan: #22d3ee;
+            --cyan-glow: rgba(34, 211, 238, 0.28);
+            --purple: #6366f1;
+            --purple-glow: rgba(99, 102, 241, 0.28);
+            --magenta: #ec4899;
             --green: #10b981;
             --gold: #f59e0b;
             --border-glass: rgba(255, 255, 255, 0.09);
-            --border-hover: rgba(118, 87, 255, 0.55);
-            --ams-gradient: linear-gradient(135deg, #7657ff, #ed4ca6);
-            --ams-gradient-tech: linear-gradient(135deg, #25c9dc, #7657ff 52%, #ed4ca6);
+            --border-hover: rgba(99, 102, 241, 0.55);
+            --ams-gradient: linear-gradient(135deg, #6366f1, #ec4899);
+            --ams-gradient-tech: linear-gradient(135deg, #22d3ee, #6366f1 52%, #ec4899);
         }
 
         html { scroll-behavior: smooth; }
@@ -186,32 +174,19 @@
           radial-gradient(circle at 92% 8%, rgba(236,72,153,.08), transparent 25%),
           linear-gradient(180deg,#070b18 0%,#0a1020 48%,#070b18 100%);
     }
-    body::before {
-        content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
-        background:
-          radial-gradient(650px 650px at 10% 15%, rgba(99, 102, 241, 0.12), transparent 60%),
-          radial-gradient(550px 550px at 90% 12%, rgba(236, 72, 153, 0.08), transparent 60%),
-          radial-gradient(700px 700px at 50% 90%, rgba(34, 211, 238, 0.06), transparent 65%);
-        animation: herrBgFloat 18s ease-in-out infinite;
-    }
-    @keyframes herrBgFloat { 0%,100%{opacity:.7;transform:scale(1)} 50%{opacity:1;transform:scale(1.02)} }
-
     .navbar {
-        background: rgba(7,11,24,.88) !important;
-        backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important;
-        border-bottom: 1px solid rgba(99,102,241,.18) !important;
-        box-shadow: 0 12px 40px rgba(0,0,0,.26) !important;
+        background: rgba(7,11,24,.86);
+        border-bottom: 1px solid rgba(255,255,255,.09);
+        box-shadow: 0 12px 40px rgba(0,0,0,.22);
     }
-    .brand-logo-img {
-        width: 38px; height: 38px; border-radius: 12px; object-fit: contain; flex: 0 0 auto;
-        filter: drop-shadow(0 0 10px rgba(99,102,241,.35));
-        transition: transform .4s cubic-bezier(.34,1.56,.64,1), filter .4s ease;
+    .brand-logo {
+        padding: 0; background: transparent; color: white !important;
+        display:flex; align-items:center; gap:9px; letter-spacing:0;
+        text-transform:none; font-size:.9rem;
     }
-    .navbar-brand:hover .brand-logo-img {
-        transform: rotate(-8deg) scale(1.08);
-        filter: drop-shadow(0 0 18px rgba(99,102,241,.65));
-    }
-    .brand-text-main { font-weight:900; letter-spacing:-.5px; }
+    .brand-logo img { width:34px; height:34px; border-radius:9px; box-shadow:0 0 22px rgba(99,102,241,.25); }
+    .brand-text-main { font-weight:900; letter-spacing:-.3px; }
+    .brand-text-sub { color:#94a3b8; font-size:.72rem; font-weight:500; }
     .hero-section { padding:58px 15px 30px; }
     .hero-section h1 { font-size:clamp(2rem,5vw,3.35rem); letter-spacing:-1.5px; }
     .text-gradient { background:var(--ams-gradient-tech); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:none; }
@@ -227,38 +202,14 @@
     body.light-theme .tool-search-clear{background:rgba(15,23,42,.06);color:#64748b}
     body.light-theme .tool-search-clear:hover{background:rgba(15,23,42,.10);color:#172033}
     .search-count { margin-top:8px; color:#64748b; font-size:.76rem; }
-    .tool-card {
-        position: relative; overflow: hidden;
-        background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(9,14,28,.94));
-        border:1px solid rgba(255,255,255,.08); border-radius:18px;
-        box-shadow:0 16px 45px rgba(0,0,0,.18);
-        transition: transform .32s cubic-bezier(.34,1.56,.64,1), border-color .32s ease, box-shadow .32s ease;
-    }
-    .tool-card:hover { transform:translateY(-5px); border-color:rgba(99,102,241,.48); box-shadow:0 22px 55px rgba(0,0,0,.28),0 0 28px rgba(99,102,241,.12); }
-    .tool-card::after {
-        content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, #6366f1, transparent);
-        opacity: .7;
-    }
-    .icon-box { border-radius:13px; background:linear-gradient(145deg,rgba(99,102,241,.10),rgba(236,72,153,.06)); transition: transform .25s ease; }
-    .tool-card:hover .icon-box { transform: scale(1.08); }
+    .tool-card { background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(9,14,28,.94)); border:1px solid rgba(255,255,255,.08); border-radius:18px; box-shadow:0 16px 45px rgba(0,0,0,.18); }
+    .tool-card:hover { transform:translateY(-4px); border-color:rgba(99,102,241,.48); box-shadow:0 22px 55px rgba(0,0,0,.25),0 0 28px rgba(99,102,241,.07); }
+    .icon-box { border-radius:13px; background:linear-gradient(145deg,rgba(99,102,241,.10),rgba(236,72,153,.06)); }
     .section-header { margin-top:50px; }
     .section-header h2 { letter-spacing:.3px; }
     .section-header i { color:#a5b4fc; }
-    .btn-ams {
-        background: linear-gradient(135deg, #6366f1, #ec4899) !important;
-        color:#fff !important; border-radius:12px; border:none;
-        box-shadow:0 12px 28px rgba(99,102,241,.24);
-        position: relative; overflow: hidden;
-        transition: transform .22s ease, box-shadow .22s ease;
-    }
-    .btn-ams:hover { filter:brightness(1.08); transform:translateY(-2px); box-shadow:0 16px 36px rgba(99,102,241,.34); }
-    .btn-ams::after {
-        content: ""; position: absolute; inset: 0;
-        transform: translateX(-120%);
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-        animation: btnSheen 4.5s infinite; pointer-events: none;
-    }
+    .btn-ams { background:var(--ams-gradient); color:#fff !important; border-radius:10px; box-shadow:0 10px 24px rgba(99,102,241,.18); }
+    .btn-ams:hover { filter:brightness(1.08); transform:translateY(-1px); }
     .menu-link:hover { border-color:rgba(99,102,241,.25); }
     .drop-zone:hover,.drop-zone.dragover { border-color:#818cf8; background:rgba(99,102,241,.07); }
     .form-control:focus,.form-select:focus { border-color:#818cf8; outline:1px solid #818cf8; }
@@ -284,14 +235,49 @@
     .ams-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:9999;padding:11px 18px;border-radius:12px;background:#111827;color:#f8fafc;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 45px rgba(0,0,0,.3);font-size:.82rem;transition:.2s}.ams-toast.show{opacity:1;transform:translate(-50%,0)}.ams-toast.error{border-color:rgba(236,72,153,.45)}.button-pulse{transform:translateY(-1px);filter:brightness(1.08)}
 
     
+    /* ===== Selector de tema AMS ===== */
+    .ams-theme-switch {
+        display:flex;
+        align-items:center;
+        gap:4px;
+        padding:3px;
+        margin-left:auto;
+        margin-right:10px;
+        border:1px solid rgba(255,255,255,.10);
+        border-radius:999px;
+        background:rgba(255,255,255,.045);
+    }
+    .ams-theme-btn {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:6px;
+        min-height:32px;
+        padding:5px 10px;
+        border:0;
+        border-radius:999px;
+        background:transparent;
+        color:#94a3b8;
+        font:700 .74rem/1 'Inter',sans-serif;
+        cursor:pointer;
+        transition:.2s ease;
+    }
+    .ams-theme-btn i { font-size:.78rem; }
+    .ams-theme-btn:hover { color:#f8fafc; background:rgba(255,255,255,.07); }
+    .ams-theme-btn.active {
+        color:#07101c;
+        background:linear-gradient(135deg,#22d3ee,#818cf8);
+        box-shadow:0 5px 16px rgba(34,211,238,.18);
+    }
+
     /* ===== Tema claro ===== */
     body.light-theme {
-        --bg-deep:#f5f6fc;
+        --bg-deep:#f4f7fb;
         --bg-card:#ffffff;
         --text-main:#172033;
         --text-muted:#64748b;
         --border-glass:rgba(15,23,42,.11);
-        --border-hover:rgba(101,65,217,.42);
+        --border-hover:rgba(99,102,241,.42);
         --cyan-glow:rgba(8,145,178,.18);
         background:
           radial-gradient(circle at 8% 10%,rgba(99,102,241,.09),transparent 28%),
@@ -305,6 +291,17 @@
         box-shadow:0 10px 30px rgba(15,23,42,.08);
     }
     body.light-theme .brand-text-sub { color:#64748b; }
+    body.light-theme .ams-theme-switch {
+        background:rgba(15,23,42,.045);
+        border-color:rgba(15,23,42,.10);
+    }
+    body.light-theme .ams-theme-btn { color:#64748b; }
+    body.light-theme .ams-theme-btn:hover { color:#172033; background:rgba(15,23,42,.06); }
+    body.light-theme .ams-theme-btn.active {
+        color:#fff;
+        background:linear-gradient(135deg,#4f46e5,#db2777);
+        box-shadow:0 5px 16px rgba(79,70,229,.18);
+    }
     body.light-theme .offcanvas.text-bg-dark,
     body.light-theme .offcanvas {
         background:#f8fafc !important;
@@ -384,6 +381,13 @@
     body.light-theme .no-results {
         color:#64748b;
         border-color:rgba(15,23,42,.12);
+    }
+
+    @media (max-width:575px) {
+        .ams-theme-switch { margin-right:7px; }
+        .ams-theme-btn { width:34px; min-width:34px; padding:5px; }
+        .ams-theme-btn span { display:none; }
+        .ams-theme-btn i { font-size:.85rem; }
     }
 
     
@@ -490,6 +494,11 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+        .ams-theme-switch {
+            flex: 0 0 auto;
+            margin-left: 8px !important;
+            margin-right: 0 !important;
         }
         .navbar-toggler {
             flex: 0 0 auto;
@@ -773,16 +782,8 @@
     }
     body.light-theme .tool-filter.active b{background:rgba(255,255,255,.18);color:#fff}
 </style>
-  <link rel="stylesheet" href="../ams-shared.css?v=20261201-1">
-  <link rel="stylesheet" href="../ams-font.css?v=20261116-2" />
-<style id="ams-tools-logo-alignment">
-.navbar>.container{justify-content:space-between!important;align-items:center!important}
-.navbar .navbar-brand{flex:0 0 auto!important;width:auto!important;max-width:calc(100% - 260px);margin-right:auto!important;margin-left:0!important;justify-content:flex-start!important;text-align:left!important}
-.navbar .navbar-brand .brand-logo-img{margin-left:0!important}
-@media(max-width:575.98px){.navbar>.container{padding-left:12px!important;padding-right:12px!important}.navbar .navbar-brand{max-width:calc(100% - 210px)}}
-</style></head>
-<body class="d-flex flex-column min-vh-100 ams-shared" data-ams-app="herramientas">
-    <div class="ams-bg-blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+</head>
+<body class="d-flex flex-column min-vh-100">
     <div class="ams-loader active ams-entry-loader" id="ams-loader" aria-hidden="false" role="status" aria-live="polite">
         <div class="ams-loader-card" aria-label="Cargando">
             <div class="ams-loader-title" id="ams-loader-title">Preparando herramientas</div>
@@ -825,45 +826,29 @@
 
     <!-- NAVEGACIÓN -->
     <nav class="navbar navbar-dark navbar-expand-lg sticky-top">
-        <div class="container d-flex align-items-center justify-content-between">
-            <a class="navbar-brand d-flex align-items-center gap-2 m-0 text-decoration-none" href="../" aria-label="Avila Mora Soluciones">
-                <img class="brand-logo-img" src="../img/AMS-circle.svg?v=2" alt="AMS" width="38" height="38" />
-                <span class="d-flex align-items-center gap-2 flex-nowrap">
-                    <span class="brand-text-main brand-text-animated">Avila Mora Soluciones</span>
-                    <span class="brand-badge-pwa"><i class="fa-solid fa-toolbox me-1" style="font-size:.7rem"></i> Herramientas</span>
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 m-0" href="../">
+                <span class="brand-logo">
+                    <img src="icon-192.svg" alt="Herramientas">
+                    <span>
+                        <span class="brand-text-main d-block">Avila Mora Soluciones</span>
+                        <span class="brand-text-sub d-block">Herramientas digitales</span>
+                    </span>
                 </span>
             </a>
             
-            <div class="d-flex align-items-center gap-2">
-                <!-- Accesos directos a soluciones AMS -->
-                <div class="nav-pwa-shortcuts" role="navigation" aria-label="Soluciones AMS">
-                    <a class="nav-pwa-btn" href="../" title="Web Principal · Avila Mora Soluciones" aria-label="Web Principal">
-                        <svg class="nav-pwa-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-                        <span class="nav-pwa-label">Web</span>
-                    </a>
-                    <a class="nav-pwa-btn" href="../juegos/" title="Juegos para grupos" aria-label="Juegos">
-                        <svg class="nav-pwa-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S20.17 9 21 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
-                        <span class="nav-pwa-label">Juegos</span>
-                    </a>
-                    <a class="nav-pwa-btn" href="../ayukcal/" title="AyuKcal · Salud y Hábitos" aria-label="AyuKcal">
-                        <span style="font-size:13px;line-height:1">🥑</span>
-                        <span class="nav-pwa-label">AyuKcal</span>
-                    </a>
-                    <a class="nav-pwa-btn active" href="../herramientas/" title="Herramientas (Actual)" aria-current="page" aria-label="Herramientas">
-                        <svg class="nav-pwa-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>
-                        <span class="nav-pwa-label">Herramientas</span>
-                    </a>
-                </div>
-                
-                <button type="button" class="ams-pwa-theme-button" id="toolsThemeToggle" data-theme-toggle aria-pressed="false" aria-label="Cambiar a tema claro" title="Cambiar a tema claro">
-                    <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8C12.92 3.04 12.46 3 12 3z"/></svg>
-                    <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.22 5.64l1.42-1.42 2.12 2.12-1.42 1.42zm12.02 12.02 1.42-1.42 2.12 2.12-1.42 1.42zm1.42-11.32 2.12-2.12 1.42 1.42-2.12 2.12zM4.22 18.36l2.12-2.12 1.42 1.42-2.12 2.12z"/></svg>
+            <div class="ams-theme-switch" role="group" aria-label="Elegir tema">
+                <button type="button" class="ams-theme-btn" id="themeLightBtn" aria-label="Usar tema claro" title="Tema claro">
+                    <i class="fa-solid fa-sun" aria-hidden="true"></i><span>Claro</span>
                 </button>
-                
-                <button class="navbar-toggler shadow-none border-0 p-1" type="button" aria-label="Abrir menú de herramientas" data-bs-toggle="offcanvas" data-bs-target="#menuHerramientas" aria-controls="menuHerramientas">
-                    <span class="navbar-toggler-icon" style="width: 1.2em; height: 1.2em;"></span>
+                <button type="button" class="ams-theme-btn" id="themeDarkBtn" aria-label="Usar tema oscuro" title="Tema oscuro">
+                    <i class="fa-solid fa-moon" aria-hidden="true"></i><span>Oscuro</span>
                 </button>
             </div>
+            
+            <button class="navbar-toggler shadow-none border-0 p-1" type="button" aria-label="Abrir menú de herramientas" data-bs-toggle="offcanvas" data-bs-target="#menuHerramientas" aria-controls="menuHerramientas">
+                <span class="navbar-toggler-icon" style="width: 1.2em; height: 1.2em;"></span>
+            </button>
         </div>
     </nav>
 
@@ -871,7 +856,7 @@
     <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="menuHerramientas" aria-labelledby="menuHerramientasLabel">
         <div class="offcanvas-header border-bottom border-secondary py-3">
             <h5 class="offcanvas-title fw-bold" id="menuHerramientasLabel" style="font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem;">Nuestras Herramientas</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body" style="overflow-y: auto;">
             
@@ -948,7 +933,7 @@
                     <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </div>
-            <div id="filter-count" class="search-count" aria-live="polite">27 herramientas disponibles</div>
+            <div id="filter-count" class="search-count" aria-live="polite">26 herramientas disponibles</div>
         </section>
 
         <div class="container pb-5">
@@ -1455,30 +1440,30 @@
         /* ===== Tema claro/oscuro AMS ===== */
         (() => {
             const THEME_KEY = 'ams-herramientas-theme';
-            const toggle = document.getElementById('toolsThemeToggle');
+            const lightBtn = document.getElementById('themeLightBtn');
+            const darkBtn = document.getElementById('themeDarkBtn');
             const meta = document.querySelector('meta[name="theme-color"]');
 
             const applyTheme = (theme) => {
                 const isLight = theme === 'light';
                 document.body.classList.toggle('light-theme', isLight);
-                document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
-                document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+                if (lightBtn) lightBtn.classList.toggle('active', isLight);
+                if (darkBtn) darkBtn.classList.toggle('active', !isLight);
                 if (meta) meta.setAttribute('content', isLight ? '#f4f7fb' : '#070b18');
-                if (toggle) {
-                    toggle.setAttribute('aria-pressed', String(isLight));
-                    toggle.setAttribute('aria-label', isLight ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro');
-                    toggle.title = isLight ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro';
-                }
+                document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
             };
 
-            let saved = null;
-            try { saved = localStorage.getItem('ams-theme-preference') || localStorage.getItem(THEME_KEY); } catch (_) {}
+            const saved = localStorage.getItem(THEME_KEY);
             applyTheme(saved === 'light' ? 'light' : 'dark');
 
-            toggle?.addEventListener('click', () => {
-                const next = document.body.classList.contains('light-theme') ? 'dark' : 'light';
-                try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
-                applyTheme(next);
+            lightBtn?.addEventListener('click', () => {
+                localStorage.setItem(THEME_KEY, 'light');
+                applyTheme('light');
+            });
+
+            darkBtn?.addEventListener('click', () => {
+                localStorage.setItem(THEME_KEY, 'dark');
+                applyTheme('dark');
             });
         })();
     </script>
@@ -2219,8 +2204,8 @@
         btnCopyJson.addEventListener('click', () => { amsCopy(jsonOut.value); btnCopyJson.textContent = '¡Copiado!'; setTimeout(() => btnCopyJson.textContent = 'Copiar', 2000); });
 
 
-        // PWA: registro del Service Worker para caché básica (solo http/https).
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        // PWA: registro del Service Worker para caché básica.
+        if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js?v=19').catch(err => console.warn('AMS PWA:', err));
             });
@@ -2541,52 +2526,35 @@
 
     </script>
 <script src="../contacto.js?v=20260928-4"></script>
-      <!-- BARRA DE NAVEGACIÓN INFERIOR PWA (Móvil) -->
-    <nav class="ams-pwa-bottom-bar" aria-label="Categorías de herramientas">
-        <div class="bottom-bar-grid">
-            <button class="bottom-bar-btn active" type="button" data-ams-target-filter="all" title="Todas las herramientas">
-                <i class="fa-solid fa-border-all" aria-hidden="true"></i>
-                <span>Todas</span>
-            </button>
-            <button class="bottom-bar-btn" type="button" data-ams-target-filter="pdf" title="Herramientas PDF">
-                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
-                <span>PDF</span>
-            </button>
-            <button class="bottom-bar-btn" type="button" data-ams-target-filter="images" title="Herramientas de imágenes">
-                <i class="fa-solid fa-images" aria-hidden="true"></i>
-                <span>Imágenes</span>
-            </button>
-            <button class="bottom-bar-btn" type="button" data-ams-target-filter="web" title="Desarrollo Web">
-                <i class="fa-solid fa-code" aria-hidden="true"></i>
-                <span>Web</span>
-            </button>
-            <button class="bottom-bar-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuHerramientas" aria-controls="menuHerramientas" title="Abrir menú de herramientas">
-                <i class="fa-solid fa-toolbox" aria-hidden="true"></i>
-                <span>Menú</span>
-            </button>
-        </div>
-    </nav>
-    <script>
-    (() => {
-        document.querySelectorAll('[data-ams-target-filter]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const f = btn.getAttribute('data-ams-target-filter');
-                const targetBtn = document.querySelector(".tool-filter[data-filter=\"" + f + "\"]");
-                if (targetBtn) {
-                    targetBtn.click();
-                    document.querySelectorAll('[data-ams-target-filter]').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-            });
-        });
-    })();
-    </script>
 
-    <script src="../ams-shared.js?v=20261201-1" defer></script>
+<script id="ams-open-links-blank">
+(function(){
+  function makeBlank(link){
+    if(!link || !link.getAttribute) return;
+    var href=link.getAttribute('href') || '';
+    if(!href || href.startsWith('javascript:')) return;
+    link.setAttribute('target','_blank');
+    var rel=new Set((link.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
+    rel.add('noopener');
+    link.setAttribute('rel',Array.from(rel).join(' '));
+  }
+  function forceBlankLinks(root){
+    if(root && root.matches && root.matches('a[href]')) makeBlank(root);
+    (root || document).querySelectorAll('a[href]').forEach(makeBlank);
+  }
+  forceBlankLinks(document);
+  document.addEventListener('click',function(e){
+    var link=e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(link) makeBlank(link);
+  },true);
+  new MutationObserver(function(mutations){
+    mutations.forEach(function(m){
+      m.addedNodes.forEach(function(node){
+        if(node.nodeType===1) forceBlankLinks(node);
+      });
+    });
+  }).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
-
-
-
-
