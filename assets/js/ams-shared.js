@@ -5,7 +5,7 @@
   if (!body) return;
 
   var script = document.currentScript;
-  var root = new URL('.', script && script.src ? script.src : location.href).pathname;
+  var root = script && script.src ? new URL('../../', script.src).pathname : new URL('.', location.href).pathname;
   var path = location.pathname;
   var app = path.indexOf('/juegos/') !== -1 ? 'juegos' : (path.indexOf('/ayukcal/') !== -1 ? 'ayukcal' : 'herramientas');
   var isSubGame = app === 'juegos' && !path.endsWith('/juegos/') && !path.endsWith('/juegos/index.html');
