@@ -1,12 +1,12 @@
-﻿const CACHE_NAME = "ams-tools-v42-20261202-10-assets-20261202";
+﻿const CACHE_NAME = "ams-tools-v43-20261202-11-navbar-20261202";
 const CACHE_PREFIX = 'ams-tools-';
 
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
   './',
   './index.html',
-  '../assets/css/ams-shared.css?v=20261202-8',
-  '../assets/js/ams-shared.js?v=20261201-1',
+  '../assets/css/ams-shared.css?v=20261202-10',
+  '../assets/js/ams-shared.js?v=20261202-2',
   './manifest.webmanifest?v=18',
   './icon-192.svg?v=18',
   './icon-512.svg?v=18',
