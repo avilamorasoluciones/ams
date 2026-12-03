@@ -78,6 +78,16 @@
   var initialTheme = getTheme();
   applyTheme(initialTheme);
 
+  // Herramientas usa el mismo controlador compartido que el resto de AMS.
+  // Evita controladores paralelos que escriban claves distintas.
+  if (app === 'herramientas') {
+    document.querySelectorAll('[data-theme-toggle]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        applyTheme(getTheme() === 'light' ? 'dark' : 'light');
+      });
+    });
+  }
+
   // Mantener accesos AMS también dentro de los juegos individuales.
   if (app === 'juegos' && isSubGame) {
     var gameActions = document.querySelector('.topbar-actions');
