@@ -4466,3 +4466,54 @@ body.light-theme .game-slide-copy p,body.light-theme .slide-hint,body.light-them
     filter: none !important;
   }
 }
+
+
+/* AMS 2026-12-03: tarjetas del catálogo con una única superficie limpia. */
+#gameCarousel {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+#gameCarousel::before,
+#gameCarousel::after {
+  content: none !important;
+  display: none !important;
+}
+#gameCarousel > .game-slide,
+#gameCarousel > .game-slide:hover,
+#gameCarousel > .game-slide:focus-within {
+  box-sizing: border-box !important;
+  background: linear-gradient(155deg, rgba(35,43,67,.96), rgba(20,29,43,.98)) !important;
+  border: 1px solid rgba(148,163,184,.20) !important;
+  border-radius: 26px !important;
+  box-shadow: none !important;
+  filter: none !important;
+  outline: none !important;
+  transform: none !important;
+  isolation: isolate !important;
+}
+#gameCarousel > .game-slide::before,
+#gameCarousel > .game-slide::after,
+#gameCarousel > .game-slide > .game-slide-glow {
+  content: none !important;
+  display: none !important;
+  opacity: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+body.light-theme #gameCarousel > .game-slide,
+body.light-theme #gameCarousel > .game-slide:hover,
+body.light-theme #gameCarousel > .game-slide:focus-within {
+  background: linear-gradient(155deg, #ffffff, #f1f5f9) !important;
+  border-color: #d9e0eb !important;
+  box-shadow: 0 4px 14px rgba(15,23,42,.06) !important;
+}
+@media (max-width: 700px) {
+  #gameCarousel > .game-slide,
+  #gameCarousel > .game-slide:hover,
+  #gameCarousel > .game-slide:focus-within {
+    border-radius: 22px !important;
+    transform: none !important;
+  }
+}
