@@ -69,7 +69,7 @@
     .doc-viewport{width:100%;overflow:auto;display:flex;justify-content:center;padding:2px}
     .pdf-document{width:794px;min-height:1123px;flex:0 0 794px;background:#fff;color:#1c2940;position:relative;overflow:hidden;font-family:"DM Sans",Arial,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.32)}
     .pdf-document:before{content:"";position:absolute;inset:0 0 auto;height:9px;background:linear-gradient(90deg,#7568f7 0%,#bd63c9 52%,#22c7d8 100%)}
-    .pdf-inner{padding:42px 52px 38px;position:relative;z-index:1}
+    .pdf-inner{min-height:1123px;padding:42px 52px 38px;box-sizing:border-box;display:flex;flex-direction:column;position:relative;z-index:1}
     .pdf-top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:22px;border-bottom:1px solid #e8edf5}
     .pdf-brand{display:flex;align-items:center;gap:14px;min-width:0}
     .pdf-logo{width:66px;height:66px;object-fit:cover;border-radius:50%;border:1px solid #e4e8f0;box-shadow:0 5px 14px rgba(16,22,42,.12)}
@@ -111,7 +111,7 @@
     .pdf-terms{font-size:7.2px;line-height:1.5;color:#66748a;margin:0}
     .pdf-currency{padding:10px 12px;border-radius:10px;border:1px solid #dceaf0;background:#f4fafc;font-size:7.2px;line-height:1.55;color:#53677a}
     .pdf-currency b{color:#30465a}
-    .pdf-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:19px;padding-top:12px;border-top:1px solid #e7ebf2;font-size:7.5px;color:#66748b}
+    .pdf-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:auto;padding-top:12px;padding-top:12px;border-top:1px solid #e7ebf2;font-size:7.5px;color:#66748b}
     .pdf-footer strong{display:block;color:#1d2942;font-size:8px;margin-bottom:3px}
     .pdf-footer-right{text-align:right}
     .doc-watermark{position:absolute;right:-80px;bottom:90px;width:250px;height:250px;opacity:.12;pointer-events:none}
@@ -282,7 +282,7 @@
           intro:"Una herramienta digital para organizar procesos, usuarios e información del negocio.",
           scope:"Desarrollo de un sistema web de gestión con módulos y flujos definidos según las necesidades operativas acordadas para el proyecto.",
           features:["Acceso al sistema mediante usuarios.","Hasta 5 personas y 2 áreas de trabajo como alcance base.","Información centralizada y protegida.","Panel, reportes y exportaciones básicas."],
-          dev:0, monthly:25
+          dev:null, monthly:25
         },
         catalog: {
           title:"Catálogo digital / QR",
@@ -303,7 +303,7 @@
           intro:"Una propuesta digital estructurada alrededor de los objetivos y necesidades del proyecto.",
           scope:"El alcance, la estructura y las funcionalidades se definen de acuerdo con los requerimientos específicos aprobados para el proyecto.",
           features:["Análisis del requerimiento y definición del alcance.","Diseño alineado con la identidad del negocio.","Desarrollo de las funcionalidades acordadas.","Revisión y puesta en funcionamiento."],
-          dev:0, monthly:0
+          dev:null, monthly:null
         }
       };
 
@@ -358,8 +358,8 @@
         $("introText").value=t.intro;
         $("scopeText").value=t.scope;
         $("featuresText").value=t.features.join("\n");
-        $("devPrice").value=t.dev===0&&key==="custom"?"":String(t.dev);
-        $("monthlyPrice").value=t.monthly===0&&key==="custom"?"":String(t.monthly);
+        $("devPrice").value=t.dev===null?"":String(t.dev);
+        $("monthlyPrice").value=t.monthly===null?"":String(t.monthly);
         $("annualAuto").checked=true;
         recalcAnnual();
         render();
@@ -382,7 +382,7 @@
         const monthlyTotal=dev===null||monthly===null?null:dev+monthly;
         const annualTotal=dev===null||annual===null?null:dev+annual;
         const savings=monthly!==null&&annual!==null?(monthly*12-annual):null;
-        const annualNote=$("annualAuto").checked?"Equivale a 10 mensualidades; incluye 2 meses sin costo.":(savings>0?"Ahorro frente al pago mensual: "+money(savings)+".":"Tarifa correspondiente al período anual.");
+        const annualNote=$("annualAuto").checked?(savings>0?"10 mensualidades pagadas; ahorro de "+money(savings)+" (2 meses incluidos).":"Tarifa anual calculada sobre el valor mensual."):(savings>0?"Ahorro frente al pago mensual: "+money(savings)+".":"Tarifa correspondiente al período anual.");
         const terms=$("termsText").value.trim();
         $("sumDev").textContent=money(dev);
         $("sumMonthly").textContent=money(monthly);
