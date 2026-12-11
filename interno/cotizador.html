@@ -133,6 +133,8 @@
     .pdf-price.primary:after{content:"";position:absolute;right:-25px;top:-32px;width:88px;height:88px;border:1px solid rgba(151,137,255,.38);border-radius:50%;box-shadow:0 0 0 10px rgba(151,137,255,.08),0 0 0 22px rgba(151,137,255,.05)}
     .pdf-price.annual:after{content:"";position:absolute;right:9px;bottom:8px;width:28px;height:28px;border:1px solid rgba(16,185,129,.22);border-radius:9px;transform:rotate(18deg)}
     .pdf-price-value{font-size:17px}
+    .pdf-managed-note{margin:2px 0 13px;padding:9px 12px;border:1px solid #dce4f1;border-left:3px solid #18b99b;border-radius:9px;background:#f5f8fc;color:#46536a;font-size:7.8px;line-height:1.55}
+    .pdf-managed-note b{color:#17223b;font-weight:800}
     .pdf-contact-panel{margin-top:14px;padding:14px 16px 13px;border-radius:14px;background:linear-gradient(116deg,#111a34,#20264a 65%,#252147);position:relative;overflow:hidden;color:#fff}
     .pdf-contact-panel:after{content:"";position:absolute;right:-44px;top:-70px;width:180px;height:180px;border:1px solid rgba(116,200,237,.3);border-radius:50%;box-shadow:0 0 0 13px rgba(116,200,237,.06),0 0 0 27px rgba(116,200,237,.04)}
     .pdf-contact-heading{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
@@ -457,7 +459,7 @@
               "<div class='pdf-price primary'><div class='pdf-price-label'>Desarrollo · pago único</div><div class='pdf-price-value'>"+money(dev)+"</div><div class='pdf-price-note'>Diseño y desarrollo del alcance descrito.</div></div>"+
               "<div class='pdf-price'><div class='pdf-price-label'>Administración mensual</div><div class='pdf-price-value'>"+money(monthly)+"</div><div class='pdf-price-note'>"+monthlyNote+"</div></div>"+
               "<div class='pdf-price annual'><div class='pdf-price-label'>Administración anual</div><div class='pdf-price-value'>"+annualValue+"</div><div class='pdf-price-note'>"+esc(annualNote)+"</div></div>"+
-            "</div><div class='pdf-totals'>"+
+            "</div><div class='pdf-managed-note'><b>Administración incluida:</b> las modalidades mensual y anual contemplan la gestión del hosting y del dominio, junto con el mantenimiento continuo de la página web o sistema, dentro del alcance contratado.</div><div class='pdf-totals'>"+
               "<div class='pdf-total'><span>DESARROLLO + PRIMER MES</span><strong>"+money(monthlyTotal)+"</strong></div>"+
               "<div class='pdf-total'><span>DESARROLLO + ADMINISTRACIÓN ANUAL</span><strong>"+money(annualTotal)+"</strong></div>"+
             "</div></section>"+
