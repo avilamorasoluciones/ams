@@ -526,7 +526,7 @@
           // Capture the quotation itself at its real CSS width. Do not inherit
           // the preview viewport's width or the user's browser zoom.
           const box=node.getBoundingClientRect();
-          const captureWidth=Math.max(node.scrollWidth,Math.ceil(box.width),794);
+          const captureWidth=Math.max(Math.ceil(box.width),node.offsetWidth,794);
           const captureHeight=Math.max(node.scrollHeight,node.offsetHeight,1120);
           const canvas=await window.html2canvas(node,{
             scale:2,
