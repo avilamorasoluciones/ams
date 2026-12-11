@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="googlebot" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#0b1020">
+  <title>Cotizador interno | AMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#080d1b;--panel:#111a2f;--panel2:#151f38;--line:rgba(160,174,205,.16);--text:#edf2ff;--muted:#97a5bf;--purple:#8372ff;--cyan:#22c7d8;--pink:#dc6ab5;--green:#20c997;--font:"DM Sans",system-ui,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(900px 600px at 0% -10%,rgba(99,102,241,.17),transparent 60%),radial-gradient(700px 520px at 100% 5%,rgba(219,39,119,.11),transparent 58%),linear-gradient(180deg,#080d1b,#0b1222 65%,#080d1b);color:var(--text);font-family:var(--font);min-height:100vh}
+    button,input,textarea,select{font:inherit}
+    .shell{max-width:1540px;margin:auto;padding:26px clamp(14px,3vw,42px) 50px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:26px}
+    .brand{display:flex;align-items:center;gap:13px;min-width:0}
+    .brand img{width:52px;height:52px;object-fit:cover;border-radius:50%;border:1px solid rgba(135,119,255,.55);box-shadow:0 0 24px rgba(99,102,241,.24)}
+    .brand-name{font-family:Manrope,sans-serif;font-weight:800;letter-spacing:.02em;font-size:14px}
+    .brand-sub{font-size:9px;letter-spacing:.18em;color:#9ba9c2;margin-top:4px}
+    .private-tag{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(32,201,151,.23);background:rgba(32,201,151,.07);color:#8ce8cb;padding:8px 12px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+    .private-tag svg{width:14px;height:14px}
+    .heading{margin:10px 0 22px;max-width:770px}
+    .eyebrow{font-size:10px;letter-spacing:.2em;font-weight:800;color:#9e91ff;text-transform:uppercase;margin-bottom:10px}
+    h1{font-family:Manrope,sans-serif;font-size:clamp(27px,4vw,40px);line-height:1.1;letter-spacing:-.045em;margin:0 0 9px}
+    .heading p{color:var(--muted);font-size:14px;line-height:1.65;margin:0}
+    .layout{display:grid;grid-template-columns:minmax(330px,450px) minmax(0,1fr);gap:22px;align-items:start}
+    .panel{background:linear-gradient(150deg,rgba(21,31,56,.94),rgba(13,21,40,.96));border:1px solid var(--line);border-radius:22px;box-shadow:0 22px 65px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);overflow:hidden}
+    .panel-head{padding:19px 21px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .panel-head h2{font-family:Manrope,sans-serif;margin:0;font-size:14px;letter-spacing:-.01em}
+    .panel-head small{color:var(--muted);font-size:10px}
+    .form-body{padding:18px 20px 20px}
+    .field{margin-bottom:14px}
+    .field label,.field-label{display:block;font-size:11px;font-weight:700;color:#d4def0;margin-bottom:7px}
+    .field .hint{display:block;color:#8292ad;font-size:10px;line-height:1.5;margin-top:6px}
+    .field input,.field select,.field textarea{width:100%;border:1px solid rgba(161,175,207,.2);background:rgba(5,11,24,.48);color:#f1f5ff;border-radius:11px;padding:11px 12px;outline:none;transition:border-color .2s,box-shadow .2s;font-size:12px}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(131,114,255,.8);box-shadow:0 0 0 3px rgba(131,114,255,.12)}
+    .field input::placeholder,.field textarea::placeholder{color:#66758f}
+    .field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2397a5bf' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:35px}
+    .field select option{background:#111a2f;color:#edf2ff}
+    .field textarea{resize:vertical;min-height:92px;line-height:1.55}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .divider-label{display:flex;align-items:center;gap:9px;color:#9eaec9;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:19px 0 12px}
+    .divider-label:after{content:"";height:1px;background:var(--line);flex:1}
+    .annual-toggle{display:flex;gap:9px;align-items:flex-start;border:1px solid rgba(32,201,151,.2);background:rgba(32,201,151,.055);border-radius:12px;padding:10px 11px;margin:-3px 0 13px}
+    .annual-toggle input{accent-color:var(--green);margin:2px 0 0}
+    .annual-toggle span{font-size:10px;color:#c5d3e7;line-height:1.45}
+    .annual-toggle b{color:#7ce2c0}
+    .form-actions{display:flex;gap:9px;margin-top:19px}
+    .btn{border:0;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:9px;padding:12px 15px;border-radius:12px;font-size:12px;font-weight:800;transition:transform .2s,filter .2s,box-shadow .2s}
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+    .btn svg{width:16px;height:16px}
+    .btn-primary{flex:1;color:white;background:linear-gradient(110deg,#625cf0,#9762ed);box-shadow:0 10px 26px rgba(117,91,242,.25)}
+    .btn-quiet{background:rgba(255,255,255,.045);color:#c8d2e5;border:1px solid var(--line)}
+    .right-col{min-width:0}
+    .preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 12px}
+    .preview-head strong{font-size:12px}
+    .preview-head span{font-size:10px;color:var(--muted)}
+    .preview-shell{overflow:auto;border:1px solid var(--line);border-radius:22px;background:#060b17;padding:15px;box-shadow:0 22px 65px rgba(0,0,0,.22)}
+    .live-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:13px}
+    .sum-card{border:1px solid var(--line);border-radius:13px;padding:12px;background:rgba(18,28,49,.75);min-width:0}
+    .sum-card span{display:block;color:#8fa0bd;font-size:9px;font-weight:700;margin-bottom:5px}
+    .sum-card strong{font-family:Manrope,sans-serif;font-size:17px;letter-spacing:-.03em}
+    .sum-card.accent strong{color:#7ce2c0}
+    .doc-viewport{width:100%;overflow:auto;display:flex;justify-content:center;padding:2px}
+    .pdf-document{width:794px;min-height:1123px;flex:0 0 794px;background:#fff;color:#1c2940;position:relative;overflow:hidden;font-family:"DM Sans",Arial,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.32)}
+    .pdf-document:before{content:"";position:absolute;inset:0 0 auto;height:9px;background:linear-gradient(90deg,#7568f7 0%,#bd63c9 52%,#22c7d8 100%)}
+    .pdf-inner{padding:42px 52px 38px;position:relative;z-index:1}
+    .pdf-top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:22px;border-bottom:1px solid #e8edf5}
+    .pdf-brand{display:flex;align-items:center;gap:14px;min-width:0}
+    .pdf-logo{width:66px;height:66px;object-fit:cover;border-radius:50%;border:1px solid #e4e8f0;box-shadow:0 5px 14px rgba(16,22,42,.12)}
+    .pdf-brand-name{font-family:Manrope,sans-serif;font-size:14px;font-weight:800;letter-spacing:.04em;color:#18223a}
+    .pdf-brand-sub{font-size:7px;color:#69758b;letter-spacing:.17em;margin-top:4px}
+    .pdf-meta{text-align:right;font-size:8px;line-height:1.7;color:#758198}
+    .pdf-meta b{display:block;color:#554cba;letter-spacing:.13em;font-size:8px}
+    .pdf-hero{padding:24px 0 18px;position:relative}
+    .pdf-hero:after{content:"";position:absolute;right:0;top:12px;width:135px;height:100px;background:radial-gradient(circle at 70% 35%,rgba(135,114,255,.12),transparent 62%),radial-gradient(circle at 24% 70%,rgba(34,199,216,.12),transparent 55%);pointer-events:none}
+    .pdf-kicker{font-size:8px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#6c63d9;margin-bottom:7px}
+    .pdf-title{font-family:Manrope,sans-serif;font-size:28px;line-height:1.12;letter-spacing:-.045em;color:#151f35;font-weight:800;margin:0 0 9px;max-width:570px;overflow-wrap:anywhere}
+    .pdf-intro{font-size:10px;line-height:1.6;color:#59677d;margin:0;max-width:620px}
+    .pdf-client{display:flex;gap:16px;align-items:center;padding:13px 16px;border:1px solid #e3e8f2;border-radius:12px;background:#f7f8fc;margin:0 0 18px}
+    .pdf-client-label{font-size:7px;color:#8692a7;letter-spacing:.14em;font-weight:800;text-transform:uppercase;margin-bottom:4px}
+    .pdf-client-name{font-size:13px;color:#17233c;font-weight:800;overflow-wrap:anywhere}
+    .pdf-contact{font-size:8px;color:#6b7890;margin-top:3px}
+    .pdf-section{margin:0 0 16px}
+    .pdf-section-title{display:flex;align-items:center;gap:9px;color:#202b43;font-family:Manrope,sans-serif;font-size:10px;font-weight:800;margin:0 0 8px}
+    .pdf-section-title:before{content:"";display:block;width:3px;height:13px;border-radius:3px;background:linear-gradient(#776bf5,#27c2d4)}
+    .pdf-scope{font-size:9px;line-height:1.6;color:#526178;margin:0}
+    .pdf-features{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;margin:0;padding:0;list-style:none}
+    .pdf-features li{display:flex;gap:7px;align-items:flex-start;font-size:8.5px;line-height:1.45;color:#39475f}
+    .pdf-check{width:13px;height:13px;flex:0 0 13px;border-radius:50%;background:#e5faf3;color:#109b73;font-size:9px;line-height:13px;text-align:center;font-weight:900}
+    .pdf-prices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .pdf-price{border:1px solid #e1e7f0;border-radius:12px;padding:12px 13px;background:#fbfcfe;min-width:0}
+    .pdf-price.primary{background:linear-gradient(145deg,#171e38,#22264b);border-color:#282e56}
+    .pdf-price.annual{background:linear-gradient(145deg,#effcf7,#f8fdfa);border-color:#c7efdf}
+    .pdf-price-label{font-size:7px;line-height:1.35;color:#7e8aa0;font-weight:800;letter-spacing:.06em;text-transform:uppercase;min-height:20px}
+    .pdf-price.primary .pdf-price-label{color:#c0c9de}
+    .pdf-price-value{font-family:Manrope,sans-serif;font-size:18px;line-height:1.2;font-weight:800;color:#202b42;margin-top:5px;white-space:nowrap}
+    .pdf-price.primary .pdf-price-value{color:#fff}
+    .pdf-price.annual .pdf-price-value{color:#109b73}
+    .pdf-price-note{font-size:7px;line-height:1.4;color:#7d899f;margin-top:5px}
+    .pdf-price.primary .pdf-price-note{color:#c2cbe0}
+    .pdf-totals{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+    .pdf-total{padding:10px 12px;border-radius:10px;background:#f1f3fd;border:1px solid #e1e5fb}
+    .pdf-total span{font-size:7px;color:#727c9d;font-weight:700;display:block;margin-bottom:3px}
+    .pdf-total strong{font-family:Manrope,sans-serif;font-size:15px;color:#403b9b}
+    .pdf-terms{font-size:7.2px;line-height:1.5;color:#66748a;margin:0}
+    .pdf-currency{padding:10px 12px;border-radius:10px;border:1px solid #dceaf0;background:#f4fafc;font-size:7.2px;line-height:1.55;color:#53677a}
+    .pdf-currency b{color:#30465a}
+    .pdf-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:19px;padding-top:12px;border-top:1px solid #e7ebf2;font-size:7.5px;color:#66748b}
+    .pdf-footer strong{display:block;color:#1d2942;font-size:8px;margin-bottom:3px}
+    .pdf-footer-right{text-align:right}
+    .doc-watermark{position:absolute;right:-80px;bottom:90px;width:250px;height:250px;opacity:.12;pointer-events:none}
+    .status{min-height:16px;margin-top:9px;color:#9db0cc;font-size:10px}
+    .warning{color:#f5c77d}
+    @media(max-width:1050px){.layout{grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:14px}.form-body{padding:16px}.pdf-document{transform-origin:top left}}
+    @media(max-width:760px){.shell{padding:17px 12px 34px}.topbar{margin-bottom:20px}.brand img{width:44px;height:44px}.private-tag{font-size:10px;padding:7px 10px}.layout{grid-template-columns:1fr}.right-col{min-width:0}.preview-shell{padding:9px}.doc-viewport{justify-content:flex-start}.live-summary{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:420px){.brand-sub{display:none}.private-tag{font-size:9px}.grid-2{grid-template-columns:1fr;gap:0}.form-actions{flex-direction:column}.live-summary{gap:6px}.sum-card{padding:9px}.sum-card strong{font-size:14px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../img/AMS.jpg" alt="Logo Avila Mora Soluciones" onerror="this.style.display='none'">
+        <div><div class="brand-name">AVILA MORA SOLUCIONES</div><div class="brand-sub">HERRAMIENTA INTERNA</div></div>
+      </div>
+      <span class="private-tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/><path d="m9.5 15 1.7 1.7 3.5-3.5"/></svg>
+        Cotizador privado
+      </span>
+    </header>
+
+    <section class="heading">
+      <div class="eyebrow">AMS · Herramientas comerciales</div>
+      <h1>Generador de cotizaciones</h1>
+      <p>Configura el alcance, ajusta los valores y genera una propuesta PDF con la identidad visual de AMS. Los textos de cada plan son una base editable.</p>
+    </section>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="formTitle">
+        <div class="panel-head">
+          <h2 id="formTitle">Datos de la cotización</h2>
+          <small>Los cambios se reflejan en la vista previa.</small>
+        </div>
+        <div class="form-body">
+          <div class="divider-label">Destinatario</div>
+          <div class="field">
+            <label for="clientName">Empresa o persona *</label>
+            <input id="clientName" type="text" maxlength="90" placeholder="Nombre del cliente" value="Intercargo Venezuela">
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="contactName">Contacto (opcional)</label>
+              <input id="contactName" type="text" maxlength="70" placeholder="Nombre de contacto">
+            </div>
+            <div class="field">
+              <label for="quoteDate">Fecha</label>
+              <input id="quoteDate" type="date">
+            </div>
+          </div>
+
+          <div class="divider-label">Plan y alcance</div>
+          <div class="field">
+            <label for="planSelect">Plantilla de servicio</label>
+            <select id="planSelect">
+              <option value="simple">Página web sencilla</option>
+              <option value="presence">Presencia</option>
+              <option value="commerce">Comercio</option>
+              <option value="management">Gestión / sistema a medida</option>
+              <option value="catalog">Catálogo digital / QR</option>
+              <option value="professional">Página web profesional</option>
+              <option value="custom">Personalizado</option>
+            </select>
+            <span class="hint">Al cambiar el plan se cargan textos y precios de referencia. Después puedes editarlo todo.</span>
+          </div>
+          <div class="field">
+            <label for="projectTitle">Título del proyecto</label>
+            <input id="projectTitle" type="text" maxlength="100">
+          </div>
+          <div class="field">
+            <label for="introText">Texto de presentación</label>
+            <textarea id="introText" maxlength="420"></textarea>
+          </div>
+          <div class="field">
+            <label for="scopeText">Descripción del alcance</label>
+            <textarea id="scopeText" maxlength="560"></textarea>
+          </div>
+          <div class="field">
+            <label for="featuresText">¿Qué incluye? (una característica por línea)</label>
+            <textarea id="featuresText" maxlength="900"></textarea>
+          </div>
+
+          <div class="divider-label">Inversión en USD</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="devPrice">Desarrollo · pago único</label>
+              <input id="devPrice" type="number" min="0" step="0.01" inputmode="decimal">
+            </div>
+            <div class="field">
+              <label for="monthlyPrice">Administración mensual</label>
+              <input id="monthlyPrice" type="number" min="0" step="0.01" inputmode="decimal">
+            </div>
+          </div>
+          <label class="annual-toggle">
+            <input id="annualAuto" type="checkbox" checked>
+            <span><b>Calcular anualidad automáticamente</b><br>10 mensualidades pagadas y 2 meses incluidos.</span>
+          </label>
+          <div class="field">
+            <label for="annualPrice">Administración anual</label>
+            <input id="annualPrice" type="number" min="0" step="0.01" inputmode="decimal">
+            <span class="hint">Puedes desactivar el cálculo automático y escribir una tarifa anual diferente.</span>
+          </div>
+
+          <div class="divider-label">Condiciones comerciales</div>
+          <div class="field">
+            <label for="termsText">Texto adicional (opcional)</label>
+            <textarea id="termsText" maxlength="420"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary" id="downloadBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              Generar y descargar PDF
+            </button>
+            <button type="button" class="btn btn-quiet" id="resetBtn">Restablecer</button>
+          </div>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="right-col">
+        <div class="preview-head"><strong>Vista previa de la cotización</strong><span>Documento A4 · diseño AMS</span></div>
+        <div class="live-summary">
+          <div class="sum-card"><span>DESARROLLO</span><strong id="sumDev">USD $20</strong></div>
+          <div class="sum-card"><span>MENSUAL</span><strong id="sumMonthly">USD $10</strong></div>
+          <div class="sum-card accent"><span>ANUAL</span><strong id="sumAnnual">USD $100</strong></div>
+        </div>
+        <div class="preview-shell">
+          <div class="doc-viewport">
+            <article id="quoteDocument" class="pdf-document" aria-label="Vista previa del documento PDF">
+              <!-- El documento se genera desde el formulario. -->
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function(){
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const templates = {
+        simple: {
+          title:"Página web informativa",
+          intro:"Una presencia digital sencilla y profesional para presentar la actividad del negocio y facilitar el contacto con sus clientes.",
+          scope:"Diseño y desarrollo de un sitio web informativo de alcance sencillo, organizado en hasta tres secciones principales. La estructura se adapta a la información y la identidad del negocio.",
+          features:["Diseño adaptable a celulares, tabletas y computadores.","Presentación del negocio, sus servicios y datos de contacto.","Botón de contacto directo por WhatsApp y enlaces sociales.","Formulario de contacto y configuración SEO básica."],
+          dev:20, monthly:10
+        },
+        presence: {
+          title:"Plan Presencia",
+          intro:"Una presencia digital clara para presentar el negocio, transmitir confianza y recibir contactos.",
+          scope:"Sitio web de hasta tres páginas o secciones, con diseño adaptable y estructura informativa para emprendimientos, profesionales y negocios locales.",
+          features:["Web de hasta 3 páginas o secciones.","Adaptación a celulares y computadores.","Botones de WhatsApp y redes sociales.","Formulario de contacto y preparación básica para buscadores.","Mini catálogo de hasta 10 productos."],
+          dev:40, monthly:10
+        },
+        commerce: {
+          title:"Plan Comercio",
+          intro:"Una vitrina digital para mostrar productos, organizar el catálogo y facilitar los pedidos.",
+          scope:"Sitio web comercial de hasta seis páginas o secciones, con catálogo organizado para que los clientes consulten productos y realicen pedidos por WhatsApp.",
+          features:["Web de hasta 6 páginas o secciones.","Catálogo de hasta 40 productos.","Categorías, búsqueda y pedidos por WhatsApp.","Formularios y preparación básica para buscadores.","Diseño adaptable a celulares y computadores."],
+          dev:75, monthly:20
+        },
+        management: {
+          title:"Sistema web de gestión",
+          intro:"Una herramienta digital para organizar procesos, usuarios e información del negocio.",
+          scope:"Desarrollo de un sistema web de gestión con módulos y flujos definidos según las necesidades operativas acordadas para el proyecto.",
+          features:["Acceso al sistema mediante usuarios.","Hasta 5 personas y 2 áreas de trabajo como alcance base.","Información centralizada y protegida.","Panel, reportes y exportaciones básicas."],
+          dev:0, monthly:25
+        },
+        catalog: {
+          title:"Catálogo digital / QR",
+          intro:"Un catálogo digital práctico para mostrar productos o servicios y facilitar las solicitudes desde el celular.",
+          scope:"Creación de un catálogo digital de consulta sencilla, accesible mediante enlace o código QR y orientado a la recepción de pedidos o consultas.",
+          features:["Catálogo consultable desde celulares, sin instalar aplicaciones.","Botón directo a WhatsApp.","Diseño con el logotipo, colores y estilo del negocio.","Organización visual de productos o servicios."],
+          dev:30, monthly:10
+        },
+        professional: {
+          title:"Página web profesional",
+          intro:"Un sitio web corporativo para fortalecer la presencia digital y presentar la empresa de forma profesional.",
+          scope:"Diseño de una página web institucional con secciones para comunicar la actividad de la empresa, sus servicios, información relevante y canales de contacto.",
+          features:["Diseño adaptable a celulares, tabletas y computadores.","Secciones institucionales y de servicios.","Información de contacto y enlaces directos.","Configuración SEO básica."],
+          dev:50, monthly:20
+        },
+        custom: {
+          title:"Solución digital personalizada",
+          intro:"Una propuesta digital estructurada alrededor de los objetivos y necesidades del proyecto.",
+          scope:"El alcance, la estructura y las funcionalidades se definen de acuerdo con los requerimientos específicos aprobados para el proyecto.",
+          features:["Análisis del requerimiento y definición del alcance.","Diseño alineado con la identidad del negocio.","Desarrollo de las funcionalidades acordadas.","Revisión y puesta en funcionamiento."],
+          dev:0, monthly:0
+        }
+      };
+
+      function todayISO(){
+        const d=new Date();
+        return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      }
+      function esc(value){
+        return String(value==null?"":value).replace(/[&<>"']/g,function(ch){
+          return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch];
+        });
+      }
+      function lines(value){
+        return String(value||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,8);
+      }
+      function money(value){
+        if(value===null||value===undefined||value===""||!Number.isFinite(Number(value))) return "A cotizar";
+        return "USD $"+Number(value).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2});
+      }
+      function numberValue(id){
+        const v=$(id).value.trim();
+        return v===""?null:Number(v);
+      }
+      function fmtDate(value){
+        if(!value) return "";
+        const parts=value.split("-");
+        return parts.length===3?parts[2]+"/"+parts[1]+"/"+parts[0]:value;
+      }
+      function addSafeBreaks(text){
+        return esc(text).replace(/\n/g,"<br>");
+      }
+      function quoteCode(){
+        const d=todayISO().replace(/-/g,"");
+        return "AMS-"+d+"-"+String(Math.floor(Math.random()*900)+100);
+      }
+
+      let currentCode=quoteCode();
+      function recalcAnnual(){
+        if($("annualAuto").checked){
+          const m=numberValue("monthlyPrice");
+          $("annualPrice").value=m===null?"":(m*10).toFixed(2).replace(/\.00$/,"");
+          $("annualPrice").readOnly=true;
+          $("annualPrice").style.opacity=".78";
+        }else{
+          $("annualPrice").readOnly=false;
+          $("annualPrice").style.opacity="1";
+        }
+      }
+      function applyTemplate(key){
+        const t=templates[key]||templates.custom;
+        $("projectTitle").value=t.title;
+        $("introText").value=t.intro;
+        $("scopeText").value=t.scope;
+        $("featuresText").value=t.features.join("\n");
+        $("devPrice").value=t.dev===0&&key==="custom"?"":String(t.dev);
+        $("monthlyPrice").value=t.monthly===0&&key==="custom"?"":String(t.monthly);
+        $("annualAuto").checked=true;
+        recalcAnnual();
+        render();
+      }
+      function makeFeatureHtml(items){
+        if(!items.length) return "<li style='color:#758198'>Alcance por definir con el cliente.</li>";
+        return items.map(item=>"<li><span class='pdf-check'>✓</span><span>"+esc(item)+"</span></li>").join("");
+      }
+      function render(){
+        const client=$("clientName").value.trim()||"Cliente";
+        const contact=$("contactName").value.trim();
+        const date=fmtDate($("quoteDate").value);
+        const title=$("projectTitle").value.trim()||"Propuesta de servicio";
+        const intro=$("introText").value.trim();
+        const scope=$("scopeText").value.trim();
+        const features=lines($("featuresText").value);
+        const dev=numberValue("devPrice");
+        const monthly=numberValue("monthlyPrice");
+        const annual=numberValue("annualPrice");
+        const monthlyTotal=dev===null||monthly===null?null:dev+monthly;
+        const annualTotal=dev===null||annual===null?null:dev+annual;
+        const savings=monthly!==null&&annual!==null?(monthly*12-annual):null;
+        const annualNote=$("annualAuto").checked?"Equivale a 10 mensualidades; incluye 2 meses sin costo.":(savings>0?"Ahorro frente al pago mensual: "+money(savings)+".":"Tarifa correspondiente al período anual.");
+        const terms=$("termsText").value.trim();
+        $("sumDev").textContent=money(dev);
+        $("sumMonthly").textContent=money(monthly);
+        $("sumAnnual").textContent=money(annual);
+        const clientContact=contact?"<div class='pdf-contact'>Atención: "+esc(contact)+"</div>":"";
+        const monthlyNote=monthly===null?"Administración mensual por definir":"Servicio recurrente de administración.";
+        const annualValue=annual===null?"A cotizar":money(annual);
+        const termsHtml=terms?addSafeBreaks(terms):"El alcance se limita a las características descritas en esta propuesta. Cualquier ampliación o funcionalidad adicional se revisará y cotizará por separado.";
+        const currencyText="Los valores se expresan en dólares estadounidenses (USD) como moneda de referencia. El pago se realiza en pesos colombianos (COP), aplicando la tasa de cambio vigente en la fecha de emisión de cada factura. Por ello, el equivalente en pesos puede variar entre facturaciones, tanto en la modalidad mensual como en la anual.";
+        const doc =
+          "<div class='pdf-inner'>"+
+            "<header class='pdf-top'>"+
+              "<div class='pdf-brand'><img class='pdf-logo' src='../img/AMS.jpg' alt='AMS' crossorigin='anonymous'><div><div class='pdf-brand-name'>AVILA MORA SOLUCIONES</div><div class='pdf-brand-sub'>DESARROLLO WEB · SISTEMAS · SOLUCIONES DIGITALES</div></div></div>"+
+              "<div class='pdf-meta'><b>COTIZACIÓN COMERCIAL</b>"+esc(currentCode)+"<br>Fecha: "+esc(date)+"</div>"+
+            "</header>"+
+            "<section class='pdf-hero'><div class='pdf-kicker'>PROPUESTA DE SERVICIO</div><h1 class='pdf-title'>"+esc(title)+"</h1><p class='pdf-intro'>"+esc(intro)+"</p></section>"+
+            "<section class='pdf-client'><div><div class='pdf-client-label'>Propuesta preparada para</div><div class='pdf-client-name'>"+esc(client)+"</div>"+clientContact+"</div></section>"+
+            "<section class='pdf-section'><h2 class='pdf-section-title'>Alcance del proyecto</h2><p class='pdf-scope'>"+esc(scope)+"</p></section>"+
+            "<section class='pdf-section'><h2 class='pdf-section-title'>El servicio incluye</h2><ul class='pdf-features'>"+makeFeatureHtml(features)+"</ul></section>"+
+            "<section class='pdf-section'><h2 class='pdf-section-title'>Inversión</h2><div class='pdf-prices'>"+
+              "<div class='pdf-price primary'><div class='pdf-price-label'>Desarrollo · pago único</div><div class='pdf-price-value'>"+money(dev)+"</div><div class='pdf-price-note'>Diseño y desarrollo del alcance descrito.</div></div>"+
+              "<div class='pdf-price'><div class='pdf-price-label'>Administración mensual</div><div class='pdf-price-value'>"+money(monthly)+"</div><div class='pdf-price-note'>"+monthlyNote+"</div></div>"+
+              "<div class='pdf-price annual'><div class='pdf-price-label'>Administración anual</div><div class='pdf-price-value'>"+annualValue+"</div><div class='pdf-price-note'>"+esc(annualNote)+"</div></div>"+
+            "</div><div class='pdf-totals'>"+
+              "<div class='pdf-total'><span>DESARROLLO + PRIMER MES</span><strong>"+money(monthlyTotal)+"</strong></div>"+
+              "<div class='pdf-total'><span>DESARROLLO + ADMINISTRACIÓN ANUAL</span><strong>"+money(annualTotal)+"</strong></div>"+
+            "</div></section>"+
+            "<section class='pdf-section'><h2 class='pdf-section-title'>Condiciones</h2><p class='pdf-terms'>"+termsHtml+"</p></section>"+
+            "<section class='pdf-currency'><b>Moneda y facturación.</b> "+currencyText+"</section>"+
+            "<footer class='pdf-footer'><div><strong>AVILA MORA SOLUCIONES</strong>Desarrollo web y soluciones digitales</div><div class='pdf-footer-right'><strong>avilamorasoluciones.com</strong>WhatsApp · +57 305 254 7072</div></footer>"+
+          "</div>"+
+          "<svg class='doc-watermark' viewBox='0 0 240 240' fill='none' aria-hidden='true'><circle cx='120' cy='120' r='94' stroke='#7568F7' stroke-width='1.5'/><circle cx='120' cy='120' r='77' stroke='#20C5D6' stroke-width='1'/><path d='M26 120h188M120 26v188' stroke='#7568F7' stroke-width='1' opacity='.6'/><circle cx='120' cy='120' r='4' fill='#20C5D6'/></svg>";
+        $("quoteDocument").innerHTML=doc;
+      }
+
+      function refreshPlan(){
+        applyTemplate($("planSelect").value);
+      }
+      $("planSelect").addEventListener("change",refreshPlan);
+      ["clientName","contactName","quoteDate","projectTitle","introText","scopeText","featuresText","devPrice","monthlyPrice","annualPrice","termsText"].forEach(function(id){
+        $(id).addEventListener("input",function(){
+          if(id==="monthlyPrice"&&$("annualAuto").checked) recalcAnnual();
+          render();
+        });
+        $(id).addEventListener("change",render);
+      });
+      $("annualAuto").addEventListener("change",function(){recalcAnnual();render();});
+      $("quoteDate").value=todayISO();
+      $("termsText").value="El alcance se limita a las características descritas en esta propuesta. El cliente facilitará los textos, imágenes, logotipo y datos necesarios. Cualquier ampliación, integración o funcionalidad adicional se revisará y cotizará por separado.";
+      applyTemplate("simple");
+
+      $("resetBtn").addEventListener("click",function(){
+        $("clientName").value="";
+        $("contactName").value="";
+        $("quoteDate").value=todayISO();
+        $("planSelect").value="simple";
+        $("termsText").value="El alcance se limita a las características descritas en esta propuesta. El cliente facilitará los textos, imágenes, logotipo y datos necesarios. Cualquier ampliación, integración o funcionalidad adicional se revisará y cotizará por separado.";
+        currentCode=quoteCode();
+        applyTemplate("simple");
+        $("status").textContent="Formulario restablecido.";
+      });
+
+      $("downloadBtn").addEventListener("click",async function(){
+        const client=$("clientName").value.trim();
+        if(!client){$("status").textContent="Escribe el nombre de la empresa o persona destinataria."; $("clientName").focus();return;}
+        const btn=$("downloadBtn");
+        const old=btn.innerHTML;
+        btn.disabled=true;
+        btn.style.opacity=".72";
+        btn.textContent="Preparando PDF…";
+        $("status").textContent="Generando documento…";
+        try{
+          const logo=$("quoteDocument").querySelector(".pdf-logo");
+          if(logo&&!logo.complete){
+            await new Promise((resolve,reject)=>{logo.onload=resolve;logo.onerror=reject;setTimeout(resolve,5000);});
+          }
+          if(typeof window.html2pdf==="function"){
+            const safeName=client.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,45)||"Cliente";
+            const node=$("quoteDocument");
+            const opt={
+              margin:0,
+              filename:"Cotizacion_AMS_"+safeName+".pdf",
+              image:{type:"jpeg",quality:0.98},
+              html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",width:794,windowWidth:900,scrollX:0,scrollY:0,logging:false},
+              jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},
+              pagebreak:{mode:["css","legacy"]}
+            };
+            await window.html2pdf().set(opt).from(node).save();
+            $("status").textContent="PDF generado correctamente.";
+          }else{
+            $("status").textContent="No se pudo cargar el generador. Se abrirá la opción de impresión para guardar como PDF.";
+            window.print();
+          }
+        }catch(err){
+          console.error(err);
+          $("status").textContent="No se pudo generar el PDF automáticamente. Puedes usar Imprimir → Guardar como PDF.";
+          window.print();
+        }finally{
+          btn.disabled=false;
+          btn.style.opacity="1";
+          btn.innerHTML=old;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
