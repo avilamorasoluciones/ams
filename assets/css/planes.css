@@ -454,3 +454,9 @@ body.light-theme .ams-plan-includes-grid i{color:#047857}
 .ams-plan-custom-note strong{color:var(--text,#f8fafc);font-weight:850}
 body.light-theme .ams-plan-custom-note{color:#475569}
 body.light-theme .ams-plan-custom-note strong{color:#0f172a}
+
+
+/* Nota discreta de flexibilidad comercial dentro de cada plan. */
+.ams-plan-adjustment-note{margin:10px 0 0;padding:0 2px;color:var(--muted-2,#94a3b8);font-size:.62rem;line-height:1.5;text-align:center;font-weight:500}
+body.light-theme .ams-plan-adjustment-note{color:#64748b}
+@media(max-width:680px){.ams-plan-adjustment-note{font-size:.68rem;line-height:1.5}}
