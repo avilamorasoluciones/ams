@@ -11,7 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root{color-scheme:dark;--bg:#080d1b;--panel:#111a2f;--panel2:#151f38;--line:rgba(160,174,205,.16);--text:#edf2ff;--muted:#97a5bf;--purple:#8372ff;--cyan:#22c7d8;--pink:#dc6ab5;--green:#20c997;--font:"DM Sans",system-ui,sans-serif}
     *{box-sizing:border-box}
@@ -503,32 +504,83 @@
         btn.disabled=true;
         btn.style.opacity=".72";
         btn.textContent="Preparando PDF…";
-        $("status").textContent="Generando documento…";
+        $("status").textContent="Preparando el documento completo en formato A4…";
         try{
-          const logo=$("quoteDocument").querySelector(".pdf-logo");
-          if(logo&&!logo.complete){
-            await new Promise((resolve,reject)=>{logo.onload=resolve;logo.onerror=reject;setTimeout(resolve,5000);});
+          if(typeof window.html2canvas!=="function" || !window.jspdf || typeof window.jspdf.jsPDF!=="function"){
+            throw new Error("No se pudieron cargar las bibliotecas de exportación.");
           }
-          if(typeof window.html2pdf==="function"){
-            const safeName=client.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,45)||"Cliente";
-            const node=$("quoteDocument");
-            const opt={
-              margin:0,
-              filename:"Cotizacion_AMS_"+safeName+".pdf",
-              image:{type:"jpeg",quality:0.98},
-              html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",width:794,windowWidth:900,scrollX:0,scrollY:0,logging:false},
-              jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},
-              enableLinks:true,pagebreak:{mode:["css","legacy"]}
-            };
-            await window.html2pdf().set(opt).from(node).save();
-            $("status").textContent="PDF generado correctamente.";
-          }else{
-            $("status").textContent="No se pudo cargar el generador. Se abrirá la opción de impresión para guardar como PDF.";
-            window.print();
+          const node=$("quoteDocument");
+          const logo=node.querySelector(".pdf-logo");
+          if(logo){
+            if(!logo.complete){
+              await new Promise((resolve,reject)=>{
+                logo.onload=resolve;
+                logo.onerror=()=>reject(new Error("No se pudo cargar el logotipo de AMS."));
+                setTimeout(resolve,6000);
+              });
+            }
+            if(logo.decode) await logo.decode().catch(()=>{});
           }
+          if(document.fonts && document.fonts.ready) await document.fonts.ready;
+
+          // Capture the quotation itself at its real CSS width. Do not inherit
+          // the preview viewport's width or the user's browser zoom.
+          const box=node.getBoundingClientRect();
+          const captureWidth=Math.max(node.scrollWidth,Math.ceil(box.width),794);
+          const captureHeight=Math.max(node.scrollHeight,node.offsetHeight,1120);
+          const canvas=await window.html2canvas(node,{
+            scale:2,
+            backgroundColor:"#ffffff",
+            useCORS:true,
+            allowTaint:false,
+            width:captureWidth,
+            height:captureHeight,
+            windowWidth:captureWidth,
+            windowHeight:captureHeight,
+            scrollX:0,
+            scrollY:0,
+            logging:false
+          });
+          if(!canvas || !canvas.width || !canvas.height) throw new Error("La captura del documento quedó vacía.");
+
+          const Pdf=window.jspdf.jsPDF;
+          const pdf=new Pdf({orientation:"portrait",unit:"mm",format:"a4",compress:true});
+          pdf.setProperties({
+            title:"Cotización AMS - "+client,
+            subject:"Propuesta comercial de Avila Mora Soluciones",
+            author:"Avila Mora Soluciones",
+            creator:"Cotizador interno AMS"
+          });
+          const pageW=pdf.internal.pageSize.getWidth();
+          const pageH=pdf.internal.pageSize.getHeight();
+          const mmPerPx=25.4/96;
+          const fit=Math.min(pageW/(canvas.width*mmPerPx),pageH/(canvas.height*mmPerPx));
+          const imgW=canvas.width*mmPerPx*fit;
+          const imgH=canvas.height*mmPerPx*fit;
+          const imgX=(pageW-imgW)/2;
+          const imgY=(pageH-imgH)/2;
+          const imageData=canvas.toDataURL("image/jpeg",0.97);
+          pdf.addImage(imageData,"JPEG",imgX,imgY,imgW,imgH,undefined,"FAST");
+
+          // Recreate clickable links over the rasterized visual document.
+          const nodeRect=node.getBoundingClientRect();
+          node.querySelectorAll("a[href]").forEach(function(link){
+            const rect=link.getBoundingClientRect();
+            if(!rect.width || !rect.height) return;
+            const x=imgX+(rect.left-nodeRect.left)*mmPerPx*fit;
+            const y=imgY+(rect.top-nodeRect.top)*mmPerPx*fit;
+            const w=rect.width*mmPerPx*fit;
+            const h=rect.height*mmPerPx*fit;
+            const href=link.href;
+            if(href) pdf.link(x,y,w,h,{url:href});
+          });
+
+          const safeName=client.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,45)||"Cliente";
+          pdf.save("Cotizacion_AMS_"+safeName+".pdf");
+          $("status").textContent="PDF A4 generado correctamente, con el documento completo y enlaces activos.";
         }catch(err){
           console.error(err);
-          $("status").textContent="No se pudo generar el PDF automáticamente. Puedes usar Imprimir → Guardar como PDF.";
+          $("status").textContent="No se pudo exportar el PDF: "+(err && err.message ? err.message : "error inesperado")+". Puedes usar Imprimir → Guardar como PDF.";
           window.print();
         }finally{
           btn.disabled=false;
