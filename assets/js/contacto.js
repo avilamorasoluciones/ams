@@ -98,9 +98,9 @@
         : 18;
       const endY = target.getBoundingClientRect().top + startY - navOffset;
       const distance = endY - startY;
-      const duration = 1200; // Aproximadamente el doble de una transición convencional.
+      const duration = 2000; // Aproximadamente el doble de una transición convencional.
       const startTime = performance.now();
-      const easeInOutCubic = (p) => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
 
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         window.scrollTo(0, endY);
@@ -109,7 +109,7 @@
 
       const step = (now) => {
         const progress = Math.min((now - startTime) / duration, 1);
-        window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+        window.scrollTo(0, startY + distance * easeOutCubic(progress));
         if (progress < 1) window.requestAnimationFrame(step);
       };
       window.requestAnimationFrame(step);
