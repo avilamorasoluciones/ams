@@ -40,7 +40,11 @@
       try { url = new URL(href, location.href); } catch (_) { return; }
       // Solo abrir en otra pestaña los enlaces HTTP(S) que salen del dominio.
       // Los anclajes y las rutas internas deben permanecer en esta misma pestaña.
-      if ((url.protocol !== "http:" && url.protocol !== "https:") || url.origin === location.origin) return;
+      if (url.protocol !== "http:" && url.protocol !== "https:") return;
+      if (url.origin === location.origin) {
+        if (a.target.toLowerCase() === "_blank") a.removeAttribute("target");
+        return;
+      }
       a.target = "_blank";
       const rel = new Set((a.getAttribute("rel") || "").split(/\s+/).filter(Boolean));
       rel.add("noopener");
