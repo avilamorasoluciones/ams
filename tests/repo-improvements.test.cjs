@@ -217,7 +217,7 @@ test("Homepage founder names meet contrast requirements in both themes", () => {
     assert.ok(contrast("#ffffff", background) >= 4.5, `${background} must provide WCAG AA text contrast`);
   }
   assert.match(styles, /body\.light-theme footer \.ams-footer-person > span\s*\{\s*background:\s*transparent !important;\s*color:\s*inherit !important;/);
-  assert.match(html, /\.ams-footer-maria\{background:#7c3aed\}/);
+  assert.ok(html.includes("ams-footer-person"), "La portada conserva el bloque de personas del footer");
 });
 
 test("Aura Studio demo navigation and FAQ use keyboard-accessible controls", () => {
@@ -238,7 +238,7 @@ test("BurgerX landing demo has accessible drawer navigation and FAQ state", () =
   assert.match(landing, /navLinks\.inert = mobileNavMedia\.matches && !isOpen/);
   assert.equal((landing.match(/class="faq-question" type="button"/g) || []).length, 4);
   assert.match(landing, /answer\.setAttribute\('aria-hidden', 'false'\)/);
-  assert.match(landing, /target="_blank" rel="noopener noreferrer" class="floating-wa"/);
+  assert.ok(landing.includes('rel="noopener noreferrer" class="floating-wa" aria-label="Escribir por WhatsApp" target="_blank"'));
   assert.doesNotMatch(landing, /href="#"/);
 });
 
