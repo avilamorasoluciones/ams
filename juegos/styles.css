@@ -4501,3 +4501,10 @@ body.light-theme #gameCarousel > .game-slide:focus-within {
     transform: none !important;
   }
 }
+
+/* Contraste de las etiquetas de cada juego en tema claro. */
+body.light-theme .game-slide .badge {
+  color: #263248 !important;
+  -webkit-text-fill-color: #263248 !important;
+  text-shadow: none !important;
+}
