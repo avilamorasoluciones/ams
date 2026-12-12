@@ -91,7 +91,12 @@
       if (location.hash !== url.hash) history.pushState(null, "", url.hash);
 
       const startY = window.pageYOffset;
-      const endY = target.getBoundingClientRect().top + startY - 18;
+      const stickyNav = document.querySelector("nav, header[role='banner']");
+      const navStyle = stickyNav ? window.getComputedStyle(stickyNav) : null;
+      const navOffset = navStyle && (navStyle.position === "sticky" || navStyle.position === "fixed")
+        ? stickyNav.getBoundingClientRect().height + 14
+        : 18;
+      const endY = target.getBoundingClientRect().top + startY - navOffset;
       const distance = endY - startY;
       const duration = 1200; // Aproximadamente el doble de una transición convencional.
       const startTime = performance.now();
