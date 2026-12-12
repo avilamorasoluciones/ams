@@ -1564,6 +1564,47 @@ footer {
   font-weight: 800;
 }
 
+/* Dado y cartas: modales accesibles en pantallas móviles */
+@media (max-width: 560px) {
+  .tool-overlay {
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
+  }
+
+  .tool-modal-card {
+    width: min(100%, 390px);
+    max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    margin-block: auto;
+  }
+
+  .tool-modal-card > .modal-close-btn {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    align-self: flex-end;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    margin: -8px -8px -44px auto;
+    padding: 0;
+    background: var(--card);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+  }
+}
+
 /* Dice and card animation */
 .dice-rolling {
   animation: dice-shake 0.4s ease-in-out infinite;
