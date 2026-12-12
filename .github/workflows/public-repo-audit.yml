@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: 20
       - name: Run public repository checks
-        run: node --test tests/public-repo-audit.cjs
+        run: node --test tests/*.cjs
