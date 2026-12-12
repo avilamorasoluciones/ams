@@ -115,11 +115,24 @@ const getNavOffset = () => {
 };
 
 const smoothScrollTo = (target) => {
-  const y = target.getBoundingClientRect().top + window.pageYOffset - getNavOffset();
-  window.scrollTo({
-    top: y,
-    behavior: prefersReduced ? "auto" : "smooth"
-  });
+  const startY = window.pageYOffset;
+  const endY = target.getBoundingClientRect().top + startY - getNavOffset();
+  if (prefersReduced) {
+    window.scrollTo(0, endY);
+    return;
+  }
+
+  const distance = endY - startY;
+  const duration = 1200; // La mitad de velocidad aproximada: el doble de duración.
+  const startTime = performance.now();
+  const easeInOutCubic = (p) => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+
+  const step = (now) => {
+    const progress = Math.min((now - startTime) / duration, 1);
+    window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+    if (progress < 1) window.requestAnimationFrame(step);
+  };
+  window.requestAnimationFrame(step);
 };
 
 const replayAOSForSection = (sectionEl) => {
@@ -144,7 +157,7 @@ allMenuLinks.forEach((a) => {
     }
     target.focus({ preventScroll: true });
 
-    setTimeout(() => replayAOSForSection(target), prefersReduced ? 0 : 520);
+    setTimeout(() => replayAOSForSection(target), prefersReduced ? 0 : 1220);
   });
 });
 
