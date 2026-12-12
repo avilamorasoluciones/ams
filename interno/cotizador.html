@@ -261,7 +261,7 @@
           </div>
           <label class="annual-toggle">
             <input id="annualAuto" type="checkbox" checked>
-            <span><b>Calcular anualidad automáticamente</b><br>10 mensualidades pagadas y 2 meses incluidos.</span>
+            <span><b>Calcular anualidad automáticamente</b><br>La tarifa anual cubre 12 meses de administración.</span>
           </label>
           <div class="field">
             <label for="annualPrice">Administración anual</label>
@@ -435,7 +435,7 @@
         const monthlyTotal=dev===null||monthly===null?null:dev+monthly;
         const annualTotal=dev===null||annual===null?null:dev+annual;
         const savings=monthly!==null&&annual!==null?(monthly*12-annual):null;
-        const annualNote=$("annualAuto").checked?(savings>0?"10 mensualidades pagadas; ahorro de "+money(savings)+" (2 meses incluidos).":"Tarifa anual calculada sobre el valor mensual."):(savings>0?"Ahorro frente al pago mensual: "+money(savings)+".":"Tarifa correspondiente al período anual.");
+        const annualNote=$("annualAuto").checked?(savings>0?"Ahorro de "+money(savings)+" frente al pago mensual; incluye 12 meses de administración.":"Tarifa anual por 12 meses de administración."):(savings>0?"Ahorro de "+money(savings)+" frente al pago mensual.":"Tarifa correspondiente al período anual.");
         const terms=$("termsText").value.trim();
         $("sumDev").textContent=money(dev);
         $("sumMonthly").textContent=money(monthly);
