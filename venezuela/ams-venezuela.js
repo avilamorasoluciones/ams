@@ -50,4 +50,65 @@
       applyTheme(event.newValue, false);
     }
   });
+
+  // Navegación interna: mismo desplazamiento progresivo que la web principal.
+  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var activeScrollFrame = 0;
+  var nav = document.querySelector('.nav');
+
+  function smoothScrollTo(target) {
+    if (activeScrollFrame) window.cancelAnimationFrame(activeScrollFrame);
+
+    var startY = window.pageYOffset;
+    var navOffset = nav ? nav.getBoundingClientRect().height + 14 : 0;
+    var endY = target.getBoundingClientRect().top + startY - navOffset;
+
+    if (prefersReduced) {
+      window.scrollTo(0, endY);
+      return;
+    }
+
+    var distance = endY - startY;
+    var duration = 2000;
+    var startTime = performance.now();
+    var root = document.documentElement;
+    var previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+
+    function easeOutCubic(progress) {
+      return 1 - Math.pow(1 - progress, 3);
+    }
+
+    function step(now) {
+      var progress = Math.min((now - startTime) / duration, 1);
+      window.scrollTo(0, startY + distance * easeOutCubic(progress));
+      if (progress < 1) {
+        activeScrollFrame = window.requestAnimationFrame(step);
+      } else {
+        activeScrollFrame = 0;
+        root.style.scrollBehavior = previousScrollBehavior;
+      }
+    }
+
+    // Primer frame inmediato: evita el impulso brusco del scroll nativo.
+    step(startTime);
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      var href = link.getAttribute('href') || '';
+      if (!href || href === '#') return;
+      var target;
+      try { target = document.querySelector(href); } catch (_) { return; }
+      if (!target) return;
+
+      event.preventDefault();
+      smoothScrollTo(target);
+      if (!target.matches('a[href], button, input, select, textarea, [tabindex]')) {
+        target.setAttribute('tabindex', '-1');
+      }
+      target.focus({ preventScroll: true });
+    });
+  });
+
 })();
