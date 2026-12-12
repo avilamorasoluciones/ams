@@ -516,3 +516,24 @@ body.light-theme .ams-plan-adjustment-note{color:#64748b}
 @media (prefers-reduced-motion: reduce) {
   .ams-plan-grid { scroll-behavior: auto; }
 }
+
+/* Indicador de desplazamiento: solo en carrusel responsive (móvil/tablet). */
+.ams-plan-swipe-hint{display:none}
+@media (max-width:900px){
+  .ams-plan-swipe-hint{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    margin:14px 0 -12px;
+    color:var(--muted,#94a3b8);
+    font-size:.7rem;
+    font-weight:650;
+    line-height:1.3;
+    text-align:center;
+    pointer-events:none;
+  }
+  .ams-plan-swipe-hint i{color:var(--primary,#818cf8);font-size:.78rem}
+  body.light-theme .ams-plan-swipe-hint{color:#64748b}
+  body.light-theme .ams-plan-swipe-hint i{color:#4f46e5}
+}
