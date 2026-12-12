@@ -735,33 +735,6 @@ const GamesMenu = (() => {
     rafId = window.requestAnimationFrame(syncActive);
   }
 
-  function filter() {
-    const input = document.getElementById("gameSearch");
-    const query = (input?.value || "").trim().toLowerCase();
-
-    slides.forEach(slide => {
-      const haystack = ((slide.dataset.search || "") + " " + (slide.querySelector("h3")?.textContent || "")).toLowerCase();
-      const unavailable = !isAvailableOnCurrentDevice(slide);
-      slide.hidden = unavailable || Boolean(query && !haystack.includes(query));
-    });
-
-    activeIndex = 0;
-    renderedListKey = "";
-    const list = visibleSlides();
-
-    if (list.length) {
-      list[0].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    }
-
-    updateControls(list);
-
-    const clear = document.getElementById("gameSearchClear");
-    if (clear) clear.classList.toggle("is-visible", Boolean(query));
-
-    const empty = document.getElementById("gameSearchEmpty");
-    if (empty) empty.hidden = list.length !== 0;
-  }
-
   function bind() {
     const carousel = document.getElementById("gameCarousel");
     if (!carousel) return;
@@ -771,14 +744,6 @@ const GamesMenu = (() => {
     document.getElementById("gamePrev")?.addEventListener("click", () => goTo(activeIndex - 1));
     document.getElementById("gameNext")?.addEventListener("click", () => goTo(activeIndex + 1));
 
-    const search = document.getElementById("gameSearch");
-    search?.addEventListener("input", filter);
-
-    document.getElementById("gameSearchClear")?.addEventListener("click", () => {
-      if (search) search.value = "";
-      filter();
-      search?.focus();
-    });
 
     // Antes había un debounce de 90 ms. Eso significa que el indicador
     // podía quedarse hasta ~90 ms mirando la tarjeta anterior. Ahora usamos
@@ -803,23 +768,13 @@ const GamesMenu = (() => {
     bind();
 
     window.addEventListener("resize", () => {
-      const input = document.getElementById("gameSearch");
-      if (input) {
-        filter();
-        return;
-      }
-
-      slides.forEach(slide => {
-        slide.hidden = !isAvailableOnCurrentDevice(slide);
-      });
-
       activeIndex = 0;
       renderedListKey = "";
       updateControls();
     }, { passive: true });
   }
 
-  return { init, goTo, filter };
+  return { init, goTo };
 })();
 window.GamesMenu = GamesMenu;
 
