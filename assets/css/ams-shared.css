@@ -487,10 +487,8 @@ body.ams-shared[data-ams-app=herramientas] .icon-box.green{
 
 /* ===== Responsive Unificado para las 3 PWA ===== */
 
-/* 1. Corrección global de borde nativo de fieldset/legend en Juegos (duelo, apuesta, tabú, etc.) */
+/* 1. Corrección global de borde nativo de fieldset/legend en Tabú */
 body.ams-shared[data-ams-app="juegos"] fieldset,
-body.ams-shared[data-ams-app="juegos"] .du-category-field,
-body.ams-shared[data-ams-app="juegos"] .ap-category-field,
 body.ams-shared[data-ams-app="juegos"] .tabu-category-field {
   border: none !important;
   padding: 0 !important;
@@ -1290,7 +1288,7 @@ body.ams-shared[data-ams-app="ayukcal"] .nav-btn.active i {
 }
 
 /* Limpieza y modernización de fieldsets en juegos */
-fieldset, .du-category-field, .ap-category-field, .tabu-category-field {
+fieldset, .tabu-category-field {
   border: 1px solid rgba(148, 163, 184, 0.20) !important;
   border-radius: 16px !important;
   padding: 16px 18px !important;
@@ -1298,8 +1296,6 @@ fieldset, .du-category-field, .ap-category-field, .tabu-category-field {
   background: rgba(255, 255, 255, 0.02) !important;
 }
 body.light-theme fieldset,
-body.light-theme .du-category-field,
-body.light-theme .ap-category-field,
 body.light-theme .tabu-category-field {
   border-color: rgba(15, 23, 42, 0.12) !important;
   background: rgba(15, 23, 42, 0.02) !important;
