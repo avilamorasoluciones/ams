@@ -26,12 +26,12 @@
   document.head.appendChild(style);
   var tracked = new WeakSet();
   function scan(){
-    if(!media.matches){document.querySelectorAll('.ams-swipe-hint').forEach(function(el){el.classList.remove('ams-swipe-hint','ams-swipe-seen')});return;}
+    if(!media.matches){document.querySelectorAll('.ams-swipe-hint').forEach(function(el){el.classList.remove('ams-swipe-hint','ams-swipe-seen');if(el.hasAttribute('data-ams-swipe-original-position')){var old=el.getAttribute('data-ams-swipe-original-position');if(old)el.style.position=old;else el.style.removeProperty('position');el.removeAttribute('data-ams-swipe-original-position');}});return;}
     document.querySelectorAll(selector).forEach(function(el){
       if(el===document.body||el===document.documentElement||el.closest('.ams-swipe-hint')) return;
       var cs=getComputedStyle(el);
       if(!/(auto|scroll)/.test(cs.overflowX)||el.scrollWidth<=el.clientWidth+24) return;
-      if(cs.position==='static') el.style.position='relative';
+      if(cs.position==='static'){if(!el.hasAttribute('data-ams-swipe-original-position'))el.setAttribute('data-ams-swipe-original-position',el.style.position||'');el.style.position='relative';}
       el.classList.add('ams-swipe-hint');
       if(el.scrollLeft>4) el.classList.add('ams-swipe-seen');
       if(!tracked.has(el)){
