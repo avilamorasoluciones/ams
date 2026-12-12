@@ -1,6 +1,14 @@
 ﻿<!DOCTYPE html>
 <html lang="es">
 <head>
+  <script id="ams-initial-scroll-guard">
+    (() => {
+      try {
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+        if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+      } catch (_) {}
+    })();
+  </script>
   <script>
     (() => {
       try {
