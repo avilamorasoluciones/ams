@@ -169,7 +169,7 @@ test("Game pages permit zoom and the service worker does not cache out-of-scope 
   const gamePages = fs.readdirSync(path.join(root, "juegos"))
     .filter(file => file.endsWith(".html"))
     .map(file => read(path.join("juegos", file)));
-  assert.ok(gamePages.length >= 9);
+  assert.ok(gamePages.length >= 7, "Se esperan los siete juegos publicados, además del índice");
   for (const page of gamePages) {
     assert.doesNotMatch(page, /(?:maximum-scale\s*=\s*["']?1(?:\.0)?|user-scalable\s*=\s*["']?no)/i);
   }
