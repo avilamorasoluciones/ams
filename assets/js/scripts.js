@@ -206,18 +206,8 @@ window.addEventListener("resize", queueActiveSectionUpdate);
 window.addEventListener("load", queueActiveSectionUpdate, { once: true });
 setActive("inicio");
 
-// ===== Corrige entrada con hash =====
-window.addEventListener("load", () => {
-  if (location.hash) {
-    const target = document.querySelector(location.hash);
-    if (target) {
-      setTimeout(() => {
-        smoothScrollTo(target);
-        replayAOSForSection(target);
-      }, 250);
-    }
-  }
-});
+// La navegación por secciones se activa únicamente mediante interacción del usuario.
+// No ejecutar desplazamientos automáticos al cargar o recargar la página.
 
 // ===== Carruseles móviles: encaje inteligente =====
 (() => {
