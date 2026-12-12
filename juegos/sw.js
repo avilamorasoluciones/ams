@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-games-20261211-1-listed-games-only";
+﻿const CACHE_NAME = "ams-games-20261211-2-remove-stale-tabu-cache";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
@@ -23,7 +23,6 @@ const APP_SHELL = [
   "./bomba.js?v=20261004-04",
   "./nosconocemos.js?v=20261004-04",
   "./rompehielo.js?v=20261004-03",
-  "./tabu.js?v=20261004-56",
   "./verdadreto.js?v=20261004-03",
   "./yonunca.js?v=20261004-03",
   "./manifest.webmanifest?v=20260929-36",
