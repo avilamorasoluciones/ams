@@ -38,6 +38,9 @@
       if (!href || href.toLowerCase().startsWith("javascript:")) return;
       let url;
       try { url = new URL(href, location.href); } catch (_) { return; }
+      // Solo abrir en otra pestaña los enlaces HTTP(S) que salen del dominio.
+      // Los anclajes y las rutas internas deben permanecer en esta misma pestaña.
+      if ((url.protocol !== "http:" && url.protocol !== "https:") || url.origin === location.origin) return;
       a.target = "_blank";
       const rel = new Set((a.getAttribute("rel") || "").split(/\s+/).filter(Boolean));
       rel.add("noopener");
@@ -63,8 +66,50 @@
     });
   };
   window.AMSContact = { PHONE, EMAIL, openWhatsApp, openEmail };
+  const animateInternalAnchors = () => {
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented) return;
+      const link = event.target.closest && event.target.closest('a[href]');
+      if (!link || link.hasAttribute("data-payment-trigger")) return;
+
+      const href = (link.getAttribute("href") || "").trim();
+      if (!href || !href.includes("#")) return;
+
+      let url;
+      try { url = new URL(href, location.href); } catch (_) { return; }
+      if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+
+      let target;
+      try { target = document.getElementById(decodeURIComponent(url.hash.slice(1))); } catch (_) { return; }
+      if (!target) return;
+
+      event.preventDefault();
+      if (location.hash !== url.hash) history.pushState(null, "", url.hash);
+
+      const startY = window.pageYOffset;
+      const endY = target.getBoundingClientRect().top + startY - 18;
+      const distance = endY - startY;
+      const duration = 1200; // Aproximadamente el doble de una transición convencional.
+      const startTime = performance.now();
+      const easeInOutCubic = (p) => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        window.scrollTo(0, endY);
+        return;
+      }
+
+      const step = (now) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+        if (progress < 1) window.requestAnimationFrame(step);
+      };
+      window.requestAnimationFrame(step);
+    });
+  };
+
   const boot = () => {
     decorateWhatsapp();
+    animateInternalAnchors();
     const observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
         mutation.addedNodes.forEach((node) => {
