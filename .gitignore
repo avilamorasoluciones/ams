@@ -10,8 +10,6 @@ node_modules/
 Thumbs.db
 # Internal working material: do not publish
 /AGENTS.md
-/PROMPT_MAESTRO*.md
-/MANUAL_OPERATIVO.md
-/POLITICA_PLANES_Y_PRECIOS.md
+/[A-Z]*_*.md
 /LANZAMIENTO.md
 /gestion/
