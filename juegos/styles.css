@@ -2876,7 +2876,9 @@ body.light-theme.appearance-luxe {
 }
 
 @media (max-width: 560px) {
-  .tool-overlay {
+  /* Este ajuste pertenece al modal de apariencia; no debe sobrescribir
+     el centrado y el scroll de los modales del dado y las cartas. */
+  .tool-overlay:not(#dice-modal):not(#cards-modal) {
     align-items: flex-start;
     justify-content: center;
     padding: max(10px, var(--safe-top)) 10px max(10px, var(--safe-bottom));
