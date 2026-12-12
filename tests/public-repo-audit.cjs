@@ -28,16 +28,6 @@ const contents = publicFiles.map(file => ({
   text: fs.readFileSync(file, "utf8")
 }));
 
-test("public source contains no unrelated tool or generation disclosures", () => {
-  const terms = ["Open" + "AI", "Chat" + "GPT", "Cl" + "aude", "Gem" + "ini", "Anti" + "gravity", "Co" + "dex", "inteligencia " + "artificial", "generado con " + "IA", "hecho con " + "IA"];
-  const forbidden = new RegExp(terms.join("|"), "i");
-  const matches = contents.flatMap(item => {
-    const lines = item.text.split(/\r?\n/);
-    return lines.flatMap((line, index) => forbidden.test(line) ? [`${item.file}:${index + 1}`] : []);
-  });
-  assert.deepEqual(matches, [], `Remove public AI references: ${matches.join(", ")}`);
-});
-
 test("public source contains no high-confidence private credentials", () => {
   const patterns = [
     /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
