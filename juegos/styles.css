@@ -3011,49 +3011,6 @@ body.light-theme.appearance-luxe {
   font-weight: 900;
   white-space: nowrap;
 }
-.game-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  background: rgba(255,255,255,.025);
-  transition: border-color .2s ease, box-shadow .2s ease;
-}
-.game-search:focus-within {
-  border-color: rgba(34,211,238,.5);
-  box-shadow: 0 0 0 4px rgba(34,211,238,.07);
-}
-.game-search > span {
-  width: 42px;
-  text-align: center;
-  color: var(--accent);
-  font-size: 1.4rem;
-  line-height: 1;
-}
-.game-search input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--text);
-  padding: 11px 4px;
-}
-.game-search button {
-  display: none;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  width: 42px;
-  height: 42px;
-  font-size: 1.25rem;
-  cursor: pointer;
-}
-.game-search button.is-visible {
-  display: block;
-}
 .game-carousel-wrap {
   position: relative;
   min-width: 0;
@@ -3241,15 +3198,6 @@ body.light-theme.appearance-luxe {
   font-size: .72rem;
   font-weight: 800;
 }
-.game-search-empty {
-  padding: 20px;
-  text-align: center;
-  color: var(--muted);
-  border: 1px dashed var(--border);
-  border-radius: 14px;
-  font-weight: 800;
-}
-
 .card-result-box img,
 #dice-result img {
   width: 76px;
@@ -4027,13 +3975,6 @@ body.light-theme .hero-action,
 body.light-theme .quick-tool,
 body.light-theme .tool-help-list > div {
   background: rgba(248,250,252,.92);
-  color: var(--text);
-}
-body.light-theme .game-search {
-  background: #fff;
-  border-color: #cbd5e1;
-}
-body.light-theme .game-search input {
   color: var(--text);
 }
 body.light-theme .site-nav {
