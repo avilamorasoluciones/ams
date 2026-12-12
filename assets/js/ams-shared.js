@@ -161,11 +161,6 @@
   });
 
 
-  // Pistas automáticas solo para contenedores con desplazamiento horizontal real.
-  var swipeHints = document.createElement('script');
-  swipeHints.src = root + 'assets/js/ams-swipe-hints.js?v=20261212-1';
-  swipeHints.defer = true;
-  document.head.appendChild(swipeHints);
 
   // Exponer API global ams
   window.amsShared = {
