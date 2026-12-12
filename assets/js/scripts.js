@@ -103,36 +103,47 @@ document.addEventListener("click", (e) => {
 
 // ===== Navegación suave con offset =====
 const navLinks = Array.from(document.querySelectorAll("#navLinks a"));
-const allMenuLinks = [
-  ...navLinks,
-  ...Array.from(document.querySelectorAll("#mobilePanel a")),
-  ...Array.from(document.querySelectorAll(".nav-cta a"))
-].filter((a) => (a.getAttribute("href") || "").startsWith("#"));
+// Interceptar todos los enlaces internos, incluidos botones CTA del contenido.
+const allMenuLinks = Array.from(document.querySelectorAll('a[href^="#"]'));
 
 const getNavOffset = () => {
   const isCompact = nav.classList.contains("compact");
   return (isCompact ? 72 : 88) + 14;
 };
 
+let activeScrollFrame = 0;
 const smoothScrollTo = (target) => {
+  if (activeScrollFrame) window.cancelAnimationFrame(activeScrollFrame);
+
   const startY = window.pageYOffset;
   const endY = target.getBoundingClientRect().top + startY - getNavOffset();
   if (prefersReduced) {
-    window.scrollTo(0, endY);
+    window.scrollTo({ top: endY, behavior: "instant" });
     return;
   }
 
   const distance = endY - startY;
-  const duration = 2000; // La mitad de velocidad aproximada: el doble de duración.
+  const duration = 2000;
   const startTime = performance.now();
   const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const root = document.documentElement;
+  const previousScrollBehavior = root.style.scrollBehavior;
+  // Evita que el smooth-scroll nativo retrase o interfiera con cada frame manual.
+  root.style.scrollBehavior = "auto";
 
   const step = (now) => {
     const progress = Math.min((now - startTime) / duration, 1);
     window.scrollTo(0, startY + distance * easeOutCubic(progress));
-    if (progress < 1) window.requestAnimationFrame(step);
+    if (progress < 1) {
+      activeScrollFrame = window.requestAnimationFrame(step);
+    } else {
+      activeScrollFrame = 0;
+      root.style.scrollBehavior = previousScrollBehavior;
+    }
   };
-  window.requestAnimationFrame(step);
+
+  // Ejecutar el primer movimiento en el mismo evento de clic, sin esperar otro frame.
+  step(startTime);
 };
 
 const replayAOSForSection = (sectionEl) => {
