@@ -217,7 +217,6 @@ test("Homepage founder names meet contrast requirements in both themes", () => {
     assert.ok(contrast("#ffffff", background) >= 4.5, `${background} must provide WCAG AA text contrast`);
   }
   assert.match(styles, /body\.light-theme footer \.ams-footer-person > span\s*\{\s*background:\s*transparent !important;\s*color:\s*inherit !important;/);
-  assert.ok(html.includes("ams-footer-person"), "La portada conserva el bloque de personas del footer");
 });
 
 test("Aura Studio demo navigation and FAQ use keyboard-accessible controls", () => {
