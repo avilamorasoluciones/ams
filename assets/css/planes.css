@@ -460,3 +460,59 @@ body.light-theme .ams-plan-custom-note strong{color:#0f172a}
 .ams-plan-adjustment-note{margin:10px 0 0;padding:0 2px;color:var(--muted-2,#94a3b8);font-size:.62rem;line-height:1.5;text-align:center;font-weight:500}
 body.light-theme .ams-plan-adjustment-note{color:#64748b}
 @media(max-width:680px){.ams-plan-adjustment-note{font-size:.68rem;line-height:1.5}}
+
+
+/* Carrusel responsive de planes: mismo patrón táctil que las tarjetas de servicios. */
+@media (max-width: 900px) {
+  .ams-plans-section .container { min-width: 0; }
+
+  .ams-plan-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 14px;
+    width: auto;
+    margin: 24px -14px 0;
+    padding: 4px 7vw 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 7vw;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+  }
+
+  .ams-plan-grid::-webkit-scrollbar { display: none; }
+
+  .ams-plan-card {
+    box-sizing: border-box;
+    flex: 0 0 min(82vw, 370px);
+    width: min(82vw, 370px);
+    max-width: none;
+    height: auto;
+    min-height: 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .ams-plan-card:hover { transform: none; }
+}
+
+@media (max-width: 420px) {
+  .ams-plan-grid {
+    gap: 12px;
+    padding-inline: 6vw;
+    scroll-padding-inline: 6vw;
+  }
+
+  .ams-plan-card {
+    flex-basis: 88vw;
+    width: 88vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ams-plan-grid { scroll-behavior: auto; }
+}
