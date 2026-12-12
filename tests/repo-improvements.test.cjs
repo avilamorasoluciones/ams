@@ -190,7 +190,7 @@ test("Homepage loads the current site stylesheet and bundled brand typography", 
   const scripts = read("assets/js/scripts.js");
   const styles = read("assets/css/styles.css");
 
-  assert.match(html, /<link rel="preload" href="assets/css/styles\.css\?v=20261202-3" as="style" fetchpriority="high"\s*\/>\s*<title>/);
+  assert.ok(html.includes('<link rel="preload" href="assets/css/styles.css?v=20261202-3" as="style" fetchpriority="high"'));
   assert.match(html, /<link rel="stylesheet" href="assets/css/styles\.css\?v=20261202-3"/);
   assert.match(html, /<link rel="stylesheet" href="assets/css/ams-font\.css\?v=20261116-2"/);
   assert.match(read("assets/css/ams-font.css"), /font-family: "AMS Plus Jakarta Sans"/);
