@@ -80,9 +80,7 @@
         .process-num { position: absolute; top: -20px; right: 20px; font-size: 4rem; font-weight: bold; color: rgba(212, 175, 55, 0.1); font-family: 'Playfair Display', serif; }
         .process-card h4 { font-size: 1.5rem; margin-bottom: 15px; color: var(--primary-color); }
 
-        footer { background: var(--surface-color); text-align: center; padding: 50px 20px 30px; border-top: 1px solid var(--glass-border); margin-top: 50px; }
-        .amtech-badge { display: inline-block; margin-top: 40px; font-size: 0.85rem; padding: 10px 20px; border-radius: 30px; background: rgba(212, 175, 55, 0.05); border: 1px solid rgba(212, 175, 55, 0.2); }
-        .amtech-badge strong { color: #66fcf1; }
+
 
         .hidden { opacity: 0; transform: translateY(40px); transition: all 1s cubic-bezier(0.5, 0, 0, 1); }
         .show { opacity: 1; transform: translateY(0); }
@@ -99,6 +97,18 @@
             .page-banner h1 { font-size: 2.5rem; }
         }
 
+
+        #globalFooter{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 12px calc(18px + env(safe-area-inset-bottom));margin:42px 0 0;background:transparent;border-top:1px solid rgba(255,255,255,.09);border-radius:0;text-align:center;line-height:1.35;box-sizing:border-box;color:inherit;position:relative;z-index:1}
+#globalFooter .footer-primary-row{width:100%;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(3px,1.2vw,7px);white-space:nowrap;min-width:0;font-size:clamp(.62rem,2.65vw,.82rem);letter-spacing:-.02em}
+#globalFooter .footer-primary-row img{width:24px;height:16px;flex:0 0 auto;object-fit:cover;border-radius:3px;margin:0}
+#globalFooter .footer-primary-row .footer-link{white-space:nowrap;font-weight:900;color:inherit;text-decoration:none}
+#globalFooter .footer-separator{opacity:.55;flex:0 0 auto}
+#globalFooter .footer-legal-row{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 12px;font-size:.74rem;line-height:1.5}
+#globalFooter .footer-legal-row a{white-space:nowrap;color:inherit;text-decoration:none}
+#globalFooter a:hover{opacity:.78}
+@media(max-width:380px){#globalFooter .footer-primary-row{font-size:.59rem;gap:3px}
+#globalFooter .footer-primary-row img{width:21px;height:14px}
+#globalFooter .footer-legal-row{font-size:.68rem;gap:4px 9px}
 </style>
   <link rel="stylesheet" href="../assets/css/ams-font.css?v=20261116-2" />
 </head>
@@ -192,12 +202,17 @@
         </div>
     </section>
 
-    <footer>
-        <div class="container footer-content">
-            <p>&copy; 2026 Aura Studio. Elevando marcas a través del diseño estructurado.</p>
-            <div class="amtech-badge">Desarrollado por <strong>Avila Mora Soluciones</strong> 🚀</div>
-        </div>
-    <div style="text-align:center;margin-top:12px;font-size:12px">Contacto AMS: <a href="mailto:equipo@avilamorasoluciones.com" target="_blank" rel="noopener">equipo@avilamorasoluciones.com</a></div></footer>
+    <footer id="globalFooter">
+    <div class="footer-primary-row">
+      <span>Hecho con mucho amor</span>
+      <span class="footer-separator">|</span>
+      <img src="../img/colombia-flag.svg" alt="Colombia" width="30" height="20" />
+      <a href="../" class="footer-link">Avila Mora Soluciones</a>
+      <span class="footer-separator">|</span>
+      <span>2026</span>
+    </div>
+    <div class="footer-legal-row"><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/terminos.html">Términos</a><a href="../legal/cookies.html">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com">equipo@avilamorasoluciones.com</a></div>
+  </footer>
 
     <script>
         setTimeout(() => {
