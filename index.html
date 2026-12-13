@@ -353,8 +353,9 @@
     .demo-top.demo-preview{height:auto;aspect-ratio:16/9;background:rgba(0,0,0,.18)}
     .demo-top.demo-preview::before{display:none}
     .demo-top.demo-preview img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-    .portfolio-grid .portfolio-info{min-height:0!important;padding:16px 18px 18px!important}
-    .portfolio-grid .portfolio-info p{margin-bottom:0!important}
+    .portfolio-grid .portfolio-info{display:flex!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;padding:14px 18px 16px!important}
+    .portfolio-grid .portfolio-info h4{margin:0 0 6px!important}
+    .portfolio-grid .portfolio-info p{margin:0!important}
     .plan-card{height:100%}
     .plan-card .micro{margin-top:auto}
 
@@ -429,7 +430,8 @@
       .portfolio-card,
 
       .service{padding:20px!important;}
-      .portfolio-info{padding:16px!important;}
+      .portfolio-grid .portfolio-info{flex:0 0 auto!important;min-height:0!important;height:auto!important;padding:14px 16px 16px!important}
+      .portfolio-grid .portfolio-info p{margin:0!important;}
       .demo-body{padding:16px!important;}
 
       .ams-resource-grid{
@@ -528,7 +530,6 @@
       .ams-plan-custom-note{margin:14px auto 0;max-width:900px;padding:12px 16px;border:1px solid var(--glass-border,rgba(255,255,255,.16));border-radius:14px;background:rgba(255,255,255,.035);font-size:.88rem;line-height:1.6}
       .ams-plan-custom-note summary{display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-weight:700;list-style:none;text-align:center}
       .ams-plan-custom-note summary::-webkit-details-marker{display:none}
-      .ams-plan-toggle-hint{font-size:.72rem;font-weight:700;opacity:.72;padding:3px 8px;border:1px solid var(--glass-border,rgba(255,255,255,.2));border-radius:999px}
       .ams-plan-toggle-icon{font-size:.75rem;transition:transform .2s ease}
       .ams-plan-custom-note[open] .ams-plan-toggle-icon{transform:rotate(180deg)}
       .ams-plan-custom-note p{margin:10px 0 0;text-align:center;opacity:.86}
@@ -704,18 +705,18 @@
     </div>
     <div class="menu-groups">
       <div class="menu-group">
-        <span class="menu-group-label">Explorar</span>
+        <span class="menu-group-label">Conoce AMS</span>
         <div class="menu-group-links">
           <a href="#inicio">Inicio <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a href="#sistemas">Sistemas <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-          <a href="#servicios">Servicios <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a href="#portafolio">Ejemplos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a href="#recursos">Recursos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
       </div>
       <div class="menu-group">
-        <span class="menu-group-label">Tu proyecto</span>
+        <span class="menu-group-label">Soluciones</span>
         <div class="menu-group-links">
+          <a href="#servicios">Servicios <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a href="#planes">Planes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
       </div>
@@ -960,7 +961,7 @@
 
       </div>
 
-      <details class="ams-plan-custom-note" data-aos="fade-up"><summary><span>¿Necesitas algo más específico?</span><span class="ams-plan-toggle-hint">Ver detalles</span><i class="fa-solid fa-chevron-down ams-plan-toggle-icon" aria-hidden="true"></i></summary><p>Podemos adaptar el proyecto con integraciones, automatizaciones, pagos en línea o procesos especiales. Revisamos el alcance y la compatibilidad antes de migrar una web existente. Tu dominio permanece a tu nombre y, si cambias de proveedor, coordinamos la transición según lo acordado.</p></details>
+      <details class="ams-plan-custom-note" data-aos="fade-up"><summary><span>¿Necesitas algo más específico?</span><i class="fa-solid fa-chevron-down ams-plan-toggle-icon" aria-hidden="true"></i></summary><p>Podemos adaptar el proyecto con integraciones, automatizaciones, pagos en línea o procesos especiales. Revisamos el alcance y la compatibilidad antes de migrar una web existente. Tu dominio permanece a tu nombre y, si cambias de proveedor, coordinamos la transición según lo acordado.</p></details>
 
       <div class="ams-plan-includes" data-aos="fade-up">
         <div class="ams-plan-includes-title"><i class="fa-solid fa-shield-halved"></i><span>La administración incluye</span></div>
