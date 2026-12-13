@@ -1378,8 +1378,10 @@
 
     /* Tooltips descriptivos para los accesos del navbar, en escritorio y móvil. */
     .nav-shortcut[data-tooltip]:not(.nav-motion-toggle),
+    .mobile-shortcut[data-tooltip],
     .nav-payment[data-tooltip] { position:relative!important; }
     .nav-shortcut[data-tooltip]:not(.nav-motion-toggle)::after,
+    .mobile-shortcut[data-tooltip]::after,
     .nav-payment[data-tooltip]::after {
       content:attr(data-tooltip); position:absolute; top:calc(100% + 9px); right:0; z-index:120;
       padding:7px 10px; border:1px solid rgba(255,255,255,.16); border-radius:9px;
@@ -1389,9 +1391,12 @@
     }
     .nav-shortcut[data-tooltip]:not(.nav-motion-toggle):hover::after,
     .nav-shortcut[data-tooltip]:not(.nav-motion-toggle):focus-visible::after,
+    .mobile-shortcut[data-tooltip]:hover::after,
+    .mobile-shortcut[data-tooltip]:focus-visible::after,
     .nav-payment[data-tooltip]:hover::after,
     .nav-payment[data-tooltip]:focus-visible::after { opacity:1; transform:translateY(0); }
     body.light-theme .nav-shortcut[data-tooltip]:not(.nav-motion-toggle)::after,
+    body.light-theme .mobile-shortcut[data-tooltip]::after,
     body.light-theme .nav-payment[data-tooltip]::after {
       background:rgba(255,255,255,.98); color:#0f172a; border-color:rgba(15,23,42,.14);
     }
