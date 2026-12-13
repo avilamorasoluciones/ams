@@ -9,12 +9,12 @@ const TabuGame = (() => {
   let usedWords = [];
   const allCategories = [...new Set((Array.isArray(DB_TABU) ? DB_TABU : []).map(card => String(card?.cat || "").trim().toLocaleLowerCase("es")).filter(Boolean))];
   let selectedCategories = [...allCategories];
-  
+
   let currentRound = 1;
   let maxRounds = 3;
   let activeTeamIndex = 0;
   let timePerTurn = 60;
-  
+
   let timerId = null;
   let secondsLeft = 0;
   let timerEndsAt = 0;
@@ -65,7 +65,6 @@ const TabuGame = (() => {
       remaining = [];
     }
 
-    // Solo se reinicia el ciclo cuando ya no queda ninguna tarjeta disponible.
     if (remaining.length === 0) {
       remaining = window.Utils.shuffleArray([...cardsByWord.keys()]);
     }
@@ -108,7 +107,7 @@ const TabuGame = (() => {
 
   function clearPlayers() {
     if (!confirm("¿Seguro que deseas borrar todos los jugadores? Esto afectará a los demás juegos.")) return;
-    players = []; 
+    players = [];
     savePlayers();
     renderPlayers();
     window.emitSound(250, 0.12, "sawtooth");
@@ -145,10 +144,7 @@ const TabuGame = (() => {
 
     maxRounds = parseInt($("t-selRounds").value);
     timePerTurn = parseInt($("t-selTime").value);
-    
 
-    // Cada combinación de categorías tiene un mazo persistente e independiente.
-    // Las tarjetas se consumen en orden aleatorio y no se repiten hasta agotar el ciclo.
     const seenWords = new Set();
     const uniqueCards = DB_TABU.filter(card => {
       if (!selectedCategories.includes(String(card?.cat || "").trim().toLocaleLowerCase("es"))) return false;
@@ -255,7 +251,7 @@ const TabuGame = (() => {
 
     turnStats = { correct: 0, taboo: 0, skip: 0 };
     updateLiveStats();
-    
+
     const activeTeam = teams[activeTeamIndex];
     const watcherTeamIndex = (activeTeamIndex + 1) % teams.length;
     const watcherTeam = teams[watcherTeamIndex];
@@ -362,7 +358,6 @@ const TabuGame = (() => {
   function loadWord() {
     let nextWord = null;
 
-    // Buscar explícitamente una palabra que jamás haya salido en esta partida.
     while (pool.length > 0 && !nextWord) {
       const candidate = pool.pop();
       const key = normalizeWord(candidate?.word);
@@ -419,7 +414,7 @@ const TabuGame = (() => {
     window.emitSound(220, 0.4, "sawtooth");
     const activeTeam = teams[activeTeamIndex];
     const pointsEarned = turnStats.correct - turnStats.taboo;
-    
+
     activeTeam.stats.correct += turnStats.correct;
     activeTeam.stats.taboo += turnStats.taboo;
     activeTeam.stats.skip += turnStats.skip;
@@ -444,7 +439,7 @@ const TabuGame = (() => {
       activeTeamIndex = 0;
       currentRound++;
     }
-    
+
     if (currentRound > maxRounds) {
       endGame();
     } else {
@@ -514,7 +509,7 @@ const TabuGame = (() => {
     setTimeout(() => window.emitSound(1200, 0.4, "triangle"), 350);
 
     changeScreen("t-scr-result");
-    // La partida terminó: no debe restaurarse al volver otro día.
+
     window.GameSession?.clear("tabu");
   }
 
@@ -536,7 +531,7 @@ const TabuGame = (() => {
     $("t-btnAddPlayer").onclick = addPlayer;
     $("t-btnClearPlayers").onclick = clearPlayers;
     $("t-inpName").onkeydown = (e) => { if (e.key === "Enter") addPlayer(); };
-    
+
     $("t-uiPlayerList").onclick = (e) => {
       if (e.target.closest("[data-remove]")) {
         players.splice(e.target.dataset.remove, 1);
@@ -557,15 +552,15 @@ const TabuGame = (() => {
     $("t-btnCancelPreturn").onclick = requestCancelGame;
     $("t-btnKeepGame").onclick = keepGame;
     $("t-btnConfirmCancel").onclick = confirmCancelGame;
-    
+
     $("t-btnCorrect").onclick = () => { setActionFeedback($("t-btnCorrect")); recordAction("correct"); };
     $("t-btnTaboo").onclick = () => { setActionFeedback($("t-btnTaboo")); recordAction("taboo"); };
     $("t-btnSkip").onclick = () => { setActionFeedback($("t-btnSkip")); recordAction("skip"); };
-    
+
     $("t-btnNextTurn").onclick = advanceNextTurn;
     $("t-btnRestart").onclick = () => { clearInterval(timerId); clearInterval(countdownTimerId); $("t-countdown").hidden = true; window.GameSession?.clear("tabu"); changeScreen("t-scr-lobby"); };
     $("t-btnBackLobby").onclick = returnToLobby;
-    
+
     renderPlayers();
     window.GameSession?.register(saveSession);
     const saved = window.GameSession?.load("tabu");
@@ -588,13 +583,12 @@ const TabuGame = (() => {
       secondsLeft = Number(saved.secondsLeft || 0);
       timerEndsAt = Number(saved.timerEndsAt || 0);
       currentWord = saved.currentWord || null;
-      // Compatibilidad con partidas guardadas antes de añadir usedWords:
-      // la carta actualmente visible queda marcada como utilizada.
+
       if (currentWord?.word) {
         const currentKey = normalizeWord(currentWord.word);
         if (currentKey && !usedWords.includes(currentKey)) usedWords.push(currentKey);
       }
-      // Al reanudar una partida antigua, sincroniza el mazo restante con el ciclo persistente.
+
       persistentDeckKey = getDeckKey();
       savePersistentDeck();
       turnStats = saved.turnStats || { correct: 0, taboo: 0, skip: 0 };
