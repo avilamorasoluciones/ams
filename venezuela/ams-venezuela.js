@@ -1,4 +1,3 @@
-/* Sincroniza el tema de Venezuela con avilamorasoluciones.com. */
 (function () {
   'use strict';
 
@@ -51,7 +50,6 @@
     }
   });
 
-  // Navegación interna: mismo desplazamiento progresivo que la web principal.
   var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var activeScrollFrame = 0;
   var nav = document.querySelector('.nav');
@@ -90,7 +88,6 @@
       }
     }
 
-    // Primer frame inmediato: evita el impulso brusco del scroll nativo.
     step(startTime);
   }
 
