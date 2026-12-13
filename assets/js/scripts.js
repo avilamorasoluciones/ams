@@ -1,4 +1,3 @@
-// ===== AOS =====
 const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const aosDesktop = window.matchMedia("(min-width: 741px)").matches;
 
@@ -55,7 +54,6 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", queueAOSRefresh, { passive: true });
 }
 
-// ===== Navbar compact + ToTop =====
 const nav = document.getElementById("nav");
 const toTop = document.getElementById("toTop");
 
@@ -68,7 +66,6 @@ toTop.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
 });
 
-// ===== Mobile menu =====
 const menuBtn = document.getElementById("menuBtn");
 const mobilePanel = document.getElementById("mobilePanel");
 
@@ -101,9 +98,8 @@ document.addEventListener("click", (e) => {
   if (!clickedInside) closeMobile();
 });
 
-// ===== Navegación suave con offset =====
 const navLinks = Array.from(document.querySelectorAll("#navLinks a"));
-// Interceptar todos los enlaces internos, incluidos botones CTA del contenido.
+
 const allMenuLinks = Array.from(document.querySelectorAll('a[href^="#"]'));
 
 const getNavOffset = () => {
@@ -128,7 +124,7 @@ const smoothScrollTo = (target) => {
   const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
   const root = document.documentElement;
   const previousScrollBehavior = root.style.scrollBehavior;
-  // Evita que el smooth-scroll nativo retrase o interfiera con cada frame manual.
+
   root.style.scrollBehavior = "auto";
 
   const step = (now) => {
@@ -142,7 +138,6 @@ const smoothScrollTo = (target) => {
     }
   };
 
-  // Ejecutar el primer movimiento en el mismo evento de clic, sin esperar otro frame.
   step(startTime);
 };
 
@@ -172,7 +167,6 @@ allMenuLinks.forEach((a) => {
   });
 });
 
-// ===== Link activo =====
 const sections = ["inicio", "sistemas", "servicios", "planes", "gestion", "portafolio", "recursos", "proceso", "faq", "contacto"]
   .map((id) => document.getElementById(id))
   .filter(Boolean);
@@ -189,9 +183,6 @@ const setActive = (id) => {
   document.querySelectorAll("#mobilePanel .menu-group-links a").forEach(updateLink);
 };
 
-// Scroll-spy estable: en lugar de depender de intersecciones que pueden
-// dejar la barra sin activo entre secciones, toma la última sección cuyo
-// inicio ya pasó la línea de navegación.
 let scrollSpyTick = false;
 
 const updateActiveSection = () => {
@@ -217,10 +208,6 @@ window.addEventListener("resize", queueActiveSectionUpdate);
 window.addEventListener("load", queueActiveSectionUpdate, { once: true });
 setActive("inicio");
 
-// La navegación por secciones se activa únicamente mediante interacción del usuario.
-// No ejecutar desplazamientos automáticos al cargar o recargar la página.
-
-// ===== Carruseles móviles: encaje inteligente =====
 (() => {
   if (!window.matchMedia("(max-width: 740px)").matches) return;
 
@@ -341,8 +328,6 @@ function initTheme() {
   applyTheme(savedTheme || getAutoTheme());
 }
 
-// Keep the main site in step with the PWAs when their theme changes in
-// another tab or installed app window.
 window.addEventListener("storage", (event) => {
   if (event.key === THEME_KEY && (event.newValue === "light" || event.newValue === "dark")) {
     applyTheme(event.newValue);
@@ -364,7 +349,6 @@ themeToggles.forEach((toggle) => {
 
 initTheme();
 
-// ===== Modal de pago Wompi =====
 (() => {
   const modal = document.getElementById("paymentModal");
   if (!modal) return;
