@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-tools-v47-20261213-games-footer-sync";
+﻿const CACHE_NAME = "ams-tools-v48-20261213-compact-footer";
 const CACHE_PREFIX = 'ams-tools-';
 
 const APP_SHELL = [
