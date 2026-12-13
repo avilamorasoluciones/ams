@@ -1910,3 +1910,29 @@ body.ams-shared .nav-pwa-shortcuts svg.nav-pwa-icon {
     flex: 0 0 46px !important;
   }
 }
+
+
+/* Accesos directos PWA: feedback visual coherente con la navegación principal. */
+@media (hover:hover) and (pointer:fine) {
+  body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:hover {
+    transform:translateY(-2px) scale(1.04)!important;
+    background:rgba(99,102,241,.14)!important;
+    border-color:rgba(129,140,248,.58)!important;
+    box-shadow:0 7px 18px rgba(99,102,241,.18),0 0 12px rgba(129,140,248,.10)!important;
+    filter:brightness(1.08);
+  }
+  body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:hover .nav-pwa-icon {
+    filter:drop-shadow(0 0 5px currentColor);
+  }
+}
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:active {
+  transform:translateY(0) scale(.96)!important;
+  filter:brightness(1.18)!important;
+  box-shadow:0 2px 7px rgba(99,102,241,.2)!important;
+}
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:focus-visible {
+  transform:translateY(-1px)!important;
+  outline:2px solid rgba(129,140,248,.85)!important;
+  outline-offset:3px!important;
+  box-shadow:0 0 0 4px rgba(129,140,248,.16),0 6px 16px rgba(99,102,241,.16)!important;
+}
