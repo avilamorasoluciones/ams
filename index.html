@@ -257,11 +257,12 @@
     @media(max-width:740px){
       .nav-extra{display:none!important}
       .mobile-utilities{display:flex!important;align-items:center!important;gap:6px!important;margin-left:auto!important;flex-shrink:0!important}
-      .mobile-utilities .nav-shortcut{width:36px!important;height:36px!important}
-      .mobile-utilities .nav-shortcut i{font-size:.84rem!important}
+      /* En móvil, todos los accesos exteriores igualan los 46 × 46 px del botón hamburguesa. */
+      .mobile-utilities .nav-shortcut{box-sizing:border-box!important;width:46px!important;min-width:46px!important;height:46px!important;flex:0 0 46px!important}
+      .mobile-utilities .nav-shortcut i{font-size:1rem!important}
       .nav-compact-resources,.nav-compact-divider{display:none!important}
-      .nav-compact-payment{display:inline-flex!important;box-sizing:border-box!important;width:36px!important;min-width:36px!important;height:36px!important;padding:0!important;margin:0!important;border-radius:10px!important;font-size:.66rem!important;gap:0!important;align-items:center!important;justify-content:center!important;flex:0 0 32px!important}
-      .nav-compact-payment i{font-size:.78rem!important}
+      .nav-compact-payment{display:inline-flex!important;box-sizing:border-box!important;width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important;padding:0!important;margin:0!important;border-radius:10px!important;font-size:0!important;gap:0!important;align-items:center!important;justify-content:center!important;flex:0 0 46px!important}
+      .nav-compact-payment i{font-size:.96rem!important}
       .nav-compact-payment span{display:none!important}
       .mobile-payment{display:none!important}
     }
