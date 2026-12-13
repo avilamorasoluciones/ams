@@ -22,12 +22,12 @@ const BombaGame = (() => {
   }
 
   function startGame() {
-    // Solución al bug de mezcla
+
     const shuffled = window.Utils.shuffleArray([...DB_BOMBA]);
-    
+
     pool = shuffled;
     if (pool.length === 0) return alert("Error cargando palabras");
-    
+
     nextRound();
   }
 
@@ -35,7 +35,6 @@ const BombaGame = (() => {
     if (halfWarningPlayed) return;
     halfWarningPlayed = true;
 
-    // Sirena de alerta: dos tonos alternados que suben y bajan rápidamente.
     const sirenSteps = [
       [700, 0.16], [1050, 0.16], [700, 0.16], [1050, 0.16],
       [700, 0.16], [1050, 0.16], [700, 0.16], [1050, 0.16]
@@ -48,7 +47,6 @@ const BombaGame = (() => {
     saveSession("b-scr-game");
   }
 
-  // Cambios automáticos con intervalos variables para que la presión se sienta natural.
   function scheduleCategoryChange(remainingMs = roundTotalTime) {
     const remaining = Math.max(0, Number(remainingMs) || 0);
     if (remaining <= 18000 || pool.length === 0) {
@@ -77,7 +75,7 @@ const BombaGame = (() => {
 
   function startTicks(totalTime) {
     const bombEmoji = $("b-bombEmoji");
-    
+
     tickInterval = setInterval(() => {
       const remaining = Math.max(0, roundEndsAt - Date.now());
       timeRemaining = remaining;
@@ -104,7 +102,7 @@ const BombaGame = (() => {
       const progress = Math.min(1, elapsed / totalTime);
       const freq = 400 + progress * 500;
       window.emitSound(freq, 0.05, "square", 0.3);
-      
+
       bombEmoji.style.transform = Math.floor(elapsed / 1000) % 2 === 0 ? "scale(1.15)" : "scale(1)";
     }, 500);
   }
@@ -127,14 +125,14 @@ const BombaGame = (() => {
     roundEndsAt = Date.now() + timeToBoom;
     nextCategoryChangeAt = 0;
     scheduleCategoryChange(timeToBoom);
-    
+
     clearTimeout(bombTimer);
     clearInterval(tickInterval);
-    
+
     startTicks(timeToBoom);
     bombTimer = setTimeout(explode, timeToBoom);
     saveSession("b-scr-game");
-    
+
     changeScreen("b-scr-game");
   }
 
