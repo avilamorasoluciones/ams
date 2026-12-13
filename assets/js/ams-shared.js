@@ -1,10 +1,8 @@
-﻿/* ams-shared.js — Experiencia compartida y sincronización de identidad visual AMS */
 (function() {
   'use strict';
   var body = document.body;
   if (!body) return;
 
-  // Font Awesome es requerido por los iconos del menú compartido en Juegos y AyuKcal.
   var faHref = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css';
   if (!document.querySelector('link[href*="font-awesome/6.4.2/css/all.min.css"]')) {
     var faLink = document.createElement('link');
@@ -32,7 +30,6 @@
     'theme'
   ];
 
-  // Start in dark once after this update, then preserve the user's own choice.
   try {
     if (localStorage.getItem(DARK_DEFAULT_MIGRATION_KEY) !== '1') {
       localStorage.setItem(THEME_KEY, 'dark');
@@ -40,7 +37,6 @@
     }
   } catch (_) {}
 
-  // Sincronización de tema global (oscuro / claro)
   function getTheme() {
     var saved = null;
     var keys = [THEME_KEY].concat(LEGACY_THEME_KEYS);
@@ -66,15 +62,13 @@
       document.documentElement.style.colorScheme = 'dark';
     }
     try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
-    // Mantener solo la clave propia de cada app para compatibilidad con sus
-    // versiones anteriores; la preferencia AMS compartida siempre prevalece.
+
     var appKey = app === 'ayukcal' ? 'ayukcal_theme' : (app === 'juegos' ? 'avila_mora_theme_v3' : 'ams-herramientas-theme');
     try { localStorage.setItem(appKey, theme); } catch (_) {}
 
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', isLight ? '#f8fafc' : '#080b18');
 
-    // Actualizar botones de cambio de tema
     document.querySelectorAll('.ams-shared-theme, [data-theme-toggle]').forEach(function(btn) {
       btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
       btn.setAttribute('title', isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro');
@@ -83,12 +77,9 @@
 
   }
 
-  // Inicializar tema guardado al cargar
   var initialTheme = getTheme();
   applyTheme(initialTheme);
 
-  // Herramientas usa el mismo controlador compartido que el resto de AMS.
-  // Evita controladores paralelos que escriban claves distintas.
   if (app === 'herramientas') {
     document.querySelectorAll('[data-theme-toggle]').forEach(function(btn) {
       btn.addEventListener('click', function() {
@@ -97,7 +88,6 @@
     });
   }
 
-  // Mantener accesos AMS también dentro de los juegos individuales.
   if (app === 'juegos' && isSubGame) {
     var gameActions = document.querySelector('.topbar-actions');
     if (gameActions && !gameActions.querySelector('.nav-pwa-shortcuts')) {
@@ -117,7 +107,6 @@
     }
   }
 
-  // En subpáginas de juegos si no tienen barra propia, inyectar barra mínima
   if (isSubGame && !document.querySelector('.ams-shared-bar') && !document.querySelector('.topbar')) {
     var bar = document.createElement('header');
     bar.className = 'ams-shared-bar';
@@ -146,8 +135,6 @@
     body.insertBefore(bar, body.firstChild);
   }
 
-  
-  // Escuchar cambios de preferencia de sistema operativo
   if (window.matchMedia) {
     var colorPreference = window.matchMedia('(prefers-color-scheme: dark)');
     var onSystemThemeChange = function(e) {
@@ -159,16 +146,12 @@
     else if (colorPreference.addListener) colorPreference.addListener(onSystemThemeChange);
   }
 
-  // Sincronizar cambios de tema entre pestañas en tiempo real
   window.addEventListener('storage', function(e) {
     if (e.key === THEME_KEY && (e.newValue === 'light' || e.newValue === 'dark')) {
       applyTheme(e.newValue);
     }
   });
 
-
-
-  // Exponer API global ams
   window.amsShared = {
     getTheme: getTheme,
     setTheme: applyTheme
