@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-tools-v46-20261213-ams-brand-icon-fix";
+﻿const CACHE_NAME = "ams-tools-v47-20261213-games-footer-sync";
 const CACHE_PREFIX = 'ams-tools-';
 
 const APP_SHELL = [
