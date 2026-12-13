@@ -638,7 +638,15 @@
         .form-control, .form-select, textarea.form-control { min-height: 44px; }
     }
 
-    </style>
+    #globalFooter{flex-direction:column;gap:10px}
+#globalFooter .footer-primary-row{width:100%;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(3px,1.2vw,7px);white-space:nowrap;min-width:0;font-size:clamp(.62rem,2.65vw,.82rem);letter-spacing:-.02em}
+#globalFooter .footer-primary-row img{width:24px;height:16px;flex:0 0 auto;object-fit:cover;border-radius:3px;margin:0}
+#globalFooter .footer-primary-row .footer-link{white-space:nowrap;font-weight:900}
+#globalFooter .footer-legal-row{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 12px;font-size:.74rem;line-height:1.5}
+#globalFooter .footer-legal-row a{white-space:nowrap}
+@media(max-width:560px){#globalFooter{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:10px!important;padding-inline:10px!important}#globalFooter>.footer-primary-row{display:flex!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;flex-wrap:nowrap!important;white-space:nowrap!important}#globalFooter>.footer-legal-row{display:flex!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;flex-wrap:wrap!important}}
+@media(max-width:380px){#globalFooter .footer-primary-row{font-size:.59rem;gap:3px}#globalFooter .footer-primary-row img{width:21px;height:14px}#globalFooter .footer-legal-row{font-size:.68rem;gap:4px 9px}}
+</style>
   <link rel="canonical" href="https://avilamorasoluciones.com/herramientas/" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="author" content="Avila Mora Soluciones" />
@@ -1519,14 +1527,16 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
 
     </main>
 
-  <footer id="globalFooter">
-    <span>Hecho con mucho amor</span>
-    <span class="footer-separator">|</span>
-    <img src="../img/colombia-flag.svg" alt="Colombia" width="30" height="20" />
-    <a href="../" class="footer-link">Avila Mora Soluciones</a>
-    <span class="footer-separator">|</span>
-    <span>2026</span>
-    <div style="text-align:center;margin-top:12px;font-size:.78rem;opacity:.78"><a href="../legal/privacidad.html" style="margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="margin:0 7px">Términos</a><a href="../legal/cookies.html" style="margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="margin:0 7px">equipo@avilamorasoluciones.com</a></div>
+    <footer id="globalFooter">
+    <div class="footer-primary-row">
+      <span>Hecho con mucho amor</span>
+      <span class="footer-separator">|</span>
+      <img src="../img/colombia-flag.svg" alt="Colombia" width="30" height="20" />
+      <a href="../" class="footer-link">Avila Mora Soluciones</a>
+      <span class="footer-separator">|</span>
+      <span>2026</span>
+    </div>
+    <div class="footer-legal-row"><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/terminos.html">Términos</a><a href="../legal/cookies.html">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com">equipo@avilamorasoluciones.com</a></div>
   </footer>
 
     <!-- El tema se controla desde el módulo compartido de AMS. -->
