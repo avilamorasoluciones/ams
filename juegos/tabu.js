@@ -594,6 +594,9 @@ const TabuGame = (() => {
         const currentKey = normalizeWord(currentWord.word);
         if (currentKey && !usedWords.includes(currentKey)) usedWords.push(currentKey);
       }
+      // Al reanudar una partida antigua, sincroniza el mazo restante con el ciclo persistente.
+      persistentDeckKey = getDeckKey();
+      savePersistentDeck();
       turnStats = saved.turnStats || { correct: 0, taboo: 0, skip: 0 };
       renderPlayers();
       if (saved.screen === "t-scr-teams") {
