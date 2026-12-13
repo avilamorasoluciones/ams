@@ -1,5 +1,8 @@
 const TabuGame = (() => {
   const STORAGE_KEY = "avila_mora_players"; // Llave compartida
+  const STORAGE_RECENT_WORDS = "ams_tabu_recent_words_v1";
+  const RECENT_WORDS_LIMIT = 120;
+  let recentWords = [];
   let players = [];
   let teams = [];
   let teamNameDrafts = [];
@@ -35,6 +38,30 @@ const TabuGame = (() => {
 
   function normalizeWord(word) {
     return String(word || "").trim().toLocaleLowerCase("es");
+  }
+
+  function loadRecentWords() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_RECENT_WORDS) || "[]");
+      recentWords = Array.isArray(parsed)
+        ? [...new Set(parsed.map(normalizeWord).filter(Boolean))].slice(-RECENT_WORDS_LIMIT)
+        : [];
+    } catch (e) {
+      recentWords = [];
+    }
+  }
+
+  function recordRecentWord(word) {
+    const key = normalizeWord(word);
+    if (!key) return;
+    // Leer antes de escribir para conservar lo registrado por otra pestaña del mismo dispositivo.
+    loadRecentWords();
+    recentWords = recentWords.filter(item => item !== key);
+    recentWords.push(key);
+    recentWords = recentWords.slice(-RECENT_WORDS_LIMIT);
+    try {
+      localStorage.setItem(STORAGE_RECENT_WORDS, JSON.stringify(recentWords));
+    } catch (e) {}
   }
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "t-scr-lobby") {
@@ -110,8 +137,8 @@ const TabuGame = (() => {
     timePerTurn = parseInt($("t-selTime").value);
     
 
-    // El mazo es único para toda la partida: ningún equipo puede volver
-    // a recibir una palabra que ya haya salido en una ronda anterior.
+    // El mazo evita repeticiones durante toda la partida y prioriza tarjetas
+    // que no hayan aparecido en las partidas recientes de este dispositivo.
     const seenWords = new Set();
     const uniqueCards = DB_TABU.filter(card => {
       if (!selectedCategories.includes(String(card?.cat || "").trim().toLocaleLowerCase("es"))) return false;
@@ -120,8 +147,27 @@ const TabuGame = (() => {
       seenWords.add(key);
       return true;
     });
-    const shuffledPool = window.Utils.shuffleArray(uniqueCards);
-    pool = shuffledPool;
+
+    loadRecentWords();
+    const cardsByWord = new Map(uniqueCards.map(card => [normalizeWord(card.word), card]));
+    const recentSet = new Set(recentWords);
+    const freshCards = uniqueCards.filter(card => !recentSet.has(normalizeWord(card.word)));
+    const desiredPoolSize = Math.min(uniqueCards.length, Math.max(24, numTeams * maxRounds * 5));
+    const poolCandidates = [...freshCards];
+    const included = new Set(poolCandidates.map(card => normalizeWord(card.word)));
+
+    // Si las categorías elegidas dejan pocas tarjetas nuevas, reincorpora
+    // primero las que llevan más tiempo sin salir, sin duplicarlas en la partida.
+    for (const key of recentWords) {
+      if (poolCandidates.length >= desiredPoolSize) break;
+      const card = cardsByWord.get(key);
+      if (card && !included.has(key)) {
+        poolCandidates.push(card);
+        included.add(key);
+      }
+    }
+
+    pool = window.Utils.shuffleArray(poolCandidates);
     usedWords = [];
 
     if (pool.length === 0) return alert("Error cargando palabras.");
@@ -331,6 +377,7 @@ const TabuGame = (() => {
       if (!key || usedWords.includes(key)) continue;
       nextWord = candidate;
       usedWords.push(key);
+      recordRecentWord(key);
     }
 
     if (!nextWord) {
@@ -506,6 +553,7 @@ const TabuGame = (() => {
       }
     };
 
+    loadRecentWords();
     renderCategories();
     $("t-categories")?.addEventListener("change", () => {
       selectedCategories = readSelectedCategories();
