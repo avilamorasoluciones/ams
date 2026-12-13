@@ -4508,3 +4508,17 @@ body.light-theme .game-slide .badge {
   -webkit-text-fill-color: #263248 !important;
   text-shadow: none !important;
 }
+
+/* AMS 2026-12: quitar solo el marco exterior de las pantallas de juego.
+   Se conserva el espacio de composición y todo el contenido/burbujas interiores. */
+body.game-tabu .im-screen > .box.stack,
+body.game-impostor .im-screen > .box.stack,
+body.game-bomba .im-screen > .box.stack,
+body.game-rompehielo .im-screen > .box.stack,
+body.game-nosconocemos .im-screen > .box.stack,
+body.game-yonunca .im-screen > .box.stack,
+body.game-verdadreto .im-screen > .box.stack {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
