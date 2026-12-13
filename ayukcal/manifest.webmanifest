@@ -14,13 +14,13 @@
   "theme_color": "#0f1714",
   "icons": [
     {
-      "src": "assets/ayukcal-avocado.svg?v=9",
+      "src": "assets/ayukcal-avocado.svg?v=10",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "assets/ayukcal-avocado.svg?v=9",
+      "src": "assets/ayukcal-avocado.svg?v=10",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
