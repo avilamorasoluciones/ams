@@ -450,7 +450,9 @@
       .portfolio-img-container img{
         width:100%!important;
         height:100%!important;
-        object-fit:cover!important;
+        object-fit:contain!important;
+        object-position:center!important;
+        transform:none!important;
       }
 
       .faq-list{gap:8px!important;}
@@ -1330,7 +1332,68 @@
       @media(max-width:520px){
         .ams-story-signature{max-width:300px}
       }
-    </style>
+  
+    /* Movimiento ligero en títulos, precios, distintivos e iconografía; navegación excluida. */
+    @keyframes ams-element-float {
+      0%,100% { transform:translate3d(0,0,0) rotate(0deg); }
+      50% { transform:translate3d(0,-2px,0) rotate(.35deg); }
+    }
+    @keyframes ams-icon-float {
+      0%,100% { transform:translate3d(0,0,0) rotate(0deg); }
+      50% { transform:translate3d(0,-2px,0) rotate(4deg); }
+    }
+    body:not(.ams-shared) :is(.ams-plan-card h3,.ams-plan-annual,.ams-plan-fit,.ams-plan-custom-note summary,.ams-plan-includes-title,.ams-plan-price-block>strong,.ams-plan-monthly>strong,.ams-plan-annual>strong,.cta h2) {
+      animation:ams-element-float 5.4s ease-in-out infinite;
+      will-change:transform;
+    }
+    body:not(.ams-shared) :is(.ams-plan-card:nth-child(even) h3,.ams-plan-card:nth-child(even) .ams-plan-annual,.ams-plan-card:nth-child(even) .ams-plan-fit) { animation-delay:-2.2s; }
+    body:not(.ams-shared) .fa-solid:not(nav .fa-solid):not(.mobile-panel .fa-solid),
+    body:not(.ams-shared) .fa-regular:not(nav .fa-regular):not(.mobile-panel .fa-regular),
+    body:not(.ams-shared) .fa-brands:not(nav .fa-brands):not(.mobile-panel .fa-brands) {
+      animation:ams-icon-float 5s ease-in-out infinite;
+      transform-origin:50% 60%;
+    }
+    body:not(.ams-shared) :is(.section .btn,.hero-actions .btn,.cta .btn,.ams-plan-button,.section button:not(.ams-currency-switch button),.payment-modal .btn) {
+      transition:transform .22s cubic-bezier(.2,.75,.25,1),filter .22s ease,box-shadow .22s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    @media(hover:hover) and (pointer:fine) {
+      body:not(.ams-shared) :is(.section .btn,.hero-actions .btn,.cta .btn,.ams-plan-button,.section button:not(.ams-currency-switch button),.payment-modal .btn):hover {
+        transform:translateY(-3px) scale(1.025);
+        filter:brightness(1.08);
+        box-shadow:0 12px 26px rgba(99,102,241,.28);
+      }
+    }
+    body:not(.ams-shared) :is(.section .btn,.hero-actions .btn,.cta .btn,.ams-plan-button,.section button:not(.ams-currency-switch button),.payment-modal .btn):active,
+    body:not(.ams-shared) :is(.section .btn,.hero-actions .btn,.cta .btn,.ams-plan-button,.section button:not(.ams-currency-switch button),.payment-modal .btn):focus-visible {
+      transform:translateY(1px) scale(.97);
+      filter:brightness(1.12);
+      box-shadow:0 4px 14px rgba(99,102,241,.25);
+    }
+    body:not(.ams-shared) .ams-3d-ready.is-touching {
+      border-color:rgba(196,181,253,.55)!important;
+      box-shadow:0 24px 52px rgba(0,0,0,.24),0 0 26px rgba(139,92,246,.16),inset 0 1px 0 rgba(255,255,255,.28)!important;
+    }
+    /* Las capturas de sistemas y ejemplos se muestran completas, sin zoom ni crop. */
+    body:not(.ams-shared) :is(.portfolio-img-container img,.card-media img,.demo img,.system-card img) {
+      object-fit:contain!important;
+      object-position:center!important;
+      transform:none!important;
+    }
+    body:not(.ams-shared) .portfolio-img-container,
+    body:not(.ams-shared) .card-media {
+      background:rgba(15,23,42,.16);
+    }
+    body.light-theme:not(.ams-shared) :is(.portfolio-img-container,.card-media) { background:#f1f5f9; }
+    @media(prefers-reduced-motion:reduce) {
+      body:not(.ams-shared) :is(.ams-plan-card h3,.ams-plan-annual,.ams-plan-fit,.ams-plan-custom-note summary,.ams-plan-includes-title,.ams-plan-price-block>strong,.ams-plan-monthly>strong,.ams-plan-annual>strong,.cta h2),
+      body:not(.ams-shared) .fa-solid:not(nav .fa-solid):not(.mobile-panel .fa-solid),
+      body:not(.ams-shared) .fa-regular:not(nav .fa-regular):not(.mobile-panel .fa-regular),
+      body:not(.ams-shared) .fa-brands:not(nav .fa-brands):not(.mobile-panel .fa-brands) { animation:none!important; }
+      body:not(.ams-shared) :is(.section .btn,.hero-actions .btn,.cta .btn,.ams-plan-button,.section button,.payment-modal .btn) { transition:none!important; }
+    }
+
+  </style>
 
       <span style="display:inline-flex;align-items:center;gap:9px;padding:6px 10px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.04);font-weight:900;">© 2026 Avila Mora Soluciones <img class="story-flag-emoji" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.3/assets/svg/1f1e8-1f1f4.svg" alt="Colombia" width="24" height="18" /></span>
       <div style="margin-top:10px;">Soluciones digitales claras, hechas para negocios reales.</div>
@@ -1393,16 +1456,18 @@
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const cards = document.querySelectorAll(selector);
       if (!cards.length) return;
-      const finePointer = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
       cards.forEach(card => {
         card.classList.add("ams-3d-ready");
         let frame = 0;
         let rect = null;
+        let touchReset = 0;
         const reset = () => {
           if (frame) cancelAnimationFrame(frame);
+          if (touchReset) clearTimeout(touchReset);
           frame = 0;
+          touchReset = 0;
           rect = null;
-          card.classList.remove("is-tilting");
+          card.classList.remove("is-tilting","is-touching");
           card.style.setProperty("--tilt-x","0deg");
           card.style.setProperty("--tilt-y","0deg");
           card.style.setProperty("--glare-x","50%");
@@ -1410,13 +1475,22 @@
           card.style.setProperty("--lift","0px");
           card.style.setProperty("--tilt-scale","1");
         };
-        card.addEventListener("pointerenter", () => {
-          if (finePointer) rect = card.getBoundingClientRect();
+        card.addEventListener("pointerenter", event => {
+          if (event.pointerType !== "touch") rect = card.getBoundingClientRect();
+        },{passive:true});
+        card.addEventListener("pointerdown", event => {
+          if (event.pointerType !== "touch") return;
+          if (touchReset) clearTimeout(touchReset);
+          rect = card.getBoundingClientRect();
+          card.classList.add("is-touching");
+          card.classList.add("is-tilting");
+          card.style.setProperty("--lift","-3px");
+          card.style.setProperty("--tilt-scale","1.012");
         },{passive:true});
         card.addEventListener("pointermove", event => {
-          if (finePointer && !rect) rect = card.getBoundingClientRect();
+          if (event.pointerType === "touch" && !rect) rect = card.getBoundingClientRect();
           if (!rect || !rect.width || !rect.height || frame) return;
-          const px = event.clientX, py = event.clientY, pointerType = event.pointerType;
+          const px = event.clientX, py = event.clientY;
           frame = requestAnimationFrame(() => {
             frame = 0;
             const x = Math.max(0,Math.min(1,(px-rect.left)/rect.width));
@@ -1426,11 +1500,17 @@
             card.style.setProperty("--tilt-y",((.5-y)*7).toFixed(2)+"deg");
             card.style.setProperty("--glare-x",(x*100).toFixed(1)+"%");
             card.style.setProperty("--glare-y",(y*100).toFixed(1)+"%");
-            card.style.setProperty("--lift",pointerType==="touch"?"-2px":"-2px");
+            card.style.setProperty("--lift","-2px");
             card.style.setProperty("--tilt-scale","1.008");
           });
         },{passive:true});
-        card.addEventListener("pointerleave",reset,{passive:true});
+        card.addEventListener("pointerup", event => {
+          if (event.pointerType !== "touch") return;
+          touchReset = window.setTimeout(reset,220);
+        },{passive:true});
+        card.addEventListener("pointerleave", event => {
+          if (event.pointerType !== "touch") reset();
+        },{passive:true});
         card.addEventListener("pointercancel",reset,{passive:true});
         card.addEventListener("blur",reset,true);
       });
