@@ -1,10 +1,10 @@
-﻿const CACHE_NAME = "ayukcal-app-v33-20261213-fa-colors";
+﻿const CACHE_NAME = "ayukcal-app-v34-20261213-touch-spacing";
 const CACHE_PREFIX = "ayukcal-app-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
   "./",
   "./index.html",
-  "../assets/css/ams-shared.css?v=20261213-2",
+  "../assets/css/ams-shared.css?v=20261213-3",
   "../assets/js/ams-shared.js?v=20261213-4",
   "./db.js",
   "./supabase/config.js",
