@@ -1965,3 +1965,17 @@ body.ams-shared[data-ams-app="juegos"] .topbar-actions > button.ams-pwa-theme-bu
   padding: 0 !important;
   border-radius: 14px !important;
 }
+
+
+/* Game subpages: keep only the theme toggle and back control in the top actions. */
+body.ams-shared[data-ams-app="juegos"] .topbar-actions > button.ams-pwa-theme-button {
+  box-sizing: border-box !important;
+  width: 46px !important;
+  min-width: 46px !important;
+  max-width: 46px !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  flex: 0 0 46px !important;
+  padding: 0 !important;
+  border-radius: 14px !important;
+}
