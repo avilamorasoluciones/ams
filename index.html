@@ -165,17 +165,22 @@
     .nav-utility-theme{color:#a78bfa!important}
     .nav-utility-theme:hover{border-color:rgba(167,139,250,.5)!important;box-shadow:0 7px 18px rgba(167,139,250,.12)!important}
     .nav-divider{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:14px!important;color:rgba(255,255,255,.35)!important;font-size:15px!important;font-weight:800!important;line-height:1!important;user-select:none!important}
-    .nav-payment{position:relative;box-sizing:border-box!important;width:36px!important;min-width:36px!important;height:36px!important;flex:0 0 36px!important;padding:0!important;margin:0!important;border-radius:10px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0!important;text-decoration:none!important;border:1px solid rgba(34,197,94,.34)!important;background:rgba(34,197,94,.07)!important;color:#e2fbe9!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)!important;font-size:0!important;font-weight:800!important;white-space:nowrap!important;cursor:pointer!important;opacity:1!important;transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease!important}
+    .nav-payment{position:relative;box-sizing:border-box!important;width:46px!important;min-width:46px!important;height:46px!important;flex:0 0 46px!important;padding:0!important;margin:0!important;border-radius:10px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0!important;text-decoration:none!important;border:1px solid rgba(34,197,94,.34)!important;background:rgba(34,197,94,.07)!important;color:#e2fbe9!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)!important;font-size:0!important;font-weight:800!important;white-space:nowrap!important;cursor:pointer!important;opacity:1!important;transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease!important}
     .nav-payment:hover{transform:translateY(-2px)!important;background:rgba(34,197,94,.13)!important;border-color:rgba(34,197,94,.55)!important;box-shadow:0 7px 18px rgba(34,197,94,.12)!important}
     .nav-payment i{font-size:.82rem!important;color:#4ade80!important}.nav-payment span,.nav-payment b{display:none!important}
     .nav-payment b{position:absolute!important;top:-9px!important;right:-5px!important;padding:3px 6px!important;border-radius:999px!important;background:rgba(34,197,94,.13)!important;border:1px solid rgba(34,197,94,.34)!important;color:#86efac!important;font-size:.48rem!important;line-height:1!important;letter-spacing:.03em!important;white-space:nowrap!important;box-shadow:0 4px 12px rgba(0,0,0,.18)!important}
     .mobile-utilities{display:none!important}
     .mobile-shortcuts{display:flex;gap:10px;margin:12px 0 4px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
-    /* En escritorio los accesos ya están visibles en la barra; se conservan dentro del menú solo en móvil. */
-    /* En escritorio, los accesos tienen el mismo tamaño exterior que el botón hamburguesa. */
+    /* Los cuatro accesos de recursos se muestran en la barra de escritorio y dentro del menú solo en móvil. */
+    @media (min-width: 741px){
+      .mobile-panel .mobile-shortcuts{display:none!important}
+    }
+    /* Los accesos de escritorio y pagos comparten el tamaño exterior del botón hamburguesa. */
     @media (min-width: 861px){
       .nav-extra .nav-shortcut{width:46px!important;height:46px!important}
-      .nav-extra .nav-shortcut i{font-size:1rem!important}
+      .nav-extra .nav-shortcut i{font-size:1.02rem!important}
+      .nav-extra .nav-payment{width:46px!important;min-width:46px!important;height:46px!important;flex:0 0 46px!important}
+      .nav-extra .nav-payment i{font-size:.96rem!important}
       .nav-extra .nav-venezuela-compact{width:46px!important;min-width:46px!important;height:46px!important}
       .nav-extra .nav-venezuela-compact .flag-emoji{width:26px!important;height:19px!important}
     }
