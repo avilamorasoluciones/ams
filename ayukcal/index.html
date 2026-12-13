@@ -539,6 +539,19 @@
   </script>
   <link rel="stylesheet" href="../assets/css/ams-shared.css?v=20261213-4">
   <link rel="stylesheet" href="../assets/css/ams-font.css?v=20261116-2" />
+
+<style id="ams-header-controls-alignment">
+/* Cabecera horizontal: accesos, tema y cuenta comparten el mismo formato compacto. */
+body.ams-shared[data-ams-app="ayukcal"] .header-actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;margin-left:auto!important;min-width:0!important}
+body.ams-shared[data-ams-app="ayukcal"] .header-actions .nav-pwa-shortcuts{display:inline-flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;flex:0 0 auto!important}
+body.ams-shared[data-ams-app="ayukcal"] .header-actions .nav-pwa-btn{box-sizing:border-box!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;flex:0 0 38px!important;padding:0!important;border:1px solid rgba(148,163,184,.24)!important;border-radius:12px!important;background:rgba(255,255,255,.045)!important}
+body.ams-shared[data-ams-app="ayukcal"] .header-actions .nav-pwa-label{display:none!important}
+body.ams-shared[data-ams-app="ayukcal"] .header-actions .nav-pwa-icon{width:15px!important;height:15px!important}
+body.ams-shared[data-ams-app="ayukcal"] .header-actions .theme-toggle.ams-pwa-theme-button,body.ams-shared[data-ams-app="ayukcal"] .header-actions .theme-toggle.account-toggle{box-sizing:border-box!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border-radius:12px!important;writing-mode:horizontal-tb!important;white-space:nowrap!important}
+body.ams-shared[data-ams-app="ayukcal"] .header-actions .ams-pwa-theme-button svg{width:19px!important;height:19px!important;flex:0 0 19px!important}
+@media(max-width:860px){body.ams-shared[data-ams-app="ayukcal"] .header-content{flex-wrap:nowrap!important;gap:6px!important;padding-inline:10px!important}body.ams-shared[data-ams-app="ayukcal"] .header-left{flex:0 1 auto!important;min-width:0!important;gap:0!important}body.ams-shared[data-ams-app="ayukcal"] .header-left .brand{gap:0!important;flex:0 0 38px!important;width:38px!important;min-width:38px!important}body.ams-shared[data-ams-app="ayukcal"] .header-left .brand .name,body.ams-shared[data-ams-app="ayukcal"] .header-left .brand .brand-badge-pwa{display:none!important}body.ams-shared[data-ams-app="ayukcal"] .header-left .brand-logo-img{width:36px!important;height:36px!important;min-width:36px!important}body.ams-shared[data-ams-app="ayukcal"] .header-actions{gap:4px!important}}
+@media(max-width:390px){body.ams-shared[data-ams-app="ayukcal"] .header-content{padding-inline:7px!important;gap:4px!important}body.ams-shared[data-ams-app="ayukcal"] .header-actions{gap:3px!important}body.ams-shared[data-ams-app="ayukcal"] .header-actions .nav-pwa-shortcuts{gap:3px!important}}
+</style>
 </head>
 <body class="ams-shared" data-ams-app="ayukcal">
   <div class="ayukcal-entry-loader" id="ayukcalEntryLoader" role="status" aria-label="Cargando AyuKcal">
