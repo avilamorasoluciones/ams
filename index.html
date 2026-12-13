@@ -538,68 +538,99 @@
       .ams-service-assurance-item strong{display:block;margin-bottom:3px}
       @media(max-width:640px){.ams-service-assurance{grid-template-columns:1fr;gap:9px}.ams-plan-custom-note summary{flex-wrap:wrap;gap:7px}}
 
-    /* Interacciones visuales AMS: tarjetas y encabezados */
+
+    /* Superficie de cristal y perspectiva 3D interactiva */
     @keyframes ams-heading-drift {
-      0%, 100% { transform: translateY(0) rotate(0deg); filter: drop-shadow(0 0 0 rgba(129, 90, 255, 0)); }
-      50% { transform: translateY(-2px) rotate(-.12deg); filter: drop-shadow(0 5px 12px rgba(129, 90, 255, .12)); }
+      0%,100% { translate: 0 0; filter: drop-shadow(0 0 0 rgba(167,139,250,0)); }
+      50% { translate: 0 -3px; filter: drop-shadow(0 5px 13px rgba(167,139,250,.2)); }
     }
     body:not(.ams-shared) .section-head .section-title,
-    body:not(.ams-shared) header.hero h1 {
-      transform-origin: 50% 55%;
-      animation: ams-heading-drift 8s ease-in-out infinite;
+    body:not(.ams-shared) header.hero h1,
+    body:not(.ams-shared) .block-title {
+      animation: ams-heading-drift 6.5s ease-in-out infinite;
+      will-change: translate,filter;
     }
-    body:not(.ams-shared) .section-head:nth-of-type(even) .section-title {
-      animation-delay: -3.5s;
+    body:not(.ams-shared) .section-head:nth-of-type(3n) .section-title,
+    body:not(.ams-shared) .block:nth-of-type(even) .block-title { animation-delay:-2.7s; }
+    body:not(.ams-shared) .hero-card,
+    body:not(.ams-shared) .system-card,
+    body:not(.ams-shared) .ams-plan-card,
+    body:not(.ams-shared) .portfolio-card,
+    body:not(.ams-shared) .faq-card,
+    body:not(.ams-shared) .service,
+    body:not(.ams-shared) .demo,
+    body:not(.ams-shared) .ams-service-assurance-item,
+    body:not(.ams-shared) .ams-plan-custom-note,
+    body:not(.ams-shared) .ams-resource-card {
+      position:relative;
+      isolation:isolate;
+      border:1px solid rgba(196,181,253,.23) !important;
+      background:
+        radial-gradient(420px circle at var(--glare-x,50%) var(--glare-y,0%),rgba(255,255,255,.19),transparent 58%),
+        linear-gradient(145deg,rgba(255,255,255,.115),rgba(255,255,255,.035) 48%,rgba(167,139,250,.055)) !important;
+      -webkit-backdrop-filter:blur(22px) saturate(155%);
+      backdrop-filter:blur(22px) saturate(155%);
+      box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(167,139,250,.09) !important;
+      transition:transform .18s cubic-bezier(.2,.75,.25,1),border-color .25s ease,box-shadow .25s ease,background .25s ease !important;
+      transform-style:preserve-3d;
+      -webkit-tap-highlight-color:transparent;
     }
-    @media (hover:hover) and (pointer:fine) {
-      body:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note) {
-        transition: transform .38s cubic-bezier(.2,.75,.25,1), border-color .32s ease, box-shadow .38s ease, background-color .32s ease !important;
-        transform: translateZ(0);
-      }
-      body:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note):hover {
-        transform: translateY(-5px) scale(1.008) !important;
-        border-color: rgba(139, 92, 246, .42) !important;
-        box-shadow: 0 22px 52px rgba(0,0,0,.24), 0 0 26px rgba(124, 58, 237, .13), inset 0 1px 0 rgba(255,255,255,.08) !important;
-      }
-      body.light-theme:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note):hover {
-        border-color: rgba(109, 40, 217, .28) !important;
-        box-shadow: 0 18px 42px rgba(49, 46, 129, .11), 0 0 24px rgba(124, 58, 237, .09), inset 0 1px 0 #fff !important;
-      }
-      body:not(.ams-shared) .ams-resource-card:hover {
-        transform: translateY(-8px) scale(1.012) !important;
-      }
+    body.light-theme:not(.ams-shared) .hero-card,
+    body.light-theme:not(.ams-shared) .system-card,
+    body.light-theme:not(.ams-shared) .ams-plan-card,
+    body.light-theme:not(.ams-shared) .portfolio-card,
+    body.light-theme:not(.ams-shared) .faq-card,
+    body.light-theme:not(.ams-shared) .service,
+    body.light-theme:not(.ams-shared) .demo,
+    body.light-theme:not(.ams-shared) .ams-service-assurance-item,
+    body.light-theme:not(.ams-shared) .ams-plan-custom-note,
+    body.light-theme:not(.ams-shared) .ams-resource-card {
+      border-color:rgba(124,58,237,.17) !important;
+      background:
+        radial-gradient(420px circle at var(--glare-x,50%) var(--glare-y,0%),rgba(255,255,255,.92),transparent 58%),
+        linear-gradient(145deg,rgba(255,255,255,.88),rgba(245,243,255,.64) 55%,rgba(237,233,254,.52)) !important;
+      box-shadow:0 18px 44px rgba(49,46,129,.095),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(124,58,237,.08) !important;
     }
-    @media (hover:none) and (pointer:coarse) {
-      body:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note) {
-        transition: transform .22s cubic-bezier(.2,.75,.25,1), border-color .22s ease, box-shadow .22s ease !important;
-        -webkit-tap-highlight-color: transparent;
-      }
-      body:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note):active {
-        transform: scale(.988) !important;
-        border-color: rgba(139, 92, 246, .48) !important;
-        box-shadow: 0 10px 28px rgba(0,0,0,.18), 0 0 24px rgba(124, 58, 237, .16) !important;
-      }
-      body:not(.ams-shared) .ams-resource-card:active {
-        transform: translateY(-2px) scale(.99) !important;
-        border-color: color-mix(in srgb, var(--rc) 58%, transparent) !important;
-        box-shadow: 0 14px 34px rgba(0,0,0,.2), 0 0 26px color-mix(in srgb, var(--rc) 18%, transparent) !important;
-      }
+    body:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note,.ams-resource-card).ams-3d-ready {
+      transform:perspective(1050px) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)) translateY(var(--lift,0px)) scale(var(--tilt-scale,1)) !important;
+      transform-origin:center;
     }
-    @media (max-width: 740px) {
+    body:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note,.ams-resource-card).ams-3d-ready > * {
+      transform:translateZ(12px);
+    }
+    body:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note,.ams-resource-card).ams-3d-ready.is-tilting {
+      border-color:rgba(196,181,253,.62) !important;
+      box-shadow:0 28px 65px rgba(0,0,0,.28),0 0 34px rgba(139,92,246,.18),inset 0 1px 0 rgba(255,255,255,.34) !important;
+    }
+    body.light-theme:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note,.ams-resource-card).ams-3d-ready.is-tilting {
+      border-color:rgba(124,58,237,.4) !important;
+      box-shadow:0 26px 58px rgba(49,46,129,.16),0 0 30px rgba(139,92,246,.12),inset 0 1px 0 #fff !important;
+    }
+    body:not(.ams-shared) .ams-resource-card.resource-ayukcal { --resource-glow:74,222,128; }
+    body:not(.ams-shared) .ams-resource-card.resource-tools { --resource-glow:251,113,133; }
+    body:not(.ams-shared) .ams-resource-card.resource-games { --resource-glow:96,165,250; }
+    body:not(.ams-shared) .ams-resource-card.ams-3d-ready.is-tilting {
+      border-color:rgba(var(--resource-glow,167,139,250),.62) !important;
+      box-shadow:0 28px 65px rgba(0,0,0,.26),0 0 34px rgba(var(--resource-glow,167,139,250),.2),inset 0 1px 0 rgba(255,255,255,.34) !important;
+    }
+    @media(max-width:740px) {
       body:not(.ams-shared) .section-head .section-title,
-      body:not(.ams-shared) header.hero h1 {
-        animation-duration: 9s;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      body:not(.ams-shared) .section-head .section-title,
-      body:not(.ams-shared) header.hero h1 {
-        animation: none !important;
-      }
+      body:not(.ams-shared) header.hero h1,
+      body:not(.ams-shared) .block-title { animation-duration:7.5s; }
       body:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note,.ams-resource-card) {
-        transition: none !important;
+        -webkit-backdrop-filter:blur(18px) saturate(145%);
+        backdrop-filter:blur(18px) saturate(145%);
       }
     }
+    @media(prefers-reduced-motion:reduce) {
+      body:not(.ams-shared) .section-head .section-title,
+      body:not(.ams-shared) header.hero h1,
+      body:not(.ams-shared) .block-title { animation:none !important; }
+      body:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note,.ams-resource-card) {
+        transition:none !important;
+      }
+    }
+
 
 </style>
   <link rel="stylesheet" href="assets/css/planes.css?v=20261212-2" />
@@ -1343,5 +1374,42 @@
 
   </script>
 
+
+  <script>
+    (() => {
+      const selector = ".hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note,.ams-resource-card";
+      const cards = document.querySelectorAll(selector);
+      if (!cards.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      cards.forEach(card => {
+        card.classList.add("ams-3d-ready");
+        let frame = 0;
+        const reset = () => {
+          card.classList.remove("is-tilting");
+          card.style.setProperty("--tilt-x","0deg");
+          card.style.setProperty("--tilt-y","0deg");
+          card.style.setProperty("--glare-x","50%");
+          card.style.setProperty("--glare-y","0%");
+          card.style.setProperty("--lift","0px");
+          card.style.setProperty("--tilt-scale","1");
+        };
+        card.addEventListener("pointermove", event => {
+          const rect = card.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const x = Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+          const y = Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+          card.classList.add("is-tilting");
+          card.style.setProperty("--tilt-x",((x-.5)*12).toFixed(2)+"deg");
+          card.style.setProperty("--tilt-y",((.5-y)*10).toFixed(2)+"deg");
+          card.style.setProperty("--glare-x",(x*100).toFixed(1)+"%");
+          card.style.setProperty("--glare-y",(y*100).toFixed(1)+"%");
+          card.style.setProperty("--lift",event.pointerType==="touch"?"-2px":"-3px");
+          card.style.setProperty("--tilt-scale","1.012");
+        },{passive:true});
+        card.addEventListener("pointerleave",reset,{passive:true});
+        card.addEventListener("pointercancel",reset,{passive:true});
+        card.addEventListener("blur",reset,true);
+      });
+    })();
+  </script>
 </body>
 </html>
