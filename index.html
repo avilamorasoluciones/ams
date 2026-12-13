@@ -539,6 +539,26 @@
       @media(max-width:640px){.ams-service-assurance{grid-template-columns:1fr;gap:9px}.ams-plan-custom-note summary{flex-wrap:wrap;gap:7px}}
 
 
+    /* Movimiento tipográfico: una onda suave recorre los textos destacados. */
+    @keyframes ams-letter-dance {
+      0%, 72%, 100% { transform:translate3d(0,0,0) rotate(0) scale(1); }
+      8% { transform:translate3d(0,-5px,0) rotate(-2deg) scale(1.035); }
+      16% { transform:translate3d(0,1px,0) rotate(1deg) scale(1); }
+      24% { transform:translate3d(0,-3px,0) rotate(1.5deg) scale(1.02); }
+      32% { transform:translate3d(0,0,0) rotate(0) scale(1); }
+    }
+    body:not(.ams-shared) .ams-dancing-letter {
+      display:inline-block;
+      transform-origin:50% 75%;
+      animation:ams-letter-dance 3.6s ease-in-out infinite;
+      animation-delay:var(--letter-delay,0s);
+      will-change:transform;
+    }
+    body:not(.ams-shared) .ams-dancing-space { display:inline; }
+    @media(prefers-reduced-motion:reduce) {
+      body:not(.ams-shared) .ams-dancing-letter { animation:none!important; will-change:auto; }
+    }
+
     /* Superficie de cristal y perspectiva 3D interactiva */
     @keyframes ams-heading-drift {
       0%,100% { transform:translate3d(0,0,0); }
@@ -1386,6 +1406,44 @@
 
   </script>
 
+
+  <script id="ams-highlighted-letter-motion">
+    (() => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const selector = "header.hero h1,.section-head .section-title,.section-head .section-sub,.block-title,.accent-heading,.ams-resource-copy h3,.ams-resource-kicker,.ams-resource-status,.faq-card h3,.cta h2,.hero-checklist strong,.service h3,.ams-plan-card h3";
+      const targets = document.querySelectorAll(selector);
+      targets.forEach(element => {
+        if (element.dataset.amsLettersReady) return;
+        const original = element.textContent.trim();
+        if (!original) return;
+        element.setAttribute("aria-label", original);
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        let index = 0;
+        nodes.forEach(node => {
+          const text = node.nodeValue;
+          if (!text.trim()) return;
+          const fragment = document.createDocumentFragment();
+          for (const character of text) {
+            if (/\\s/.test(character)) {
+              fragment.appendChild(document.createTextNode(character));
+              continue;
+            }
+            const letter = document.createElement("span");
+            letter.className = "ams-dancing-letter";
+            letter.setAttribute("aria-hidden", "true");
+            letter.style.setProperty("--letter-delay", (-index * 0.075).toFixed(3) + "s");
+            letter.textContent = character;
+            fragment.appendChild(letter);
+            index++;
+          }
+          node.parentNode.replaceChild(fragment, node);
+        });
+        element.dataset.amsLettersReady = "true";
+      });
+    })();
+  </script>
 
   <script>
     (() => {
