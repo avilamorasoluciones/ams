@@ -9,6 +9,17 @@
       } catch (_) {}
     })();
   </script>
+  <script id="ams-motion-preference-early">
+    (() => {
+      try {
+        const saved = localStorage.getItem("ams-motion-preference");
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const enabled = saved === "on" || (saved !== "off" && !reduced);
+        document.documentElement.classList.toggle("ams-motion-paused", !enabled);
+        document.documentElement.classList.toggle("ams-motion-enabled", enabled);
+      } catch (_) {}
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <link rel="preload" href="assets/css/styles.css?v=20261213-5" as="style" fetchpriority="high" />
@@ -1377,11 +1388,8 @@
       animation:none!important;
       will-change:auto!important;
     }
-    html.ams-motion-paused [data-aos]:not(.ams-3d-ready) {
-      opacity:1!important;
-      transform:none!important;
-      transition:none!important;
-    }
+    html.ams-motion-paused [data-aos] { opacity:1!important; transition:none!important; }
+    html.ams-motion-paused [data-aos]:not(.ams-3d-ready) { transform:none!important; }
     body:not(.ams-shared) :is(.section .btn,.hero-actions .btn,.cta .btn,.ams-plan-button,.section button:not(.ams-currency-switch button),.payment-modal .btn) {
       transition:transform .22s cubic-bezier(.2,.75,.25,1),filter .22s ease,box-shadow .22s ease;
       -webkit-tap-highlight-color:transparent;
