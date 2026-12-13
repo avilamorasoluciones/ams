@@ -1479,6 +1479,74 @@
       body:not(.ams-shared) :is(.section .btn,.hero-actions .btn,.cta .btn,.ams-plan-button,.section button,.payment-modal .btn) { transition:none!important; }
     }
 
+
+    /* Navbar responsive: tabletas compactas usan exactamente la distribución móvil. */
+    @media (min-width:741px) and (max-width:860px) {
+      #nav .nav-extra { display:none!important; }
+      #nav .mobile-utilities {
+        display:inline-flex!important;
+        align-items:center!important;
+        gap:6px!important;
+        margin-left:auto!important;
+        flex-shrink:0!important;
+      }
+      #nav .mobile-utilities > .nav-shortcut {
+        box-sizing:border-box!important;
+        width:46px!important;
+        min-width:46px!important;
+        height:46px!important;
+        flex:0 0 46px!important;
+      }
+      #nav .mobile-utilities .nav-utility-wa i { font-size:1.38rem!important; }
+      #nav .mobile-utilities .nav-compact-resources,
+      #nav .mobile-utilities .nav-compact-divider,
+      #nav .mobile-utilities .nav-venezuela-compact { display:none!important; }
+      #nav .mobile-utilities .nav-compact-payment {
+        display:inline-flex!important;
+        box-sizing:border-box!important;
+        width:46px!important;
+        min-width:46px!important;
+        height:46px!important;
+        min-height:46px!important;
+        flex:0 0 46px!important;
+        align-items:center!important;
+        justify-content:center!important;
+        padding:0!important;
+        margin:0!important;
+        font-size:0!important;
+      }
+      #nav .mobile-utilities .nav-compact-payment i { font-size:1.12rem!important; }
+      #nav .brand-wrap { display:none!important; }
+      #nav .brand {
+        display:inline-flex!important;
+        flex:0 0 46px!important;
+        width:46px!important;
+        min-width:46px!important;
+        padding:0!important;
+        margin:0!important;
+      }
+      #nav .brand-logo-img {
+        display:block!important;
+        width:46px!important;
+        height:46px!important;
+        min-width:46px!important;
+        flex-shrink:0!important;
+      }
+      #nav .nav-inner {
+        display:flex!important;
+        flex-wrap:nowrap!important;
+        align-items:center!important;
+        justify-content:space-between!important;
+        gap:8px!important;
+        height:54px!important;
+        padding-inline:12px!important;
+      }
+      #nav .menu-btn { display:inline-grid!important; place-items:center!important; }
+      .mobile-panel .mobile-shortcuts {
+        display:grid!important;
+        grid-template-columns:repeat(4,minmax(0,1fr))!important;
+      }
+    }
   </style>
 
       <span style="display:inline-flex;align-items:center;gap:9px;padding:6px 10px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.04);font-weight:900;">© 2026 Avila Mora Soluciones <img class="story-flag-emoji" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.3/assets/svg/1f1e8-1f1f4.svg" alt="Colombia" width="24" height="18" /></span>
