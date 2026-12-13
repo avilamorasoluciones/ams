@@ -349,6 +349,7 @@ function setMotionEnabled(enabled, persist = false) {
     const icon = toggle.querySelector("i");
     const label = enabled ? "Detener animaciones" : "Activar animaciones";
     toggle.title = label;
+    toggle.dataset.tooltip = label;
     toggle.setAttribute("aria-label", label);
     toggle.setAttribute("aria-pressed", enabled ? "true" : "false");
     if (icon) {
