@@ -731,21 +731,32 @@ const ImpostorGame = (() => {
     }
   }
 
+  function normalizeWord(word) {
+    return String(word || "").trim().toLocaleLowerCase("es");
+  }
+
   function saveUsedWords() {
+    const unique = [...new Set(usedWords.map(normalizeWord).filter(Boolean))];
+    usedWords = unique;
     try {
+      // localStorage mantiene el historial incluso si se cierra y vuelve a abrir la pestaña.
+      localStorage.setItem(STORAGE_USED, JSON.stringify(usedWords));
       sessionStorage.setItem(STORAGE_USED, JSON.stringify(usedWords));
     } catch (error) {}
   }
 
   function loadUsedWords() {
+    const stored = [];
     try {
-      const raw = sessionStorage.getItem(STORAGE_USED);
-      const parsed = raw ? JSON.parse(raw) : [];
-
-      usedWords = Array.isArray(parsed) ? parsed : [];
-    } catch (error) {
-      usedWords = [];
-    }
+      const local = JSON.parse(localStorage.getItem(STORAGE_USED) || "[]");
+      if (Array.isArray(local)) stored.push(...local);
+    } catch (error) {}
+    try {
+      const session = JSON.parse(sessionStorage.getItem(STORAGE_USED) || "[]");
+      if (Array.isArray(session)) stored.push(...session);
+    } catch (error) {}
+    usedWords = [...new Set(stored.map(normalizeWord).filter(Boolean))];
+    saveUsedWords();
   }
 
   function renderPlayers() {
@@ -857,19 +868,23 @@ const ImpostorGame = (() => {
       return null;
     }
 
-    let available = allCards.filter((card) => {
-      return !usedWords.includes(card.word);
+    const used = new Set(usedWords.map(normalizeWord));
+    const available = allCards.filter(card => {
+      const key = normalizeWord(card.word);
+      return key && !used.has(key);
     });
 
+    // Nunca se reinicia el historial automáticamente: si se agota el banco,
+    // se detiene la selección antes que repetir una palabra en esta sesión.
     if (available.length === 0) {
-      usedWords = [];
-      available = allCards;
+      alert("Ya se utilizaron todas las palabras disponibles en esta sesión. No se repetirá ninguna; inicia una sesión nueva otro día para volver a jugar.");
+      return null;
     }
 
     const card = available[Math.floor(Math.random() * available.length)];
-
-    usedWords.push(card.word);
+    usedWords.push(normalizeWord(card.word));
     saveUsedWords();
+    saveSession();
 
     return card;
   }
@@ -1562,7 +1577,11 @@ const ImpostorGame = (() => {
     const saved = window.GameSession?.load("impostor");
     if (saved && saved.screen !== "i-scr-lobby" && Array.isArray(saved.players) && saved.selectedCard) {
       players = saved.players;
-      usedWords = Array.isArray(saved.usedWords) ? saved.usedWords : usedWords;
+      usedWords = [...new Set([
+        ...usedWords,
+        ...(Array.isArray(saved.usedWords) ? saved.usedWords : [])
+      ].map(normalizeWord).filter(Boolean))];
+      saveUsedWords();
       roles = Array.isArray(saved.roles) ? saved.roles : [];
       impostorCounts = saved.impostorCounts && typeof saved.impostorCounts === "object" ? saved.impostorCounts : {};
       impostorHintsEnabled = saved.impostorHintsEnabled !== false;
