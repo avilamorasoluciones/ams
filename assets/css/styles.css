@@ -18,38 +18,3 @@ body:not(.light-theme) {
 }
 
 
-/* AMS animated rectangular gradient scrollbar */
-html {
-  scrollbar-color: #9b7cff transparent;
-  scrollbar-width: auto;
-}
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: rgba(8,11,24,.32);
-}
-::-webkit-scrollbar-thumb {
-  border: 0;
-  border-radius: 0;
-  background: linear-gradient(180deg,#7657ff 0%,#ec4899 34%,#25c9dc 68%,#a855f7 100%);
-  background-size: 100% 300%;
-  animation: amsScrollbarFlow 5.2s ease-in-out infinite;
-}
-::-webkit-scrollbar-thumb:hover {
-  background-image: linear-gradient(180deg,#8b74ff 0%,#f05aa9 34%,#35d5e7 68%,#b06aff 100%);
-}
-::-webkit-scrollbar-corner {
-  background: transparent;
-}
-@keyframes amsScrollbarFlow {
-  0%,100% { background-position: 50% 0%; }
-  50% { background-position: 50% 100%; }
-}
-@media (max-width: 640px) {
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::-webkit-scrollbar-thumb { animation: none; }
-}
