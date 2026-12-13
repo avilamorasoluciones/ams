@@ -312,6 +312,13 @@ function applyTheme(theme) {
     document.documentElement.style.colorScheme = desiredScheme;
   }
 
+  const themeLabel = isLight ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
+  document.querySelectorAll("#themeToggle, #themeToggleMobile").forEach((toggle) => {
+    toggle.title = themeLabel;
+    toggle.dataset.tooltip = themeLabel;
+    toggle.setAttribute("aria-label", themeLabel);
+  });
+
   const desiredBackground = isLight ? "#f1f5f9" : "#0f172a";
   if (document.documentElement.style.backgroundColor !== desiredBackground) {
     document.documentElement.style.backgroundColor = desiredBackground;
