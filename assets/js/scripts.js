@@ -339,6 +339,45 @@ const themeToggles = [
   document.getElementById("themeToggleMobile")
 ].filter(Boolean);
 
+const MOTION_KEY = "ams-motion-preference";
+const motionToggles = Array.from(document.querySelectorAll("[data-motion-toggle]"));
+
+function setMotionEnabled(enabled, persist = false) {
+  document.documentElement.classList.toggle("ams-motion-paused", !enabled);
+  document.documentElement.classList.toggle("ams-motion-enabled", enabled);
+  motionToggles.forEach((toggle) => {
+    const icon = toggle.querySelector("i");
+    const label = enabled ? "Detener animaciones" : "Activar animaciones";
+    toggle.title = label;
+    toggle.dataset.tooltip = label;
+    toggle.setAttribute("aria-label", label);
+    toggle.setAttribute("aria-pressed", enabled ? "true" : "false");
+    if (icon) {
+      icon.classList.toggle("fa-ban", enabled);
+      icon.classList.toggle("fa-circle-play", !enabled);
+    }
+  });
+  if (persist) {
+    try { localStorage.setItem(MOTION_KEY, enabled ? "on" : "off"); } catch {}
+  }
+}
+
+let savedMotion = null;
+try { savedMotion = localStorage.getItem(MOTION_KEY); } catch {}
+const initialMotionEnabled = savedMotion === "on"
+  ? true
+  : savedMotion === "off"
+    ? false
+    : !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+setMotionEnabled(initialMotionEnabled);
+
+motionToggles.forEach((toggle) => {
+  toggle.addEventListener("click", () => {
+    const currentlyEnabled = !document.documentElement.classList.contains("ams-motion-paused");
+    setMotionEnabled(!currentlyEnabled, true);
+  });
+});
+
 themeToggles.forEach((toggle) => {
   toggle.addEventListener("click", () => {
     const nextTheme = document.body.classList.contains("light-theme") ? "dark" : "light";

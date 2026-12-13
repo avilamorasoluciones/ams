@@ -9,6 +9,17 @@
       } catch (_) {}
     })();
   </script>
+  <script id="ams-motion-preference-early">
+    (() => {
+      try {
+        const saved = localStorage.getItem("ams-motion-preference");
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const enabled = saved === "on" || (saved !== "off" && !reduced);
+        document.documentElement.classList.toggle("ams-motion-paused", !enabled);
+        document.documentElement.classList.toggle("ams-motion-enabled", enabled);
+      } catch (_) {}
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <link rel="preload" href="assets/css/styles.css?v=20261213-5" as="style" fetchpriority="high" />
@@ -544,7 +555,7 @@
     /* Superficie de cristal y perspectiva 3D interactiva */
     @keyframes ams-heading-drift {
       0%,100% { transform:translate3d(0,0,0); }
-      50% { transform:translate3d(0,-14px,0); }
+      50% { transform:translate3d(0,-10.5px,0); }
     }
     body:not(.ams-shared) .section-head .section-title,
     body:not(.ams-shared) header.hero h1,
@@ -734,10 +745,13 @@
       </ul>
 
       <div class="nav-extra" aria-label="Accesos y recursos">
-        <div class="nav-utility-group" aria-label="Contacto y tema">
+        <div class="nav-utility-group" aria-label="Contacto, animaciones y tema">
           <a class="nav-shortcut nav-utility-wa" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Quiero%20cotizar%20un%20proyecto." rel="noopener" aria-label="WhatsApp · Cotizar" title="WhatsApp · Cotizar" target="_blank">
             <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
           </a>
+          <button class="nav-shortcut nav-motion-toggle" type="button" data-motion-toggle aria-label="Detener animaciones" title="Detener animaciones" aria-pressed="true">
+            <i class="fa-solid fa-ban" aria-hidden="true"></i>
+          </button>
           <button class="nav-shortcut nav-utility-theme" id="themeToggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">
             <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
           </button>
@@ -776,6 +790,9 @@
         <a class="nav-shortcut nav-utility-wa" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Quiero%20cotizar%20un%20proyecto." rel="noopener" aria-label="WhatsApp · Cotizar" title="WhatsApp · Cotizar" target="_blank">
           <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
         </a>
+        <button class="nav-shortcut nav-motion-toggle" type="button" data-motion-toggle aria-label="Detener animaciones" title="Detener animaciones" aria-pressed="true">
+          <i class="fa-solid fa-ban" aria-hidden="true"></i>
+        </button>
         <button class="nav-shortcut nav-utility-theme" type="button" id="themeToggleMobile" aria-label="Cambiar tema" title="Cambiar tema">
           <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
         </button>
@@ -1333,26 +1350,49 @@
         .ams-story-signature{max-width:300px}
       }
   
-    /* Movimiento ligero en títulos, precios, distintivos e iconografía; navegación excluida. */
+    /* Movimiento automático moderado; los planes solo animan su bloque anual y sus iconos identificativos. */
     @keyframes ams-element-float {
       0%,100% { transform:translate3d(0,0,0) rotate(0deg); }
-      50% { transform:translate3d(0,-4px,0) rotate(.7deg); }
+      50% { transform:translate3d(0,-3px,0) rotate(.525deg); }
     }
     @keyframes ams-icon-float {
       0%,100% { transform:translate3d(0,0,0) rotate(0deg); }
-      50% { transform:translate3d(0,-4px,0) rotate(8deg); }
+      50% { transform:translate3d(0,-3px,0) rotate(6deg); }
     }
-    body:not(.ams-shared) :is(.ams-plan-card h3,.ams-plan-annual,.ams-plan-fit,.ams-plan-custom-note summary,.ams-plan-includes-title,.ams-plan-price-block>strong,.ams-plan-monthly>strong,.ams-plan-annual>strong,.cta h2) {
+    @keyframes ams-motion-control-float {
+      0%,100% { transform:translate3d(0,0,0); }
+      50% { transform:translate3d(0,-3px,0); }
+    }
+    body:not(.ams-shared) :is(.section-head .section-title,header.hero h1,.block-title,.ams-plan-annual,.cta h2) {
       animation:ams-element-float 5.4s ease-in-out infinite;
       will-change:transform;
     }
-    body:not(.ams-shared) :is(.ams-plan-card:nth-child(even) h3,.ams-plan-card:nth-child(even) .ams-plan-annual,.ams-plan-card:nth-child(even) .ams-plan-fit) { animation-delay:-2.2s; }
-    body:not(.ams-shared) .fa-solid:not(nav .fa-solid):not(.mobile-panel .fa-solid),
-    body:not(.ams-shared) .fa-regular:not(nav .fa-regular):not(.mobile-panel .fa-regular),
-    body:not(.ams-shared) .fa-brands:not(nav .fa-brands):not(.mobile-panel .fa-brands) {
+    body:not(.ams-shared) .ams-plan-card :is(.fa-solid,.fa-regular,.fa-brands) { animation:none; }
+    body:not(.ams-shared) .ams-plan-card :is(.ams-plan-icon i,.ams-plan-features li i) {
       animation:ams-icon-float 5s ease-in-out infinite;
       transform-origin:50% 60%;
     }
+    body:not(.ams-shared) .fa-solid:not(nav .fa-solid):not(.mobile-panel .fa-solid):not(.ams-plan-card .fa-solid),
+    body:not(.ams-shared) .fa-regular:not(nav .fa-regular):not(.mobile-panel .fa-regular):not(.ams-plan-card .fa-regular),
+    body:not(.ams-shared) .fa-brands:not(nav .fa-brands):not(.mobile-panel .fa-brands):not(.ams-plan-card .fa-brands) {
+      animation:ams-icon-float 5s ease-in-out infinite;
+      transform-origin:50% 60%;
+    }
+    .nav-motion-toggle { position:relative!important; z-index:30!important; color:#fbbf24!important; animation:ams-motion-control-float 5.4s ease-in-out infinite!important; }
+    .nav-motion-toggle::after { content:attr(data-tooltip); position:absolute; top:calc(100% + 9px); right:0; z-index:100; padding:7px 10px; border:1px solid rgba(255,255,255,.16); border-radius:9px; background:rgba(15,23,42,.96); color:#f8fafc; box-shadow:0 8px 24px rgba(0,0,0,.24); font:600 .72rem/1.2 system-ui,sans-serif; white-space:nowrap; opacity:0; pointer-events:none; transform:translateY(-3px); transition:opacity .16s ease,transform .16s ease; }
+    .nav-motion-toggle:hover::after,.nav-motion-toggle:focus::after { opacity:1; transform:translateY(0); }
+    body.light-theme .nav-motion-toggle::after { background:rgba(255,255,255,.98); color:#0f172a; border-color:rgba(15,23,42,.14); }
+    .nav-motion-toggle:hover { border-color:rgba(251,191,36,.55)!important; box-shadow:0 7px 18px rgba(251,191,36,.14)!important; }
+    body.light-theme .nav-motion-toggle { color:#b45309!important; }
+    html.ams-motion-paused body:not(.ams-shared) :is(.section-head .section-title,header.hero h1,.block-title,.ams-plan-annual,.cta h2),
+    html.ams-motion-paused body:not(.ams-shared) .fa-solid:not(nav .fa-solid):not(.mobile-panel .fa-solid),
+    html.ams-motion-paused body:not(.ams-shared) .fa-regular:not(nav .fa-regular):not(.mobile-panel .fa-regular),
+    html.ams-motion-paused body:not(.ams-shared) .fa-brands:not(nav .fa-brands):not(.mobile-panel .fa-brands) {
+      animation:none!important;
+      will-change:auto!important;
+    }
+    html.ams-motion-paused [data-aos] { opacity:1!important; transition:none!important; }
+    html.ams-motion-paused [data-aos]:not(.ams-3d-ready) { transform:none!important; }
     body:not(.ams-shared) :is(.section .btn,.hero-actions .btn,.cta .btn,.ams-plan-button,.section button:not(.ams-currency-switch button),.payment-modal .btn) {
       transition:transform .22s cubic-bezier(.2,.75,.25,1),filter .22s ease,box-shadow .22s ease;
       -webkit-tap-highlight-color:transparent;
@@ -1386,10 +1426,7 @@
     }
     body.light-theme:not(.ams-shared) :is(.portfolio-img-container,.card-media) { background:#f1f5f9; }
     @media(prefers-reduced-motion:reduce) {
-      body:not(.ams-shared) :is(.ams-plan-card h3,.ams-plan-annual,.ams-plan-fit,.ams-plan-custom-note summary,.ams-plan-includes-title,.ams-plan-price-block>strong,.ams-plan-monthly>strong,.ams-plan-annual>strong,.cta h2),
-      body:not(.ams-shared) .fa-solid:not(nav .fa-solid):not(.mobile-panel .fa-solid),
-      body:not(.ams-shared) .fa-regular:not(nav .fa-regular):not(.mobile-panel .fa-regular),
-      body:not(.ams-shared) .fa-brands:not(nav .fa-brands):not(.mobile-panel .fa-brands) { animation:none!important; }
+      html:not(.ams-motion-enabled) .nav-motion-toggle { animation:none!important; }
       body:not(.ams-shared) :is(.section .btn,.hero-actions .btn,.cta .btn,.ams-plan-button,.section button,.payment-modal .btn) { transition:none!important; }
     }
 
