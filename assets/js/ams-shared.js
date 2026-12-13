@@ -105,9 +105,6 @@
       shortcuts.className = 'nav-pwa-shortcuts';
       shortcuts.setAttribute('aria-label', 'Soluciones AMS');
       shortcuts.innerHTML = [
-        '<a class="nav-pwa-btn" href="' + root + '" title="Web Principal · Avila Mora Soluciones" aria-label="Web Principal">',
-          '<svg class="nav-pwa-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span class="nav-pwa-label">Web</span>',
-        '</a>',
         '<a class="nav-pwa-btn active" href="' + root + 'juegos/" title="Juegos (Actual)" aria-current="page" aria-label="Juegos">',
           '<i class="nav-pwa-icon fa-solid fa-gamepad nav-icon-games" aria-hidden="true"></i><span class="nav-pwa-label">Juegos</span>',
         '</a>',
