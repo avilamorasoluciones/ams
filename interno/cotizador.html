@@ -296,7 +296,7 @@
         <div class="preview-shell">
           <div class="doc-viewport">
             <article id="quoteDocument" class="pdf-document" aria-label="Vista previa del documento PDF">
-              <!-- El documento se genera desde el formulario. -->
+
             </article>
           </div>
         </div>
@@ -525,8 +525,6 @@
           }
           if(document.fonts && document.fonts.ready) await document.fonts.ready;
 
-          // Capture the quotation itself at its real CSS width. Do not inherit
-          // the preview viewport's width or the user's browser zoom.
           const box=node.getBoundingClientRect();
           const captureWidth=Math.max(Math.ceil(box.width),node.offsetWidth,794);
           const captureHeight=Math.max(node.scrollHeight,node.offsetHeight,1120);
@@ -564,7 +562,6 @@
           const imageData=canvas.toDataURL("image/jpeg",0.97);
           pdf.addImage(imageData,"JPEG",imgX,imgY,imgW,imgH,undefined,"FAST");
 
-          // Recreate clickable links over the rasterized visual document.
           const nodeRect=node.getBoundingClientRect();
           node.querySelectorAll("a[href]").forEach(function(link){
             const rect=link.getBoundingClientRect();
