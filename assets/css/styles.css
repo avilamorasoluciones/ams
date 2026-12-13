@@ -5,8 +5,6 @@
 
 body.light-theme footer .ams-footer-person > span { background: transparent !important; color: inherit !important; }
 
-
-/* Fondo oscuro: misma base exacta de Venezuela, con retícula sutil visible. */
 body:not(.light-theme) {
   background:
     linear-gradient(rgba(255,255,255,.032) 1px, transparent 1px),
