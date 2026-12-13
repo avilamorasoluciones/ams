@@ -1817,3 +1817,42 @@ body.game-tabu .topbar .brand:hover .brand-logo-img {
 .nav-pwa-btn .nav-icon-games,
 .nav-pwa-btn.active .nav-icon-games,
 .nav-pwa-btn[aria-current="page"] .nav-icon-games {color:#60a5fa!important;filter:drop-shadow(0 0 5px rgba(96,165,250,.45))!important}
+
+
+/* Accesos directos PWA: separación y área táctil cómoda en pantallas pequeñas. */
+@media (max-width: 768px) {
+  body.ams-shared .nav-pwa-shortcuts {
+    gap: 8px !important;
+    padding: 4px 6px !important;
+  }
+  body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn {
+    box-sizing: border-box !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    flex: 0 0 44px !important;
+    justify-content: center !important;
+    transform: none !important;
+  }
+}
+/* El acceso activo de Juegos no debe desplazarse ni sobresalir al tocarlo. */
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:hover,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:active,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:focus,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:focus-visible,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn.active,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn[aria-current="page"] {
+  box-sizing: border-box !important;
+  translate: none !important;
+  transform: none !important;
+}
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:hover {
+  background: rgba(99,102,241,.14) !important;
+}
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:active {
+  filter: brightness(.96);
+}
