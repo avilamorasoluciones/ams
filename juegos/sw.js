@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-games-20261213-6-ams-install-button";
+﻿const CACHE_NAME = "ams-games-20261213-7-compact-footer";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
