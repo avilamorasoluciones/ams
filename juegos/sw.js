@@ -5,7 +5,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "../img/AMS-circle.svg?v=3",
-  "./styles.css?v=20261203-1",
+  "./styles.css?v=20261213-4",
   "../assets/css/ams-shared.css?v=20261202-9",
   "../assets/js/ams-shared.js?v=20261201-1",
   "./impostor.html",
