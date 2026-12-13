@@ -376,7 +376,6 @@
       .services-grid,
       .demos-grid,
       .portfolio-grid,
-      .process,
       .grid-2,
       .ams-resource-grid{
         display:flex!important;
@@ -401,14 +400,12 @@
       .services-grid::-webkit-scrollbar,
       .demos-grid::-webkit-scrollbar,
       .portfolio-grid::-webkit-scrollbar,
-      .process::-webkit-scrollbar,
       .grid-2::-webkit-scrollbar,
       .ams-resource-grid::-webkit-scrollbar{display:none!important}
 
       .services-grid > *,
       .demos-grid > *,
       .portfolio-grid > *,
-      .process > *,
       .grid-2 > *,
       .ams-resource-grid > *{
         flex:0 0 min(84vw,350px)!important;
@@ -422,19 +419,14 @@
       .service,
       .demo,
       .portfolio-card,
-      .step,
       .card{
         border-radius:20px!important;
       }
       .service,
       .demo,
       .portfolio-card,
-      .step{
-        min-height:0!important;
-      }
 
       .service{padding:20px!important;}
-      .step{padding:20px!important;}
       .portfolio-info{padding:16px!important;}
       .demo-body{padding:16px!important;}
 
@@ -485,7 +477,6 @@
       .services-grid,
       .demos-grid,
       .portfolio-grid,
-      .process,
       .grid-2,
       .ams-resource-grid{
         margin-left:-14px!important;
@@ -497,7 +488,6 @@
       .services-grid > *,
       .demos-grid > *,
       .portfolio-grid > *,
-      .process > *,
       .grid-2 > *,
       .ams-resource-grid > *{
         flex-basis:84vw!important;
@@ -532,7 +522,11 @@
     }
     .brand-sub{font-size:.6rem!important;color:var(--muted)!important;margin-top:2px!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase!important;white-space:nowrap!important}
     body.light-theme .brand-logo-img{filter:drop-shadow(0 0 8px rgba(99,102,241,.22))}
-  </style>
+  
+      .ams-plan-custom-note{margin:14px auto 0;max-width:900px;padding:12px 16px;border:1px solid var(--glass-border,rgba(255,255,255,.12));border-radius:14px;background:rgba(255,255,255,.025);font-size:.88rem;line-height:1.6}
+      .ams-plan-custom-note summary{cursor:pointer;font-weight:700;list-style-position:inside;text-align:center}
+      .ams-plan-custom-note p{margin:10px 0 0;text-align:center;opacity:.82}
+</style>
   <link rel="stylesheet" href="assets/css/planes.css?v=20261212-2" />
   <link rel="stylesheet" href="assets/css/ams-font.css?v=20261116-2" />
 </head>
@@ -616,7 +610,6 @@
         <li><a href="#servicios">Servicios</a></li>
         <li><a href="#planes">Planes</a></li>
         <li><a href="#portafolio">Ejemplos</a></li>
-        <li><a href="#proceso">Proceso</a></li>
         <li><a href="#contacto">Contacto</a></li>
       </ul>
 
@@ -714,8 +707,6 @@
         <span class="menu-group-label">Tu proyecto</span>
         <div class="menu-group-links">
           <a href="#planes">Planes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-          <a href="#gestion">Dominio <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-          <a href="#proceso">Cómo trabajamos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
       </div>
       <div class="menu-group">
@@ -955,7 +946,7 @@
 
       </div>
 
-      <div class="ams-plan-custom-note" data-aos="fade-up"><p><strong>¿Necesitas algo más específico?</strong> Podemos ampliar cualquiera de estos planes con integraciones, automatizaciones, pagos en línea o procesos especiales, según el alcance de tu proyecto. Solicita una cotización.</p></div>
+      <details class="ams-plan-custom-note" data-aos="fade-up"><summary>¿Necesitas algo más específico?</summary><p>Podemos adaptar el proyecto con funciones especiales. Antes de empezar, acordamos alcance, entregables y tiempos. Tu dominio permanece a tu nombre y, si ya tienes una web, revisamos su compatibilidad antes de migrarla o administrarla.</p></details>
 
       <div class="ams-plan-includes" data-aos="fade-up">
         <div class="ams-plan-includes-title"><i class="fa-solid fa-shield-halved"></i><span>La administración incluye</span></div>
@@ -980,42 +971,7 @@
     </div>
   </section>
 
-    <section class="section" id="gestion">
-    <div class="container">
-      <div class="section-head" data-aos="fade-up">
-        <h2 class="section-title">Dominio y continuidad</h2>
-        <p class="section-sub">Tu dominio permanece a tu nombre. Alcance y entregables quedan por escrito.</p>
-      </div>
-      <div class="grid-2">
-        <article class="card" data-aos="fade-right">
-          <div class="card-body">
-            <h3 class="accent-heading accent-primary"><i class="fa-solid fa-globe" aria-hidden="true"></i> Tu dominio, a tu nombre</h3>
-            <p>Conectamos tu dominio actual o registramos uno nuevo a tu nombre.</p>
-          </div>
-        </article>
-        <article class="card" data-aos="fade-left">
-          <div class="card-body">
-            <h3 class="accent-heading accent-secondary"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> ¿Ya tienes una web o sistema?</h3>
-            <p>Revisamos compatibilidad, alcance y costo antes de migrar o administrar.</p>
-          </div>
-        </article>
-        <article class="card" data-aos="fade-right">
-          <div class="card-body">
-            <h3 class="accent-heading accent-tertiary"><i class="fa-solid fa-file-contract" aria-hidden="true"></i> Entregables definidos</h3>
-            <p>La propuesta define entregables y derechos de uso. Se respetan las licencias de terceros.</p>
-          </div>
-        </article>
-        <article class="card" data-aos="fade-left">
-          <div class="card-body">
-            <h3 class="accent-heading accent-primary"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Continuidad sin sorpresas</h3>
-            <p>Si cambias de proveedor, coordinamos la transición según lo acordado.</p>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="portafolio">
+    <section class="section" id="portafolio">
     <div class="container">
       <div class="section-head" data-aos="fade-up">
         <h2 class="section-title">Proyectos de muestra</h2>
@@ -1145,37 +1101,6 @@
           </div>
           <a href="./juegos/" class="ams-resource-link"><span>Abrir sala de juegos</span><i class="fa-solid fa-arrow-right"></i></a>
         </article>
-      </div>
-    </div>
-  </section>
-
-    <section class="section" id="proceso">
-    <div class="container">
-      <div class="section-head" data-aos="fade-up">
-        <h2 class="section-title">Cómo trabajamos</h2>
-        <p class="section-sub">Cuatro pasos, desde la idea hasta la entrega.</p>
-      </div>
-      <div class="process">
-        <div class="step" data-aos="fade-up" data-aos-delay="60">
-          <div class="num">1</div>
-          <h3>Entendemos</h3>
-          <p>Definimos qué necesitas y cómo trabajas.</p>
-        </div>
-        <div class="step" data-aos="fade-up" data-aos-delay="120">
-          <div class="num">2</div>
-          <h3>Cotizamos</h3>
-          <p>Acordamos alcance, precio y tiempos.</p>
-        </div>
-        <div class="step" data-aos="fade-up" data-aos-delay="180">
-          <div class="num">3</div>
-          <h3>Construimos y probamos</h3>
-          <p>Desarrollamos y probamos la solución.</p>
-        </div>
-        <div class="step" data-aos="fade-up" data-aos-delay="240">
-          <div class="num">4</div>
-          <h3>Entregamos</h3>
-          <p>Entregamos y, si aplica, administramos el proyecto.</p>
-        </div>
       </div>
     </div>
   </section>
