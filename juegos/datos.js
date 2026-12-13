@@ -99,7 +99,7 @@ const DB_NOS_CONOCEMOS = [
   {q:"¿Qué opina de las conspiraciones (Aliens, Tierra Plana...)?", opts:["Cree en varias, investiga mucho","Cree solo en las de aliens/gobierno","Se ríe de eso, no cree en nada","Le dan miedo esos temas"]},
   {q:"¿Qué suele pensar justo antes de dormirse?", opts:["En lo que tiene que hacer mañana","En escenarios ficticios donde es el héroe/heroína","Repasa sus errores del pasado para sufrir","Se duerme en 3 segundos, no piensa"]},
   {q:"Si fuera un villano, ¿por qué lo sería?", opts:["Por venganza hacia el mundo","Por dinero y poder","Por tener la razón y arreglar las cosas a su modo","Solo por diversión y caos"]},
-  // Expansión a +100 Opciones (Personalizadas y Divertidas)
+
   {q:"¿Qué consola elegiría si solo pudiera quedarse con una?", opts:["PlayStation 5","Xbox Series X","Nintendo Switch","PC Gamer"]},
   {q:"¿Cómo prefiere el almuerzo si no tiene tiempo?", opts:["Arroz con pollo","Un Crepe rápido","Ramen instantáneo","Hamburguesa"]},
   {q:"¿Qué mascota tendría si tuviera el espacio infinito?", opts:["Un Husky siberiano","Un Chihuahua inquieto","Un gato perezoso","Una mini granja"]},
@@ -115,7 +115,7 @@ const DB_NOS_CONOCEMOS = [
   {q:"¿Qué opina del modo historia en los videojuegos?", opts:["Los pasa rápido al 100%","Se salta las cinemáticas","Explora cada rincón lento","Solo juega multijugador"]},
   {q:"¿Cómo reacciona si le borran su partida guardada?", opts:["Llora en silencio","No vuelve a tocar el juego","Lo empieza de nuevo feliz","Demanda a la compañía"]},
   {q:"¿Qué haría si su perro le daña los audífonos caros?", opts:["Lo regaña pero lo consiente","Le compra unos de juguete","Se enoja muchísimo","Finge que no pasó nada"]},
-  // Expansión Masiva - Situaciones Diarias, Comida, Viajes y Personalidad
+
   {q:"¿Qué hace con el borde de la pizza?", opts:["Se lo come de último","Lo deja en el plato","Se lo come primero","Se lo da a otra persona/mascota"]},
   {q:"Cuando le cuentan un chisme buenísimo...", opts:["Hace mil preguntas para saber más","Escucha en silencio y juzga","Se lo cuenta a su mejor amigo/a de inmediato","Finge que no le importa, pero por dentro grita"]},
   {q:"Si se encuentra un pelo en la comida de un restaurante...", opts:["Hace un escándalo y pide hablar con el gerente","Llama al mesero discretamente y pide otro plato","Lo saca y sigue comiendo en secreto","Deja de comer y se va"]},
@@ -249,7 +249,7 @@ const DB_ROMPEHIELO = [
   {cat:"Divertidas", q:"¿Cuál fue el último video o meme que te hizo llorar de risa?"},
   {cat:"Divertidas", q:"¿Qué sonido de animal imitas a la perfección?"},
 
-  // Expansión - Curiosidades
+
   {cat:"Curiosidades", q:"Si fueras un sabor de helado, ¿cuál serías y por qué?"},
   {cat:"Curiosidades", q:"¿Qué teoría conspirativa crees que podría ser 100% real?"},
   {cat:"Curiosidades", q:"¿Cuál es la combinación de comida más extraña que amas y los demás odian?"},
@@ -268,7 +268,7 @@ const DB_ROMPEHIELO = [
   {cat:"Curiosidades", q:"¿Qué cosa te parece súper sobrevalorada por todo el mundo?"},
   {cat:"Curiosidades", q:"Si pudieras respirar bajo el agua o sobrevivir en el espacio, ¿qué eliges?"},
 
-  // Expansión - Dilemas
+
   {cat:"Dilemas", q:"¿Preferirías tener dedos de queso o pelo de espagueti?"},
   {cat:"Dilemas", q:"¿Preferirías llegar siempre 1 hora antes a todo o 1 hora tarde a todo?"},
   {cat:"Dilemas", q:"¿Preferirías saber todos los idiomas del mundo o saber tocar todos los instrumentos musicales?"},
@@ -287,7 +287,7 @@ const DB_ROMPEHIELO = [
   {cat:"Dilemas", q:"¿Preferirías usar siempre ropa de invierno en pleno verano o ropa de verano en pleno invierno?"},
   {cat:"Dilemas", q:"¿Preferirías hablar todos los idiomas pero no poder leer, o leer todos los idiomas pero no poder hablar?"},
 
-  // Expansión - Vida y amigos
+
   {cat:"Vida y amigos", q:"¿Qué es lo que más te sorprende de cómo has cambiado tú mismo desde hace 5 años?"},
   {cat:"Vida y amigos", q:"¿Quién de los presentes sobreviviría más tiempo en una isla desierta y por qué?"},
   {cat:"Vida y amigos", q:"¿Quién de nosotros es más probable que termine en la cárcel por un error tonto?"},
@@ -306,7 +306,7 @@ const DB_ROMPEHIELO = [
   {cat:"Vida y amigos", q:"¿Qué aventura o viaje épico deberíamos planear en serio para el próximo año?"},
   {cat:"Vida y amigos", q:"¿Quién es el más dramático o consentido del grupo cuando le da una gripa?"},
 
-  // Expansión - Aleatorias
+
   {cat:"Aleatorias", q:"¿Cuál es la palabra que siempre escribes mal por más que intentes?"},
   {cat:"Aleatorias", q:"Si pudieras crear una festividad nueva en el calendario, ¿de qué trataría?"},
   {cat:"Aleatorias", q:"¿Cuál es el mejor olor del mundo que no tenga nada que ver con perfumes o comida?"},
@@ -324,7 +324,7 @@ const DB_ROMPEHIELO = [
   {cat:"Aleatorias", q:"¿Qué nombre de persona nunca le pondrías a un hijo por culpa de alguien que conoces?"},
   {cat:"Aleatorias", q:"Si tuvieras que competir en los Juegos Olímpicos, ¿en qué deporte inventado por ti ganarías el oro?"},
 
-  // Expansión - Profundas
+
   {cat:"Profundas", q:"¿Qué crees que es lo que la gente más malinterpreta sobre tu forma de ser?"},
   {cat:"Profundas", q:"¿Cuál es la decisión más difícil que has tomado y que terminó siendo la mejor de tu vida?"},
   {cat:"Profundas", q:"¿Qué consejo clave le darías a tu 'yo' de hace 10 años?"},
@@ -760,7 +760,7 @@ const DB_VERDADRETO = {
 };
 
 const DB_BOMBA = [
-  // --- Originales ---
+
   "Marcas de ropa", "Países de Europa", "Colores", "Frutas", "Superhéroes", "Nombres de mujer", "Cosas en un baño", "Deportes", 
   "Animales acuáticos", "Profesiones", "Partes del cuerpo", "Instrumentos musicales", "Capitales del mundo", "Comida chatarra", 
   "Cosas que vuelan", "Villanos de películas", "Redes sociales", "Marcas de autos", "Cosas que son rojas", "Nombres de hombre", 

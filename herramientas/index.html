@@ -25,33 +25,30 @@
     <meta name="apple-mobile-web-app-title" content="Avila Mora Soluciones - Herramientas" />
     <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml">
     <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3">
-    <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=21";document.head.appendChild(m);}</script>    <!-- Bootstrap 5 CSS -->
+    <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=21";document.head.appendChild(m);}</script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- FontAwesome Icons -->
+
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"></noscript>
-    <!-- Google Fonts -->
+
     <noscript></noscript>
-    <!-- Cropper.js CSS -->
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
-    
-    <!-- Librerías JS -->
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}</script>
-    
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- SortableJS para Drag & Drop de tarjetas -->
+
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
 
     <style>
-        /* =========================================
-           VARIABLES ESTÉTICA FUTURISTA AMS
-           ========================================= */
+
         :root {
             --bg-deep: #080b18;
             --bg-card: #11172a;
@@ -78,24 +75,22 @@
             color: var(--text-main);
             font-family: 'Inter', sans-serif;
             font-size: 0.9rem;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 15% 50%, rgba(0, 240, 255, 0.03), transparent 25%),
                 radial-gradient(circle at 85% 30%, rgba(138, 43, 226, 0.03), transparent 25%);
         }
 
         h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.5px; }
         .text-muted { color: var(--text-muted) !important; }
-        
-        /* NAVBAR Y MENÚ LATERAL */
+
         .navbar { background: rgba(5, 8, 16, 0.95); backdrop-filter: blur(15px); border-bottom: 1px solid var(--border-glass); z-index: 1030; padding: 0.5rem 1rem; }
         .brand-logo { background: linear-gradient(90deg, var(--cyan), var(--purple)); color: #000 !important; padding: 3px 10px; border-radius: 4px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; font-size: 0.8rem; }
-        
+
         .offcanvas { background-color: var(--bg-deep) !important; border-left: 1px solid var(--border-glass); z-index: 1045; }
         .menu-link { display: flex; align-items: center; padding: 10px 15px; color: var(--text-main); text-decoration: none; border-radius: 8px; transition: background 0.2s; margin-bottom: 4px; background: rgba(255,255,255,0.02); border: 1px solid transparent; font-size: 0.9rem; }
         .menu-link:hover { background: var(--bg-card); border-color: var(--border-glass); color: white; }
         .menu-icon { width: 25px; text-align: center; font-size: 1.1rem; }
 
-        /* HERO Y GLOBALES */
         .hero-section { padding: 40px 15px 30px; text-align: center; }
         .hero-section h1 { font-size: 2.2rem; }
         .text-gradient { background: linear-gradient(90deg, var(--cyan), #B026FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 30px var(--purple-glow); }
@@ -113,7 +108,7 @@
 
         .tool-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; transition: transform 0.3s, border-color 0.3s; position: relative; scroll-margin-top: 90px; }
         .tool-card:hover { transform: translateY(-3px); border-color: var(--border-hover); }
-        
+
         .icon-box { width: 45px; height: 45px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-glass); }
         .tool-card .h4 { font-size: 1.1rem; margin-bottom: 5px; }
         .tool-card p.small { font-size: 0.8rem; margin-bottom: 12px; line-height: 1.4; }
@@ -131,9 +126,6 @@
         .result-box { background: rgba(0, 0, 0, 0.4); border: 1px dashed rgba(255, 255, 255, 0.15); padding: 8px 10px; border-radius: 6px; font-size: 0.75rem; margin-bottom: 12px; color: #E2E8F0; line-height: 1.3; word-wrap: break-word; }
         .result-box b { color: var(--cyan); font-weight: 700; }
 
-        /* =========================================
-           ÁREA DE TRABAJO (ESTILO ILOVEPDF)
-           ========================================= */
         .drop-zone { background: rgba(0,0,0,0.3); border: 1px dashed rgba(255,255,255,0.15); border-radius: 10px; padding: 20px 10px; text-align: center; cursor: pointer; transition: all 0.3s; margin-bottom: 10px; display: block; }
         .drop-zone:hover, .drop-zone.dragover { border-color: var(--cyan); background: rgba(0, 240, 255, 0.05); }
         .drop-zone input[type="file"] { display: none; }
@@ -141,30 +133,29 @@
 
         .workspace-container { display: none; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-glass); border-radius: 10px; padding: 12px; margin-bottom: 12px; max-height: 220px; overflow-y: auto; }
         .file-grid { display: flex; flex-wrap: wrap; gap: 10px; }
-        
+
         .file-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 8px; padding: 10px; width: calc(50% - 5px); text-align: center; cursor: grab; position: relative; transition: transform 0.2s, border-color 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80px;}
         .file-card:active { cursor: grabbing; }
         .file-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
-        .file-card.single-file { width: 100%; cursor: default; } 
-        
+        .file-card.single-file { width: 100%; cursor: default; }
+
         .file-card .remove-btn { position: absolute; top: -6px; right: -6px; background: #EF4444; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 10px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 5px rgba(0,0,0,0.5); z-index: 2;}
         .file-card i.file-icon { font-size: 1.8rem; color: var(--text-muted); margin-bottom: 5px; }
         .file-name { font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; color: var(--text-main); }
-        
+
         .file-sizes { font-size: 0.65rem; margin-top: 4px; display: flex; flex-direction: column; line-height: 1.2; }
         .size-original { color: var(--text-muted); text-decoration: line-through; }
         .size-estimated { color: var(--cyan); font-weight: bold; }
 
-        /* INPUTS Y MICRO-INTERFACES */
         .form-control, .form-select, .form-control-color { background: rgba(0,0,0,0.3); border: 1px solid var(--border-glass); color: var(--text-main); border-radius: 6px; font-size: 0.85rem; padding: 6px 10px; }
         .form-control:focus, .form-select:focus { background: rgba(0,0,0,0.5); border-color: var(--cyan); color: var(--text-main); box-shadow: none; outline: 1px solid var(--cyan); }
         .form-control-color { padding: 0.1rem; height: 30px; width: 100%; cursor: pointer; }
         textarea.form-control { resize: none; font-family: monospace; font-size: 0.8rem; }
-        
+
         .form-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
         .form-range::-webkit-slider-thumb { background: var(--cyan); }
         .form-range::-moz-range-thumb { background: var(--cyan); }
-        
+
         .micro-options { background: rgba(255,255,255,0.02); border-radius: 8px; padding: 10px; margin-bottom: 12px; border: 1px solid var(--border-glass); }
 
         .btn-ams { background: linear-gradient(90deg, var(--cyan), var(--purple)); color: #000 !important; border: none; font-weight: 700; padding: 10px; border-radius: 6px; width: 100%; margin-top: auto; text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem; transition: transform 0.2s, filter 0.2s; }
@@ -175,11 +166,9 @@
         .form-check-input:checked { background-color: var(--cyan); border-color: var(--cyan); }
         .form-check-label { font-size: 0.8rem !important; margin-left: 5px; margin-top: 2px;}
 
-        /* CROPPER JS */
         .cropper-view-box, .cropper-face { border-radius: 50%; }
         .cropper-container { margin-bottom: 10px; }
-    
-    /* AMS DESIGN SYSTEM */
+
     body {
         background:
           radial-gradient(circle at 8% 10%, rgba(99,102,241,.11), transparent 28%),
@@ -283,8 +272,6 @@
 
     .ams-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:9999;padding:11px 18px;border-radius:12px;background:#111827;color:#f8fafc;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 45px rgba(0,0,0,.3);font-size:.82rem;transition:.2s}.ams-toast.show{opacity:1;transform:translate(-50%,0)}.ams-toast.error{border-color:rgba(236,72,153,.45)}.button-pulse{transform:translateY(-1px);filter:brightness(1.08)}
 
-    
-    /* ===== Tema claro ===== */
     body.light-theme {
         --bg-deep:#f5f6fc;
         --bg-card:#ffffff;
@@ -386,8 +373,6 @@
         border-color:rgba(15,23,42,.12);
     }
 
-    
-    /* ===== Refinado visual del tema claro ===== */
     body.light-theme .brand-text-main {
         color:#172033 !important;
     }
@@ -465,7 +450,6 @@
         color:#172033;
     }
 
-    /* ===== Ajustes responsive AMS: navbar, footer y formularios ===== */
     @media (max-width: 991.98px) {
         .navbar > .container {
             flex-wrap: nowrap !important;
@@ -500,7 +484,6 @@
         }
     }
 
-    /* Placeholders legibles en modo oscuro */
     body:not(.light-theme) input::placeholder,
     body:not(.light-theme) textarea::placeholder,
     body:not(.light-theme) .form-control::placeholder,
@@ -514,7 +497,6 @@
         color: #f8fafc;
     }
 
-    /* Footer limpio: sin contenedores visuales innecesarios */
     .footer-ams {
         margin-top: 42px !important;
         padding: 0 !important;
@@ -564,7 +546,6 @@
         }
     }
 
-    /* Tema claro del footer */
     body.light-theme .footer-ams {
         border-top-color: rgba(15,23,42,.09);
     }
@@ -575,7 +556,7 @@
         background: rgba(241,245,249,.82) !important;
         border-top-color: rgba(15,23,42,.08);
     }
-    /* Controles AMS: una sola superficie para todas las herramientas. */
+
     :root {
         --field-bg: rgba(15,23,42,.78);
         --field-text: #f8fafc;
@@ -703,7 +684,7 @@
 .ams-install-ios{font-size:.68rem;color:#cbd5e1;margin-top:4px}.ams-install-ios i{color:#67e8f9}
 @media(max-width:575px){.ams-install{right:10px;bottom:10px;width:calc(100vw - 20px)}.ams-install-card{padding:12px}.ams-install-icon{width:40px;height:40px;flex-basis:40px}.ams-install-actions{flex-direction:column;gap:2px}.ams-install-btn{padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){.ams-install{transition:none}}
-/* Elevar el aviso de instalación para dejar libre la nueva navegación inferior. */
+
 @media (max-width: 767.98px) {
   .ams-install {
     right: 10px !important;
@@ -793,7 +774,7 @@
   <link rel="stylesheet" href="../assets/css/ams-shared.css?v=20261213-4">
   <link rel="stylesheet" href="../assets/css/ams-font.css?v=20261116-2" />
 <style id="ams-tools-navbar-final-adjustments">
-/* Cabecera de Herramientas: misma composición y proporciones que Juegos */
+
 body.ams-shared[data-ams-app="herramientas"] .topbar {
   position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;
   height:56px!important;min-height:56px!important;max-height:56px!important;z-index:10000!important;
@@ -919,7 +900,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
   </div>
 </div>
 
-    <!-- NAVEGACIÓN AMS: estructura compartida con Juegos -->
     <header class="topbar navbar">
       <div class="topbar-inner">
         <a class="brand brand-link" href="../" aria-label="Avila Mora Soluciones">
@@ -932,7 +912,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
 
         <div class="topbar-actions">
           <nav class="nav-pwa-shortcuts" aria-label="Soluciones AMS">
-            
+
             <a class="nav-pwa-btn" href="../juegos/" title="Juegos para grupos" aria-label="Juegos">
               <i class="nav-pwa-icon fa-solid fa-gamepad nav-icon-games" aria-hidden="true"></i>
               <span class="nav-pwa-label">Juegos</span>
@@ -959,14 +939,13 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
       </div>
     </header>
 
-    <!-- MENÚ OFFCANVAS -->
     <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="menuHerramientas" aria-labelledby="menuHerramientasLabel">
         <div class="offcanvas-header border-bottom border-secondary py-3">
             <h5 class="offcanvas-title fw-bold" id="menuHerramientasLabel" style="font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem;">Nuestras Herramientas</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
         </div>
         <div class="offcanvas-body" style="overflow-y: auto;">
-            
+
             <p class="text-muted small mb-2 fw-bold" style="font-size: 0.75rem;">📸 MULTIMEDIA E IMÁGENES</p>
             <a href="#tool-compress" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-orange-ams"><i class="fa-solid fa-minimize"></i></div> Comprimir Imágenes</a>
             <a href="#tool-conv" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-green-ams"><i class="fa-solid fa-shuffle"></i></div> Convertir Formatos</a>
@@ -1008,7 +987,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
         </div>
     </div>
 
-    <!-- CONTENIDO PRINCIPAL -->
     <main class="flex-grow-1 w-100">
         <section class="container hero-section">
             <div class="badge-core"><i class="fa-solid fa-wand-magic-sparkles me-1"></i> Herramientas de Avila Mora Soluciones</div>
@@ -1044,20 +1022,18 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
         </section>
 
         <div class="container pb-5">
-            
-            <!-- SECCIÓN 1: MULTIMEDIA E IMÁGENES -->
+
             <div class="section-header">
                 <h2><i class="fa-solid fa-image me-2"></i> Multimedia e Imágenes</h2>
                 <hr>
             </div>
             <div class="tool-grid">
-                
-                <!-- Comprimir Imágenes -->
+
                 <div class="tool-card" id="tool-compress">
                     <div class="icon-box orange"><i class="fa-solid fa-minimize"></i></div>
                     <h3 class="h4 fw-bold">Comprimir Imágenes</h3>
                     <p class="text-muted small">Reduce el peso ajustando la calidad.</p>
-                    
+
                     <label class="drop-zone" id="dz-compress">
                         <i class="fa-solid fa-weight-hanging text-warning"></i>
                         <div class="small fw-bold mt-1">Soltar fotos pesadas</div>
@@ -1076,12 +1052,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <button class="btn btn-ams mt-auto" id="btn-compress" disabled>Reducir Peso</button>
                 </div>
 
-                <!-- Convertidor de Imágenes -->
                 <div class="tool-card" id="tool-conv">
                     <div class="icon-box green"><i class="fa-solid fa-shuffle"></i></div>
                     <h3 class="h4 fw-bold">Convertir Formatos</h3>
                     <p class="text-muted small">Transforma fotos a JPG, PNG, WebP, etc.</p>
-                    
+
                     <label class="drop-zone" id="dz-conv">
                         <i class="fa-regular fa-images text-success"></i>
                         <div class="small fw-bold mt-1">Soltar imágenes</div>
@@ -1092,7 +1067,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                         <div class="file-grid" id="grid-conv"></div>
                         <button class="btn btn-sm btn-outline-secondary mt-2 w-100" onclick="document.getElementById('inp-conv').click()">Añadir más fotos</button>
                     </div>
-                    
+
                     <div class="micro-options">
                         <select class="form-select mb-2" id="conv-format" disabled>
                             <option value="image/webp">A WebP (Recomendado)</option>
@@ -1106,12 +1081,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <button class="btn btn-ams mt-auto" id="btn-conv" disabled>Convertir</button>
                 </div>
 
-                <!-- Recorte Circular -->
                 <div class="tool-card" id="tool-circle">
                     <div class="icon-box pink"><i class="fa-solid fa-crop-simple"></i></div>
                     <h3 class="h4 fw-bold">Recorte Circular</h3>
                     <p class="text-muted small">Convierte cualquier foto en un círculo.</p>
-                    
+
                     <label class="drop-zone" id="drop-zone-circ">
                         <i class="fa-solid fa-user-astronaut text-pink-ams"></i>
                         <div class="small fw-bold mt-1">Seleccionar Imagen</div>
@@ -1141,19 +1115,17 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                 </div>
             </div>
 
-            <!-- SECCIÓN 2: DOCUMENTOS PDF -->
             <div class="section-header">
                 <h2><i class="fa-solid fa-file-pdf me-2"></i> Documentos PDF</h2>
                 <hr>
             </div>
             <div class="tool-grid">
-                
-                <!-- NUEVO: COMPRIMIR PDF -->
+
                 <div class="tool-card" id="tool-compress-pdf">
                     <div class="icon-box orange"><i class="fa-solid fa-file-zipper"></i></div>
                     <h3 class="h4 fw-bold">Comprimir PDF</h3>
                     <p class="text-muted small">Reduce el peso del PDF rasterizando sus páginas como imágenes optimizadas. Puede eliminar texto seleccionable, enlaces y elementos interactivos.</p>
-                    
+
                     <label class="drop-zone" id="dz-compress-pdf">
                         <i class="fa-solid fa-file-arrow-down text-warning"></i>
                         <div class="small fw-bold mt-1">Seleccionar PDF pesado</div>
@@ -1168,12 +1140,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <button class="btn btn-ams mt-auto" id="btn-compress-pdf" disabled>Comprimir Archivo</button>
                 </div>
 
-                <!-- Unir PDF -->
                 <div class="tool-card" id="tool-merge">
                     <div class="icon-box cyan"><i class="fa-solid fa-layer-group"></i></div>
                     <h3 class="h4 fw-bold">Unir Documentos</h3>
                     <p class="text-muted small">Combina PDFs en el orden que desees.</p>
-                    
+
                     <label class="drop-zone" id="dz-merge">
                         <i class="fa-solid fa-cloud-arrow-up text-cyan"></i>
                         <div class="small fw-bold mt-1">Soltar PDFs aquí</div>
@@ -1187,7 +1158,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <button class="btn btn-ams mt-auto" id="btn-merge" disabled>Unir Archivos</button>
                 </div>
 
-                <!-- Organizador visual de PDF -->
                 <div class="tool-card" id="tool-pdf-organizer" data-category="pdf">
                     <div class="icon-box purple"><i class="fa-solid fa-table-cells-large"></i></div>
                     <h3 class="h4 fw-bold">Organizar PDF</h3>
@@ -1217,12 +1187,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     </div>
                 </div>
 
-                <!-- Imágenes a PDF -->
                 <div class="tool-card" id="tool-img2pdf">
                     <div class="icon-box purple"><i class="fa-regular fa-image"></i></div>
                     <h3 class="h4 fw-bold">Imágenes a PDF</h3>
                     <p class="text-muted small">Convierte fotos en un archivo PDF.</p>
-                    
+
                     <label class="drop-zone" id="dz-img2pdf">
                         <i class="fa-regular fa-images text-purple"></i>
                         <div class="small fw-bold mt-1">Soltar fotos</div>
@@ -1236,12 +1205,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <button class="btn btn-ams mt-auto" id="btn-img2pdf" disabled>Generar PDF</button>
                 </div>
 
-                <!-- Extraer Páginas -->
                 <div class="tool-card" id="tool-split">
                     <div class="icon-box cyan"><i class="fa-solid fa-scissors"></i></div>
                     <h3 class="h4 fw-bold">Extraer Páginas</h3>
                     <p class="text-muted small">Rescata hojas específicas de un PDF.</p>
-                    
+
                     <label class="drop-zone" id="dz-split">
                         <i class="fa-solid fa-file-pdf text-cyan"></i>
                         <div class="small fw-bold mt-1">Seleccionar PDF</div>
@@ -1253,12 +1221,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <button class="btn btn-ams mt-auto" id="btn-split" disabled>Extraer</button>
                 </div>
 
-                <!-- Extraer Fotos de PDF -->
                 <div class="tool-card" id="tool-pdf2img">
                     <div class="icon-box red"><i class="fa-solid fa-file-image"></i></div>
                     <h3 class="h4 fw-bold">Extraer Fotos</h3>
                     <p class="text-muted small">Separa las páginas en imágenes (ZIP).</p>
-                    
+
                     <label class="drop-zone" id="dz-pdf2img">
                         <i class="fa-solid fa-file-pdf text-danger"></i>
                         <div class="small fw-bold mt-1">Seleccionar PDF</div>
@@ -1269,12 +1236,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <button class="btn btn-ams mt-auto" id="btn-pdf2img" disabled>Extraer Fotos</button>
                 </div>
 
-                <!-- Borrar Páginas -->
                 <div class="tool-card" id="tool-remove">
                     <div class="icon-box pink"><i class="fa-solid fa-trash-can-arrow-up"></i></div>
                     <h3 class="h4 fw-bold">Borrar Páginas</h3>
                     <p class="text-muted small">Elimina hojas en blanco o confidenciales.</p>
-                    
+
                     <label class="drop-zone" id="dz-remove">
                         <i class="fa-solid fa-file-pdf text-pink-ams"></i>
                         <div class="small fw-bold mt-1">Seleccionar PDF</div>
@@ -1286,12 +1252,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <button class="btn btn-ams mt-auto" id="btn-remove" disabled>Eliminar Hojas</button>
                 </div>
 
-                <!-- Girar PDF -->
                 <div class="tool-card" id="tool-rotate">
                     <div class="icon-box yellow"><i class="fa-solid fa-arrows-rotate"></i></div>
                     <h3 class="h4 fw-bold">Girar Documento</h3>
                     <p class="text-muted small">Corrige la orientación de escaneos.</p>
-                    
+
                     <label class="drop-zone" id="dz-rotate">
                         <i class="fa-solid fa-file-pdf text-warning"></i>
                         <div class="small fw-bold mt-1">Seleccionar PDF</div>
@@ -1307,12 +1272,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <button class="btn btn-ams mt-auto" id="btn-rotate" disabled>Aplicar Giro</button>
                 </div>
 
-                <!-- Marca de Agua -->
                 <div class="tool-card" id="tool-watermark">
                     <div class="icon-box blue"><i class="fa-solid fa-fingerprint"></i></div>
                     <h3 class="h4 fw-bold">Marca de Agua</h3>
                     <p class="text-muted small">Sella tu PDF con un texto diagonal.</p>
-                    
+
                     <label class="drop-zone mb-2" id="dz-watermark">
                         <i class="fa-solid fa-shield-halved text-primary"></i>
                         <div class="small fw-bold mt-1">Seleccionar PDF</div>
@@ -1332,7 +1296,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                 </div>
             </div>
 
-            <!-- SECCIÓN 3: WEB Y DESARROLLO -->
             <div class="section-header">
                 <h2><i class="fa-solid fa-code me-2"></i> Web y Desarrollo</h2>
                 <hr>
@@ -1342,7 +1305,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <div class="icon-box yellow"><i class="fa-solid fa-file-zipper"></i></div>
                     <h3 class="h4 fw-bold">Minificador Código</h3>
                     <p class="text-muted small">Quita espacios de HTML, CSS o JS.</p>
-                    
+
                     <label class="drop-zone" id="dz-minify">
                         <i class="fa-solid fa-file-code text-warning"></i>
                         <div class="small fw-bold mt-1">Soltar archivo web</div>
@@ -1352,7 +1315,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
 
                     <button class="btn btn-ams mt-auto" id="btn-minify" disabled>Minificar</button>
                 </div>
-                
+
                                 <div class="tool-card" id="tool-base64">
                     <div class="icon-box purple"><i class="fa-solid fa-code"></i></div>
                     <h3 class="h4 fw-bold">Base64</h3>
@@ -1365,14 +1328,14 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <textarea id="base64-output" class="form-control mt-2" rows="3" readonly placeholder="Resultado..."></textarea>
                     <button class="btn btn-sm btn-link text-info w-100" id="btn-b64-copy">Copiar resultado</button>
                 </div>
-                
+
                                 <div class="tool-card" id="tool-json">
                     <div class="icon-box purple"><i class="fa-solid fa-file-code"></i></div>
                     <h3 class="h4 fw-bold">Formateador JSON</h3>
                     <p class="text-muted small">Pega un código JSON desordenado y organízalo con indentación perfecta.</p>
-                    
+
                     <textarea class="form-control mb-2" id="json-input" rows="3" placeholder='{"ejemplo": "pega aquí"}'></textarea>
-                    
+
                     <div class="d-flex gap-2 mb-2">
                         <button class="btn btn-ams w-100" id="btn-format-json">Formatear</button>
                         <button class="btn btn-outline-danger w-100" id="btn-minify-json" style="display:none; padding: 10px; font-size: 0.8rem; font-weight: bold;">Minificar</button>
@@ -1383,7 +1346,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                         <textarea class="form-control bg-dark text-success" id="json-output" rows="3" readonly></textarea>
                     </div>
                 </div>
-                
+
                                 <div class="tool-card" id="tool-regex">
                     <div class="icon-box yellow"><i class="fa-solid fa-filter"></i></div>
                     <h3 class="h4 fw-bold">Regex Tester</h3>
@@ -1392,7 +1355,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <textarea id="regex-text" class="form-control mb-2" rows="3" placeholder="Texto de prueba..."></textarea>
                     <div id="regex-output" class="result-box p-2 small">Escribe una expresión.</div>
                 </div>
-                
+
                                 <div class="tool-card" id="tool-meta">
                     <div class="icon-box cyan"><i class="fa-solid fa-globe"></i></div>
                     <h3 class="h4 fw-bold">Meta Tags</h3>
@@ -1404,7 +1367,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <textarea id="meta-output" class="form-control mt-2" rows="5" readonly></textarea>
                     <button class="btn btn-sm btn-link text-info w-100" id="btn-meta-copy">Copiar</button>
                 </div>
-                
+
                                 <div class="tool-card" id="tool-favicon">
                     <div class="icon-box purple"><i class="fa-solid fa-icons"></i></div>
                     <h3 class="h4 fw-bold">Generador Favicon</h3>
@@ -1413,7 +1376,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <div id="favicon-preview" class="text-center mt-2" style="display:none"></div>
                     <button class="btn btn-ams w-100 mt-2" id="btn-favicon" disabled>Generar favicon</button>
                 </div>
-                
+
                                 <div class="tool-card" id="tool-csv">
                     <div class="icon-box green"><i class="fa-solid fa-table"></i></div>
                     <h3 class="h4 fw-bold">CSV → JSON</h3>
@@ -1423,7 +1386,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <textarea id="csv-output" class="form-control mt-2" rows="5" readonly></textarea>
                     <button class="btn btn-sm btn-link text-info w-100" id="btn-csv-copy">Copiar</button>
                 </div>
-                
+
                                 <div class="tool-card" id="tool-uuid">
                     <div class="icon-box green"><i class="fa-solid fa-fingerprint"></i></div>
                     <h3 class="h4 fw-bold">UUID</h3>
@@ -1436,7 +1399,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                 </div>
             </div>
 
-            <!-- SECCIÓN 4: UTILIDADES Y CONVERSIÓN -->
             <div class="section-header">
                 <h2><i class="fa-solid fa-wand-magic-sparkles me-2"></i> Utilidades y Conversión</h2>
                 <hr>
@@ -1450,7 +1412,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <div class="d-flex gap-2 mb-2"><button class="btn btn-ams w-100" id="btn-ts-now">Ahora</button><button class="btn btn-outline-light w-100" id="btn-ts-date">Convertir fecha</button></div>
                     <div id="timestamp-output" class="result-box p-2 small text-break">—</div>
                 </div>
-                
+
                                 <div class="tool-card" id="tool-units">
                     <div class="icon-box purple"><i class="fa-solid fa-right-left"></i></div>
                     <h3 class="h4 fw-bold">Conversor de Unidades</h3>
@@ -1461,7 +1423,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     </div>
                     <div id="unit-output" class="result-box text-center py-3 fw-bold">1</div>
                 </div>
-                
+
                                 <div class="tool-card" id="tool-text">
                     <div class="icon-box green"><i class="fa-solid fa-align-left"></i></div>
                     <h3 class="h4 fw-bold">Contador de Texto</h3>
@@ -1469,7 +1431,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <textarea id="text-counter-input" class="form-control mb-2" rows="5" placeholder="Escribe o pega tu texto..."></textarea>
                     <div id="text-counter-output" class="result-box p-2 small">0 caracteres · 0 palabras · 0 líneas · 0 bytes</div>
                 </div>
-                
+
                                 <div class="tool-card" id="tool-color">
                     <div class="icon-box cyan"><i class="fa-solid fa-palette"></i></div>
                     <h3 class="h4 fw-bold">Color</h3>
@@ -1479,14 +1441,14 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     <div id="color-values" class="result-box p-2 small">RGB: —<br>HSL: —</div>
                     <button class="btn btn-outline-light w-100 mt-2" id="btn-copy-color">Copiar HEX</button>
                 </div>
-                
+
                                 <div class="tool-card" id="tool-qr">
                     <div class="icon-box green"><i class="fa-solid fa-qrcode"></i></div>
                     <h3 class="h4 fw-bold">Generador QR</h3>
                     <p class="text-muted small">Convierte cualquier texto o enlace en un código QR escaneable listo para compartir.</p>
-                    
+
                     <textarea class="form-control mb-2" id="qr-input-text" rows="2" placeholder="Escribe tu enlace aquí..."></textarea>
-                    
+
                     <div id="qr-result-container" class="text-center bg-white p-2 rounded mb-2" style="display: none;">
                         <div id="qr-canvas" class="d-flex justify-content-center"></div>
                     </div>
@@ -1496,12 +1458,12 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                         <button class="btn btn-outline-light w-100" id="btn-dl-qr" style="display: none; padding: 10px; font-size: 0.8rem; font-weight: bold;">Descargar</button>
                     </div>
                 </div>
-                
+
                                 <div class="tool-card" id="tool-pass">
                     <div class="icon-box cyan"><i class="fa-solid fa-key"></i></div>
                     <h3 class="h4 fw-bold">Contraseñas</h3>
                     <p class="text-muted small">Crea contraseñas ultraseguras generadas localmente en tu dispositivo.</p>
-                    
+
                     <div class="result-box text-center fs-6 py-2 mb-2 d-flex justify-content-between align-items-center" style="letter-spacing: 1px;">
                         <span id="pass-output" class="text-white text-truncate">Genera una clave segura</span>
                         <button class="btn btn-sm btn-outline-info ms-2 py-0 px-2" id="btn-copy-pass" type="button" aria-label="Copiar contraseña"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
@@ -1535,9 +1497,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
     <div class="footer-legal-row"><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/terminos.html">Términos</a><a href="../legal/cookies.html">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com">equipo@avilamorasoluciones.com</a></div>
   </footer>
 
-    <!-- El tema se controla desde el módulo compartido de AMS. -->
-
-    <!-- Filtros independientes: no dependen del resto del JavaScript de herramientas. -->
     <script id="ams-tools-filters">
     (() => {
         const buttons = Array.from(document.querySelectorAll('.tool-filter'));
@@ -1627,7 +1586,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
         if (currentYearNode) currentYearNode.textContent = new Date().getFullYear();
         const { PDFDocument, rgb, degrees } = PDFLib;
 
-        // Utilidad global: Descargar
         function downloadFile(byteData, fileName, mimeType = 'application/octet-stream') {
             const blob = byteData instanceof Blob && (!mimeType || byteData.type === mimeType)
                 ? byteData
@@ -1641,7 +1599,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
-        // Utilidad global: Formatear Bytes
         function formatBytes(bytes, decimals = 2) {
             if (!+bytes) return '0 B';
             const k = 1024, dm = decimals < 0 ? 0 : decimals, sizes = ['B', 'KB', 'MB', 'GB'];
@@ -1655,21 +1612,18 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             })[character]);
         }
 
-        /* ========================================================
-           EL CEREBRO: CLASE WORKSPACEMANAGER
-           ======================================================== */
         class WorkspaceManager {
             constructor(toolId, isMultiple = true, extraConfig = {}) {
                 this.filesArray = [];
                 this.isMultiple = isMultiple;
-                this.extraConfig = extraConfig; 
-                
+                this.extraConfig = extraConfig;
+
                 this.inp = document.getElementById(`inp-${toolId}`);
                 this.dz = document.getElementById(`dz-${toolId}`);
                 this.ws = document.getElementById(`ws-${toolId}`);
                 this.grid = document.getElementById(`grid-${toolId}`);
                 this.actionBtn = document.getElementById(`btn-${toolId}`);
-                
+
                 if(this.dz) {
                     this.dz.addEventListener('dragover', e => { e.preventDefault(); this.dz.classList.add('dragover'); });
                     ['dragleave', 'dragend'].forEach(t => this.dz.addEventListener(t, () => this.dz.classList.remove('dragover')));
@@ -1682,7 +1636,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                 if(this.inp) {
                     this.inp.addEventListener('change', (e) => {
                         if (e.target.files.length) this.handleFiles(e.target.files);
-                        this.inp.value = ''; 
+                        this.inp.value = '';
                     });
                 }
 
@@ -1700,7 +1654,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
 
             handleFiles(fileList) {
                 if (!this.isMultiple) {
-                    this.filesArray = [fileList[0]]; 
+                    this.filesArray = [fileList[0]];
                 } else {
                     Array.from(fileList).forEach(f => this.filesArray.push(f));
                 }
@@ -1713,14 +1667,14 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             }
 
             getFiles() { return this.filesArray; }
-            getFile() { return this.filesArray[0]; } 
+            getFile() { return this.filesArray[0]; }
 
             render() {
                 this.grid.innerHTML = '';
-                
+
                 const hasFiles = this.filesArray.length > 0;
                 this.ws.style.display = hasFiles ? 'block' : 'none';
-                this.dz.style.display = (hasFiles && !this.isMultiple) ? 'none' : 'block'; 
+                this.dz.style.display = (hasFiles && !this.isMultiple) ? 'none' : 'block';
                 if (hasFiles && this.isMultiple) this.dz.style.display = 'none';
 
                 if(this.actionBtn) this.actionBtn.disabled = !hasFiles;
@@ -1740,9 +1694,9 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     const card = document.createElement('div');
                     card.className = `file-card ${this.isMultiple ? '' : 'single-file'}`;
                     const safeFileName = escapeHtmlText(file.name);
-                    
+
                     let sizeHtml = showSize ? `<div class="file-sizes"><span class="size-original">${formatBytes(file.size)}</span><span class="size-estimated est-size-${index}" data-original="${file.size}"></span></div>` : '';
-                    
+
                     card.innerHTML = `
                         <button class="remove-btn" type="button" aria-label="Quitar ${safeFileName}" onclick="${this.extraConfig.instanceName}.removeFile(${index})"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                         <i class="${iconClass}"></i>
@@ -1756,9 +1710,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             }
         }
 
-        /* ========================================================
-           ROBUSTEZ GLOBAL DE HERRAMIENTAS
-           ======================================================== */
         function amsErrorText(error, fallback='No se pudo completar la operación.'){
             const msg=String(error?.message||error||'').trim();
             if(!msg)return fallback;
@@ -1795,18 +1746,13 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             }
         }
 
-        /* ========================================================
-           INICIALIZACIÓN DE HERRAMIENTAS
-           ======================================================== */
-
-        // 1. Comprimir Imágenes
         const compQuality = document.getElementById('comp-quality');
         const compVal = document.getElementById('comp-val');
         const wsCompress = new WorkspaceManager('compress', true, {
             instanceName: 'wsCompress', fileIcon: 'fa-regular fa-image text-warning', showSize: true, controlsToToggle: ['comp-quality'],
             onRender: () => updateCompressEstimates()
         });
-        
+
         function updateCompressEstimates() {
             const quality = parseFloat(compQuality.value);
             compVal.textContent = Math.round(quality * 100) + '%';
@@ -1833,7 +1779,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     ctx.drawImage(img, 0, 0, w, h);
                     const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', q));
                     if (img.close) img.close();
-                    if (!blob) throw new Error('No se pudo generar la imagen comprimida.'); 
+                    if (!blob) throw new Error('No se pudo generar la imagen comprimida.');
                     const name = file.name.replace(/\.[^/.]+$/, "") + "_AMS.jpg";
                     if (files.length > 1) zip.file(name, blob); else downloadFile(blob, name, 'image/jpeg');
                 }
@@ -1841,7 +1787,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             } catch(e) { amsToastError(e,'No se pudieron comprimir las imágenes.'); } finally { btn.innerHTML = 'Reducir Peso'; if(window.amsLoading) window.amsLoading(false); }
         });
 
-        // 2. Convertir Imágenes
         const wsConv = new WorkspaceManager('conv', true, { instanceName: 'wsConv', fileIcon: 'fa-solid fa-shuffle text-success', controlsToToggle: ['conv-format', 'conv-quality'] });
         document.getElementById('conv-quality').addEventListener('input', e => document.getElementById('conv-val').textContent = Math.round(e.target.value * 100) + '%');
         (async () => {
@@ -1861,7 +1806,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                 avifOption.textContent = 'AVIF (no disponible en este navegador)';
             }
         })();
-        
+
         document.getElementById('btn-conv').addEventListener('click', async () => {
             const btn = document.getElementById('btn-conv'); btn.innerHTML = 'Convirtiendo...';
             try {
@@ -1869,7 +1814,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                 const extMap = { 'image/webp': '.webp', 'image/jpeg': '.jpg', 'image/png': '.png', 'image/avif': '.avif' };
                 const extension = extMap[targetFormat], quality = parseFloat(document.getElementById('conv-quality').value);
                 const files = wsConv.getFiles(), isMultiple = files.length > 1;
-                
+
                 for (let file of files) {
                     const img = await createImageBitmap(file), canvas = document.createElement('canvas');
                     canvas.width = img.width; canvas.height = img.height; canvas.getContext('2d').drawImage(img, 0, 0);
@@ -1884,7 +1829,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             } catch(e) { amsToastError(e,'No se pudieron convertir las imágenes.'); } finally { btn.innerHTML = 'Convertir'; if(window.amsLoading) window.amsLoading(false); }
         });
 
-        // 3. Recorte Circular
         let cropperInstance = null;
         const circInp = document.getElementById('circle-input'), circBtn = document.getElementById('btn-circle');
         const cropperContainer = document.getElementById('cropper-container'), cropperImage = document.getElementById('cropper-image');
@@ -1910,7 +1854,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             circCanvas.toBlob((blob) => { if(!blob){amsToastError(new Error('No se pudo generar la imagen recortada.')); circBtn.innerHTML='Recortar'; if(window.amsLoading) window.amsLoading(false); return;} downloadFile(blob, 'AMS_Circular.png', 'image/png'); circBtn.innerHTML = 'Recortar'; if(window.amsLoading) window.amsLoading(false); }, 'image/png');
         });
 
-        // 4. NUEVA HERRAMIENTA: Comprimir PDF
         const wsCompressPdf = new WorkspaceManager('compress-pdf', false, { instanceName: 'wsCompressPdf', fileIcon: 'fa-solid fa-file-zipper text-warning', controlsToToggle: ['pdf-comp-quality'] });
         const pdfCompQuality = document.getElementById('pdf-comp-quality');
         pdfCompQuality.addEventListener('input', e => document.getElementById('pdf-comp-val').textContent = Math.round(e.target.value * 100) + '%');
@@ -1942,7 +1885,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             finally { btn.innerHTML='Comprimir Archivo'; btn.disabled=false; if(window.amsLoading) window.amsLoading(false); }
         });
 
-        // 5. Unir PDF
         const wsMerge = new WorkspaceManager('merge', true, { instanceName: 'wsMerge', fileIcon: 'fa-solid fa-file-pdf text-cyan' });
         document.getElementById('btn-merge').addEventListener('click', async () => {
             const btn = document.getElementById('btn-merge'); btn.innerHTML = 'Uniendo...';
@@ -1961,7 +1903,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             } catch(e) { amsToastError(e,'No se pudieron unir los archivos.'); } finally { btn.innerHTML = 'Unir Archivos'; if(window.amsLoading) window.amsLoading(false); }
         });
 
-        // 6. Organizador visual de PDF
         const pdfOrganizerState = { pages: [], busy: false };
         const pdfOrganizerInput = document.getElementById('inp-pdf-organizer');
         const pdfOrganizerDrop = document.getElementById('dz-pdf-organizer');
@@ -2095,7 +2036,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             finally{pdfOrganizerState.busy=false;pdfOrganizerUpdate();}
         });
 
-        // 6. Imágenes a PDF (CON SOPORTE PARA JPG Y PNG)
         const wsImg2Pdf = new WorkspaceManager('img2pdf', true, { instanceName: 'wsImg2Pdf', fileIcon: 'fa-regular fa-image text-purple' });
         document.getElementById('btn-img2pdf').addEventListener('click', async () => {
             const btn = document.getElementById('btn-img2pdf'); btn.innerHTML = 'Generando...';
@@ -2108,10 +2048,10 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                     const isJpg = f.type === 'image/jpeg' || f.name.toLowerCase().endsWith('.jpg') || f.name.toLowerCase().endsWith('.jpeg');
                     const isPng = f.type === 'image/png' || f.name.toLowerCase().endsWith('.png');
 
-                    if (isJpg) { img = await doc.embedJpg(bytes); } 
-                    else if (isPng) { img = await doc.embedPng(bytes); } 
+                    if (isJpg) { img = await doc.embedJpg(bytes); }
+                    else if (isPng) { img = await doc.embedPng(bytes); }
                     else { amsToast(`El archivo ${f.name} no es un formato soportado.`,'error'); continue; }
-                    
+
                     if (img) { const page = doc.addPage([img.width, img.height]); page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height }); }
                 }
                 downloadFile(await doc.save(), 'AMS_Fotos_a_PDF.pdf');
@@ -2122,12 +2062,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             const pages = new Set();
             for (let part of str.split(',')) {
                 part = part.trim();
-                if (part.includes('-')) { const [start, end] = part.split('-').map(Number); if (start && end && start <= end) for (let i = start; i <= end; i++) pages.add(i); } 
+                if (part.includes('-')) { const [start, end] = part.split('-').map(Number); if (start && end && start <= end) for (let i = start; i <= end; i++) pages.add(i); }
                 else if (Number(part)) pages.add(Number(part));
             } return Array.from(pages).sort((a, b) => a - b);
         }
 
-        // 7. Extraer Páginas (SINGLE FILE)
         const wsSplit = new WorkspaceManager('split', false, { instanceName: 'wsSplit', fileIcon: 'fa-solid fa-file-pdf text-cyan', controlsToToggle: ['split-ranges'] });
         document.getElementById('btn-split').addEventListener('click', async () => {
             const btn = document.getElementById('btn-split'); btn.innerHTML = 'Procesando...';
@@ -2143,12 +2082,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             } catch(e) { amsToastError(e,'No se pudieron extraer las páginas.'); } finally { btn.innerHTML = 'Extraer'; if(window.amsLoading) window.amsLoading(false); }
         });
 
-        // 8. PDF a Imágenes (SINGLE FILE)
         const wsPdf2Img = new WorkspaceManager('pdf2img', false, { instanceName: 'wsPdf2Img', fileIcon: 'fa-solid fa-file-pdf text-danger' });
         document.getElementById('btn-pdf2img').addEventListener('click', async () => {
             const btn = document.getElementById('btn-pdf2img'); btn.innerHTML = 'Procesando...';
             try {
-                const file = wsPdf2Img.getFile(); const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise; const zip = new JSZip(); 
+                const file = wsPdf2Img.getFile(); const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise; const zip = new JSZip();
                 for(let i = 1; i <= pdf.numPages; i++) {
                     const page = await pdf.getPage(i); const viewport = page.getViewport({scale: 2.0}); const canvas = document.createElement('canvas');
                     canvas.width = viewport.width; canvas.height = viewport.height;
@@ -2159,7 +2097,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             } catch(e) { amsToastError(e,'No se pudieron extraer las imágenes del PDF.'); } finally { btn.innerHTML = 'Extraer Fotos'; if(window.amsLoading) window.amsLoading(false); }
         });
 
-        // 9. Borrar Páginas (SINGLE FILE)
         const wsRemove = new WorkspaceManager('remove', false, { instanceName: 'wsRemove', fileIcon: 'fa-solid fa-file-pdf text-pink-ams', controlsToToggle: ['remove-ranges'] });
         document.getElementById('btn-remove').addEventListener('click', async () => {
             const btn = document.getElementById('btn-remove'); btn.innerHTML = 'Procesando...';
@@ -2175,7 +2112,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             } catch(e) { amsToastError(e,'No se pudieron eliminar las páginas.'); } finally { btn.innerHTML = 'Eliminar Hojas'; if(window.amsLoading) window.amsLoading(false); }
         });
 
-        // 10. Girar PDF (SINGLE FILE)
         const wsRotate = new WorkspaceManager('rotate', false, { instanceName: 'wsRotate', fileIcon: 'fa-solid fa-file-pdf text-warning', controlsToToggle: ['rotate-angle'] });
         document.getElementById('btn-rotate').addEventListener('click', async () => {
             const btn = document.getElementById('btn-rotate'); btn.innerHTML = 'Procesando...';
@@ -2186,7 +2122,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             } catch(e) { amsToastError(e,'No se pudo girar el PDF.'); } finally { btn.innerHTML = 'Aplicar Giro'; if(window.amsLoading) window.amsLoading(false); }
         });
 
-        // 11. Marca de Agua (SINGLE FILE)
         const wsWatermark = new WorkspaceManager('watermark', false, { instanceName: 'wsWatermark', fileIcon: 'fa-solid fa-file-pdf text-primary', controlsToToggle: ['watermark-text', 'watermark-color', 'watermark-opacity'] });
         const watermarkOpacity = document.getElementById('watermark-opacity');
         const watermarkOpacityVal = document.getElementById('watermark-opacity-val');
@@ -2201,7 +2136,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
         document.getElementById('btn-watermark').addEventListener('click', async () => {
             const btn = document.getElementById('btn-watermark'); btn.innerHTML = 'Procesando...';
             try {
-                const doc = await amsLoadEditablePdf(wsWatermark.getFile()); 
+                const doc = await amsLoadEditablePdf(wsWatermark.getFile());
                 const text = document.getElementById('watermark-text').value.trim() || "CONFIDENCIAL";
                 const c = hexToRgb(document.getElementById('watermark-color').value), op = parseFloat(document.getElementById('watermark-opacity').value);
                 doc.getPages().forEach(p => { const { width, height } = p.getSize(); p.drawText(text, { x: width/4, y: height/2, size: 50, color: rgb(c.r, c.g, c.b), opacity: op, rotate: degrees(45) }); });
@@ -2209,21 +2144,19 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             } catch(e) { amsToastError(e,'No se pudo añadir la marca de agua.'); } finally { btn.innerHTML = 'Sellar'; if(window.amsLoading) window.amsLoading(false); }
         });
 
-        // 12. Minificador (SINGLE FILE)
         const wsMinify = new WorkspaceManager('minify', false, { instanceName: 'wsMinify', fileIcon: 'fa-solid fa-file-code text-warning' });
         document.getElementById('btn-minify').addEventListener('click', async () => {
             const btn = document.getElementById('btn-minify'); btn.innerHTML = 'Procesando...';
             try {
                 const file = wsMinify.getFile(); const text = await file.text(); const ext = file.name.split('.').pop().toLowerCase(); let minified = text;
                 if (ext === 'css') minified = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([\{\}\:\;\,])\s*/g, '$1');
-                else if (ext === 'html') minified = text.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/>\s+</g, '><');
+                else if (ext === 'html') minified = text.replace(//g, '').replace(/\s+/g, ' ').replace(/>\s+</g, '><');
                 else if (ext === 'js') minified = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/\n+/g, '\n').replace(/\s{2,}/g, ' ');
                 else { amsToast('Sube un archivo HTML, CSS o JS.','error'); return; }
                 const blob = new Blob([minified], { type: 'text/plain' }); downloadFile(blob, file.name.replace(`.${ext}`, `.min.${ext}`), 'text/plain');
             } catch(e) { amsToastError(e,'No se pudo minificar el archivo.'); } finally { btn.innerHTML = 'Minificar'; if(window.amsLoading) window.amsLoading(false); }
         });
 
-        // 13. Generador QR
         const qrInp = document.getElementById('qr-input-text'), btnGenQr = document.getElementById('btn-gen-qr'), btnDlQr = document.getElementById('btn-dl-qr');
         const qrCanvas = document.getElementById('qr-canvas'), qrContainer = document.getElementById('qr-result-container');
         let qrcode = null;
@@ -2235,7 +2168,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
         });
         btnDlQr.addEventListener('click', () => { const cvs = qrCanvas.querySelector('canvas'); if(cvs) cvs.toBlob(blob => downloadFile(blob, 'AMS_QRCode.png', 'image/png')); });
 
-        // 14. Generador Contraseñas
         const passLen = document.getElementById('pass-length'), passLenVal = document.getElementById('pass-len-val');
         const passUp = document.getElementById('pass-upper'), passNum = document.getElementById('pass-num'), passSym = document.getElementById('pass-sym');
         const passOut = document.getElementById('pass-output'), btnGenPass = document.getElementById('btn-gen-pass'), btnCopyPass = document.getElementById('btn-copy-pass');
@@ -2262,7 +2194,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
         });
         generatePass();
 
-        // 15. Formateador JSON
         const jsonInp = document.getElementById('json-input'), jsonOut = document.getElementById('json-output');
         const btnFormatJson = document.getElementById('btn-format-json'), btnMinifyJson = document.getElementById('btn-minify-json'), btnCopyJson = document.getElementById('btn-copy-json');
         const jsonOutCont = document.getElementById('json-output-container');
@@ -2273,18 +2204,12 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
         btnMinifyJson.addEventListener('click', () => { try { jsonOut.value = JSON.stringify(JSON.parse(jsonInp.value)); } catch(e) {} });
         btnCopyJson.addEventListener('click', () => { amsCopy(jsonOut.value); btnCopyJson.textContent = '¡Copiado!'; setTimeout(() => btnCopyJson.textContent = 'Copiar', 2000); });
 
-
-        // PWA: registro del Service Worker para caché básica (solo http/https).
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js?v=21').catch(err => console.warn('AMS PWA:', err));
             });
         }
 
-
-        // ========================================================
-        // HERRAMIENTAS AMS — utilidades adicionales
-        // ========================================================
         function ams$(id){ return document.getElementById(id); }
         function amsCopy(value){
             if(!value) return;
@@ -2528,7 +2453,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
             if(window.amsToast) amsToastError(reason,'La operación no pudo completarse. Inténtalo de nuevo.');
         });
 
-        // Loader visual AMS para operaciones que requieren procesamiento
         (function(){
             const loader=document.getElementById('ams-loader');
             const title=document.getElementById('ams-loader-title');
@@ -2556,8 +2480,6 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
                 }
             },true);
         })();
-
-
 
                 (function(){
             const banner=document.getElementById('ams-install'), btn=document.getElementById('ams-install-btn'), close=document.getElementById('ams-install-close');
@@ -2596,7 +2518,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
 
     </script>
 <script src="../assets/js/contacto.js?v=20261212-2"></script>
-      <!-- BARRA DE NAVEGACIÓN INFERIOR PWA (Móvil) -->
+
     <nav class="ams-pwa-bottom-bar" aria-label="Categorías de herramientas">
         <div class="bottom-bar-grid">
             <button class="bottom-bar-btn active" type="button" data-ams-target-filter="all" title="Todas las herramientas">
@@ -2638,7 +2560,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
     })();
     </script>
 
-    <script src="../assets/js/ams-shared.js?v=20261213-4" defer></script>
+    <script src="../assets/js/ams-shared.js?v=20261213-5" defer></script>
 </body>
 </html>
 

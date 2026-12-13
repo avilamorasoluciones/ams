@@ -76,7 +76,6 @@ section, header, nav, footer {
   scroll-margin-top: calc(var(--navH) + 18px);
 }
 
-/* ===== Intro · experiencia de carga ===== */
 .loader{
   position:fixed;inset:0;z-index:5000;display:grid;place-items:center;overflow:hidden;isolation:isolate;
   background:
@@ -211,9 +210,6 @@ section, header, nav, footer {
   .loader::after,.ams-loading-rail,.ams-loading-connector,.ams-loading-card,.ams-loading-core,.ams-loading-core::before,.ams-loading-scan,.ams-loading-progress span{animation:none!important}
   .ams-loading-progress span{width:100%}
 }
-
-/* ===== FX ===== */
-/* ===== FX ===== */
 
 .fx-bg {
   position: fixed;

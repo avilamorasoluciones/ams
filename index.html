@@ -121,7 +121,7 @@
     document.head.appendChild(s);
   })();
 </script>
-  <!-- CSS principal local: descubrimiento temprano para reducir el LCP en conexiones lentas. -->
+
   <link rel="stylesheet" href="assets/css/styles.css?v=20261213-5" />
 
   <style>
@@ -143,7 +143,6 @@
     .nav-cta .btn{padding:8px 16px!important;font-size:.85rem!important;height:auto!important;line-height:1.2!important}
     .nav-cta .btn i{font-size:.85rem!important}
 
-    /* ===== Controles de navegación AMS ===== */
     .nav-extra{display:flex!important;align-items:center!important;gap:9px!important;margin-left:auto!important;flex-shrink:0!important}
     .nav-utility-group{display:flex!important;align-items:center!important;gap:6px!important}
     .nav-shortcuts{display:flex!important;align-items:center!important;gap:6px!important;margin-left:0!important;flex-shrink:0!important}
@@ -172,12 +171,12 @@
     .shortcut-juegos:hover{border-color:rgba(96,165,250,.45)!important}
     .shortcut-herramientas{color:#fb7185!important}
     .shortcut-herramientas:hover{border-color:rgba(34,211,238,.45)!important}
-    /* Laptops compactas y tablets: conserva accesos rápidos visibles junto al menú. */
+
     .nav-compact-payment{box-sizing:border-box!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;flex:0 0 32px!important;padding:0!important;font-size:0!important;gap:0!important}.nav-compact-payment i{font-size:.82rem!important}
     .nav-venezuela{color:#F87171!important}.nav-venezuela:hover{border-color:rgba(248,113,113,.5)!important;box-shadow:0 7px 18px rgba(248,113,113,.12)!important}.nav-venezuela .flag-emoji{display:block!important;width:22px!important;height:16px!important;object-fit:contain!important}.nav-venezuela-compact{width:38px!important;min-width:38px!important;padding:0!important;font-size:.95rem!important}.nav-venezuela-compact .flag-emoji{width:22px!important;height:16px!important}.light-theme .nav-venezuela{color:#dc2626!important}.light-theme .nav-venezuela:hover{border-color:rgba(220,38,38,.35)!important}
     .nav-compact-divider{margin:0!important}
         @media (max-width: 860px) {
-      /* LOGO SOLO: en celular y tablet se oculta el texto para que jamás se corte con '...' */
+
       #nav .brand-wrap,
       .brand-wrap {
         display: none !important;
@@ -250,8 +249,6 @@
       .mobile-shortcut{font-size:.75rem!important;padding:8px 5px!important}
     }
 
-
-    /* ===== Contraste de navegación en tema claro ===== */
     body.light-theme .nav-shortcut{
       border-color:rgba(15,23,42,.14)!important;
       background:rgba(255,255,255,.86)!important;
@@ -281,7 +278,6 @@
       border-color:rgba(22,163,74,.24)!important
     }
 
-    /* Colores oficiales de accesos rápidos en navegación y menú móvil. */
     .shortcut-ayukcal,.mobile-shortcut.shortcut-ayukcal{color:#4ade80!important}
     .shortcut-herramientas,.mobile-shortcut.shortcut-herramientas{color:#fb7185!important}
     .shortcut-juegos,.mobile-shortcut.shortcut-juegos{color:#60a5fa!important}
@@ -292,7 +288,6 @@
     body.light-theme .shortcut-herramientas,body.light-theme .mobile-shortcut.shortcut-herramientas{color:#e11d48!important}
     body.light-theme .shortcut-juegos,body.light-theme .mobile-shortcut.shortcut-juegos{color:#2563eb!important}
 
-    /* ===== Recursos AMS · tarjetas de la casa ===== */
     .ams-resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-top:26px}
     .ams-resource-card{--rc:#22d3ee;position:relative;isolation:isolate;min-height:360px;padding:24px;border:1px solid rgba(255,255,255,.10);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 18px 55px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.055);transition:transform .32s ease,border-color .32s ease,box-shadow .32s ease}
     .ams-resource-card::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 15%,rgba(255,255,255,.035) 50%,transparent 85%);transform:translateX(-110%);transition:transform .7s ease;z-index:-1}
@@ -317,7 +312,7 @@
     .resource-ayukcal{--rc:#4ade80}
     .resource-tools{--rc:#fb7185}
     .resource-games{--rc:#60a5fa}
-    /* Identidad cromática aplicada a los elementos visibles (incluye reglas base del menú). */
+
     .nav-shortcut.shortcut-ayukcal,.mobile-shortcut.shortcut-ayukcal{color:#4ade80!important}
     .nav-shortcut.shortcut-herramientas,.mobile-shortcut.shortcut-herramientas{color:#fb7185!important}
     .nav-shortcut.shortcut-juegos,.mobile-shortcut.shortcut-juegos{color:#60a5fa!important}
@@ -357,11 +352,7 @@
     .briefing-box p{margin:0 auto 16px;max-width:720px}
     .plan-card{height:100%}
     .plan-card .micro{margin-top:auto}
-  
-    /* ===== UX móvil: menos bajada, más lectura por bloques ===== */
-    /* En escritorio no cambia nada. En móvil convertimos los grids largos en
-       carruseles táctiles: se conserva todo el contenido, pero ocupa mucha menos
-       altura y se siente como una app. */
+
     @media (max-width:740px){
       section.section{
         padding-top:30px!important;
@@ -425,7 +416,6 @@
         touch-action:pan-x pan-y!important;
       }
 
-      /* Las tarjetas dejan de sentirse "pesadas" en pantallas pequeñas. */
       .service,
       .demo,
       .portfolio-card,
@@ -454,7 +444,6 @@
         min-height:300px!important;
       }
 
-      /* Evita que las imágenes hagan crecer demasiado los ejemplos. */
       .portfolio-img-container{
         aspect-ratio:16/9!important;
         min-height:0!important;
@@ -465,7 +454,6 @@
         object-fit:cover!important;
       }
 
-      /* FAQ y proceso quedan más compactos, sin ocultar información. */
       .faq-list{gap:8px!important;}
       details{
         border-radius:16px!important;
@@ -481,8 +469,6 @@
         padding:18px!important;
         border-radius:16px!important;
       }
-
-      /* El carrusel móvil se ajusta automáticamente al centro de cada tarjeta. */
 
       .cta{
         border-radius:28px 28px 0 0!important;
@@ -516,7 +502,6 @@
       }
     }
 
-    /* ===== Brand AMS mejorado con Fluido Químico Vivo ===== */
     .brand-logo-img{width:40px;height:40px;border-radius:12px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(99,102,241,.45));transition:transform .4s cubic-bezier(.34,1.56,.64,1),filter .4s ease}
     .brand:hover .brand-logo-img{transform:rotate(-8deg) scale(1.08);filter:drop-shadow(0 0 18px rgba(236,72,153,.65))}
     .brand-text-animated{
@@ -1196,8 +1181,6 @@
     </div>
   </section>
 
-  
-
     <section class="section" id="faq">
     <div class="container">
       <div class="section-head" data-aos="fade-up">
@@ -1303,7 +1286,6 @@
       }
     </style>
 
-      
       <span style="display:inline-flex;align-items:center;gap:9px;padding:6px 10px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.04);font-weight:900;">© 2026 Avila Mora Soluciones <img class="story-flag-emoji" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.3/assets/svg/1f1e8-1f1f4.svg" alt="Colombia" width="24" height="18" /></span>
       <div style="margin-top:10px;">Soluciones digitales claras, hechas para negocios reales.</div>
       <div class="ams-story-signature" aria-label="Compromiso de Avila Mora Soluciones">
@@ -1347,7 +1329,6 @@
 
   <button class="to-top" id="toTop" aria-label="Volver arriba" title="Volver arriba"><i class="fa-solid fa-arrow-up"></i></button>
 
-
   <script src="assets/js/planes.js?v=20261105-5" defer></script>
   <script src="assets/js/scripts.js?v=20261212-4" defer></script>
   <script src="assets/js/contacto.js?v=20261212-2" defer></script>
@@ -1358,9 +1339,6 @@
     });
 
   </script>
-
-
-
 
 </body>
 </html>

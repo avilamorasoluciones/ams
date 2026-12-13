@@ -4,7 +4,6 @@
   <script src="../assets/js/github-redirect.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    
 
   <meta property="og:title" content="BurgerX | Demo de landing para restaurante | Avila Mora Soluciones" />
 
@@ -25,8 +24,6 @@
     <meta name="description" content="Demo de landing page para restaurante desarrollada por Avila Mora Soluciones. Contenido ficticio para mostrar una experiencia comercial.">
     <meta name="keywords" content="hamburguesas, burger, comida rápida, restaurante bogotá, angus, comida urbana, a domicilio">
     <meta name="author" content="Avila Mora Soluciones">
-    
-
 
     <meta name="theme-color" content="#0a0b0d">
     <meta name="mobile-web-app-capable" content="yes">
@@ -37,9 +34,8 @@
     <link rel="apple-touch-icon" href="icon-192.svg">
     <link rel="manifest" href="manifest.webmanifest?v=2">
 
-    
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
-    
+
     <style>
         :root {
             --primary: #ff4757;
@@ -51,17 +47,15 @@
             --glass: rgba(255, 255, 255, 0.03);
             --glass-border: rgba(255, 255, 255, 0.08);
         }
-        
+
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; scroll-behavior: smooth; }
-        
-        /* Custom Scrollbar */
+
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: var(--darker); }
         ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
 
         body { background-color: var(--dark); color: var(--light); font-size: 15px; overflow-x: hidden; line-height: 1.6; }
-        
-        /* 1. PRELOADER (Pantalla de carga) */
+
         #preloader {
             position: fixed;
             inset: 0;
@@ -92,29 +86,27 @@
             100% { transform: translateY(-20px); text-shadow: 0 30px 20px rgba(0,0,0,0.2); }
         }
 
-        /* 2. NAVEGACIÓN Y MENÚ MÓVIL (Estilo App) */
         nav { position: fixed; width: 100%; padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; background: rgba(10, 11, 13, 0.8); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 1000; border-bottom: 1px solid var(--glass-border); transition: all 0.4s ease; }
         nav.scrolled { padding: 15px 50px; background: rgba(10, 11, 13, 0.98); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        
+
         .logo { font-size: 2rem; font-weight: 800; color: var(--light); text-decoration: none; letter-spacing: -1px; display: flex; align-items: center; gap: 10px; }
         .logo span { color: var(--primary); }
-        
+
         .nav-links { display: flex; gap: 35px; list-style: none; }
         .nav-links a { color: var(--light); text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: 0.3s; position: relative; }
         .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0%; height: 2px; background: var(--primary); transition: 0.3s; }
         .nav-links a:hover::after { width: 100%; }
-        
+
         .menu-btn { display: none; padding: 8px; border: 0; background: transparent; color: white; font: inherit; font-size: 1.8rem; cursor: pointer; z-index: 1002; }
         .menu-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
         .menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 999; opacity: 0; visibility: hidden; transition: 0.3s; }
         .menu-overlay.active { opacity: 1; visibility: visible; }
 
-        /* 3. BOTONES GLOBALES Y FLOTANTES */
         .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 35px; background: var(--primary); color: white; text-decoration: none; font-weight: 800; border-radius: 8px; font-size: 1.1rem; transition: 0.3s; border: none; cursor: pointer; position: relative; overflow: hidden; }
         .btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: rgba(255,255,255,0.2); transition: 0.4s; transform: skewX(-15deg); }
         .btn:hover::before { left: 100%; }
         .btn:hover { background: var(--primary-dark); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255, 71, 87, 0.4); }
-        
+
         .btn-outline { background: rgba(255, 71, 87, 0.1); border: 2px solid var(--primary); color: white; }
         .btn-outline:hover { background: var(--primary); color: white; }
 
@@ -122,11 +114,9 @@
         .floating-wa:hover { transform: scale(1.1) translateY(-5px); }
         @keyframes pulse-wa { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5); } 70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
 
-        /* 4. ANIMACIONES REVEAL */
         .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); }
         .reveal.active { opacity: 1; transform: translateY(0); }
 
-        /* 5. HEADER / HERO */
         header { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; text-align: center; background: linear-gradient(to bottom, rgba(10, 11, 13, 0.7), rgba(10, 11, 13, 1)), url('https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1920&q=80') center/cover fixed; padding: 100px 20px 20px; position: relative; }
         .hero-content { max-width: 900px; z-index: 2; }
         .hero-content h1 { font-size: 5.5rem; text-transform: uppercase; margin-bottom: 20px; line-height: 1.1; font-weight: 800; text-shadow: 2px 2px 10px rgba(0,0,0,0.5); }
@@ -134,13 +124,11 @@
         .hero-content p { font-size: 1.3rem; color: var(--gray); margin-bottom: 40px; font-weight: 400; max-width: 700px; margin-left: auto; margin-right: auto; }
         .hero-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 
-        /* SECCIONES GENERALES */
         .section { padding: 100px 20px; max-width: 1300px; margin: 0 auto; }
         .section-header { text-align: center; margin-bottom: 60px; }
         .section-header h2 { font-size: 3rem; color: var(--light); text-transform: uppercase; font-weight: 800; }
         .section-header p { color: var(--primary); font-weight: 600; font-size: 1.2rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
 
-        /* NOSOTROS */
         .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
         .about-text p { color: var(--gray); margin-bottom: 20px; font-size: 1.1rem; }
         .about-image { position: relative; padding-right: 20px; padding-bottom: 20px; }
@@ -148,12 +136,11 @@
         .about-image::before { content: ''; position: absolute; top: 20px; left: 20px; width: 100%; height: 100%; border: 3px solid var(--primary); border-radius: 20px; z-index: 1; }
         .badge { position: absolute; bottom: 0px; right: 0px; background: var(--primary); padding: 25px; border-radius: 50%; font-weight: 800; font-size: 1.2rem; text-align: center; border: 8px solid var(--dark); z-index: 3; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
 
-        /* MENÚ */
         .menu-bg { background: var(--darker); border-radius: 40px; margin-top: 50px; margin-bottom: 50px; padding: 100px 40px; box-shadow: 0 10px 50px rgba(0,0,0,0.3); border: 1px solid var(--glass-border); }
         .menu-category { margin-bottom: 60px; }
         .menu-category h3 { font-size: 2rem; border-bottom: 2px solid var(--glass-border); padding-bottom: 15px; margin-bottom: 30px; display: inline-block; color: var(--light); }
         .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
-        
+
         .menu-item { display: flex; gap: 20px; background: var(--glass); padding: 20px; border-radius: 20px; border: 1px solid var(--glass-border); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; }
         .menu-item:hover { border-color: var(--primary); background: rgba(255, 71, 87, 0.05); transform: translateY(-10px) scale(1.02); box-shadow: 0 15px 30px rgba(0,0,0,0.4); }
         .menu-item img { width: 110px; height: 110px; border-radius: 15px; object-fit: cover; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
@@ -163,7 +150,6 @@
         .menu-price { color: var(--primary); font-weight: 800; font-size: 1.3rem; }
         .menu-info p { color: var(--gray); font-size: 0.9rem; line-height: 1.4; }
 
-        /* TESTIMONIOS */
         .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
         .testimonial-card { background: var(--glass); border: 1px solid var(--glass-border); padding: 40px; border-radius: 20px; position: relative; transition: 0.3s; }
         .testimonial-card:hover { transform: translateY(-5px); background: rgba(255,255,255,0.05); }
@@ -175,7 +161,6 @@
         .customer-info h4 { font-weight: 600; font-size: 1.1rem; }
         .customer-info span { color: var(--primary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
 
-        /* FAQ */
         .faq-bg { background: var(--darker); position: relative; padding-bottom: 150px; }
         .faq-container { max-width: 800px; margin: 0 auto; }
         .faq-item { margin-bottom: 15px; border: 1px solid var(--glass-border); border-radius: 12px; overflow: hidden; background: var(--glass); }
@@ -186,7 +171,6 @@
         .faq-answer { padding: 0 25px; max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.5, 0, 0, 1); color: var(--gray); }
         .faq-answer p { padding-bottom: 25px; line-height: 1.7; }
 
-        /* FOOTER & CONTACTO */
         footer { background: #050608; border-top: 1px solid var(--glass-border); padding: 80px 20px 30px; position: relative; margin-top: -50px; border-radius: 40px 40px 0 0; z-index: 10; }
         .footer-grid { max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 50px; margin-bottom: 60px; }
         .footer-col h3 { font-size: 1.5rem; margin-bottom: 25px; color: var(--light); position: relative; padding-bottom: 10px; }
@@ -196,16 +180,15 @@
         .social-links { display: flex; gap: 15px; margin-top: 25px; }
         .social-links a, .social-links .social-placeholder { width: 45px; height: 45px; background: var(--glass); display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--light); text-decoration: none; transition: 0.3s; font-size: 1.2rem; border: 1px solid var(--glass-border); }
         .social-links a:hover { background: var(--primary); border-color: var(--primary); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(255, 71, 87, 0.3); }
-        
+
         .footer-bottom { text-align: center; padding-top: 40px; border-top: 1px solid var(--glass-border); color: var(--gray); display: flex; flex-direction: column; align-items: center; gap: 20px; }
-        
-        /* Badge AMTECH Premium */
-        .amtech-badge { 
-            background: rgba(10, 11, 13, 0.8); 
-            padding: 12px 25px; 
-            border-radius: 50px; 
-            font-size: 0.9rem; 
-            border: 1px solid rgba(99, 102, 241, 0.3); 
+
+        .amtech-badge {
+            background: rgba(10, 11, 13, 0.8);
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(99, 102, 241, 0.3);
             backdrop-filter: blur(5px);
             box-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
             transition: 0.3s;
@@ -220,13 +203,12 @@
             box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
             transform: translateY(-2px);
         }
-        .amtech-badge span { 
-            color: #6366f1; 
-            font-weight: 800; 
+        .amtech-badge span {
+            color: #6366f1;
+            font-weight: 800;
             text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
         }
 
-        /* MEDIA QUERIES (Responsividad Total) */
         @media (max-width: 992px) {
             .about-grid { grid-template-columns: 1fr; text-align: center; gap: 40px; }
             .about-image::before { display: none; }
@@ -234,42 +216,39 @@
             .hero-content h1 { font-size: 4rem; }
             .menu-bg { padding: 60px 20px; border-radius: 20px; }
         }
-        
+
         @media (max-width: 768px) {
             nav { padding: 15px 25px; }
             nav.scrolled { padding: 15px 25px; }
             .menu-btn { display: block; }
-            
-            /* Menú estilo App Drawer */
+
             .nav-links { display: flex; flex-direction: column; justify-content: center; position: fixed; top: 0; right: -100%; width: 75%; height: 100dvh; background: var(--darker); padding: 50px; text-align: left; transition: right 0.4s cubic-bezier(0.77, 0, 0.175, 1); border-left: 1px solid var(--glass-border); z-index: 1001; box-shadow: -10px 0 30px rgba(0,0,0,0.5); }
             .nav-links.active { right: 0; }
             .nav-links a { font-size: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px; width: 100%; display: block; }
             .nav-links a::after { display: none; }
-            
+
             .hero-content h1 { font-size: 3rem; }
             .section { padding: 70px 20px; }
             .section-header h2 { font-size: 2.2rem; }
-            
+
             .menu-item { flex-direction: column; text-align: center; padding: 25px 15px; }
             .menu-item img { width: 100%; height: 200px; margin-bottom: 10px; }
             .menu-info-header { flex-direction: column; gap: 5px; align-items: center; }
-            
+
             .floating-wa { bottom: max(20px, env(safe-area-inset-bottom)); right: 20px; width: 55px; height: 55px; font-size: 1.8rem; }
         }
-    
+
 </style>
 <link rel="canonical" href="https://avilamorasoluciones.com/landing/">
   <link rel="stylesheet" href="../assets/css/ams-font.css?v=20261116-2" />
 </head>
 <body><div id="amsDemoNotice" class="ams-demo-notice" role="status" aria-label="Aviso de demostración"><span><strong>DEMO</strong> · contenido ficticio</span><button type="button" aria-label="Cerrar aviso">×</button></div>
 
-    <!-- Pantalla de Carga -->
     <div id="preloader">
         <i class="fa-solid fa-burger loader-icon"></i>
         <div class="loader-text">Burger<span>X</span></div>
     </div>
 
-    <!-- Capa oscura para menú móvil -->
     <div class="menu-overlay" id="menuOverlay"></div>
 
     <nav id="navbar">
@@ -285,7 +264,6 @@
         </ul>
     </nav>
 
-    <!-- Botón Flotante WhatsApp -->
     <a href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones,%20estoy%20probando%20la%20demo%20de%20men%C3%BA%20y%20quiero%20conocer%20una%20soluci%C3%B3n%20similar." rel="noopener noreferrer" class="floating-wa" aria-label="Escribir por WhatsApp" target="_blank">
         <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
     </a>
@@ -533,7 +511,7 @@
     </footer>
 
     <script>
-        // 1. Quitar Preloader (Pantalla de Carga)
+
         window.addEventListener('load', () => {
             setTimeout(() => {
                 const preloader = document.getElementById('preloader');
@@ -544,7 +522,6 @@
         });
         document.body.style.overflow = 'hidden'; // Evitar scroll durante carga
 
-        // 2. Efecto Glass Navbar al hacer Scroll
         window.addEventListener('scroll', () => {
             const nav = document.getElementById('navbar');
             if(window.scrollY > 50){
@@ -554,7 +531,6 @@
             }
         });
 
-        // 3. Menú Móvil estilo Cajón (App Drawer)
         const menuBtn = document.querySelector('.menu-btn');
         const navLinks = document.querySelector('.nav-links');
         const links = document.querySelectorAll('.nav-links a');
@@ -616,13 +592,12 @@
             });
         });
 
-        // 4. Animaciones al Scrollear (Scroll Reveal)
         const revealElements = document.querySelectorAll('.reveal');
         const revealObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach(entry => {
                 if(entry.isIntersecting){
                     entry.target.classList.add('active');
-                    observer.unobserve(entry.target); 
+                    observer.unobserve(entry.target);
                 }
             });
         }, {
@@ -631,14 +606,12 @@
         });
         revealElements.forEach(el => revealObserver.observe(el));
 
-        // 5. Acordeón FAQ Interactivo
         const faqQuestions = document.querySelectorAll('.faq-question');
-        
+
         faqQuestions.forEach(question => {
             question.addEventListener('click', () => {
                 const answer = question.nextElementSibling;
-                
-                // Cerrar otras respuestas abiertas
+
                 faqQuestions.forEach(otherQuestion => {
                     if (otherQuestion !== question) {
                         otherQuestion.classList.remove('active');
@@ -649,7 +622,6 @@
                     }
                 });
 
-                // Toggle la actual
                 question.classList.toggle('active');
                 if (question.classList.contains('active')) {
                     answer.style.maxHeight = answer.scrollHeight + "px";

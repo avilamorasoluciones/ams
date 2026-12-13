@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-tools-v52-20261213-logo-web-no-home";
+﻿const CACHE_NAME = "ams-tools-v53-20261213-repo-clean";
 const CACHE_PREFIX = 'ams-tools-';
 
 const APP_SHELL = [
@@ -44,16 +44,11 @@ self.addEventListener('fetch', event => {
   const sameOrigin = url.origin === self.location.origin;
   const trustedExternal = EXTERNAL_HOSTS.has(url.hostname);
 
-  // Solo cacheamos recursos externos que esta aplicación carga de forma conocida.
-  // Esto permite que PDF.js, pdf-lib, JSZip, Cropper, QRCode, Bootstrap y fuentes
-  // queden disponibles offline después de haber sido cargados al menos una vez.
   if (!sameOrigin && !trustedExternal) return;
 
   event.respondWith((async () => {
     const cached = await caches.match(event.request);
 
-    // Los recursos externos son estáticos: cache-first evita depender de la red
-    // una vez que ya fueron descargados.
     if (cached && trustedExternal) return cached;
 
     try {

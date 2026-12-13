@@ -32,10 +32,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Juegos Avila Mora" />
-  <link rel="icon" href="../img/AMS-circle.svg?v=2" type="image/svg+xml" />
-  <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=24";document.head.appendChild(m);}</script>
-  <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=2" />
-  <link rel="stylesheet" href="styles.css?v=20261213-2" />
+  <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml" />
+  <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=25";document.head.appendChild(m);}</script>
+  <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3" />
+  <link rel="stylesheet" href="styles.css?v=20261213-4" />
   <style>
     .team-card { padding: 12px; border-radius: 12px; background: var(--player-bg); border: 1px solid var(--border-light); margin-bottom: 10px;}
     .team-name { font-weight: 900; color: var(--primary); margin-bottom: 6px; font-size: 1.1rem; }
@@ -72,7 +72,7 @@
 <meta name="description" content="Tabú es un juego gratuito de palabras y rondas para jugar en grupo desde el navegador.">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://avilamorasoluciones.com/juegos/tabu.html">
-  <link rel="stylesheet" href="../assets/css/ams-shared.css?v=20261213-1">
+  <link rel="stylesheet" href="../assets/css/ams-shared.css?v=20261213-4">
   <link rel="stylesheet" href="../assets/css/ams-font.css?v=20261116-2" />
 </head>
 <body class="game-tabu">
@@ -85,7 +85,7 @@
       </a>
       <div class="topbar-actions"><button type="button" class="icon-btn theme-switch-btn ams-pwa-theme-button" data-theme-toggle aria-pressed="false" aria-label="Cambiar modo claro u oscuro" title="Modo claro u oscuro"><svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8C12.92 3.04 12.46 3 12 3z"/></svg><svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.22 5.64l1.42-1.42 2.12 2.12-1.42 1.42zm12.02 12.02 1.42-1.42 2.12 2.12-1.42 1.42zm1.42-11.32 2.12-2.12 1.42 1.42-2.12 2.12zM4.22 18.36l2.12-2.12 1.42 1.42-2.12 2.12z"/></svg></button><a class="game-back-btn" href="index.html" aria-label="Volver a juegos"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg><span>Volver</span></a></div>
     </div>
-    
+
   </header>
 
   <div id="t-countdown" class="tabu-countdown" hidden aria-live="assertive" aria-label="Cuenta regresiva para comenzar">
@@ -105,7 +105,7 @@
 
           <div class="box narrow shell">
             <div class="stack">
-              <!-- LOBBY -->
+
               <div id="t-scr-lobby" class="im-screen active">
                 <div class="box stack">
                   <div class="inline-input-group">
@@ -158,7 +158,6 @@
                 </div>
               </div>
 
-              <!-- EQUIPOS REVELADOS -->
               <div id="t-scr-teams" class="im-screen center">
                 <div class="box stack">
                   <h2 class="game-title">Equipos Formados</h2>
@@ -168,7 +167,6 @@
                 <button type="button" class="btn primary btn-xl" id="t-btnConfirmTeams">¡Todo Listo!</button>
               </div>
 
-              <!-- PRE-TURNO -->
               <div id="t-scr-preturn" class="im-screen center" style="position:relative;">
                 <button type="button" class="btn ghost tabu-cancel-btn" id="t-btnCancelPreturn" aria-label="Cancelar partida" title="Cancelar partida"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg></button>
                 <div class="box stack">
@@ -184,7 +182,6 @@
                 <button type="button" class="btn primary btn-xl" id="t-btnStartTurn"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#play"></use></svg><span>Iniciar Temporizador</span></button>
               </div>
 
-              <!-- JUEGO ACTIVO -->
               <div id="t-scr-game" class="im-screen center">
                 <button type="button" class="btn danger tabu-game-cancel-btn" id="t-btnCancelGame" aria-label="Cancelar partida" title="Cancelar partida"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Cancelar partida</span></button>
                 <div class="box stack compact">
@@ -193,8 +190,7 @@
                     <span class="label-muted" id="t-liveRound">Ronda 1 de 3</span>
                   </div>
                   <div class="timer-text" id="t-uiTimer">01:00</div>
-                  
-                  <!-- ESTADÍSTICAS EN VIVO -->
+
                   <div class="row row-tight" style="margin-bottom: 8px;">
                     <div class="mini-stat compact-surface"><span>Aciertos</span><strong class="color-green" id="t-liveCorrect">0</strong></div>
                     <div class="mini-stat compact-surface"><span>Tabús</span><strong class="color-danger" id="t-liveTaboo">0</strong></div>
@@ -217,7 +213,6 @@
                 </div>
               </div>
 
-              <!-- CONFIRMACIÓN DE CANCELACIÓN -->
               <div id="t-scr-cancel" class="im-screen center">
                 <div class="box stack">
                   <h2 class="game-title">¿Cancelar partida?</h2>
@@ -229,7 +224,6 @@
                 </div>
               </div>
 
-              <!-- RESUMEN DE TURNO -->
               <div id="t-scr-turn-summary" class="im-screen center">
                 <div class="box stack">
                   <h2 class="game-title">¡Tiempo! ⏳</h2>
@@ -244,7 +238,6 @@
                 <button type="button" class="btn primary btn-xl" id="t-btnNextTurn"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#next"></use></svg><span>Siguiente Turno</span></button>
               </div>
 
-              <!-- RESULTADO FINAL -->
               <div id="t-scr-result" class="im-screen center">
                 <h1 class="game-title winner-title">¡Partida Terminada!</h1>
                 <div class="box result-area stack" id="t-uiFinalResults" style="text-align: left;"></div>
@@ -262,7 +255,7 @@
     </div>
   </main>
   <script src="datos.js?v=20261003-48" defer></script>
-  <script src="scripts.js?v=20261001-46" defer></script>
+  <script src="scripts.js?v=20261006-55" defer></script>
   <script src="tabu.js?v=20261010-01" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
   <script src="../assets/js/ams-shared.js?v=20261213-5" defer></script>

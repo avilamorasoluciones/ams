@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg: #070A12;
   --card: rgba(17, 23, 42, 0.95);
   --card2: rgba(12, 18, 34, 0.95);
@@ -123,7 +123,7 @@ img {
   }
 }
 
-/* Modo inmersivo para páginas de juego */
+
 body.playing .topbar,
 body.playing footer,
 body.playing .fab-left,
@@ -131,7 +131,7 @@ body.playing .fab-right-container {
   display: none !important;
 }
 
-/* Skip link */
+
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -149,7 +149,7 @@ body.playing .fab-right-container {
   left: 12px;
 }
 
-/* Focus */
+
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
@@ -160,7 +160,7 @@ a:focus-visible,
   outline-offset: 3px;
 }
 
-/* Topbar */
+
 .topbar {
   position: sticky;
   top: 0;
@@ -259,7 +259,7 @@ a:focus-visible,
   border-color: var(--accent);
 }
 
-/* Navegación */
+
 .site-nav {
   border-top: 1px solid var(--border);
   background: rgba(9, 14, 25, 0.94);
@@ -308,7 +308,7 @@ body.light-theme .site-nav {
   }
 }
 
-/* Layout */
+
 main {
   width: 100%;
   flex: 1;
@@ -336,7 +336,7 @@ main {
   margin: 0 auto;
 }
 
-/* Boxes / cards */
+
 .box {
   background: linear-gradient(180deg, var(--card), var(--card2));
   border: 1px solid var(--border);
@@ -375,7 +375,7 @@ main {
   padding: 22px 18px;
 }
 
-/* Structure */
+
 .stack {
   display: flex;
   flex-direction: column;
@@ -433,7 +433,7 @@ main {
   padding: 0 !important;
 }
 
-/* Typography */
+
 .muted {
   color: var(--muted);
 }
@@ -589,7 +589,7 @@ main {
   font-weight: 900;
 }
 
-/* Badges */
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -643,7 +643,7 @@ main {
   color: rgba(34,197,94,.95);
 }
 
-/* Feature strip */
+
 .feature-strip {
   display: flex;
   flex-wrap: wrap;
@@ -661,7 +661,7 @@ main {
   font-weight: 850;
 }
 
-/* Menu cards */
+
 .cards-grid {
   margin-top: 6px;
 }
@@ -691,7 +691,7 @@ main {
   font-weight: 800;
 }
 
-/* Inputs */
+
 input,
 select,
 textarea {
@@ -743,7 +743,7 @@ input[type="range"] {
   margin-top: -8px;
 }
 
-/* Buttons */
+
 .btn {
   appearance: none;
   border: none;
@@ -832,7 +832,7 @@ input[type="range"] {
   font-size: 1.15rem;
 }
 
-/* Config blocks */
+
 .hero-toolbar {
   display: flex;
   gap: 10px;
@@ -878,7 +878,7 @@ input[type="range"] {
   min-height: 28px;
 }
 
-/* Sections / screens */
+
 .section {
   display: block;
 }
@@ -895,7 +895,7 @@ input[type="range"] {
   display: flex;
 }
 
-/* Generic chips / players */
+
 .player-list {
   display: flex;
   flex-wrap: wrap;
@@ -937,7 +937,7 @@ input[type="range"] {
   line-height: 1;
 }
 
-/* Option buttons */
+
 .option-btn {
   width: 100%;
   padding: 16px;
@@ -961,7 +961,7 @@ input[type="range"] {
   transform: scale(0.97);
 }
 
-/* Results */
+
 .result-stack {
   margin-top: 15px;
   text-align: left;
@@ -994,7 +994,7 @@ input[type="range"] {
   color: rgba(255, 61, 154, 1);
 }
 
-/* Pass / reveal */
+
 .pass-box {
   padding: 34px 18px;
 }
@@ -1009,7 +1009,7 @@ input[type="range"] {
   font-weight: 900;
 }
 
-/* Timers / emoji */
+
 .emoji-display {
   font-size: 5rem;
   margin: 10px 0;
@@ -1062,7 +1062,7 @@ input[type="range"] {
   100% { opacity: 1; }
 }
 
-/* Score list */
+
 .score-list {
   display: flex;
   flex-direction: column;
@@ -1103,7 +1103,7 @@ input[type="range"] {
   line-height: 1.15;
 }
 
-/* Mini stats */
+
 .turn-mini-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1136,7 +1136,7 @@ input[type="range"] {
   font-weight: 900;
 }
 
-/* Tabú shared */
+
 .card-word {
   background: var(--card);
   border: 2px solid var(--primary);
@@ -1171,7 +1171,7 @@ input[type="range"] {
   text-align: center;
 }
 
-/* Vote */
+
 .vote-list {
   display: flex;
   flex-direction: column;
@@ -1202,7 +1202,7 @@ input[type="range"] {
   padding: 28px 18px;
 }
 
-/* Footer */
+
 footer {
   border-top: 1px solid var(--border);
   background: var(--footer-bg);
@@ -1219,7 +1219,7 @@ footer {
   text-decoration: none;
 }
 
-/* Themes por juego */
+
 .theme-nosconocemos {
   --primary: #f59e0b;
   --accent: #fbbf24;
@@ -1283,7 +1283,7 @@ footer {
   --gradB: rgba(14, 165, 233, 0.92);
 }
 
-/* Floating buttons */
+
 .fab-left {
   position: fixed;
   bottom: calc(25px + var(--safe-bottom));
@@ -1366,7 +1366,6 @@ footer {
 }
 
 
-/* Guía rápida de los comodines */
 .quick-tools-guide {
   display: grid;
   gap: 16px;
@@ -1518,7 +1517,7 @@ footer {
   }
 }
 
-/* Modals */
+
 .tool-overlay {
   position: fixed;
   inset: 0;
@@ -1564,7 +1563,6 @@ footer {
   font-weight: 800;
 }
 
-/* Dado y cartas: modales accesibles en pantallas móviles */
 @media (max-width: 560px) {
   .tool-overlay {
     align-items: center;
@@ -1605,7 +1603,7 @@ footer {
   }
 }
 
-/* Dice and card animation */
+
 .dice-rolling {
   animation: dice-shake 0.4s ease-in-out infinite;
 }
@@ -1653,7 +1651,7 @@ footer {
   color: #0f172a;
 }
 
-/* Responsive */
+
 .grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -1705,19 +1703,12 @@ footer {
   }
 }
 
-/* =========================================================
-   APARIENCIAS GLOBALES
-   La apariencia cambia el lenguaje visual; claro/oscuro
-   sigue siendo una capa independiente.
-   ========================================================= */
-
 body {
   --theme-color: #070A12;
   --appearance-font: "AMS Plus Jakarta Sans", sans-serif;
   font-family: var(--appearance-font);
 }
 
-/* 1. NEON PULSE — evolución del estilo actual */
 body.appearance-neon {
   --theme-color: #070A12;
   --primary: #7c3aed;
@@ -1745,7 +1736,6 @@ body.light-theme.appearance-neon {
     var(--bg);
 }
 
-/* 2. AURORA GLASS — vidrio + aurora */
 body.appearance-aurora {
   --theme-color: #10233b;
   --primary: #7dd3fc;
@@ -1780,7 +1770,6 @@ body.light-theme.appearance-aurora {
     linear-gradient(145deg, #effcff, #f7f4ff);
 }
 
-/* 3. ARCADE PIXEL — retro y cuadrado */
 body.appearance-arcade {
   --theme-color: #111827;
   --primary: #facc15;
@@ -1820,7 +1809,6 @@ body.light-theme.appearance-arcade {
   background-size: 18px 18px;
 }
 
-/* 4. SAKURA DREAM — pastel, juguetón y anime-inspired */
 body.appearance-sakura {
   --theme-color: #2b1735;
   --primary: #f472b6;
@@ -1862,7 +1850,6 @@ body.light-theme.appearance-sakura {
   background-size: 72px 72px, 92px 92px, auto, auto;
 }
 
-/* 5. MIDNIGHT LUXE — negro, oro y elegante */
 body.appearance-luxe {
   --theme-color: #0c0a09;
   --primary: #fbbf24;
@@ -1900,7 +1887,6 @@ body.light-theme.appearance-luxe {
     linear-gradient(145deg, #fffdf7, #f4f0e4 60%, #fffdf7);
 }
 
-/* Apariencia: controles */
 .pwa-dock {
   position: fixed;
   right: 18px;
@@ -1938,7 +1924,6 @@ body.light-theme.appearance-luxe {
   border: none;
 }
 
-/* Banner de instalación PWA */
 .pwa-install-banner{
   position:fixed;
   left:50%;
@@ -2114,18 +2099,9 @@ body.light-theme.appearance-luxe {
   }
 }
 
-/* En partida, dejamos los controles fuera del camino */
 body.playing .pwa-dock {
   display: none;
 }
-
-
-/* =========================================================
-   SISTEMAS VISUALES DE APARIENCIA — CAMBIO RADICAL
-   Cada apariencia redefine tipografía, superficies, bordes,
-   botones, campos, navegación, tarjetas, sombras y FX.
-   El modo claro/oscuro permanece independiente.
-   ========================================================= */
 
 body.appearance-neon {
   --appearance-bg-1: rgba(124,58,237,.24);
@@ -2187,7 +2163,6 @@ body.appearance-luxe {
   --appearance-font: "AMS Plus Jakarta Sans", sans-serif;
 }
 
-/* Base de superficies */
 body[class*="appearance-"] *,
 body[class*="appearance-"] button,
 body[class*="appearance-"] input,
@@ -2349,7 +2324,6 @@ body[class*="appearance-"] .appearance-choice.selected {
   box-shadow: var(--appearance-glow);
 }
 
-/* NEON: líneas luminosas y superficies cyber */
 body.appearance-neon .box,
 body.appearance-neon .card-word {
   background:
@@ -2372,7 +2346,6 @@ body.appearance-neon .btn.primary {
   box-shadow: 0 0 24px rgba(124,58,237,.34), 0 0 48px rgba(255,61,154,.12);
 }
 
-/* AURORA: vidrio real + bordes iridiscentes */
 body.appearance-aurora .box,
 body.appearance-aurora .card-word,
 body.appearance-aurora .topbar {
@@ -2393,7 +2366,6 @@ body.appearance-aurora .btn.primary {
   50% { background-position: 100% 50%; }
 }
 
-/* ARCADE: marcos duros, píxel y feedback físico */
 body.appearance-arcade .box,
 body.appearance-arcade .card-word,
 body.appearance-arcade .btn,
@@ -2424,7 +2396,6 @@ body.appearance-arcade .info-chip {
   border-radius: 3px;
 }
 
-/* SAKURA: formas suaves, tarjetas tipo colección y detalles florales */
 body.appearance-sakura .box,
 body.appearance-sakura .card-word {
   border-radius: 28px;
@@ -2449,7 +2420,6 @@ body.appearance-sakura .game-title::after {
   color: #f9a8d4;
 }
 
-/* LUXE: editorial, oro, líneas finas y contraste */
 body.appearance-luxe .box,
 body.appearance-luxe .card-word {
   background:
@@ -2485,7 +2455,6 @@ body.appearance-luxe .label-muted {
   letter-spacing: .16em;
 }
 
-/* MODO CLARO: cada apariencia conserva su identidad */
 body.light-theme.appearance-neon {
   --appearance-surface: rgba(255,255,255,.78);
   --appearance-surface-strong: rgba(255,255,255,.94);
@@ -2526,7 +2495,6 @@ body.light-theme.appearance-luxe {
   --appearance-heading: #3f351e;
 }
 
-/* El selector de apariencia también debe sentirse parte de la apariencia */
 body[class*="appearance-"] .appearance-choice-copy strong {
   color: var(--appearance-heading);
 }
@@ -2541,7 +2509,6 @@ body[class*="appearance-"] ::selection {
   color: var(--text);
 }
 
-/* Evita cualquier bloqueo residual de la capa de selección */
 #appearance-modal:not(.active),
 #pwa-install-modal:not(.active) {
   pointer-events: none !important;
@@ -2555,18 +2522,10 @@ body.appearance-picker-open #appearance-modal {
   pointer-events: auto;
 }
 
-/* En gameplay los controles flotantes no deben competir con la interfaz */
 body.playing .pwa-dock {
   display: none;
 }
 
-/* =========================================================
-   APARIENCIAS 2.0 — identidad visual realmente diferenciada
-   Original permanece intacto. Cada estilo cambia atmósfera,
-   superficies, geometría, botones, tipografía y FX.
-   ========================================================= */
-
-/* Modal de apariencias: siempre contenido y desplazable en móvil */
 .appearance-modal-card {
   position: relative;
   width: min(100%, 620px) !important;
@@ -2674,7 +2633,6 @@ body.playing .pwa-dock {
   box-shadow: 0 8px 24px rgba(212,175,55,.22);
 }
 
-/* NEON PULSE: cyber / synthwave */
 body.appearance-neon {
   --appearance-font: "AMS Plus Jakarta Sans", sans-serif;
   --appearance-heading: #f8ffff;
@@ -2714,7 +2672,6 @@ body.appearance-neon .game-title {
   text-shadow: 0 0 8px rgba(0,245,255,.65), 0 0 28px rgba(255,43,147,.32);
 }
 
-/* AURORA GLASS: cristal y profundidad */
 body.appearance-aurora {
   background:
     radial-gradient(500px 500px at 5% 5%, rgba(34,211,238,.30), transparent 70%),
@@ -2741,7 +2698,6 @@ body.appearance-aurora .btn.primary {
   box-shadow: 0 10px 34px rgba(34,211,238,.18);
 }
 
-/* ARCADE PIXEL: CRT / máquina real */
 body.appearance-arcade {
   background:
     repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px),
@@ -2787,7 +2743,6 @@ body.appearance-arcade h2 {
   text-shadow: 3px 3px 0 #0b0d12, 0 0 10px rgba(250,204,21,.25);
 }
 
-/* SAKURA DREAM: pastel nocturno + partículas */
 body.appearance-sakura {
   background:
     radial-gradient(circle at 12% 12%, rgba(244,114,182,.28) 0 4px, transparent 5px),
@@ -2817,7 +2772,6 @@ body.appearance-sakura .game-title {
   text-shadow: 0 0 22px rgba(244,114,182,.28);
 }
 
-/* MIDNIGHT LUXE: editorial negro + oro */
 body.appearance-luxe {
   background:
     radial-gradient(700px 420px at 50% -10%, rgba(245,208,111,.15), transparent 66%),
@@ -2851,7 +2805,6 @@ body.appearance-luxe .btn.primary {
   border-color: #e6c65c;
 }
 
-/* Modo claro: mantener identidad, sin borrar el diseño */
 body.light-theme.appearance-neon {
   background:
     linear-gradient(rgba(124,58,237,.035) 1px, transparent 1px),
@@ -2876,8 +2829,7 @@ body.light-theme.appearance-luxe {
 }
 
 @media (max-width: 560px) {
-  /* Este ajuste pertenece al modal de apariencia; no debe sobrescribir
-     el centrado y el scroll de los modales del dado y las cartas. */
+
   .tool-overlay:not(#dice-modal):not(#cards-modal) {
     align-items: flex-start;
     justify-content: center;
@@ -2913,10 +2865,6 @@ body.light-theme.appearance-luxe {
   }
 }
 
-
-/* =========================================================
-   MENÚ PRINCIPAL 2.0 — selector tipo app
-   ========================================================= */
 .brand-logo-svg {
   overflow: hidden;
 }
@@ -3311,8 +3259,6 @@ body.light-theme.appearance-luxe {
   }
 }
 
-
-/* ===== Ajustes móviles del selector: scroll natural + guía de gesto ===== */
 .game-carousel {
   position: relative;
   touch-action: pan-y pinch-zoom;
@@ -3373,8 +3319,7 @@ footer {
   min-height: 108px;
   padding-bottom: calc(82px + var(--safe-bottom));
 }
-/* ===== Correcciones de escritorio del carrusel =====
-   Evita capas de sombreado sobre las tarjetas y mantiene una escala estable. */
+
 @media (min-width: 701px) {
   .game-carousel::before,
   .game-carousel::after {
@@ -3423,7 +3368,6 @@ footer {
   }
 }
 
-/* ===== Footer compacto + controles flotantes discretos al final ===== */
 footer {
   min-height: 0;
   padding: 14px 10px calc(14px + var(--safe-bottom));
@@ -3449,7 +3393,6 @@ footer {
   }
 }
 
-/* ===== Disponibilidad por tipo de dispositivo ===== */
 .desktop-games-note {
   display: none;
 }
@@ -3539,10 +3482,6 @@ footer {
   }
 }
 
-/* =========================================================
-   SISTEMA VISUAL INTERNO DE CADA JUEGO
-   Misma familia visual que el menú, con identidad propia.
-   ========================================================= */
 .ui-icon {
   width: 1.12em;
   height: 1.12em;
@@ -3759,8 +3698,6 @@ body.theme-tabu {
   --gradB: rgba(20, 184, 166, .92);
 }
 
-
-/* Selector sutil de modo claro/oscuro en la barra superior */
 .theme-switch-btn {
   width: 42px;
   height: 42px;
@@ -3779,12 +3716,9 @@ body.light-theme .theme-switch-btn { background: rgba(255,255,255,.82); }
 body.light-theme .brand .txt .name { color: var(--text); }
 body.light-theme .topbar { backdrop-filter: blur(14px); }
 
-/* Herramientas flotantes solo en juegos donde aportan un comodín real. */
 body.playing:not(.has-game-tools) .fab-right-container { display: none !important; }
 .game-tools-fab .fab-btn { width: 46px; height: 46px; }
 
-
-/* ===== Corrección final del carrusel táctil Android ===== */
 .game-carousel {
   touch-action: auto !important;
   cursor: default;
@@ -3796,7 +3730,6 @@ body.playing:not(.has-game-tools) .fab-right-container { display: none !importan
   scroll-snap-type: x mandatory;
 }
 
-/* ===== Footer AMS compacto: primera línea siempre horizontal ===== */
 #globalFooter{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 12px calc(18px + var(--safe-bottom));text-align:center;line-height:1.35;box-sizing:border-box}
 #globalFooter .footer-primary-row{width:100%;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(3px,1.2vw,7px);white-space:nowrap;min-width:0;font-size:clamp(.62rem,2.65vw,.82rem);letter-spacing:-.02em}
 #globalFooter .footer-primary-row img{width:24px;height:16px;flex:0 0 auto;object-fit:cover;border-radius:3px;margin:0}
@@ -3806,14 +3739,6 @@ body.playing:not(.has-game-tools) .fab-right-container { display: none !importan
 #globalFooter .footer-legal-row a{white-space:nowrap}
 @media(max-width:380px){#globalFooter .footer-primary-row{font-size:.59rem;gap:3px}#globalFooter .footer-primary-row img{width:21px;height:14px}#globalFooter .footer-legal-row{font-size:.68rem;gap:4px 9px}}
 
-
-
-/* =========================================================
-   CORRECCIÓN FINAL — JUEGOS AMS
-   Claro/oscuro, formularios, herramientas y navegación.
-   ========================================================= */
-
-/* El botón Agregar necesita espacio real para icono + texto. */
 .inline-input-group .btn-inline-square,
 .btn-inline-square {
   width: auto !important;
@@ -3829,14 +3754,12 @@ body.playing:not(.has-game-tools) .fab-right-container { display: none !importan
   min-width: 0;
 }
 
-/* Evita desplazamientos artificiales al enfocar formularios de juego. */
 .inline-input-group input {
   scroll-margin-top: 96px;
   scroll-margin-bottom: 140px;
   overflow-anchor: none;
 }
 
-/* Herramientas: dado 3D y cartas reales. */
 .dice-stage {
   width: 150px;
   height: 150px;
@@ -3958,7 +3881,6 @@ body.playing:not(.has-game-tools) .fab-right-container { display: none !importan
   100% { transform: rotateY(360deg) scale(1); }
 }
 
-/* Claro de verdad: ningún panel de juego se queda con el negro heredado. */
 body.light-theme {
   --topbar-bg: rgba(255,255,255,.92);
   --input-bg: #fff;
@@ -4047,7 +3969,6 @@ body.light-theme .fab-btn {
   border-color: #cbd5e1;
 }
 
-/* En las páginas individuales el menú siempre es una vía rápida a todos los juegos. */
 .site-nav-inner .nav-item {
   display: flex;
   align-items: center;
@@ -4076,8 +3997,6 @@ body.light-theme .fab-btn {
   }
 }
 
-
-/* El modo claro manda también sobre las personalidades visuales de cada juego. */
 body.light-theme[class*="theme-"] {
   --bg: #f8fafc !important;
   --card: #ffffff !important;
@@ -4131,19 +4050,14 @@ body.light-theme[class*="theme-"] .label-muted {
   .hero-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-
-/* PWA banner must remain above game/tool modals so it is actually visible. */
 .pwa-install-banner {
   z-index: 5000 !important;
 }
 
-/* Prevent the page from introducing a smooth scroll while Android is opening
-   the keyboard. */
 html:focus-within {
   scroll-behavior: auto;
 }
 
-/* The dice result is an interactive visual, not a static image. */
 .dice-stage {
   min-height: 210px;
   display: grid;
@@ -4155,12 +4069,8 @@ html:focus-within {
   height: 92px !important;
 }
 
-
-/* Keep the install prompt above every game/tool overlay. */
 .pwa-install-banner { z-index: 5000 !important; }
 
-
-/* v31: el aviso manual de instalación debe ser visible también en Chrome Custom Tab. */
 .pwa-install-banner[hidden] {
   display: none !important;
 }
@@ -4168,15 +4078,12 @@ html:focus-within {
   display: block !important;
 }
 
-/* El resultado del dado se fija de frente al terminar. */
 .dice-cube.dice-settled {
   transform: rotateX(0deg) rotateY(0deg) !important;
 }
 
-
 .game-audio-tip{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px;padding:10px 13px;border:1px solid rgba(245,158,11,.28);border-radius:12px;background:rgba(245,158,11,.07);color:var(--text-muted,#cbd5e1);font-size:.82rem;line-height:1.4;text-align:center}.game-audio-tip .ui-icon{width:18px;height:18px;flex:0 0 18px;color:#f59e0b}.game-audio-tip strong{color:var(--text,#fff)}.game-bomba .game-audio-tip{border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.09)}.game-bomba .game-audio-tip .ui-icon{color:#ef4444}.game-bomba .game-audio-tip strong{color:#fff}
 
-/* Ajustes de interfaz móvil: controles legibles y cabecera de cada juego proporcionada. */
 .game-page-hero-icon {
   width: 76px;
   height: 76px;
@@ -4241,8 +4148,6 @@ body.light-theme .btn.danger {
   }
 }
 
-
-/* Corrección de contraste — aviso de sonido en modo claro */
 body.light-theme .game-audio-tip {
   color: #475569 !important;
   background: rgba(245, 158, 11, 0.09) !important;
@@ -4266,8 +4171,6 @@ body.light-theme .game-bomba .game-audio-tip .ui-icon {
   color: #dc2626 !important;
 }
 
-
-/* ===== IDENTIDAD UNIFICADA AMS PARA JUEGOS ===== */
 .brand .txt .name {
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -4325,8 +4228,6 @@ body.light-theme .brand .txt .name {
   border-color: rgba(99, 102, 241, 0.22) !important;
 }
 
-
-/* AMS 2026-12: superficies limpias y contraste consistente en el catálogo. */
 .game-slide{border:1px solid rgba(148,163,184,.20)!important;box-shadow:none!important;filter:none!important}
 .game-slide::before,.game-slide::after,.game-slide-glow{box-shadow:none!important;filter:none!important}
 .game-slide-copy h3{color:#f8fafc!important;text-shadow:none!important}
@@ -4334,8 +4235,6 @@ body.light-theme .brand .txt .name {
 body.light-theme .game-slide-copy h3{color:#172033!important}
 body.light-theme .game-slide-copy p,body.light-theme .slide-hint,body.light-theme .game-slide-index{color:#475569!important}
 
-
-/* Correcciones responsive: tarjetas sin halos laterales y footer íntegro. */
 @media (max-width: 700px) {
   .game-slide,
   .game-slide:hover,
@@ -4384,8 +4283,6 @@ body.light-theme .game-slide-copy p,body.light-theme .slide-hint,body.light-them
   }
 }
 
-
-/* Navbar de Juegos: misma alineación izquierda y ancho de cabecera que el resto de AMS en escritorio. */
 @media (min-width: 860px) {
   body.ams-shared[data-ams-app="juegos"] .topbar-inner {
     width: 100% !important;
@@ -4413,7 +4310,6 @@ body.light-theme .game-slide-copy p,body.light-theme .slide-hint,body.light-them
   }
 }
 
-/* Tabú: elimina la sombra negra desplazada que sobresale por los laterales en móvil. */
 @media (max-width: 700px) {
   body.ams-shared[data-ams-app="juegos"] .card-word,
   body.ams-shared[data-ams-app="juegos"].appearance-arcade .card-word {
@@ -4421,7 +4317,7 @@ body.light-theme .game-slide-copy p,body.light-theme .slide-hint,body.light-them
     filter: none !important;
   }
 }
-/* Tabú se sirve en una página independiente (body.game-tabu). */
+
 @media (max-width: 700px) {
   body.game-tabu .card-word {
     box-shadow: none !important;
@@ -4429,8 +4325,6 @@ body.light-theme .game-slide-copy p,body.light-theme .slide-hint,body.light-them
   }
 }
 
-
-/* AMS 2026-12-03: tarjetas del catálogo con una única superficie limpia. */
 #gameCarousel {
   background: transparent !important;
   border: 0 !important;
@@ -4480,16 +4374,12 @@ body.light-theme #gameCarousel > .game-slide:focus-within {
   }
 }
 
-/* Contraste de las etiquetas de cada juego en tema claro. */
 body.light-theme .game-slide .badge {
   color: #263248 !important;
   -webkit-text-fill-color: #263248 !important;
   text-shadow: none !important;
 }
 
-
-/* AMS 2026-12-13: el wrapper shell es el contenedor padre real de cada juego.
-   Neutralizarlo también en temas visuales, sin tocar las burbujas internas. */
 body.game-tabu .box.narrow.shell,
 body.game-impostor .box.narrow.shell,
 body.game-bomba .box.narrow.shell,
@@ -4502,8 +4392,6 @@ body.game-verdadreto .box.narrow.shell {
   box-shadow: none !important;
 }
 
-/* El index de Juegos termina exactamente después del footer.
-   El espacio inferior queda dentro del propio footer para el área segura. */
 body.ams-shared[data-ams-app="juegos"] {
   padding-bottom: 0 !important;
 }

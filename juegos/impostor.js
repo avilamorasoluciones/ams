@@ -108,7 +108,6 @@ const ImpostorGame = (() => {
     return cards;
   }
 
-
   const IMPOSTOR_HINTS = {
     "Manzana":"Fruta crujiente, redonda y muy común en meriendas y postres.",
     "Banano":"Fruta alargada que normalmente se pela antes de comer.",
@@ -739,7 +738,7 @@ const ImpostorGame = (() => {
     const unique = [...new Set(usedWords.map(normalizeWord).filter(Boolean))];
     usedWords = unique;
     try {
-      // localStorage mantiene el historial incluso si se cierra y vuelve a abrir la pestaña.
+
       localStorage.setItem(STORAGE_USED, JSON.stringify(usedWords));
       sessionStorage.setItem(STORAGE_USED, JSON.stringify(usedWords));
     } catch (error) {}
@@ -874,8 +873,6 @@ const ImpostorGame = (() => {
       return key && !used.has(key);
     });
 
-    // Nunca se reinicia el historial automáticamente: si se agota el banco,
-    // se detiene la selección antes que repetir una palabra en esta sesión.
     if (available.length === 0) {
       alert("Ya se utilizaron todas las palabras disponibles en esta sesión. No se repetirá ninguna; inicia una sesión nueva otro día para volver a jugar.");
       return null;
@@ -1273,7 +1270,6 @@ const ImpostorGame = (() => {
       .map((count, index) => count === highest ? index : -1)
       .filter(index => index >= 0);
 
-    // Un empate en el primer lugar favorece al impostor.
     const tied = leaders.length > 1;
     const winnerIndex = leaders[0];
     voteWinnerIndex = winnerIndex;
