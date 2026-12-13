@@ -2,11 +2,11 @@ const DB_NOS_CONOCEMOS = [
   {q:"¿Qué pediría primero en un restaurante?", opts:["Carne/Hamburguesa","Pizza/Pasta","Ensalada/Ligero","Pollo/Pescado"]},
   {q:"Si le dieran $1 millón, ¿qué haría primero?", opts:["Comprar casa","Viajar por el mundo","Ahorrarlo/Invertirlo","Comprarse un auto lujo"]},
   {q:"¿Cómo reacciona cuando se enoja?", opts:["Grita o explota","Se queda en silencio","Llora de rabia","Se va y vuelve después"]},
-  {q:"¿Qué prefiere hacer un sábado por la noche?", opts:["Salir a rumbear/bar","Peli y cobijas","Cenar en lugar bonito","Jugar videojuegos/ver series"]},
+  {q:"¿Qué prefiere hacer un sábado por la noche?", opts:["Salir de fiesta/bar","Peli y cobijas","Cenar en lugar bonito","Jugar videojuegos/ver series"]},
   {q:"Si pudiera tener un superpoder, elegiría...", opts:["Volar","Leer mentes","Invisibilidad","Teletransportación"]},
   {q:"Su bebida favorita en una reunión es:", opts:["Cerveza","Cóctel/Trago fuerte","Gaseosa/Jugo","Agua"]},
   {q:"¿Qué tipo de películas prefiere?", opts:["Acción/Ciencia Ficción","Terror/Suspenso","Comedia/Romance","Drama/Documental"]},
-  {q:"¿En qué gasta más plata sin darse cuenta?", opts:["Comida a domicilio","Ropa/Zapatos","Videojuegos/Tecnología","Gustos pequeños (café, snacks)"]},
+  {q:"¿En qué gasta más dinero sin darse cuenta?", opts:["Comida a domicilio","Ropa/Zapatos","Videojuegos/Tecnología","Gustos pequeños (café, snacks)"]},
   {q:"¿Cuál es su red social más adictiva?", opts:["Instagram","TikTok","Twitter (X)","YouTube"]},
   {q:"¿Qué haría en un apocalipsis zombi?", opts:["Sería el líder del grupo","Se escondería en un búnker","Lo morderían el primer día","Se iría solo/a a sobrevivir"]},
   {q:"¿Cómo duerme normalmente?", opts:["Boca arriba","Boca abajo","De lado","Hecho/a bolita"]},
@@ -14,14 +14,14 @@ const DB_NOS_CONOCEMOS = [
   {q:"Si fuera un animal, sería...", opts:["Un perro fiel","Un gato independiente","Un león dominante","Un pájaro libre"]},
   {q:"¿Qué hace cuando está triste?", opts:["Escucha música deprimente","Duerme todo el día","Come chatarra/dulces","Busca a alguien para hablar"]},
   {q:"Su peor fobia es...", opts:["Arañas/Insectos","Alturas","Encierro (Claustrofobia)","Payasos/Fantasmas"]},
-  {q:"¿Qué prefiere de desayuno un domingo?", opts:["Huevos con arepa/pan","Caldo/Sopa","Pancakes/Dulce","Solo un tinto/café"]},
-  {q:"¿Qué tipo de música no soporta?", opts:["Reggaetón","Vallenato/Popular","Rock pesado/Metal","Música clásica"]},
+  {q:"¿Qué prefiere de desayuno un domingo?", opts:["Huevos con tostadas/pan","Caldo/Sopa","Pancakes/Dulce","Solo un café negro"]},
+  {q:"¿Qué tipo de música no soporta?", opts:["Reggaetón","Música regional/Popular","Rock pesado/Metal","Música clásica"]},
   {q:"¿Cómo es con la puntualidad?", opts:["Llega 15 min antes","Llega exacto","Siempre llega tarde","Avisa que ya salió pero sigue en toalla"]},
   {q:"¿Qué haría si ve a su ex en la calle?", opts:["Saluda normal","Hace como que no lo/la vio","Cruza la calle","Se esconde detrás de alguien"]},
   {q:"Su viaje ideal sería a...", opts:["Europa (Ciudades)","Una playa paradisíaca","Un lugar nevado","Selva/Montaña (Aventura)"]},
   {q:"¿Cuál es su peor defecto?", opts:["Terco/a","Impaciente","Perezoso/a","Despistado/a"]},
   {q:"¿Qué prefiere de postre?", opts:["Helado","Torta/Pastel","Chocolate","Fruta"]},
-  {q:"En la cocina, es experto/a en...", opts:["Quemar el agua","Cocinar platos fuertes","Hacer postres","Solo pide Domicilio"]},
+  {q:"En la cocina, es experto/a en...", opts:["Quemar el agua","Cocinar platos fuertes","Hacer postres","Solo pide comida a domicilio"]},
   {q:"¿Qué hace en su tiempo libre a solas?", opts:["Ver el celular horas","Jugar videojuegos","Dormir","Leer/Estudiar"]},
   {q:"¿Cuál sería su profesión frustrada?", opts:["Cantante/Actor","Deportista profesional","Médico/Científico","Piloto/Astronauta"]},
   {q:"Si estuviera en un reality show, su papel sería...", opts:["El/La que pelea con todos","El/La estratega silencioso","El/La gracioso/a del grupo","El/La que llora por todo"]},
@@ -37,7 +37,7 @@ const DB_NOS_CONOCEMOS = [
   {q:"¿Cómo es conduciendo?", opts:["Rápido y furioso","Lento como abuelito/a","Se estresa y pita a todos","Canta mientras maneja"]},
   {q:"¿Qué no perdona en una relación?", opts:["Infidelidad","Mentiras piadosas constantes","Que no apoye sus metas","La falta de higiene"]},
   {q:"¿Cómo fue de niño/a?", opts:["El/La nerd del salón","El/La hiperactivo/a castigado/a","El/La callado/a tímido/a","El/La payaso/a del grupo"]},
-  {q:"¿Qué prefiere comer en el cine?", opts:["Crispetas saladas","Crispetas dulces","Perro caliente/Nachos","Entra comida escondida"]},
+  {q:"¿Qué prefiere comer en el cine?", opts:["Palomitas de maíz saladas","Palomitas de maíz dulces","Perro caliente/Nachos","Entra comida escondida"]},
   {q:"Su reacción al ver un fantasma sería...", opts:["Gritar y correr","Paralizarse del miedo","Tratar de hablarle","Desmayarse"]},
   {q:"¿Qué aplicación eliminaría si le obligaran?", opts:["Facebook","Instagram","TikTok","X (Twitter)"]},
   {q:"Si le dieran a elegir, ¿qué preferiría no hacer nunca más?", opts:["Lavar loza","Planchar ropa","Barrer/Trapear","Cocinar"]},
@@ -74,11 +74,11 @@ const DB_NOS_CONOCEMOS = [
   {q:"¿Cómo es su memoria?", opts:["De elefante, recuerda todo","Pésima, olvida lo de ayer","Recuerda lo inútil nomás","Recuerda solo traumas"]},
   {q:"¿Qué es lo que más envidia de otros?", opts:["El dinero/Éxito","La belleza/Físico","La paz mental/Felicidad","La inteligencia"]},
   {q:"¿Cómo baila en las fiestas?", opts:["El alma de la fiesta, saca los prohibidos","Baila normal, un 2 para 2","Baila solo si le insisten mucho","Cuida las sillas todo el tiempo"]},
-  {q:"¿Qué bebida alcohólica lo/la pone mal rápido?", opts:["Aguardiente/Tequila","Cerveza","Ron/Whisky","No toma, se emborracha con jugo"]},
+  {q:"¿Qué bebida alcohólica lo/la pone mal rápido?", opts:["Tequila/Ron","Cerveza","Ron/Whisky","No toma, se emborracha con jugo"]},
   {q:"¿Qué hace si le sirven algo que no le gusta en visita?", opts:["Se lo come por educación","Dice que es alérgico/a","Lo esconde debajo del puré","Dice la verdad educadamente"]},
   {q:"¿Cuál es su talento oculto?", opts:["Cantar afinado","Imitar voces/acentos","Mover las orejas/nariz","Resolver problemas lógicos rápido"]},
   {q:"¿Qué prefiere coleccionar?", opts:["Zapatos/Sneakers","Figuras/Juguetes/Videojuegos","Ropa de marca","Dinero (no gasta nada)"]},
-  {q:"¿Cómo es con las medicinas?", opts:["Toma pastillas por cualquier dolor","Aguanta hasta que casi se muere","Se automedica con cosas raras","Solo toma agua de panela"]},
+  {q:"¿Cómo es con las medicinas?", opts:["Toma pastillas por cualquier dolor","Aguanta hasta que casi se muere","Se automedica con cosas raras","Solo toma té"]},
   {q:"¿Qué prefiere de almuerzo casero?", opts:["Sopa y seco típico","Pasta con buena salsa","Carne asada y papas","Comida vegetariana ligera"]},
   {q:"¿A qué le dedicaba más horas en el colegio?", opts:["Al estudio puro y duro","A molestar y hablar con amigos","A los deportes/recreo","A dormir en clase"]},
   {q:"¿Cuál es su color favorito para vestir?", opts:["Negro, siempre negro","Blanco o tonos claros","Colores fuertes (rojo, amarillo)","Tonos pastel"]},
@@ -108,9 +108,9 @@ const DB_NOS_CONOCEMOS = [
   {q:"¿Qué prefiere usar para organizar su vida?", opts:["Google Tasks/Keep","Un cuaderno de papel","Alarmas en el celular","Su propia memoria (y se le olvida)"]},
   {q:"¿Cuál es su tema favorito para trabajar o leer en el PC?", opts:["Tema Oscuro (Dark mode)","Tema Claro (Blanco total)","Modo alto contraste","El que venga por defecto"]},
   {q:"¿Qué tipo de apps le gustaría inventar o diseñar?", opts:["Juegos móviles","Apps de finanzas o transporte","Redes sociales","Guías interactivas"]},
-  {q:"¿Cómo se come el arroz con pollo?", opts:["Con mucha salsa de tomate","Con tajadas de plátano","Con papas a la francesa","Completamente solo"]},
+  {q:"¿Cómo se come el arroz con pollo?", opts:["Con mucha salsa de tomate","Con verduras salteadas","Con papas a la francesa","Completamente solo"]},
   {q:"¿Qué plan prefiere para un domingo lluvioso?", opts:["Jugar videojuegos todo el día","Maratón de series en cama","Ir a un centro comercial","Dormir sin interrupciones"]},
-  {q:"¿Qué pediría siempre en Crepes & Waffles?", opts:["Un crepe salado full queso","Un waffle dulce con helado","Una sopa/crema","Solo va a acompañar"]},
+  {q:"¿Qué pediría siempre en una crepería?", opts:["Un crepe salado full queso","Un waffle dulce con helado","Una sopa/crema","Solo va a acompañar"]},
   {q:"¿Cómo le gusta pasear por la ciudad?", opts:["Caminar por parques/jardines","Recorrer centros comerciales","Ir en carro escuchando música","Prefiere no salir de casa"]},
   {q:"¿Qué opina del modo historia en los videojuegos?", opts:["Los pasa rápido al 100%","Se salta las cinemáticas","Explora cada rincón lento","Solo juega multijugador"]},
   {q:"¿Cómo reacciona si le borran su partida guardada?", opts:["Llora en silencio","No vuelve a tocar el juego","Lo empieza de nuevo feliz","Demanda a la compañía"]},
@@ -148,7 +148,7 @@ const DB_NOS_CONOCEMOS = [
   {q:"Si lo meten a un grupo de WhatsApp de la familia grande...", opts:["Manda piolines y buenos días diarios","Silencia el grupo por un siglo","Se sale de una vez sin decir nada","Solo habla cuando hay chisme o pelea"]},
   {q:"Cuando tiene que hacer una llamada por teléfono importante...", opts:["Llama de una vez sin pensarlo","Ensaya el guion mentalmente 5 veces","Manda mensaje de texto mejor para evitar hablar","Le pide a otra persona que llame por él/ella"]},
   {q:"Si le pica un zancudo/mosquito en la noche...", opts:["Se levanta, prende la luz y lo caza a muerte","Se cubre hasta la cabeza y suda del calor","Se deja picar por pereza a moverse","Usa repelente y duerme tranquilo"]},
-  {q:"En una panadería, ¿qué escoge siempre?", opts:["Pan de queso / Pandebono bien caliente","Un pastel dulce bien empalagoso","Un pan integral 'para cuidarse'","Pide rebaja o la ñapa/vendaje"]},
+  {q:"En una panadería, ¿qué escoge siempre?", opts:["Croissant o pan recién horneado","Un pastel dulce bien empalagoso","Un pan integral 'para cuidarse'","Pide un descuento o un producto extra"]},
   {q:"Cuando alguien le explica algo y no entiende...", opts:["Pregunta hasta entender, sin pena","Asiente con la cabeza y dice 'ahhhh, ya'","Cambia de tema drásticamente","Busca un tutorial en YouTube más tarde"]},
   {q:"¿Qué hace con la crema dental cuando se está acabando?", opts:["La exprime desde el fondo con técnica maestra","La aplasta por la mitad a la fuerza","La corta con tijeras para sacar hasta el último gramo","La bota y saca una nueva sin problema"]},
   {q:"Si está solo en casa y escucha un ruido raro...", opts:["Agarra una escoba o sartén para defenderse","Grita '¿quién anda ahí?' esperando respuesta","Se esconde debajo de las cobijas","Culpa al perro/gato o al viento y sigue durmiendo"]},
@@ -187,7 +187,7 @@ const DB_NOS_CONOCEMOS = [
   {q:"¿Cuál es su reacción ante los videos de caídas graciosas?", opts:["Se ríe a carcajadas de forma malvada","Siente lástima por la persona","Manda el video al grupo de la familia","Se asusta y dice 'uy, eso debió doler'"]},
   {q:"Cuando va a la peluquería/barbería...", opts:["Se queda dormido mientras le cortan","Le cuenta toda su vida al peluquero","Mira fijamente al espejo con odio","Da instrucciones súper estrictas de cada milímetro"]},
   {q:"Si se pega en el dedo chiquito del pie...", opts:["Pega un grito que despierta a los vecinos","Maldice en 3 idiomas diferentes","Salta en un pie llorando en silencio","Se enoja con el mueble y lo patea de nuevo"]},
-  {q:"En invierno o días de mucho frío...", opts:["Se pone 4 sacos y parece una cebolla","Prende un calentador pegado a los pies","Anda en pantaloneta en la casa porque 'es caluroso'","Solo toma tinto / té hirviendo todo el día"]},
+  {q:"En invierno o días de mucho frío...", opts:["Se pone 4 sacos y parece una cebolla","Prende un calentador pegado a los pies","Anda en pantaloneta en la casa porque 'es caluroso'","Solo toma café / té caliente todo el día"]},
   {q:"¿Qué hace si la comida del restaurante está salada?", opts:["Se la come con un galón de agua","Llama al mesero y la devuelve educadamente","Arma un show y no paga","Se la come y luego raja del lugar en Google Maps"]},
   {q:"Cuando tiene que hacer una vuelta en el banco...", opts:["Saca medio día de permiso y madruga","Paga para que alguien haga la fila por él/ella","Hace todo virtual, odia ir al banco","Se hace amigo del señor de seguridad mientras espera"]},
   {q:"Si entra a una tienda y el vendedor lo persigue...", opts:["Le dice 'solo estoy mirando, gracias' y se va","Sale huyendo de la tienda por incomodidad","Le saca conversación y termina comprando algo","Se pone a hacerle preguntas difíciles para que se vaya"]},
@@ -591,7 +591,7 @@ const DB_VERDADRETO = {
     "¿Has dejado 'en visto' a tu mamá/papá a propósito?",
     "¿Has pretendido que se cortó la llamada o te quedaste sin señal porque no querías hablar más?",
     "¿Qué opinas sinceramente de la forma de vestir de la persona a tu izquierda?",
-    "¿Has usado la tarjeta de crédito o la plata de alguien más sin permiso?",
+    "¿Has usado la tarjeta de crédito o el dinero de alguien más sin permiso?",
     "¿Cuál es tu táctica secreta e infalible para coquetear?",
     "¿Alguna vez has olvidado el nombre de la persona con la que te estabas besando?",
     "¿A quién de aquí le confiarías un gran secreto y a quién definitivamente no?",
@@ -792,7 +792,7 @@ const DB_BOMBA = [
   "Cosas que haces en el baño", "Cosas que haces en una fiesta", "Cosas que haces en el gimnasio", "Excusas para llegar tarde", 
   "Instrumentos de percusión", "Partes de un carro", "Marcas de maquillaje", "Tipos de zapatos (tenis, tacones, etc.)", 
   "Juegos de cartas", "Cosas de papelería", "Marcas de relojes", "Deportes olímpicos", "Cosas que encuentras debajo de la cama",
-  "Nombres de mujer con la letra S", "Nombres de hombre con la letra C", "Ciudades de Colombia", "Platos típicos de Colombia",
+  "Nombres de mujer con la letra S", "Nombres de hombre con la letra C", "Ciudades del mundo", "Platos típicos internacionales",
   "Marcas de maquillaje", "Utensilios de cocina", "Cosas que tienen pelo", "Cosas que te hacen llorar", "Cosas que te hacen sudar",
   "Cosas que no se pueden comprar", "Partes de una computadora", "Marcas de comida rápida", "Cosas que encuentras en un hospital",
   "Cosas que encuentras en un avión", "Cosas que encuentras en un hotel", "Profesiones que usan uniforme", "Cosas que te pones en la cabeza",
@@ -804,10 +804,10 @@ const DB_BOMBA = [
   "Cosas que se hornean", "Marcas de leche", "Cosas que haces cuando llueve", "Tipos de baile", "Cosas que compras en la farmacia",
   "Cosas que hay en un gimnasio", "Cosas que hay en una peluquería", "Cosas que haces para relajarte", "Objetos cuadrados",
   "Cosas que cambian de color", "Animales que no tienen patas", "Animales con cuernos", "Películas románticas",
-  "Cantantes colombianos", "Materias del colegio", "Cosas que usas para pintar", "Tipos de carne", "Cosas que hay en una iglesia",
+  "Cantantes internacionales", "Materias del colegio", "Cosas que usas para pintar", "Tipos de carne", "Cosas que hay en una iglesia",
   "Cosas que hay en un banco", "Profesiones peor pagadas", "Profesiones mejor pagadas", "Cosas que se inflan", "Cosas que se apagan",
   "Cosas que tienen números", "Cosas que tienen letras", "Juegos de niños en la calle", "Cosas que haces en la playa",
-  "Cosas que compras en el D1, Ara o Íxito", "Palabras de 3 letras", "Palabras que rimen con 'gato'", "Palabras que rimen con 'amor'",
+  "Cosas que compras en un supermercado", "Palabras de 3 letras", "Palabras que rimen con 'gato'", "Palabras que rimen con 'amor'",
   "Canciones que todos se saben", "Cosas que olvidas en la casa", "Cosas que llevas a un viaje", "Cosas que se pueden quemar",
   "Cosas que son dulces", "Cosas que son saladas", "Cosas amargas", "Cosas picantes", "Meses del año", "Días de la semana",
   "Signos del zodiaco", "Marcas de desodorante", "Marcas de pasta dental", "Cosas que se rompen con facilidad",
@@ -1093,7 +1093,7 @@ const DB_TABU = [
   },
   {
     "cat": "comida",
-    "word": "Arepa",
+    "word": "Tortilla de maíz",
     "forbidden": [
       "Maíz",
       "Queso",
@@ -1128,7 +1128,7 @@ const DB_TABU = [
     "cat": "comida",
     "word": "Café",
     "forbidden": [
-      "Tinto",
+      "Café negro",
       "Mañana",
       "Despertar",
       "Taza",
@@ -2325,79 +2325,13 @@ const DB_TABU = [
   },
   {
     "cat": "comida",
-    "word": "Sancocho",
-    "forbidden": [
-      "Sopa",
-      "Plátano",
-      "Yuca",
-      "Carne",
-      "Colombia"
-    ]
-  },
-  {
-    "cat": "comida",
-    "word": "Ajiaco",
-    "forbidden": [
-      "Bogotá",
-      "Sopa",
-      "Papa",
-      "Pollo",
-      "Guascas"
-    ]
-  },
-  {
-    "cat": "comida",
     "word": "Tamales",
     "forbidden": [
       "Masa",
       "Hoja",
       "Pollo",
       "Desayuno",
-      "Colombia"
-    ]
-  },
-  {
-    "cat": "comida",
-    "word": "Patacón",
-    "forbidden": [
-      "Plátano",
-      "Frito",
-      "Verde",
-      "Costa",
-      "Aplastar"
-    ]
-  },
-  {
-    "cat": "comida",
-    "word": "Buñuelo",
-    "forbidden": [
-      "Queso",
-      "Navidad",
-      "Frito",
-      "Masa",
-      "Redondo"
-    ]
-  },
-  {
-    "cat": "comida",
-    "word": "Pandebono",
-    "forbidden": [
-      "Queso",
-      "Maíz",
-      "Pan",
-      "Cali",
-      "Hornear"
-    ]
-  },
-  {
-    "cat": "comida",
-    "word": "Almojábana",
-    "forbidden": [
-      "Queso",
-      "Pan",
-      "Maíz",
-      "Hornear",
-      "Merienda"
+      "Tradición"
     ]
   },
   {
@@ -2519,17 +2453,6 @@ const DB_TABU = [
       "Dulce",
       "Bocadillo",
       "Árbol"
-    ]
-  },
-  {
-    "cat": "comida",
-    "word": "Mazamorra",
-    "forbidden": [
-      "Maíz",
-      "Leche",
-      "Postre",
-      "Blanca",
-      "Colombia"
     ]
   },
   {
@@ -4235,17 +4158,6 @@ const DB_TABU = [
       "Familia",
       "Muertos",
       "Miguel"
-    ]
-  },
-  {
-    "cat": "cine",
-    "word": "Encanto",
-    "forbidden": [
-      "Colombia",
-      "Familia",
-      "Magia",
-      "Mirabel",
-      "Casa"
     ]
   },
   {
