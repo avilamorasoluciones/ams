@@ -350,6 +350,9 @@
     .psblue .btn-res{color:#1d4ed8!important}
     .briefing-box{margin-top:28px;padding:24px;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:rgba(255,255,255,.035);text-align:center}
     .briefing-box p{margin:0 auto 16px;max-width:720px}
+    .demo-top.demo-preview{height:auto;aspect-ratio:16/9;background:rgba(0,0,0,.18)}
+    .demo-top.demo-preview::before{display:none}
+    .demo-top.demo-preview img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
     .plan-card{height:100%}
     .plan-card .micro{margin-top:auto}
 
@@ -1023,7 +1026,7 @@
         <h3 class="block-title">Páginas Web</h3>
         <div class="demos-grid">
           <div class="demo" data-aos="fade-up" data-aos-delay="80">
-            <div class="demo-top"><i class="fa-solid fa-rocket"></i></div>
+            <div class="demo-top demo-preview"><img src="img/landing.webp" alt="Vista previa del ejemplo de página Landing" loading="lazy" decoding="async" /></div>
             <div class="demo-body">
               <h4>Landing</h4>
               <p>Presenta una oferta y capta contactos.</p>
@@ -1032,7 +1035,7 @@
           </div>
 
           <div class="demo" data-aos="fade-up" data-aos-delay="140">
-            <div class="demo-top"><i class="fa-solid fa-layer-group"></i></div>
+            <div class="demo-top demo-preview"><img src="img/multipages.webp" alt="Vista previa del ejemplo de web corporativa" loading="lazy" decoding="async" /></div>
             <div class="demo-body">
               <h4>Web Corporativa</h4>
               <p>Presenta tu empresa, servicios y contacto.</p>
@@ -1041,7 +1044,7 @@
           </div>
 
           <div class="demo" data-aos="fade-up" data-aos-delay="200">
-            <div class="demo-top"><i class="fa-solid fa-cart-shopping"></i></div>
+            <div class="demo-top demo-preview"><img src="img/ecommerce.webp" alt="Vista previa del ejemplo de tienda virtual" loading="lazy" decoding="async" /></div>
             <div class="demo-body">
               <h4>Tienda Virtual</h4>
               <p>Catálogo y pedidos por WhatsApp.</p>
