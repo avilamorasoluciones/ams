@@ -168,6 +168,8 @@
     .theme-toggle:hover { transform: translateY(-1px) scale(1.04); border-color: var(--primary); }
     .theme-toggle:active { transform: scale(.92); }
     .account-toggle { box-shadow: inset 0 0 0 1px rgba(74,222,128,.08); }
+    /* Igualar los controles de tema y cuenta al tamaño de los accesos directos AMS. */
+    .theme-toggle.ams-pwa-theme-button,.theme-toggle.account-toggle{box-sizing:border-box!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px!important}
 
     .nav-menu { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); z-index: 99999; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); }
     .nav-btn { display: flex; width: 100%; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-weight: 700; font-size: 0.68rem; line-height: 1.1; padding: 6px 2px; border-radius: 14px; transition: 0.2s ease; overflow: hidden; }
@@ -374,6 +376,7 @@
       .brand b { font-size: 1.18rem; }
       .user-badge { max-width: 112px; padding: 6px 9px; font-size: .75rem; }
       .theme-toggle { width: 40px; height: 40px; flex-basis: 40px; }
+      .theme-toggle.ams-pwa-theme-button,.theme-toggle.account-toggle{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;flex-basis:44px!important}
       .container { padding-inline: 14px; }
       main { padding-top: 16px; padding-bottom: 80px; }
       .panel { padding: clamp(18px, 5vw, 24px); margin-bottom: 18px; }
@@ -395,6 +398,7 @@
       .user-badge { max-width: 92px; }
       .brand b { font-size: 1.08rem; }
       .theme-toggle { width: 38px; height: 38px; flex-basis: 38px; }
+      .theme-toggle.ams-pwa-theme-button,.theme-toggle.account-toggle{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;flex-basis:44px!important}
       .header-actions { gap: 4px; }
       .grid.four { gap: 10px; }
       .kpi { padding: 15px 10px; }
