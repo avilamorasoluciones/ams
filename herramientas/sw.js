@@ -1,15 +1,14 @@
-﻿const CACHE_NAME = "ams-tools-v44-20261211-clean-precache";
+﻿const CACHE_NAME = "ams-tools-v45-20261213-ams-brand-icon";
 const CACHE_PREFIX = 'ams-tools-';
 
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
   './',
   './index.html',
+  '../img/AMS-circle.svg?v=2',
   '../assets/css/ams-shared.css?v=20261202-10',
   '../assets/js/ams-shared.js?v=20261202-2',
-  './manifest.webmanifest?v=19',
-  './icon-192.svg?v=19',
-  './icon-512.svg?v=19',
+  './manifest.webmanifest?v=20',
 ];
 
 const EXTERNAL_HOSTS = new Set([
