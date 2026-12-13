@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-tools-v52-20261213-individual-shortcuts";
+﻿const CACHE_NAME = "ams-tools-v52-20261213-logo-web-no-home";
 const CACHE_PREFIX = 'ams-tools-';
 
 const APP_SHELL = [
@@ -7,7 +7,7 @@ const APP_SHELL = [
   './index.html',
   '../img/AMS-circle.svg?v=3',
   '../assets/css/ams-shared.css?v=20261213-4',
-  '../assets/js/ams-shared.js?v=20261213-4',
+  '../assets/js/ams-shared.js?v=20261213-5',
   './manifest.webmanifest?v=21',
 ];
 
