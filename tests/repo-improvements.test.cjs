@@ -251,7 +251,7 @@ test("Published plans explain the 12-month annual term as 10 paid monthly period
   const html = read("index.html");
   const plans = html.match(/Administración anual · 12 meses por 10 mensualidades/g) || [];
   assert.equal(plans.length, 3);
-  assert.match(html, /12 meses de administración pagando el equivalente a 10 mensualidades; incluye dos mensualidades sin cobro/);
+  assert.match(html, /12 meses de administración con cobro de 10 mensualidades; las otras dos mensualidades quedan bonificadas/);
   assert.match(html, /precios se muestran en pesos colombianos \(COP\) o dólares estadounidenses \(USD\)/i);
   assert.match(html, /data-cop-value="700000" data-usd-value="175"/);
   assert.match(html, /data-cop-value="140000" data-usd-value="35"/);
