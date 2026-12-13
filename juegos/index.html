@@ -226,7 +226,19 @@ body.light-theme .game-slide-copy h3{color:#172033!important}body.light-theme .g
 @media(max-width:520px){.games-utility-btn{width:38px;height:38px;min-width:38px}.games-utility-btn img{width:19px;height:19px}.games-utility-btn.ams-pwa-theme-button{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;flex-basis:44px!important}}
 .ams-pwa-bottom-bar{display:none!important}
 </style>
-<script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("[data-ams-open-tool]").forEach(function(button){button.addEventListener("click",function(){var type=button.getAttribute("data-ams-open-tool");if(window.Tools&&typeof window.Tools.openModal==="function")window.Tools.openModal(type);});});});</script></head>
+<script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("[data-ams-open-tool]").forEach(function(button){button.addEventListener("click",function(){var type=button.getAttribute("data-ams-open-tool");if(window.Tools&&typeof window.Tools.openModal==="function")window.Tools.openModal(type);});});});</script>
+<style id="ams-header-controls-alignment">
+/* Accesos y cambio de tema con el mismo tamaño y disposición horizontal que Herramientas. */
+body.ams-shared[data-ams-app="juegos"] .topbar-actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;min-width:0!important}
+body.ams-shared[data-ams-app="juegos"] .topbar .nav-pwa-shortcuts{display:inline-flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;flex:0 0 auto!important}
+body.ams-shared[data-ams-app="juegos"] .topbar .nav-pwa-btn{box-sizing:border-box!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;flex:0 0 38px!important;padding:0!important;border:1px solid rgba(148,163,184,.24)!important;border-radius:12px!important;background:rgba(255,255,255,.045)!important}
+body.ams-shared[data-ams-app="juegos"] .topbar .nav-pwa-label{display:none!important}
+body.ams-shared[data-ams-app="juegos"] .topbar .nav-pwa-icon{width:15px!important;height:15px!important}
+body.ams-shared[data-ams-app="juegos"] .games-utility-btn.ams-pwa-theme-button{box-sizing:border-box!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;flex:0 0 38px!important;padding:0!important;margin:0!important;border-radius:12px!important}
+@media(max-width:860px){body.ams-shared[data-ams-app="juegos"] .topbar-inner{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;padding-inline:10px!important}body.ams-shared[data-ams-app="juegos"] .topbar .brand{width:38px!important;min-width:38px!important;max-width:38px!important;flex:0 0 38px!important;gap:0!important}body.ams-shared[data-ams-app="juegos"] .topbar .brand .txt{display:none!important}body.ams-shared[data-ams-app="juegos"] .topbar .brand-logo-img{width:36px!important;height:36px!important;min-width:36px!important}body.ams-shared[data-ams-app="juegos"] .topbar-actions{gap:4px!important}body.ams-shared[data-ams-app="juegos"] .topbar .nav-pwa-shortcuts{gap:4px!important}}
+@media(max-width:390px){body.ams-shared[data-ams-app="juegos"] .topbar-inner{padding-inline:7px!important;gap:4px!important}body.ams-shared[data-ams-app="juegos"] .topbar-actions,body.ams-shared[data-ams-app="juegos"] .topbar .nav-pwa-shortcuts{gap:3px!important}}
+</style>
+</head>
 
 <body class="ams-shared" data-ams-app="juegos">
   <div class="ams-bg-blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
