@@ -541,14 +541,14 @@
 
     /* Superficie de cristal y perspectiva 3D interactiva */
     @keyframes ams-heading-drift {
-      0%,100% { translate: 0 0; filter: drop-shadow(0 0 0 rgba(167,139,250,0)); }
-      50% { translate: 0 -3px; filter: drop-shadow(0 5px 13px rgba(167,139,250,.2)); }
+      0%,100% { transform:translate3d(0,0,0); }
+      50% { transform:translate3d(0,-2px,0); }
     }
     body:not(.ams-shared) .section-head .section-title,
     body:not(.ams-shared) header.hero h1,
     body:not(.ams-shared) .block-title {
-      animation: ams-heading-drift 6.5s ease-in-out infinite;
-      will-change: translate,filter;
+      animation:ams-heading-drift 9s ease-in-out infinite;
+      will-change:transform;
     }
     body:not(.ams-shared) .section-head:nth-of-type(3n) .section-title,
     body:not(.ams-shared) .block:nth-of-type(even) .block-title { animation-delay:-2.7s; }
@@ -568,7 +568,7 @@
       background:
         radial-gradient(420px circle at var(--glare-x,50%) var(--glare-y,0%),rgba(255,255,255,.19),transparent 58%),
         linear-gradient(145deg,rgba(255,255,255,.115),rgba(255,255,255,.035) 48%,rgba(167,139,250,.055)) !important;
-      -webkit-backdrop-filter:blur(22px) saturate(155%);
+      -webkit-backdrop-filter:blur(6px) saturate(125%);
       backdrop-filter:blur(22px) saturate(155%);
       box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(167,139,250,.09) !important;
       transition:transform .18s cubic-bezier(.2,.75,.25,1),border-color .25s ease,box-shadow .25s ease,background .25s ease !important;
@@ -618,7 +618,7 @@
       body:not(.ams-shared) header.hero h1,
       body:not(.ams-shared) .block-title { animation-duration:7.5s; }
       body:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note,.ams-resource-card) {
-        -webkit-backdrop-filter:blur(18px) saturate(145%);
+        -webkit-backdrop-filter:blur(8px) saturate(130%);
         backdrop-filter:blur(18px) saturate(145%);
       }
     }
@@ -1378,12 +1378,18 @@
   <script>
     (() => {
       const selector = ".hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note,.ams-resource-card";
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const cards = document.querySelectorAll(selector);
-      if (!cards.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!cards.length) return;
+      const finePointer = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
       cards.forEach(card => {
         card.classList.add("ams-3d-ready");
         let frame = 0;
+        let rect = null;
         const reset = () => {
+          if (frame) cancelAnimationFrame(frame);
+          frame = 0;
+          rect = null;
           card.classList.remove("is-tilting");
           card.style.setProperty("--tilt-x","0deg");
           card.style.setProperty("--tilt-y","0deg");
@@ -1392,18 +1398,25 @@
           card.style.setProperty("--lift","0px");
           card.style.setProperty("--tilt-scale","1");
         };
+        card.addEventListener("pointerenter", () => {
+          if (finePointer) rect = card.getBoundingClientRect();
+        },{passive:true});
         card.addEventListener("pointermove", event => {
-          const rect = card.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-          const x = Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
-          const y = Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
-          card.classList.add("is-tilting");
-          card.style.setProperty("--tilt-x",((x-.5)*12).toFixed(2)+"deg");
-          card.style.setProperty("--tilt-y",((.5-y)*10).toFixed(2)+"deg");
-          card.style.setProperty("--glare-x",(x*100).toFixed(1)+"%");
-          card.style.setProperty("--glare-y",(y*100).toFixed(1)+"%");
-          card.style.setProperty("--lift",event.pointerType==="touch"?"-2px":"-3px");
-          card.style.setProperty("--tilt-scale","1.012");
+          if (finePointer && !rect) rect = card.getBoundingClientRect();
+          if (!rect || !rect.width || !rect.height || frame) return;
+          const px = event.clientX, py = event.clientY, pointerType = event.pointerType;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            const x = Math.max(0,Math.min(1,(px-rect.left)/rect.width));
+            const y = Math.max(0,Math.min(1,(py-rect.top)/rect.height));
+            card.classList.add("is-tilting");
+            card.style.setProperty("--tilt-x",((x-.5)*9).toFixed(2)+"deg");
+            card.style.setProperty("--tilt-y",((.5-y)*7).toFixed(2)+"deg");
+            card.style.setProperty("--glare-x",(x*100).toFixed(1)+"%");
+            card.style.setProperty("--glare-y",(y*100).toFixed(1)+"%");
+            card.style.setProperty("--lift",pointerType==="touch"?"-2px":"-2px");
+            card.style.setProperty("--tilt-scale","1.008");
+          });
         },{passive:true});
         card.addEventListener("pointerleave",reset,{passive:true});
         card.addEventListener("pointercancel",reset,{passive:true});
