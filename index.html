@@ -566,11 +566,11 @@
       isolation:isolate;
       border:1px solid rgba(196,181,253,.23) !important;
       background:
-        radial-gradient(420px circle at var(--glare-x,50%) var(--glare-y,0%),rgba(255,255,255,.19),transparent 58%),
-        linear-gradient(145deg,rgba(255,255,255,.115),rgba(255,255,255,.035) 48%,rgba(167,139,250,.055)) !important;
-      -webkit-backdrop-filter:blur(6px) saturate(125%);
-      backdrop-filter:blur(6px) saturate(125%);
-      box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(167,139,250,.09) !important;
+        radial-gradient(420px circle at var(--glare-x,50%) var(--glare-y,0%),rgba(255,255,255,.065),transparent 58%),
+        linear-gradient(145deg,rgba(255,255,255,.042),rgba(255,255,255,.012) 48%,rgba(167,139,250,.022)) !important;
+      -webkit-backdrop-filter:blur(10px) saturate(135%);
+      backdrop-filter:blur(10px) saturate(135%);
+      box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(167,139,250,.045) !important;
       transition:transform .18s cubic-bezier(.2,.75,.25,1),border-color .25s ease,box-shadow .25s ease,background .25s ease !important;
       transform-style:preserve-3d;
       -webkit-tap-highlight-color:transparent;
@@ -599,9 +599,9 @@
     body.light-theme:not(.ams-shared) .ams-resource-card {
       border-color:rgba(124,58,237,.17) !important;
       background:
-        radial-gradient(420px circle at var(--glare-x,50%) var(--glare-y,0%),rgba(255,255,255,.92),transparent 58%),
-        linear-gradient(145deg,rgba(255,255,255,.88),rgba(245,243,255,.64) 55%,rgba(237,233,254,.52)) !important;
-      box-shadow:0 18px 44px rgba(49,46,129,.095),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(124,58,237,.08) !important;
+        radial-gradient(420px circle at var(--glare-x,50%) var(--glare-y,0%),rgba(255,255,255,.22),transparent 58%),
+        linear-gradient(145deg,rgba(255,255,255,.28),rgba(245,243,255,.16) 55%,rgba(237,233,254,.12)) !important;
+      box-shadow:0 18px 44px rgba(49,46,129,.095),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(124,58,237,.045) !important;
     }
     body:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note,.ams-resource-card).ams-3d-ready {
       transform:perspective(1050px) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)) translateY(var(--lift,0px)) scale(var(--tilt-scale,1)) !important;
@@ -630,8 +630,8 @@
       body:not(.ams-shared) header.hero h1,
       body:not(.ams-shared) .block-title { animation-duration:5.8s; }
       body:not(.ams-shared) :is(.hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note,.ams-resource-card) {
-        -webkit-backdrop-filter:blur(8px) saturate(130%);
-        backdrop-filter:blur(8px) saturate(130%);
+        -webkit-backdrop-filter:blur(12px) saturate(140%);
+        backdrop-filter:blur(12px) saturate(140%);
       }
     }
     @media(prefers-reduced-motion:reduce) {
