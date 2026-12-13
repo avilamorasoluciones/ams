@@ -1,4 +1,3 @@
-/* Selector de tarifas fijas COP/USD para los planes públicos de AMS. */
 (() => {
   "use strict";
 
