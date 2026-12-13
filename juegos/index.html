@@ -235,9 +235,10 @@ body.ams-shared[data-ams-app="juegos"] .topbar-actions > .games-utility-btn.them
 /* Ajuste definitivo: dado, cartas y tema con el tamaño de los accesos PWA y separación uniforme. */
 body.ams-shared[data-ams-app="juegos"] .topbar-actions{gap:8px!important}
 body.ams-shared[data-ams-app="juegos"] .topbar-actions > button.games-utility-btn,
-body.ams-shared[data-ams-app="juegos"] .topbar-actions > button.games-utility-btn.theme-switch-btn.ams-pwa-theme-button{box-sizing:border-box!important;width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;padding:0!important;margin:0!important}
+body.ams-shared[data-ams-app="juegos"] .topbar-actions > button.games-utility-btn,
+body.ams-shared[data-ams-app="juegos"] .topbar-actions > button.theme-switch-btn.ams-pwa-theme-button{box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;padding:0!important;margin:0!important}
 body.ams-shared[data-ams-app="juegos"] .topbar-actions > button.games-utility-btn img,
-body.ams-shared[data-ams-app="juegos"] .topbar-actions > button.games-utility-btn .ui-icon{width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important}
+body.ams-shared[data-ams-app="juegos"] .topbar-actions > button.theme-switch-btn.ams-pwa-theme-button .ui-icon{width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important}
 </style>
 <script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("[data-ams-open-tool]").forEach(function(button){button.addEventListener("click",function(){var type=button.getAttribute("data-ams-open-tool");if(window.Tools&&typeof window.Tools.openModal==="function")window.Tools.openModal(type);});});});</script>
 <style id="ams-header-controls-alignment">
