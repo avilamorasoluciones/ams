@@ -1,4 +1,3 @@
-/* Planes AMS: tarjetas comerciales, valores y diseño responsive */
 .ams-plans-section{position:relative;overflow:hidden}
 .ams-plans-eyebrow{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:7px 12px;border:1px solid rgba(99,102,241,.28);border-radius:999px;background:rgba(99,102,241,.09);color:var(--primary,#6366f1);font-size:.72rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
 .ams-plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;align-items:stretch;margin-top:28px}
@@ -52,7 +51,6 @@ body.light-theme .ams-plan-includes{background:linear-gradient(120deg,#ecfdf5,#f
 @media(max-width:390px){.ams-plan-card{flex-basis:88vw;width:88vw;padding:18px 16px}.ams-plan-monthly>strong{font-size:1.24rem}.ams-plan-includes-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.ams-plan-card,.ams-plan-button{transition:none}}
 
-/* Alternativa anual: 10 mensualidades por 12 meses de servicio */
 .ams-plan-annual{padding:10px 12px;border:1px solid rgba(16,185,129,.28);border-radius:13px;background:rgba(16,185,129,.055)}
 .ams-plan-annual>span{display:block;color:var(--muted,#94a3b8);font-size:.58rem;font-weight:800;line-height:1.35}
 .ams-plan-annual>strong{display:block;margin-top:4px;color:var(--text,#f8fafc);font-size:1.08rem;font-weight:950;letter-spacing:-.025em;white-space:normal;line-height:1.25}
@@ -67,8 +65,6 @@ body.light-theme .ams-plan-annual>span{color:#475569}
 body.light-theme .ams-plan-annual>strong{color:#166534}
 body.light-theme .ams-plan-annual em{color:#15803d}
 
-
-/* Selector de moneda: COP por defecto, USD bajo demanda */
 .ams-currency-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 18px}
 .ams-currency-label{color:var(--muted-2);font-size:.74rem;font-weight:750}
 .ams-currency-switch{display:inline-flex;align-items:center;gap:3px;padding:4px;border:1px solid var(--glass-border);border-radius:999px;background:rgba(148,163,184,.12)}
@@ -100,7 +96,6 @@ body.light-theme .ams-plan-features li i,
 body.light-theme .ams-plan-includes-title i,
 body.light-theme .ams-plan-includes-grid i{color:#047857}
 
-/* Selector de moneda centrado debajo del texto introductorio */
 .ams-currency-toolbar{
   justify-content:center;
   width:max-content;
@@ -127,12 +122,6 @@ body.light-theme .ams-plan-includes-grid i{color:#047857}
   }
 }
 
-
-/* ==========================================================
-   AMS pricing cards — responsive layout refresh
-   Wide desktop: 4 columns | tablet/laptop: 2 | phone: 1
-   No horizontal card carousel: all plans remain discoverable.
-   ========================================================== */
 .ams-plans-section .container{min-width:0}
 .ams-plan-grid{
   display:grid;
@@ -339,9 +328,6 @@ body.light-theme .ams-plan-includes-grid i{color:#047857}
   .ams-plan-button{transition:none}
 }
 
-
-/* Layout correction: fit the maximum number of readable plan cards.
-   Avoid forcing two oversized columns on laptop screens or at browser zoom. */
 .ams-plans-section .container{min-width:0}
 .ams-plan-grid{
   display:grid;
@@ -446,8 +432,6 @@ body.light-theme .ams-plan-includes-grid i{color:#047857}
   .ams-plan-annual>strong{font-size:1rem}
 }
 
-
-/* Tres planes principales en una fila amplia; la explicación especial queda fuera de las tarjetas. */
 @media(min-width:1100px){.ams-plan-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ams-plan-custom-note{max-width:920px;margin:22px auto 0;padding:0 4px;color:var(--muted,#94a3b8);font-size:.82rem;line-height:1.65;text-align:center}
 .ams-plan-custom-note p{margin:0}
@@ -455,14 +439,10 @@ body.light-theme .ams-plan-includes-grid i{color:#047857}
 body.light-theme .ams-plan-custom-note{color:#475569}
 body.light-theme .ams-plan-custom-note strong{color:#0f172a}
 
-
-/* Nota discreta de flexibilidad comercial dentro de cada plan. */
 .ams-plan-adjustment-note{margin:10px 0 0;padding:0 2px;color:var(--muted-2,#94a3b8);font-size:.62rem;line-height:1.5;text-align:center;font-weight:500}
 body.light-theme .ams-plan-adjustment-note{color:#64748b}
 @media(max-width:680px){.ams-plan-adjustment-note{font-size:.68rem;line-height:1.5}}
 
-
-/* Carrusel responsive de planes: mismo patrón táctil que las tarjetas de servicios. */
 @media (max-width: 900px) {
   .ams-plans-section .container { min-width: 0; }
 
@@ -517,7 +497,6 @@ body.light-theme .ams-plan-adjustment-note{color:#64748b}
   .ams-plan-grid { scroll-behavior: auto; }
 }
 
-/* Indicador de desplazamiento: solo en carrusel responsive (móvil/tablet). */
 .ams-plan-swipe-hint{display:none}
 @media (max-width:900px){
   .ams-plan-swipe-hint{
