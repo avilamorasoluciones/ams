@@ -3796,38 +3796,16 @@ body.playing:not(.has-game-tools) .fab-right-container { display: none !importan
   scroll-snap-type: x mandatory;
 }
 
-/* ===== Footer Juegos AMS centrado ===== */
-#globalFooter {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  padding: 18px 14px calc(18px + var(--safe-bottom));
-  text-align: center;
-  line-height: 1.45;
-}
-#globalFooter img {
-  width: 30px;
-  height: 20px;
-  object-fit: cover;
-  border-radius: 3px;
-  margin: 0 2px;
-}
-#globalFooter .footer-link {
-  white-space: nowrap;
-}
-#globalFooter .footer-separator {
-  opacity: .55;
-}
-@media (max-width: 560px) {
-  #globalFooter {
-    padding-inline: 12px;
-    gap: 5px;
-    font-size: .82rem;
-  }
-}
+/* ===== Footer AMS compacto: primera línea siempre horizontal ===== */
+#globalFooter{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 12px calc(18px + var(--safe-bottom));text-align:center;line-height:1.35;box-sizing:border-box}
+#globalFooter .footer-primary-row{width:100%;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(3px,1.2vw,7px);white-space:nowrap;min-width:0;font-size:clamp(.62rem,2.65vw,.82rem);letter-spacing:-.02em}
+#globalFooter .footer-primary-row img{width:24px;height:16px;flex:0 0 auto;object-fit:cover;border-radius:3px;margin:0}
+#globalFooter .footer-primary-row .footer-link{white-space:nowrap;font-weight:900}
+#globalFooter .footer-separator{opacity:.55;flex:0 0 auto}
+#globalFooter .footer-legal-row{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 12px;font-size:.74rem;line-height:1.5}
+#globalFooter .footer-legal-row a{white-space:nowrap}
+@media(max-width:380px){#globalFooter .footer-primary-row{font-size:.59rem;gap:3px}#globalFooter .footer-primary-row img{width:21px;height:14px}#globalFooter .footer-legal-row{font-size:.68rem;gap:4px 9px}}
+
 
 
 /* =========================================================
@@ -4532,3 +4510,5 @@ body.ams-shared[data-ams-app="juegos"] {
 body.ams-shared[data-ams-app="juegos"] #mainContent > .wrap {
   padding-bottom: 32px !important;
 }
+
+@media(max-width:560px){#globalFooter{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:10px!important;padding-inline:10px!important}#globalFooter>.footer-primary-row{display:flex!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;flex-wrap:nowrap!important;white-space:nowrap!important}#globalFooter>.footer-legal-row{display:flex!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;flex-wrap:wrap!important}}
