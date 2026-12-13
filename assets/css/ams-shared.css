@@ -1856,3 +1856,80 @@ body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:hover {
 body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:active {
   filter: brightness(.96);
 }
+
+
+/* Accesos PWA: controles individuales, del mismo formato que tema/dado/cartas. */
+body.ams-shared .nav-pwa-shortcuts {
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:hover,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:active,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:focus,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:focus-visible,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn.active,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn[aria-current="page"] {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:38px!important;
+  min-width:38px!important;
+  max-width:38px!important;
+  height:38px!important;
+  min-height:38px!important;
+  max-height:38px!important;
+  flex:0 0 38px!important;
+  padding:0!important;
+  margin:0!important;
+  gap:0!important;
+  border:1px solid rgba(148,163,184,.24)!important;
+  border-radius:12px!important;
+  background:rgba(255,255,255,.045)!important;
+  box-shadow:none!important;
+  transform:none!important;
+  translate:none!important;
+  text-decoration:none!important;
+}
+body.ams-shared.light-theme .nav-pwa-shortcuts .nav-pwa-btn,
+body.ams-shared.light-theme .nav-pwa-shortcuts .nav-pwa-btn.active,
+body.ams-shared.light-theme .nav-pwa-shortcuts .nav-pwa-btn[aria-current="page"] {
+  background:rgba(255,255,255,.9)!important;
+  border-color:rgba(15,23,42,.15)!important;
+}
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:hover {
+  background:rgba(99,102,241,.12)!important;
+  border-color:rgba(99,102,241,.42)!important;
+}
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn.active,
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn[aria-current="page"] {
+  background:rgba(99,102,241,.14)!important;
+  border-color:rgba(129,140,248,.48)!important;
+}
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-label {display:none!important}
+body.ams-shared .nav-pwa-shortcuts .nav-pwa-icon,
+body.ams-shared .nav-pwa-shortcuts svg.nav-pwa-icon {
+  width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;
+  margin:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+@media(max-width:860px) {
+  body.ams-shared .nav-pwa-shortcuts {gap:5px!important}
+  body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn,
+  body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:hover,
+  body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:active,
+  body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn.active,
+  body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn[aria-current="page"] {
+    width:38px!important;min-width:38px!important;max-width:38px!important;
+    height:38px!important;min-height:38px!important;max-height:38px!important;flex-basis:38px!important;
+  }
+}
