@@ -793,7 +793,7 @@ const DB_BOMBA = [
   "Instrumentos de percusión", "Partes de un carro", "Marcas de maquillaje", "Tipos de zapatos (tenis, tacones, etc.)", 
   "Juegos de cartas", "Cosas de papelería", "Marcas de relojes", "Deportes olímpicos", "Cosas que encuentras debajo de la cama",
   "Nombres de mujer con la letra S", "Nombres de hombre con la letra C", "Ciudades del mundo", "Platos típicos internacionales",
-  "Marcas de maquillaje", "Utensilios de cocina", "Cosas que tienen pelo", "Cosas que te hacen llorar", "Cosas que te hacen sudar",
+  "Accesorios de viaje", "Utensilios de cocina", "Cosas que tienen pelo", "Cosas que te hacen llorar", "Cosas que te hacen sudar",
   "Cosas que no se pueden comprar", "Partes de una computadora", "Marcas de comida rápida", "Cosas que encuentras en un hospital",
   "Cosas que encuentras en un avión", "Cosas que encuentras en un hotel", "Profesiones que usan uniforme", "Cosas que te pones en la cabeza",
   "Accesorios de moda", "Cosas que usas para cocinar", "Tipos de sopa", "Bebidas calientes", "Dulces o golosinas",
@@ -3271,13 +3271,13 @@ const DB_TABU = [
   },
   {
     "cat": "internet",
-    "word": "Buscador",
+    "word": "Traductor",
     "forbidden": [
-      "Google",
-      "Buscar",
-      "Internet",
-      "Resultados",
-      "Consulta"
+      "Idioma",
+      "Texto",
+      "Palabras",
+      "Interpretar",
+      "Diccionario"
     ]
   },
   {
