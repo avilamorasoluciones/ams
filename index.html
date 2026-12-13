@@ -523,9 +523,17 @@
     .brand-sub{font-size:.6rem!important;color:var(--muted)!important;margin-top:2px!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase!important;white-space:nowrap!important}
     body.light-theme .brand-logo-img{filter:drop-shadow(0 0 8px rgba(99,102,241,.22))}
   
-      .ams-plan-custom-note{margin:14px auto 0;max-width:900px;padding:12px 16px;border:1px solid var(--glass-border,rgba(255,255,255,.12));border-radius:14px;background:rgba(255,255,255,.025);font-size:.88rem;line-height:1.6}
-      .ams-plan-custom-note summary{cursor:pointer;font-weight:700;list-style-position:inside;text-align:center}
-      .ams-plan-custom-note p{margin:10px 0 0;text-align:center;opacity:.82}
+      .ams-plan-custom-note{margin:14px auto 0;max-width:900px;padding:12px 16px;border:1px solid var(--glass-border,rgba(255,255,255,.16));border-radius:14px;background:rgba(255,255,255,.035);font-size:.88rem;line-height:1.6}
+      .ams-plan-custom-note summary{display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-weight:700;list-style:none;text-align:center}
+      .ams-plan-custom-note summary::-webkit-details-marker{display:none}
+      .ams-plan-toggle-hint{font-size:.72rem;font-weight:700;opacity:.72;padding:3px 8px;border:1px solid var(--glass-border,rgba(255,255,255,.2));border-radius:999px}
+      .ams-plan-toggle-icon{font-size:.75rem;transition:transform .2s ease}
+      .ams-plan-custom-note[open] .ams-plan-toggle-icon{transform:rotate(180deg)}
+      .ams-plan-custom-note p{margin:10px 0 0;text-align:center;opacity:.86}
+      .ams-service-assurance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+      .ams-service-assurance-item{padding:12px 15px;border:1px solid var(--glass-border,rgba(255,255,255,.12));border-radius:14px;background:rgba(255,255,255,.025);font-size:.82rem;line-height:1.55}
+      .ams-service-assurance-item strong{display:block;margin-bottom:3px}
+      @media(max-width:640px){.ams-service-assurance{grid-template-columns:1fr;gap:9px}.ams-plan-custom-note summary{flex-wrap:wrap;gap:7px}}
 </style>
   <link rel="stylesheet" href="assets/css/planes.css?v=20261212-2" />
   <link rel="stylesheet" href="assets/css/ams-font.css?v=20261116-2" />
@@ -834,6 +842,10 @@
           <div class="micro"><span class="tag">Menos tareas manuales</span><span class="tag">Conexiones útiles</span></div>
         </div>
       </div>
+      <div class="ams-service-assurance" data-aos="fade-up">
+        <div class="ams-service-assurance-item"><strong>Un proceso claro</strong>Primero entendemos tu necesidad; luego acordamos alcance, entregables, precio y tiempos. Desarrollamos, probamos y entregamos la solución.</div>
+        <div class="ams-service-assurance-item"><strong>Tu dominio y tu proyecto</strong>El dominio queda a tu nombre. Definimos por escrito los entregables y derechos de uso; si ya tienes una web, revisamos su compatibilidad antes de migrarla o administrarla.</div>
+      </div>
     </div>
   </section>
 
@@ -946,7 +958,7 @@
 
       </div>
 
-      <details class="ams-plan-custom-note" data-aos="fade-up"><summary>¿Necesitas algo más específico?</summary><p>Podemos adaptar el proyecto con funciones especiales. Antes de empezar, acordamos alcance, entregables y tiempos. Tu dominio permanece a tu nombre y, si ya tienes una web, revisamos su compatibilidad antes de migrarla o administrarla.</p></details>
+      <details class="ams-plan-custom-note" data-aos="fade-up"><summary><span>¿Necesitas algo más específico?</span><span class="ams-plan-toggle-hint">Ver detalles</span><i class="fa-solid fa-chevron-down ams-plan-toggle-icon" aria-hidden="true"></i></summary><p>Podemos adaptar el proyecto con integraciones, automatizaciones, pagos en línea o procesos especiales. Revisamos el alcance y la compatibilidad antes de migrar una web existente. Tu dominio permanece a tu nombre y, si cambias de proveedor, coordinamos la transición según lo acordado.</p></details>
 
       <div class="ams-plan-includes" data-aos="fade-up">
         <div class="ams-plan-includes-title"><i class="fa-solid fa-shield-halved"></i><span>La administración incluye</span></div>
