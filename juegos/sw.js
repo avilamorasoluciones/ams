@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-games-20261213-4-ams-brand-icon-confirmed";
+﻿const CACHE_NAME = "ams-games-20261213-5-carousel-footer-gap";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
