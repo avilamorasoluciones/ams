@@ -594,7 +594,12 @@ body.ams-shared[data-ams-app="juegos"] .games-utility-btn{box-sizing:border-box!
     .games-install-close{width:28px;height:28px;background:transparent;color:#8f8777}
     .games-install-close:hover{color:#fff;background:rgba(255,255,255,.06)}
     @media(max-width:560px){.games-install{left:10px;right:10px;bottom:10px}.games-install-card{justify-content:space-between}}
-  </style>
+  /* Espaciado uniforme de botones, igual al de la navegación principal de AMS. */
+body.ams-shared[data-ams-app="juegos"] .topbar-actions,
+body.ams-shared[data-ams-app="juegos"] .topbar .nav-pwa-shortcuts{gap:6px!important}
+@media(max-width:860px){body.ams-shared[data-ams-app="juegos"] .topbar-actions,body.ams-shared[data-ams-app="juegos"] .topbar .nav-pwa-shortcuts{gap:6px!important}}
+@media(max-width:390px){body.ams-shared[data-ams-app="juegos"] .topbar-actions,body.ams-shared[data-ams-app="juegos"] .topbar .nav-pwa-shortcuts{gap:6px!important}}
+</style>
   <div class="games-install" id="amsGamesInstall" role="dialog" aria-label="Instala Juegos">
     <div class="games-install-card">
       <img class="games-install-icon" src="../img/AMS-circle.svg?v=3" alt="">
