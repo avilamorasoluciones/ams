@@ -79,7 +79,6 @@ const TabuGame = (() => {
 
   function displayCategory(category) {
     const value = String(category || "").trim();
-    if (value.toLocaleLowerCase("es") === "colombia") return "Nacional - CO";
     return value ? value.charAt(0).toLocaleUpperCase("es") + value.slice(1) : "";
   }
 
