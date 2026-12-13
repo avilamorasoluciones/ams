@@ -45,9 +45,9 @@
   
   <meta name="description" content="AyuKcal es una app web para registrar alimentación, calorías, agua, actividad, ayuno y peso desde un mismo lugar." />
 <meta name="theme-color" content="#080b18" id="themeColorMeta" />
-  <link rel="icon" href="assets/ayukcal-avocado.svg?v=9" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="assets/ayukcal-avocado.svg?v=9" />
-  <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=9";document.head.appendChild(m);}</script>
+  <link rel="icon" href="assets/ayukcal-avocado.svg?v=10" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/ayukcal-avocado.svg?v=10" />
+  <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=10";document.head.appendChild(m);}</script>
   <noscript></noscript>
 
   <style>
@@ -61,8 +61,8 @@
       display:grid;
       place-items:center;
       background:
-        radial-gradient(circle at 50% 42%, rgba(74,222,128,.10), transparent 28%),
-        radial-gradient(circle at 50% 50%, rgba(163,230,53,.07), transparent 48%),
+        radial-gradient(circle at 50% 42%, rgba(99,102,241,.10), transparent 28%),
+        radial-gradient(circle at 50% 50%, rgba(139,92,246,.07), transparent 48%),
         var(--bg);
       opacity:1;
       visibility:visible;
@@ -77,10 +77,10 @@
     }
     .ayukcal-loader-glow{
       position:absolute;width:76px;height:76px;border-radius:50%;
-      background:radial-gradient(circle,rgba(74,222,128,.24),transparent 68%);
+      background:radial-gradient(circle,rgba(99,102,241,.24),transparent 68%);
       filter:blur(7px);animation:ayukcalPulse 1.25s ease-in-out infinite;
     }
-    .ayukcal-avocado-loader{position:relative;width:72px;height:94px;transform:rotate(17deg);animation:ayukcalFloat 1.45s ease-in-out infinite}
+    .ayukcal-avocado-loader{position:relative;width:104px;height:104px;object-fit:contain;animation:ayukcalFloat 1.45s ease-in-out infinite;filter:drop-shadow(0 10px 22px rgba(99,102,241,.22))}
     .ayukcal-avocado-body{
       position:absolute;inset:3px 8px 5px 5px;
       border-radius:54% 46% 48% 52% / 44% 45% 55% 56%;
@@ -576,12 +576,9 @@
     <div class="ayukcal-loader-art" aria-hidden="true">
       <div class="ayukcal-loader-ring"></div>
       <div class="ayukcal-loader-glow"></div>
-      <div class="ayukcal-avocado-loader">
-        <div class="ayukcal-avocado-body"></div>
-        <div class="ayukcal-avocado-seed"></div>
-        <div class="ayukcal-loader-shine"></div>
-      </div>
+      <img class="ayukcal-avocado-loader" src="assets/ayukcal-avocado.svg?v=10" alt="" />
     </div>
+  </div>
   </div>
 
 <script src="db.js"></script>
@@ -1190,7 +1187,7 @@
   // PWA AyuKcal: actualiza el Service Worker sin interferir con Supabase ni con los datos de la app.
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=7", { scope: "./", updateViaCache: "none" }).catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=8", { scope: "./", updateViaCache: "none" }).catch(() => {});
     }, { once: true });
   }
 </script>
