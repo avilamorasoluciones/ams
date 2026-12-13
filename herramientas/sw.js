@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-tools-v53-20261213-repo-clean";
+﻿const CACHE_NAME = "ams-tools-v54-20261213-cache-fix";
 const CACHE_PREFIX = 'ams-tools-';
 
 const APP_SHELL = [
@@ -6,7 +6,7 @@ const APP_SHELL = [
   './',
   './index.html',
   '../img/AMS-circle.svg?v=3',
-  '../assets/css/ams-shared.css?v=20261213-4',
+  '../assets/css/ams-shared.css?v=20261213-5',
   '../assets/js/ams-shared.js?v=20261213-5',
   './manifest.webmanifest?v=21',
 ];
