@@ -745,7 +745,7 @@
       </ul>
 
       <div class="nav-extra" aria-label="Accesos y recursos">
-        <div class="nav-utility-group" aria-label="Contacto y tema">
+        <div class="nav-utility-group" aria-label="Contacto, animaciones y tema">
           <a class="nav-shortcut nav-utility-wa" href="https://wa.me/573052547072?text=Hola%20Avila%20Mora%20Soluciones!%20Quiero%20cotizar%20un%20proyecto." rel="noopener" aria-label="WhatsApp · Cotizar" title="WhatsApp · Cotizar" target="_blank">
             <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
           </a>
@@ -1378,7 +1378,10 @@
       animation:ams-icon-float 5s ease-in-out infinite;
       transform-origin:50% 60%;
     }
-    .nav-motion-toggle { color:#fbbf24!important; animation:ams-motion-control-float 5.4s ease-in-out infinite!important; }
+    .nav-motion-toggle { position:relative!important; z-index:30!important; color:#fbbf24!important; animation:ams-motion-control-float 5.4s ease-in-out infinite!important; }
+    .nav-motion-toggle::after { content:attr(data-tooltip); position:absolute; top:calc(100% + 9px); right:0; z-index:100; padding:7px 10px; border:1px solid rgba(255,255,255,.16); border-radius:9px; background:rgba(15,23,42,.96); color:#f8fafc; box-shadow:0 8px 24px rgba(0,0,0,.24); font:600 .72rem/1.2 system-ui,sans-serif; white-space:nowrap; opacity:0; pointer-events:none; transform:translateY(-3px); transition:opacity .16s ease,transform .16s ease; }
+    .nav-motion-toggle:hover::after,.nav-motion-toggle:focus::after { opacity:1; transform:translateY(0); }
+    body.light-theme .nav-motion-toggle::after { background:rgba(255,255,255,.98); color:#0f172a; border-color:rgba(15,23,42,.14); }
     .nav-motion-toggle:hover { border-color:rgba(251,191,36,.55)!important; box-shadow:0 7px 18px rgba(251,191,36,.14)!important; }
     body.light-theme .nav-motion-toggle { color:#b45309!important; }
     html.ams-motion-paused body:not(.ams-shared) :is(.section-head .section-title,header.hero h1,.block-title,.ams-plan-annual,.cta h2),
