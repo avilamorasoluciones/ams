@@ -23,9 +23,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Avila Mora Soluciones - Herramientas" />
-    <link rel="icon" href="../img/AMS-circle.svg?v=2" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=2">
-    <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=20";document.head.appendChild(m);}</script>    <!-- Bootstrap 5 CSS -->
+    <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3">
+    <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=21";document.head.appendChild(m);}</script>    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style" />
@@ -891,7 +891,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
 
     <div class="ams-install" id="ams-install" role="dialog" aria-label="Instalar Herramientas">
   <div class="ams-install-card">
-    <div class="ams-install-icon"><img src="icon-192.svg" alt=""></div>
+    <div class="ams-install-icon"><img src="../img/AMS-circle.svg?v=3" alt="AMS"></div>
     <div class="ams-install-copy">
       <div class="ams-install-title" id="ams-install-title">Instala Herramientas</div>
       <div class="ams-install-text" id="ams-install-text"></div>
@@ -907,7 +907,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
     <header class="topbar navbar">
       <div class="topbar-inner">
         <a class="brand brand-link" href="../" aria-label="Avila Mora Soluciones">
-          <img class="brand-logo-img" src="../img/AMS-circle.svg?v=2" alt="AMS" width="38" height="38" />
+          <img class="brand-logo-img" src="../img/AMS-circle.svg?v=3" alt="AMS" width="38" height="38" />
           <span class="txt">
             <span class="name brand-text-animated">Avila Mora Soluciones</span>
             <span class="brand-badge-pwa">Herramientas</span>
@@ -2270,7 +2270,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
         // PWA: registro del Service Worker para caché básica (solo http/https).
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=19').catch(err => console.warn('AMS PWA:', err));
+                navigator.serviceWorker.register('./sw.js?v=20').catch(err => console.warn('AMS PWA:', err));
             });
         }
 
