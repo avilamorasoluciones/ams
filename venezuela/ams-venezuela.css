@@ -325,3 +325,15 @@
     transition-duration:.01ms !important;
   }
 }
+
+
+/* Footer compartido con Juegos y Herramientas; Venezuela omite el lema de amor. */
+#globalFooter{width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;line-height:1.45;color:inherit;font-size:.82rem}
+#globalFooter .footer-primary-row{width:100%;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(3px,1.2vw,7px);white-space:nowrap;min-width:0;font-size:clamp(.62rem,2.65vw,.82rem);letter-spacing:-.02em}
+#globalFooter .footer-primary-row img{width:30px;height:20px;flex:0 0 auto;object-fit:cover;border-radius:3px;margin:0}
+#globalFooter .footer-primary-row .footer-link{white-space:nowrap;color:#9b7cff;font-weight:900;text-decoration:none}
+#globalFooter .footer-separator{opacity:.55}
+#globalFooter .footer-legal-row{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 12px;font-size:.74rem;line-height:1.5}
+#globalFooter .footer-legal-row a{white-space:nowrap;color:inherit;text-decoration:none}
+@media(max-width:560px){#globalFooter{box-sizing:border-box;display:flex;flex-direction:column;flex-wrap:nowrap;gap:7px 9px;padding-inline:12px;overflow:visible}#globalFooter>.footer-primary-row{display:flex;flex:0 0 auto;width:100%;max-width:100%;flex-wrap:nowrap;white-space:nowrap}#globalFooter>.footer-legal-row{display:flex;flex:0 0 auto;width:100%;max-width:100%;flex-wrap:wrap}}
+@media(max-width:380px){#globalFooter .footer-primary-row{font-size:.59rem;gap:3px}#globalFooter .footer-primary-row img{width:21px;height:14px}#globalFooter .footer-legal-row{font-size:.68rem;gap:4px 9px}}
