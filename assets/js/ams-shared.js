@@ -4,6 +4,15 @@
   var body = document.body;
   if (!body) return;
 
+  // Font Awesome es requerido por los iconos del menú compartido en Juegos y AyuKcal.
+  var faHref = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css';
+  if (!document.querySelector('link[href*="font-awesome/6.4.2/css/all.min.css"]')) {
+    var faLink = document.createElement('link');
+    faLink.rel = 'stylesheet';
+    faLink.href = faHref;
+    document.head.appendChild(faLink);
+  }
+
   var script = document.currentScript;
   var root = script && script.src ? new URL('../../', script.src).pathname : new URL('.', location.href).pathname;
   var path = location.pathname;
