@@ -54,10 +54,10 @@
     .tabu-countdown-number { font-size: clamp(5rem, 25vw, 10rem); line-height:1; font-weight:1000; color:#fff; text-shadow: 0 8px 30px rgba(0,0,0,.35); animation: tabu-count-pop .7s ease both; }
     @keyframes tabu-count-pop { 0% { transform:scale(.55); opacity:.2; } 60% { transform:scale(1.08); opacity:1; } 100% { transform:scale(1); opacity:1; } }
     .tabu-next-note { margin: 0; }
-    .tabu-category-field { min-width:0; margin:12px 0; }
-    .tabu-category-field legend { font-weight:800; }
-    .tabu-category-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
-    .tabu-category-list .game-category-option { display:flex; align-items:center; gap:9px; padding:10px 12px; border:1px solid var(--border-light); border-radius:12px; background:var(--player-bg); cursor:pointer; min-height:44px; }
+    .tabu-category-field { min-width:0; margin:16px 0 10px; padding:14px 16px 16px; border:1px solid var(--border-light); border-radius:14px; background:var(--card2); }
+    .tabu-category-field legend { padding:0 8px; margin-left:6px; font-weight:800; }
+    .tabu-category-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px; }
+    .tabu-category-list .game-category-option { display:flex; align-items:center; gap:9px; padding:11px 13px; border:1px solid var(--border-light); border-radius:12px; background:var(--player-bg); cursor:pointer; min-height:46px; }
     .tabu-category-list input { margin:0; width:18px; height:18px; accent-color:var(--accent,var(--primary)); }
     @media(max-width:520px){ .tabu-category-list { grid-template-columns:1fr; } }
     .tabu-cancel-btn { position:absolute; top:10px; right:10px; width:42px; height:42px; border-radius:50%; z-index:2; }
