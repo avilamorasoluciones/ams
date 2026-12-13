@@ -857,6 +857,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
 #globalFooter .footer-separator{opacity:.55}
 @media(max-width:560px){#globalFooter{padding-inline:12px;gap:5px;font-size:.82rem}}
 @media(max-width:560px){#globalFooter{box-sizing:border-box;min-width:0;gap:7px 9px;overflow:visible}#globalFooter>div{flex:0 0 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;line-height:1.8;overflow-wrap:anywhere}#globalFooter>div a{display:inline-block;margin:0 5px}}
+/* Espaciado uniforme de botones, igual al de la navegación principal de AMS. */
+body.ams-shared[data-ams-app="herramientas"] .topbar-actions,
+body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!important}
+@media(max-width:860px){body.ams-shared[data-ams-app="herramientas"] .topbar-actions,body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!important}}
+@media(max-width:390px){body.ams-shared[data-ams-app="herramientas"] .topbar-actions,body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!important}}
 </style>
 </head>
 <body class="d-flex flex-column min-vh-100 ams-shared" data-ams-app="herramientas">
