@@ -4530,5 +4530,5 @@ body.ams-shared[data-ams-app="juegos"] {
   padding-bottom: 0 !important;
 }
 body.ams-shared[data-ams-app="juegos"] #mainContent > .wrap {
-  padding-bottom: 0 !important;
+  padding-bottom: 32px !important;
 }
