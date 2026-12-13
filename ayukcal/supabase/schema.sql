@@ -1,6 +1,3 @@
--- AyuKcal / Supabase
--- Run this entire file in Supabase SQL Editor.
-
 create table if not exists public.ayukcal_user_data (
   user_id uuid primary key references auth.users(id) on delete cascade,
   data jsonb not null default '{}'::jsonb,
@@ -37,8 +34,6 @@ using (auth.uid() = user_id);
 
 create index if not exists ayukcal_user_data_updated_at_idx
 on public.ayukcal_user_data(updated_at);
-
--- Optional helper trigger: keep updated_at current.
 create or replace function public.ayukcal_touch_updated_at()
 returns trigger
 language plpgsql
