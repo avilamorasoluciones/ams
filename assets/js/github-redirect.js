@@ -1,4 +1,3 @@
-// github-redirect.js — Redirección transparente desde GitHub Pages al dominio oficial
 (function() {
   if (typeof window === 'undefined' || !window.location) return;
   var host = window.location.hostname;
