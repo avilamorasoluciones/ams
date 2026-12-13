@@ -1426,7 +1426,7 @@
           if (!text.trim()) return;
           const fragment = document.createDocumentFragment();
           for (const character of text) {
-            if (/\\s/.test(character)) {
+            if (/\s/.test(character)) {
               fragment.appendChild(document.createTextNode(character));
               continue;
             }
