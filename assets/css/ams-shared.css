@@ -1936,3 +1936,18 @@ body.ams-shared .nav-pwa-shortcuts .nav-pwa-btn:focus-visible {
   outline-offset:3px!important;
   box-shadow:0 0 0 4px rgba(129,140,248,.16),0 6px 16px rgba(99,102,241,.16)!important;
 }
+
+/* Keep the theme control aligned with the 46px back control in all seven games. */
+body.game-bomba .topbar-actions > .ams-pwa-theme-button,
+body.game-impostor .topbar-actions > .ams-pwa-theme-button,
+body.game-nosconocemos .topbar-actions > .ams-pwa-theme-button,
+body.game-rompehielo .topbar-actions > .ams-pwa-theme-button,
+body.game-tabu .topbar-actions > .ams-pwa-theme-button,
+body.game-verdadreto .topbar-actions > .ams-pwa-theme-button,
+body.game-yonunca .topbar-actions > .ams-pwa-theme-button {
+  width: 46px !important;
+  min-width: 46px !important;
+  height: 46px !important;
+  flex: 0 0 46px !important;
+  border-radius: 14px !important;
+}
