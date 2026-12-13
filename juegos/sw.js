@@ -1,9 +1,10 @@
-﻿const CACHE_NAME = "ams-games-20261211-2-remove-stale-tabu-cache";
+﻿const CACHE_NAME = "ams-games-20261213-3-ams-brand-icon";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
   "./",
   "./index.html",
+  "../img/AMS-circle.svg?v=2",
   "./styles.css?v=20261203-1",
   "../assets/css/ams-shared.css?v=20261202-9",
   "../assets/js/ams-shared.js?v=20261201-1",
@@ -16,7 +17,7 @@ const APP_SHELL = [
   "./yonunca.html",
   "./scripts.js?v=20261006-55",
   "./scripts.js?v=20261001-46",
-  "./manifest.webmanifest?v=23",
+  "./manifest.webmanifest?v=24",
   "./datos.js?v=20261001-46",
   "./datos.js?v=20261003-48",
   "./impostor.js?v=20261004-12",
@@ -25,11 +26,7 @@ const APP_SHELL = [
   "./rompehielo.js?v=20261004-03",
   "./verdadreto.js?v=20261004-03",
   "./yonunca.js?v=20261004-03",
-  "./manifest.webmanifest?v=20260929-36",
-  "./pwa-icon-192.svg",
-  "./pwa-icon-192.svg?v=22",
-  "./pwa-icon-512.svg?v=22",
-  "./game-impostor.svg",
+"./game-impostor.svg",
   "./game-bomba.svg",
   "./game-nosconocemos.svg",
   "./game-rompehielo.svg",
