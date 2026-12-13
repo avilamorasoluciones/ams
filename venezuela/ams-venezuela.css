@@ -1,4 +1,3 @@
-﻿/* Identidad compartida para Venezuela y el flujo Binance Pay. */
 :root {
   --ams-violet:#7657ff;
   --ams-violet-deep:#4f46e5;
@@ -172,7 +171,6 @@
 .ve-home-page .pay-pill i { color:#fcd34d; }
 .ve-home-page .fab { background:#22c55e!important; }
 
-/* El pago mantiene la lectura y los campos claros en el mismo lenguaje AMS. */
 .ve-pay-page { position:relative;isolation:isolate; }
 .ve-pay-page::before { content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(560px 420px at 12% 12%,rgba(118,87,255,.13),transparent 65%),radial-gradient(520px 430px at 88% 8%,rgba(236,72,153,.1),transparent 64%),radial-gradient(600px 420px at 55% 95%,rgba(37,201,220,.06),transparent 66%); }
 .ve-pay-page .top { margin-bottom:42px; }
@@ -271,7 +269,7 @@
   .ve-home-page .brand-name,.ve-pay-page .brand-name { animation:none!important;background-position:50% 50%; }
 }
 
-/* Legibilidad y correspondencia con la identidad AMS principal en tema claro. */
+
 .ve-home-page.light-theme .nav {
   background: rgba(248,250,252,.94) !important;
   border-bottom: 1px solid rgba(15,23,42,.10) !important;
