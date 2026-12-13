@@ -158,7 +158,15 @@
     .nav-utility-group{display:flex!important;align-items:center!important;gap:6px!important}
     .nav-shortcuts{display:flex!important;align-items:center!important;gap:6px!important;margin-left:0!important;flex-shrink:0!important}
     .nav-shortcut{width:36px!important;height:36px!important;border-radius:10px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-decoration:none!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.045)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)!important;transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease!important;padding:0!important;margin:0!important;appearance:none!important;font:inherit!important}
-    .nav-shortcut i{font-size:.88rem!important}
+    .nav-shortcut i{font-size:1.12rem!important}
+    /* Iconos más visibles; WhatsApp y la bandera de Venezuela tienen prioridad visual. */
+    .nav-utility-wa i{font-size:1.38rem!important}
+    .nav-venezuela .flag-emoji{width:30px!important;height:22px!important;object-fit:contain!important}
+    .nav-payment i{font-size:1.12rem!important}
+    .mobile-shortcut i{font-size:1.12rem!important;line-height:1!important}
+    .mobile-shortcut .flag-emoji{width:30px!important;height:22px!important;object-fit:contain!important}
+    .mobile-shortcut.shortcut-venezuela .flag-emoji{width:30px!important;height:22px!important}
+
     .nav-shortcut:hover{transform:translateY(-2px)!important;background:rgba(255,255,255,.09)!important;box-shadow:0 7px 18px rgba(0,0,0,.18)!important}
     .nav-utility-wa{color:#25d366!important}
     .nav-utility-wa:hover{border-color:rgba(37,211,102,.5)!important;box-shadow:0 7px 18px rgba(37,211,102,.12)!important}
@@ -178,11 +186,12 @@
     /* Los accesos de escritorio y pagos comparten el tamaño exterior del botón hamburguesa. */
     @media (min-width: 861px){
       .nav-extra .nav-shortcut{width:46px!important;height:46px!important}
-      .nav-extra .nav-shortcut i{font-size:1.02rem!important}
+      .nav-extra .nav-shortcut i{font-size:1.12rem!important}
+      .nav-extra .nav-utility-wa i{font-size:1.38rem!important}
       .nav-extra .nav-payment{width:46px!important;min-width:46px!important;height:46px!important;flex:0 0 46px!important}
-      .nav-extra .nav-payment i{font-size:.96rem!important}
+      .nav-extra .nav-payment i{font-size:1.12rem!important}
       .nav-extra .nav-venezuela-compact{width:46px!important;min-width:46px!important;height:46px!important}
-      .nav-extra .nav-venezuela-compact .flag-emoji{width:26px!important;height:19px!important}
+      .nav-extra .nav-venezuela-compact .flag-emoji{width:30px!important;height:22px!important}
     }
     .mobile-shortcut{display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;flex:1 1 0!important;min-width:0!important;min-height:44px!important;padding:9px 10px!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:12px!important;background:rgba(255,255,255,.035)!important;text-decoration:none!important;font-size:.82rem!important;font-weight:700!important}
     .mobile-shortcut i{font-size:1.05rem!important;line-height:1!important}
@@ -259,10 +268,11 @@
       .mobile-utilities{display:flex!important;align-items:center!important;gap:6px!important;margin-left:auto!important;flex-shrink:0!important}
       /* En móvil, todos los accesos exteriores igualan los 46 × 46 px del botón hamburguesa. */
       .mobile-utilities .nav-shortcut{box-sizing:border-box!important;width:46px!important;min-width:46px!important;height:46px!important;flex:0 0 46px!important}
-      .mobile-utilities .nav-shortcut i{font-size:1rem!important}
+      .mobile-utilities .nav-shortcut i{font-size:1.12rem!important}
+      .mobile-utilities .nav-utility-wa i{font-size:1.38rem!important}
       .nav-compact-resources,.nav-compact-divider{display:none!important}
       .nav-compact-payment{display:inline-flex!important;box-sizing:border-box!important;width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important;padding:0!important;margin:0!important;border-radius:10px!important;font-size:0!important;gap:0!important;align-items:center!important;justify-content:center!important;flex:0 0 46px!important}
-      .nav-compact-payment i{font-size:.96rem!important}
+      .nav-compact-payment i{font-size:1.12rem!important}
       .nav-compact-payment span{display:none!important}
       .mobile-payment{display:none!important}
     }
