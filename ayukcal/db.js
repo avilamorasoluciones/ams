@@ -1,15 +1,11 @@
-// FORMATO: ["Nombre", "Categoría", "Marca", Porción_Base_Gramos, Kcal, Proteina, Carbs, Grasas]
-// Base de datos depurada: Sin duplicados de macros, prioridad a alimentos naturales y sin etiqueta.
-
 const SEED_DB = [
-  // --- HUEVOS Y PROTEÍNAS NATURALES ---
+
   ["Huevo Crudo (Entero)", "Proteína", "Básico", 50, 72, 6, 0.5, 5],
   ["Huevo Sancochado (Duro)", "Proteína", "Básico", 50, 78, 6.3, 0.6, 5.3],
   ["Huevo Frito (Estrellado)", "Proteína", "Básico", 50, 90, 6.2, 0.5, 7],
   ["Huevo Revuelto", "Proteína", "Básico", 50, 85, 6.5, 1, 6],
   ["Claras de Huevo", "Proteína", "Básico", 100, 52, 11, 0.7, 0.2],
 
-  // --- FRUTAS NATURALES ---
   ["Banano", "Fruta", "Básico", 100, 89, 1.1, 23, 0.3],
   ["Manzana (Roja/Verde)", "Fruta", "Básico", 100, 52, 0.3, 14, 0.2],
   ["Pera", "Fruta", "Básico", 100, 57, 0.4, 15, 0.1],
@@ -40,7 +36,6 @@ const SEED_DB = [
   ["Chontaduro", "Fruta", "Básico", 100, 200, 2.1, 35, 6],
   ["Aguacate", "Grasa", "Básico", 100, 160, 2, 8.5, 14.7],
 
-  // --- TUBÉRCULOS, RAÍCES Y PLÁTANOS ---
   ["Papa Criolla", "Carbohidrato", "Básico", 100, 86, 2, 20, 0.1],
   ["Papa Blanca (Cocida/Vapor)", "Carbohidrato", "Básico", 100, 87, 2, 20, 0.1],
   ["Papa Frita Casera", "Carbohidrato", "Básico", 100, 312, 3, 41, 15],
@@ -53,7 +48,6 @@ const SEED_DB = [
   ["Plátano Maduro (Cocido/Horno)", "Carbohidrato", "Básico", 100, 122, 1.3, 32, 0.2],
   ["Patacón Frito", "Carbohidrato", "Básico", 100, 310, 2, 45, 14],
 
-  // --- VERDURAS NATURALES ---
   ["Cebolla (Blanca/Roja)", "Verdura", "Básico", 100, 40, 1.1, 9, 0.1],
   ["Tomate", "Verdura", "Básico", 100, 18, 0.9, 3.9, 0.2],
   ["Zanahoria Fresca", "Verdura", "Básico", 100, 41, 0.9, 10, 0.2],
@@ -71,14 +65,12 @@ const SEED_DB = [
   ["Habichuela Fresca", "Verdura", "Básico", 100, 31, 1.8, 7, 0.2],
   ["Ajo Fresco", "Condimento", "Básico", 10, 15, 0.6, 3.3, 0],
 
-  // --- GRANOS Y LEGUMBRES (COCIDOS) ---
   ["Lentejas Cocidas", "Carbohidrato", "Básico", 100, 116, 9, 20, 0.4],
   ["Frijol Cocido (Cualquier variedad)", "Carbohidrato", "Básico", 100, 127, 8.7, 22, 0.5],
   ["Garbanzo Cocido", "Carbohidrato", "Básico", 100, 164, 9, 27, 2.6],
   ["Arveja Cocida", "Carbohidrato", "Básico", 100, 84, 5.4, 15, 0.4],
   ["Maíz Dulce / Mazorca (Cocida)", "Carbohidrato", "Básico", 100, 96, 3.4, 21, 1.5],
 
-  // --- CARNES (RES, CERDO, POLLO, PESCADO) ---
   ["Pechuga de Pollo sin Piel", "Proteína", "Básico", 100, 165, 31, 0, 3.6],
   ["Muslo/Pierna de Pollo (Sin Piel)", "Proteína", "Básico", 100, 185, 27, 0, 8],
   ["Carne de Res Magra (Lomo/Solomo)", "Proteína", "Básico", 100, 150, 26, 0, 4.5],
@@ -91,7 +83,6 @@ const SEED_DB = [
   ["Atún en Agua (Lata escurrida)", "Proteína", "Básico", 100, 116, 26, 0, 1],
   ["Atún en Aceite (Lata escurrida)", "Proteína", "Básico", 100, 198, 29, 0, 8],
 
-  // --- ARROZ, PASTAS Y AREPAS ---
   ["Arroz Blanco Cocido", "Carbohidrato", "Básico", 100, 130, 2.7, 28, 0.3],
   ["Arroz Integral Cocido", "Carbohidrato", "Básico", 100, 123, 2.7, 25, 1],
   ["Pasta Cocida (Macarrones/Spaghetti)", "Carbohidrato", "Básico", 100, 157, 5.8, 31, 0.9],
@@ -99,7 +90,6 @@ const SEED_DB = [
   ["Arepa Amarilla Tradicional", "Carbohidrato", "Básico", 100, 220, 5, 46, 2],
   ["Avena Hojuelas (Cruda)", "Carbohidrato", "Básico", 100, 379, 13, 68, 6.5],
 
-  // --- LÁCTEOS Y QUESOS (GENÉRICOS) ---
   ["Leche Entera", "Lácteo", "Básico", 240, 150, 8, 12, 8],
   ["Leche Deslactosada", "Lácteo", "Básico", 240, 120, 8, 12, 4],
   ["Leche Descremada", "Lácteo", "Básico", 240, 84, 8, 12, 0.2],
@@ -110,7 +100,6 @@ const SEED_DB = [
   ["Queso Doble Crema", "Lácteo", "Básico", 100, 340, 18, 3, 29],
   ["Mantequilla (Vaca)", "Grasa", "Básico", 10, 72, 0.1, 0, 8.1],
 
-  // --- FRUTOS SECOS Y GRASAS ---
   ["Almendras", "Grasa", "Básico", 30, 174, 6.3, 6.6, 15],
   ["Maní (Salado/Tostado)", "Grasa", "Básico", 30, 170, 7.8, 4.8, 14.7],
   ["Nueces", "Grasa", "Básico", 30, 196, 4.5, 4.2, 19.5],
@@ -118,7 +107,6 @@ const SEED_DB = [
   ["Semillas de Chía/Linaza", "Grasa", "Básico", 15, 75, 3, 5, 5],
   ["Aceite (Oliva/Girasol/Canola)", "Grasa", "Básico", 15, 120, 0, 0, 14],
 
-  // --- PANADERÍA Y SNACKS COMUNES ---
   ["Pan Integral Tajado", "Carbohidrato", "Básico", 35, 80, 4, 13, 1],
   ["Pan Blanco Tajado", "Carbohidrato", "Básico", 35, 85, 3, 15, 1.5],
   ["Pan Francés / Blandito", "Carbohidrato", "Panadería", 100, 270, 8, 56, 1],
@@ -127,20 +115,18 @@ const SEED_DB = [
   ["Papas Fritas Paquete", "Snack", "Básico", 30, 155, 2, 18, 9],
   ["Chocolatina (Tipo Jet)", "Dulce", "Básico", 25, 135, 2, 15, 8],
 
-  // --- BEBIDAS ---
   ["Café / Té (Sin Azúcar)", "Bebida", "Básico", 240, 2, 0, 0, 0],
   ["Gaseosa Tradicional", "Bebida", "Básico", 355, 145, 0, 40, 0],
   ["Gaseosa Zero / Light", "Bebida", "Básico", 355, 0, 0, 0, 0],
   ["Jugo Natural en Agua (Con Azúcar)", "Bebida", "Básico", 240, 120, 1, 28, 0],
 
-  // --- PLATOS TÍPICOS / CASEROS ---
   ["Lentejas Guisadas Caseras", "Plato", "Casero", 100, 125, 8, 21, 1],
   ["Frijoles Caseros", "Plato", "Casero", 100, 135, 9, 23, 1],
   ["Arroz con Pollo Casero", "Plato", "Casero", 100, 170, 10, 18, 6],
   ["Pollo Sudado Casero", "Plato", "Casero", 100, 180, 26, 2, 6],
   ["Sopa de Verduras Casera", "Plato", "Casero", 100, 45, 2, 8, 1],
   ["Hamburguesa Casera (Pan y Carne)", "Comida Rápida", "Casero", 200, 450, 23, 43, 20],
-  // --- ALIMENTOS COLOMBIANOS Y DE USO COTIDIANO (REFERENCIA) ---
+
   ["Arroz con Coco Casero", "Plato", "Casero", 100, 185, 3, 25, 8],
   ["Arroz con Frijoles Casero", "Plato", "Casero", 100, 145, 6, 24, 3],
   ["Ajiaco Santafereño", "Plato", "Casero", 100, 95, 5.5, 8, 4.5],
