@@ -4468,4 +4468,202 @@ const DB_TABU = [
       "Hermano"
     ]
   },
+  {
+    "cat": "general",
+    "word": "Semáforo",
+    "forbidden": [
+      "Tráfico",
+      "Luz",
+      "Rojo",
+      "Verde",
+      "Cruce"
+    ]
+  },
+  {
+    "cat": "general",
+    "word": "Ascensor",
+    "forbidden": [
+      "Edificio",
+      "Subir",
+      "Bajar",
+      "Piso",
+      "Botones"
+    ]
+  },
+  {
+    "cat": "general",
+    "word": "Pasaporte",
+    "forbidden": [
+      "Viajar",
+      "Documento",
+      "País",
+      "Frontera",
+      "Visa"
+    ]
+  },
+  {
+    "cat": "general",
+    "word": "Volcán",
+    "forbidden": [
+      "Lava",
+      "Erupción",
+      "Montaña",
+      "Cráter",
+      "Fuego"
+    ]
+  },
+  {
+    "cat": "general",
+    "word": "Cascada",
+    "forbidden": [
+      "Agua",
+      "Caída",
+      "Río",
+      "Salto",
+      "Naturaleza"
+    ]
+  },
+  {
+    "cat": "general",
+    "word": "Dron",
+    "forbidden": [
+      "Control remoto",
+      "Volar",
+      "Cámara",
+      "Aeronave",
+      "Hélices"
+    ]
+  },
+  {
+    "cat": "general",
+    "word": "Termostato",
+    "forbidden": [
+      "Temperatura",
+      "Calefacción",
+      "Aire",
+      "Grados",
+      "Regular"
+    ]
+  },
+  {
+    "cat": "general",
+    "word": "Binoculares",
+    "forbidden": [
+      "Mirar",
+      "Lejos",
+      "Lentes",
+      "Aumento",
+      "Observar"
+    ]
+  },
+  {
+    "cat": "comida",
+    "word": "Risotto",
+    "forbidden": [
+      "Arroz",
+      "Italia",
+      "Cremoso",
+      "Queso",
+      "Cocinar"
+    ]
+  },
+  {
+    "cat": "comida",
+    "word": "Falafel",
+    "forbidden": [
+      "Garbanzos",
+      "Medio Oriente",
+      "Frito",
+      "Bolitas",
+      "Comida"
+    ]
+  },
+  {
+    "cat": "comida",
+    "word": "Ñoquis",
+    "forbidden": [
+      "Pasta",
+      "Papa",
+      "Italia",
+      "Salsa",
+      "Harina"
+    ]
+  },
+  {
+    "cat": "comida",
+    "word": "Gazpacho",
+    "forbidden": [
+      "Sopa",
+      "Fría",
+      "Tomate",
+      "España",
+      "Verano"
+    ]
+  },
+  {
+    "cat": "cine",
+    "word": "Casablanca",
+    "forbidden": [
+      "Película",
+      "Humphrey Bogart",
+      "Marruecos",
+      "Romance",
+      "Blanco y negro"
+    ]
+  },
+  {
+    "cat": "cine",
+    "word": "Frozen",
+    "forbidden": [
+      "Elsa",
+      "Disney",
+      "Hielo",
+      "Princesa",
+      "Let It Go"
+    ]
+  },
+  {
+    "cat": "cine",
+    "word": "Pulp Fiction",
+    "forbidden": [
+      "Tarantino",
+      "Maletín",
+      "Uma Thurman",
+      "Crimen",
+      "Película"
+    ]
+  },
+  {
+    "cat": "internet",
+    "word": "Webcam",
+    "forbidden": [
+      "Cámara",
+      "Computador",
+      "Video",
+      "Videollamada",
+      "Imagen"
+    ]
+  },
+  {
+    "cat": "internet",
+    "word": "Antivirus",
+    "forbidden": [
+      "Virus",
+      "Seguridad",
+      "Protección",
+      "Programa",
+      "Analizar"
+    ]
+  },
+  {
+    "cat": "internet",
+    "word": "Ciberseguridad",
+    "forbidden": [
+      "Internet",
+      "Ataque",
+      "Protección",
+      "Datos",
+      "Hacker"
+    ]
+  }
 ];
