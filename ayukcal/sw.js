@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ayukcal-app-v29-20261213-brand-avocado";
+﻿const CACHE_NAME = "ayukcal-app-v30-20261213-gradient-loader";
 const CACHE_PREFIX = "ayukcal-app-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
@@ -8,8 +8,8 @@ const APP_SHELL = [
   "../assets/js/ams-shared.js?v=20261201-1",
   "./db.js",
   "./supabase/config.js",
-  "./manifest.webmanifest?v=9",
-  "./assets/ayukcal-avocado.svg?v=9"
+  "./manifest.webmanifest?v=10",
+  "./assets/ayukcal-avocado.svg?v=10"
 ];
 
 const STATIC_THIRD_PARTY = [
