@@ -100,11 +100,11 @@
           '<svg class="nav-pwa-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span class="nav-pwa-label">Web</span>',
         '</a>',
         '<a class="nav-pwa-btn active" href="' + root + 'juegos/" title="Juegos (Actual)" aria-current="page" aria-label="Juegos">',
-          '<svg class="nav-pwa-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5S14.67 13 15.5 13s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.17 9 19 9s1.5.67 1.5 1.5S19.83 12 19 12z"/></svg><span class="nav-pwa-label">Juegos</span>',
+          '<i class="nav-pwa-icon fa-solid fa-gamepad nav-icon-games" aria-hidden="true"></i><span class="nav-pwa-label">Juegos</span>',
         '</a>',
-        '<a class="nav-pwa-btn" href="' + root + 'ayukcal/" title="AyuKcal" aria-label="AyuKcal"><span aria-hidden="true">🥑</span><span class="nav-pwa-label">AyuKcal</span></a>',
+        '<a class="nav-pwa-btn" href="' + root + 'ayukcal/" title="AyuKcal" aria-label="AyuKcal"><i class="nav-pwa-icon fa-solid fa-heart-pulse nav-icon-health" aria-hidden="true"></i><span class="nav-pwa-label">AyuKcal</span></a>',
         '<a class="nav-pwa-btn" href="' + root + 'herramientas/" title="Herramientas" aria-label="Herramientas">',
-          '<svg class="nav-pwa-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg><span class="nav-pwa-label">Herramientas</span>',
+          '<i class="nav-pwa-icon fa-solid fa-toolbox nav-icon-tools" aria-hidden="true"></i><span class="nav-pwa-label">Herramientas</span>',
         '</a>'
       ].join('');
       gameActions.insertBefore(shortcuts, gameActions.querySelector('[data-theme-toggle]') || gameActions.firstChild);
