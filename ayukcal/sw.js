@@ -1,10 +1,10 @@
-﻿const CACHE_NAME = "ayukcal-app-v35-20261213-repo-clean";
+﻿const CACHE_NAME = "ayukcal-app-v36-20261213-cache-fix";
 const CACHE_PREFIX = "ayukcal-app-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
   "./",
   "./index.html",
-  "../assets/css/ams-shared.css?v=20261213-4",
+  "../assets/css/ams-shared.css?v=20261213-5",
   "../assets/js/ams-shared.js?v=20261213-5",
   "./db.js",
   "./supabase/config.js",

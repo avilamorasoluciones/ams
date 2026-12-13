@@ -47,8 +47,8 @@
     updateButtons();
     renderPrices();
     setStatus(nextCurrency === "USD"
-      ? "Tarifas fijas en dólares estadounidenses."
-      : "Tarifas fijas en pesos colombianos.");
+      ? "Mostrando precios en dólares estadounidenses (USD). En Colombia, la facturación se realiza en pesos colombianos (COP)."
+      : "Mostrando precios en pesos colombianos (COP). También puedes consultar los valores en dólares estadounidenses (USD).");
   }
 
   currencyButtons.forEach((button) => {
@@ -57,5 +57,5 @@
 
   updateButtons();
   renderPrices();
-  setStatus("Tarifas fijas en pesos colombianos.");
+  setStatus("Mostrando precios en pesos colombianos (COP). También puedes consultar los valores en dólares estadounidenses (USD).");
 })();

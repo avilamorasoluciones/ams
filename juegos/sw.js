@@ -1,9 +1,9 @@
-const CACHE_NAME = "ams-games-20261213-12-repo-clean";
+const CACHE_NAME = "ams-games-20261213-13-cache-fix";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
   "../assets/fonts/plus-jakarta-sans-latin.woff2",
-  "../assets/css/ams-shared.css?v=20261213-4",
+  "../assets/css/ams-shared.css?v=20261213-5",
   "../assets/js/ams-shared.js?v=20261213-5",
   "../assets/js/contacto.js?v=20261212-2",
   "../assets/js/github-redirect.js",

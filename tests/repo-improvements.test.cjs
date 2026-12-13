@@ -245,3 +245,51 @@ test("Venezuela landing navigation remains named when its visible caption hides 
   assert.match(read("venezuela/index.html"), /class="nav-link"[^>]*aria-label="Ir al sitio principal de Avila Mora Soluciones"/);
 });
 
+
+
+test("Published plans explain the 12-month annual term as 10 paid monthly periods in both currencies", () => {
+  const html = read("index.html");
+  const plans = html.match(/Administración anual · 12 meses por 10 mensualidades/g) || [];
+  assert.equal(plans.length, 3);
+  assert.match(html, /12 meses de administración pagando el equivalente a 10 mensualidades; incluye dos mensualidades sin cobro/);
+  assert.match(html, /precios se muestran en pesos colombianos \(COP\) o dólares estadounidenses \(USD\)/i);
+  assert.match(html, /data-cop-value="700000" data-usd-value="175"/);
+  assert.match(html, /data-cop-value="140000" data-usd-value="35"/);
+  const prices = read("assets/js/planes.js");
+  assert.match(prices, /dólares estadounidenses \(USD\)/);
+  assert.match(prices, /pesos colombianos \(COP\)/);
+});
+
+test("AyuKcal consent version matches the published privacy policy date", () => {
+  const app = read("ayukcal/index.html");
+  const policy = read("legal/privacidad.html");
+  const version = app.match(/privacy_policy_version:"(\d{4}-\d{2}-\d{2})"/)?.[1];
+  const updated = policy.match(/Última actualización: (\d{2})\/(\d{2})\/(\d{4})/) ;
+  assert.ok(version, "AyuKcal must record a privacy policy version");
+  assert.ok(updated, "Privacy policy must publish its update date");
+  assert.equal(version, `${updated[3]}-${updated[2]}-${updated[1]}`);
+});
+
+test("All three main PWAs precache the current shared stylesheet version", () => {
+  for (const app of ["ayukcal", "herramientas", "juegos"]) {
+    const worker = read(`${app}/sw.js`);
+    assert.match(worker, /ams-shared\.css\?v=20261213-5/);
+    assert.doesNotMatch(worker, /ams-shared\.css\?v=20261213-4/);
+  }
+});
+
+test("Public pages do not repeat canonical or static Open Graph URL metadata", () => {
+  const pages = [
+    "ayukcal/index.html", "ecommerce/index.html", "juegos/index.html",
+    "juegos/bomba.html", "juegos/impostor.html", "juegos/nosconocemos.html",
+    "juegos/rompehielo.html", "juegos/tabu.html", "juegos/verdadreto.html",
+    "juegos/yonunca.html"
+  ];
+  for (const page of pages) {
+    const html = read(page);
+    const canonical = html.match(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi) || [];
+    const ogUrl = html.match(/<meta\b[^>]*property=["']og:url["'][^>]*content=["']https:\/\/[^"']+["'][^>]*>/gi) || [];
+    assert.ok(canonical.length <= 1, `Duplicate canonical metadata in ${page}`);
+    assert.ok(ogUrl.length <= 1, `Duplicate static Open Graph URL metadata in ${page}`);
+  }
+});
