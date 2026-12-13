@@ -544,7 +544,7 @@
     /* Superficie de cristal y perspectiva 3D interactiva */
     @keyframes ams-heading-drift {
       0%,100% { transform:translate3d(0,0,0); }
-      50% { transform:translate3d(0,-7px,0); }
+      50% { transform:translate3d(0,-14px,0); }
     }
     body:not(.ams-shared) .section-head .section-title,
     body:not(.ams-shared) header.hero h1,
@@ -1336,11 +1336,11 @@
     /* Movimiento ligero en títulos, precios, distintivos e iconografía; navegación excluida. */
     @keyframes ams-element-float {
       0%,100% { transform:translate3d(0,0,0) rotate(0deg); }
-      50% { transform:translate3d(0,-2px,0) rotate(.35deg); }
+      50% { transform:translate3d(0,-4px,0) rotate(.7deg); }
     }
     @keyframes ams-icon-float {
       0%,100% { transform:translate3d(0,0,0) rotate(0deg); }
-      50% { transform:translate3d(0,-2px,0) rotate(4deg); }
+      50% { transform:translate3d(0,-4px,0) rotate(8deg); }
     }
     body:not(.ams-shared) :is(.ams-plan-card h3,.ams-plan-annual,.ams-plan-fit,.ams-plan-custom-note summary,.ams-plan-includes-title,.ams-plan-price-block>strong,.ams-plan-monthly>strong,.ams-plan-annual>strong,.cta h2) {
       animation:ams-element-float 5.4s ease-in-out infinite;
