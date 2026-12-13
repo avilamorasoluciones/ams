@@ -575,6 +575,18 @@
       transform-style:preserve-3d;
       -webkit-tap-highlight-color:transparent;
     }
+    /* Mantiene el bloque de cotización acompañando el recorrido de las preguntas. */
+    body:not(.ams-shared) .faq-card {
+      position:sticky !important;
+      top:110px !important;
+      align-self:start;
+    }
+    @media(max-width:740px) {
+      body:not(.ams-shared) .faq-card {
+        position:relative !important;
+        top:auto !important;
+      }
+    }
     body.light-theme:not(.ams-shared) .hero-card,
     body.light-theme:not(.ams-shared) .system-card,
     body.light-theme:not(.ams-shared) .ams-plan-card,
