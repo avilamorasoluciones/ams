@@ -4509,16 +4509,26 @@ body.light-theme .game-slide .badge {
   text-shadow: none !important;
 }
 
-/* AMS 2026-12: quitar solo el marco exterior de las pantallas de juego.
-   Se conserva el espacio de composición y todo el contenido/burbujas interiores. */
-body.game-tabu .im-screen > .box.stack,
-body.game-impostor .im-screen > .box.stack,
-body.game-bomba .im-screen > .box.stack,
-body.game-rompehielo .im-screen > .box.stack,
-body.game-nosconocemos .im-screen > .box.stack,
-body.game-yonunca .im-screen > .box.stack,
-body.game-verdadreto .im-screen > .box.stack {
+
+/* AMS 2026-12-13: el wrapper shell es el contenedor padre real de cada juego.
+   Neutralizarlo también en temas visuales, sin tocar las burbujas internas. */
+body.game-tabu .box.narrow.shell,
+body.game-impostor .box.narrow.shell,
+body.game-bomba .box.narrow.shell,
+body.game-rompehielo .box.narrow.shell,
+body.game-nosconocemos .box.narrow.shell,
+body.game-yonunca .box.narrow.shell,
+body.game-verdadreto .box.narrow.shell {
   background: transparent !important;
-  border-color: transparent !important;
+  border: 0 !important;
   box-shadow: none !important;
+}
+
+/* El index de Juegos termina exactamente después del footer.
+   El espacio inferior queda dentro del propio footer para el área segura. */
+body.ams-shared[data-ams-app="juegos"] {
+  padding-bottom: 0 !important;
+}
+body.ams-shared[data-ams-app="juegos"] #mainContent > .wrap {
+  padding-bottom: 0 !important;
 }
