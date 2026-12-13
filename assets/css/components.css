@@ -1,9 +1,7 @@
-
-/* ===== JUEGOS (INVERSA) ===== */
 .section-inverted {
-  background: #f8fafc; /* Claro por defecto (para cuando el tema de la web es oscuro) */
+  background: #f8fafc;
   color: #0f172a;
-  padding-bottom: 120px !important; /* Le da mucho aire abajo antes del choque con el degradado */
+  padding-bottom: 120px !important;
 }
 .section-inverted .section-title {
   background: var(--gradient);
@@ -16,7 +14,7 @@
 
 .games-cta {
   text-align: center;
-  padding: 40px 20px 20px; /* Separa un poco más el botón del texto de arriba */
+  padding: 40px 20px 20px;
 }
 
 .btn-game {
@@ -45,11 +43,7 @@
   transform: scale(1.05);
   color: #fff;
 }
-/* =========================================
-   RESCATE DE SOLAPAMIENTOS Y ERRORES VISUALES
-   ========================================= */
 
-/* 1. Arreglo del Menú de Navegación */
 .nav-inner {
     display: flex !important;
     flex-wrap: wrap !important;
@@ -60,7 +54,7 @@
 .nav-links {
     display: flex !important;
     flex-wrap: wrap !important;
-    gap: 20px !important; /* Forza la separación entre palabras */
+    gap: 20px !important;
     margin: 0 !important;
     padding: 0 !important;
     align-items: center !important;
@@ -71,16 +65,15 @@
 }
 
 .nav-links a {
-    white-space: nowrap !important; /* Evita que las palabras se corten por la mitad */
+    white-space: nowrap !important;
     font-size: 0.95rem !important;
     text-decoration: none !important;
 }
 
-/* 2. Arreglo de la Tarjeta de Beneficios (Checklist Hero) */
 .hero-checklist {
     display: flex !important;
     flex-direction: column !important;
-    gap: 18px !important; /* Forza el espacio vertical entre cada beneficio */
+    gap: 18px !important;
     padding: 0 !important;
     margin: 20px 0 !important;
     list-style: none !important;
@@ -89,17 +82,17 @@
 .hero-checklist li {
     display: flex !important;
     align-items: flex-start !important;
-    gap: 12px !important; /* Espacio entre el chulito verde y el texto */
+    gap: 12px !important;
     position: static !important;
-    height: auto !important; /* Elimina cualquier altura fija que cause solapamiento */
+    height: auto !important;
     line-height: 1.4 !important;
 }
 
 .hero-checklist i {
-    color: #10b981 !important; /* Verde de éxito */
+    color: #10b981 !important;
     font-size: 1.2rem !important;
     margin-top: 2px !important;
-    flex-shrink: 0 !important; /* Evita que el chulito se aplaste */
+    flex-shrink: 0 !important;
 }
 
 .chk-text {
@@ -112,11 +105,11 @@
     color: var(--primary, #0f172a) !important;
     font-size: 1.05rem !important;
 }
-/* 1. Arreglo del Menú de Navegación (CORREGIDO PARA BOTONES) */
+
 .nav-inner {
     display: flex !important;
-    flex-wrap: nowrap !important; /* Obliga a que TODO se mantenga en una sola línea */
-    justify-content: space-between !important; /* Empuja el logo a la izq y botones a la der */
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
     align-items: center !important;
     width: 100% !important;
 }
@@ -124,7 +117,7 @@
 .nav-links {
     display: flex !important;
     gap: 20px !important;
-    margin: 0 auto !important; /* Centra los links en el medio */
+    margin: 0 auto !important;
     padding: 0 !important;
     align-items: center !important;
 }
@@ -143,23 +136,20 @@
     display: flex !important;
     gap: 15px !important;
     align-items: center !important;
-    white-space: nowrap !important; /* Evita que los botones se deformen */
+    white-space: nowrap !important;
 }
 
-/* Ocultar botones y links en celulares para que solo salga la "hamburguesa" */
 @media (max-width: 1500px) {
     .nav-links, .nav-cta {
         display: none !important;
     }
 }
 
-/* Ajuste específico para las tarjetas de Recursos */
 .resource-card {
-    background: rgba(255, 255, 255, 0.05); /* Base por defecto */
+    background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(0,0,0,0.1);
 }
 
-/* Cuando el modo claro está activo (asumiendo que tu script añade clase .light-theme al body) */
 .light-theme .resource-card {
     background: rgba(0, 0, 0, 0.03);
     border: 1px solid rgba(0,0,0,0.1);
@@ -169,11 +159,9 @@
 .light-theme .resource-card h3 { color: #0f172a !important; }
 .resource-card p { color: var(--text-muted) !important; }
 
-/* Asegurar que el botón se vea bien en ambos modos */
 .btn-res { color: white !important; }
 .light-theme .btn-res { color: white !important; }
 
-/* ===== Carga mínima sin isotipo ===== */
 .ams-loading-minimal{width:min(420px,72vw);display:grid;gap:12px;place-items:center}
 .ams-loading-track{position:relative;width:100%;height:4px;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:0 0 22px rgba(123,109,255,.10)}
 .ams-loading-track span{position:absolute;left:-42%;top:0;width:42%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6d43ff,#a78bfa,#ff4eb9);box-shadow:0 0 14px rgba(167,139,250,.7),0 0 25px rgba(255,78,185,.25);animation:ams-minimal-load 1.25s ease-in-out infinite}
@@ -186,8 +174,6 @@
 @keyframes ams-minimal-dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.ams-loading-track span,.ams-loading-glow,.ams-loading-dots i{animation:none}.ams-loading-track span{left:0;width:100%}}
 
-
-/* ===== Modal de pago Wompi ===== */
 .payment-modal{
   position:fixed;
   inset:0;
