@@ -227,7 +227,7 @@ const ImpostorGame = (() => {
     "Violín":"Instrumento de cuerda que se toca con un arco.",
     "Piano":"Instrumento de teclas que produce sonidos mediante mecanismos internos.",
     "Tambor":"Instrumento de percusión que se toca golpeando una membrana.",
-    "Acordeón":"Instrumento de fuelle muy asociado con la música popular y el vallenato.",
+    "Acordeón":"Instrumento musical de fuelle que se toca con un teclado y botones.",
     "Flauta":"Instrumento de viento alargado que se toca soplando por una abertura.",
     "Maracas":"Instrumentos pequeños que se agitan para producir ritmos.",
     "Arpa":"Instrumento grande de cuerda que se toca con los dedos.",
