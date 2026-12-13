@@ -1617,7 +1617,8 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
         render();
     })();
     </script>    <script>
-        document.getElementById('current-year').textContent = new Date().getFullYear();
+        const currentYearNode = document.getElementById('current-year');
+        if (currentYearNode) currentYearNode.textContent = new Date().getFullYear();
         const { PDFDocument, rgb, degrees } = PDFLib;
 
         // Utilidad global: Descargar
@@ -2270,7 +2271,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
         // PWA: registro del Service Worker para caché básica (solo http/https).
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=20').catch(err => console.warn('AMS PWA:', err));
+                navigator.serviceWorker.register('./sw.js?v=21').catch(err => console.warn('AMS PWA:', err));
             });
         }
 
