@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-games-20261213-11-logo-web-no-home";
+const CACHE_NAME = "ams-games-20261213-11-logo-web-no-home";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
@@ -76,8 +76,7 @@ self.addEventListener("fetch", event => {
       const cached = await caches.match(event.request);
 
       try {
-        // Los documentos y recursos de código siempre intentan red primero.
-        // Así una publicación nueva no queda atrapada detrás del caché local.
+
         const request = mustBeFresh
           ? new Request(event.request, { cache: "no-store" })
           : event.request;
@@ -99,7 +98,3 @@ self.addEventListener("fetch", event => {
     })()
   );
 });
-
-
-
-
