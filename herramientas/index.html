@@ -860,7 +860,16 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
   body.ams-shared[data-ams-app="herramientas"] .topbar-actions {gap:3px!important}
   body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts {gap:1px!important;padding:2px!important}
 }
-</style></head>
+</style>
+<style id="ams-games-matching-footer">
+#globalFooter{width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;line-height:1.45;color:inherit}
+#globalFooter img{width:30px;height:20px;object-fit:cover;border-radius:3px;margin:0 2px}
+#globalFooter .footer-link{white-space:nowrap;color:var(--accent,#a78bfa);font-weight:900;text-decoration:none}
+#globalFooter .footer-separator{opacity:.55}
+@media(max-width:560px){#globalFooter{padding-inline:12px;gap:5px;font-size:.82rem}}
+@media(max-width:560px){#globalFooter{box-sizing:border-box;min-width:0;gap:7px 9px;overflow:visible}#globalFooter>div{flex:0 0 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;line-height:1.8;overflow-wrap:anywhere}#globalFooter>div a{display:inline-block;margin:0 5px}}
+</style>
+</head>
 <body class="d-flex flex-column min-vh-100 ams-shared" data-ams-app="herramientas">
     <div class="ams-bg-blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
     <div class="ams-loader active ams-entry-loader" id="ams-loader" aria-hidden="false" role="status" aria-live="polite">
@@ -1510,24 +1519,15 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .brand-badge-pwa {display:i
 
     </main>
 
-    <!-- FOOTER AMS -->
-    <footer class="footer-ams mt-auto w-100">
-        <div class="footer-promo text-center">
-            <h4 class="fw-bold mb-1">Arquitectura Digital a Medida</h4>
-            <p class="text-muted mb-3 small">¿Necesitas automatizar procesos complejos para tu empresa?</p>
-            <a href="../" class="btn btn-outline-light rounded-pill px-4 btn-sm">
-                Conoce nuestros servicios <i class="fa-solid fa-arrow-right ms-2"></i>
-            </a>
-            <div class="footer-country">
-                <img src="../img/colombia-flag.svg" alt="Colombia" width="30" height="20" />
-            </div>
-        </div>
-        <div class="footer-copy text-center">
-            <div class="text-muted small">
-                &copy; <span id="current-year"></span> <strong>Avila Mora Soluciones</strong> · Herramientas que respetan tus archivos.
-            </div><div style="margin-top:10px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:.74rem;"><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/terminos.html">Términos</a><a href="../legal/cookies.html">Cookies</a></div>
-        </div>
-    </footer>
+  <footer id="globalFooter">
+    <span>Hecho con mucho amor</span>
+    <span class="footer-separator">|</span>
+    <img src="../img/colombia-flag.svg" alt="Colombia" width="30" height="20" />
+    <a href="../" class="footer-link">Avila Mora Soluciones</a>
+    <span class="footer-separator">|</span>
+    <span>2026</span>
+    <div style="text-align:center;margin-top:12px;font-size:.78rem;opacity:.78"><a href="../legal/privacidad.html" style="margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="margin:0 7px">Términos</a><a href="../legal/cookies.html" style="margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="margin:0 7px">equipo@avilamorasoluciones.com</a></div>
+  </footer>
 
     <!-- El tema se controla desde el módulo compartido de AMS. -->
 
