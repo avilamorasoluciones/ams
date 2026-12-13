@@ -1,6 +1,3 @@
-﻿/********************
- * UTILIDADES GLOBALES
- ********************/
 const Utils = (() => {
   const $ = (id) => document.getElementById(id);
 
@@ -61,9 +58,6 @@ function uiIcon(name, extraClass = "") {
 }
 window.uiIcon = uiIcon;
 
-/********************
- * SONIDO GLOBAL
- ********************/
 let audioCtx;
 
 function unlockAudioContext() {
@@ -106,14 +100,11 @@ function emitSound(frequency, duration, waveType = "sine", volume = 0.5) {
 
     play();
   } catch (e) {
-    // Silencioso a propósito
+
   }
 }
 window.emitSound = emitSound;
 
-/********************
- * PWA / INSTALACIÓN
- ********************/
 const PWA = (() => {
   let deferredPrompt = null;
 
@@ -139,7 +130,7 @@ const PWA = (() => {
     window.addEventListener("beforeinstallprompt", event => {
       event.preventDefault();
       deferredPrompt = event;
-      // El banner visual vive en index.html; evitamos crear un segundo banner.
+
       const banner = document.getElementById("amsGamesInstall");
       if (banner && !isStandalone()) banner.classList.add("show");
     });
@@ -163,11 +154,6 @@ const PWA = (() => {
   return { init, triggerInstall };
 })();
 
-/********************
- * SESIÓN DE JUEGO
- * Guarda el estado local para recuperar partidas tras recarga,
- * botón atrás o cambio de aplicación.
- ********************/
 const GameSession = (() => {
   const PREFIX = "ams_game_session_v2_";
   const MAX_AGE = 24 * 60 * 60 * 1000;
@@ -213,9 +199,6 @@ const GameSession = (() => {
 })();
 window.GameSession = GameSession;
 
-/********************
- * TEMA CLARO / OSCURO
- ********************/
 const Theme = (() => {
   const KEY = "avila_mora_theme_v3";
 
@@ -267,9 +250,6 @@ const Theme = (() => {
 })();
 window.Theme = Theme;
 
-/********************
- * NAVEGACIÓN MÓVIL
- ********************/
 const Nav = (() => {
   let btn = null;
   let panel = null;
@@ -347,8 +327,6 @@ const Nav = (() => {
     const inner = panel.querySelector(".site-nav-inner");
     if (!inner) return;
 
-    // En las páginas individuales dejamos el menú completo disponible,
-    // sin obligar a volver a la portada para cambiar de juego.
     const hasGameLinks = inner.querySelectorAll('a[href$=".html"]').length > 1;
     if (hasGameLinks) return;
 
@@ -377,7 +355,6 @@ const Nav = (() => {
 
     populateGameNavigation();
 
-    // FUERZA EL CIERRE SIEMPRE AL INICIAR
     panel.hidden = true;
     panel.classList.remove("open");
     btn.setAttribute("aria-expanded", "false");
@@ -389,9 +366,6 @@ const Nav = (() => {
 })();
 window.Nav = Nav;
 
-/********************
- * HERRAMIENTAS
- ********************/
 const Tools = (() => {
   const $ = (id) => document.getElementById(id);
 
@@ -497,8 +471,6 @@ const Tools = (() => {
 
     const finalFace = randomInt(6) + 1;
 
-    // Duración continua y aleatoria: desde muy rápido hasta una tirada
-    // deliberadamente larga. No hay solo 3 velocidades predeterminadas.
     const duration = 650 + randomInt(2151); // 650–2800 ms
     const rotations = [720, 900, 1080, 1260, 1440, 1620, 1800, 1980];
     const spinX = rotations[randomInt(rotations.length)] + randomInt(360);
@@ -603,10 +575,6 @@ const Tools = (() => {
 })();
 window.Tools = Tools;
 
-
-/********************
- * SELECTOR DE JUEGOS
- ********************/
 const GamesMenu = (() => {
   let slides = [];
   let activeIndex = 0;
@@ -625,9 +593,6 @@ const GamesMenu = (() => {
     return list.map(slide => slide.dataset.game || slide.querySelector("h3")?.textContent || "").join("|");
   }
 
-  // Los puntos se crean una sola vez. Antes se reconstruían en cada evento
-  // de scroll, lo que hacía que el indicador se sintiera retrasado durante
-  // un arrastre lento.
   function renderDots(list) {
     const dots = document.getElementById("gameDots");
     if (!dots) return;
@@ -724,8 +689,7 @@ const GamesMenu = (() => {
 
     if (best !== activeIndex) {
       activeIndex = best;
-      // Solo actualizamos el estado visual del punto. No tocamos el DOM
-      // completo ni volvemos a crear los botones durante el scroll.
+
       paintActiveDot(list);
     }
   }
@@ -744,10 +708,6 @@ const GamesMenu = (() => {
     document.getElementById("gamePrev")?.addEventListener("click", () => goTo(activeIndex - 1));
     document.getElementById("gameNext")?.addEventListener("click", () => goTo(activeIndex + 1));
 
-
-    // Antes había un debounce de 90 ms. Eso significa que el indicador
-    // podía quedarse hasta ~90 ms mirando la tarjeta anterior. Ahora usamos
-    // requestAnimationFrame: se sincroniza con el refresco visual del navegador.
     carousel.addEventListener("scroll", scheduleSync, { passive: true });
 
     carousel.addEventListener("keydown", event => {
@@ -778,13 +738,6 @@ const GamesMenu = (() => {
 })();
 window.GamesMenu = GamesMenu;
 
-/********************
- * APP GLOBAL
- ********************/
-
-/**
- * RESTAURACIÓN DE SCROLL — PORTADA DE JUEGOS
- */
 const GamesScrollState = (() => {
   const KEY = "ams-games-home-scroll-v1";
   let saveFrame = 0;
@@ -858,9 +811,6 @@ Nav.init();
 })();
 window.App = App;
 
-/********************
- * INICIALIZACIÓN
- ********************/
 document.addEventListener("DOMContentLoaded", () => {
   App.init();
 });
