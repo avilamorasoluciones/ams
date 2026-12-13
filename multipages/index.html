@@ -117,9 +117,7 @@
 <link rel="canonical" href="https://avilamorasoluciones.com/multipages/">
   <link rel="stylesheet" href="../assets/css/ams-font.css?v=20261116-2" />
 </head>
-<body><div id="amsDemoNotice" class="ams-demo-notice" role="status" aria-label="Aviso de demostración"><span><strong>DEMO</strong> · contenido ficticio</span><button type="button" aria-label="Cerrar aviso">×</button></div>
-
-    <div id="loader"><div class="spinner"></div></div>
+<body><div id="loader"><div class="spinner"></div></div>
 
     <header>
         <a href="index.html" class="logo">AURA STUDIO</a>
@@ -189,13 +187,17 @@
         </div>
     </section>
 
-    <footer>
-        <div class="container footer-content">
-            <h3>AURA STUDIO</h3>
-            <p>El estándar de oro en diseño y patronaje. Hacemos que tu marca vista al mundo con elegancia y proporción.</p>
-            <div class="amtech-badge">Desarrollado por <strong>Avila Mora Soluciones</strong> 🚀</div>
-        </div>
-    <div style="text-align:center;margin-top:12px;font-size:12px">Contacto AMS: <a href="mailto:equipo@avilamorasoluciones.com" target="_blank" rel="noopener">equipo@avilamorasoluciones.com</a></div></footer>
+    <footer id="globalFooter">
+    <div class="footer-primary-row">
+      <span>Hecho con mucho amor</span>
+      <span class="footer-separator">|</span>
+      <img src="../img/colombia-flag.svg" alt="Colombia" width="30" height="20" />
+      <a href="../" class="footer-link">Avila Mora Soluciones</a>
+      <span class="footer-separator">|</span>
+      <span>2026</span>
+    </div>
+    <div class="footer-legal-row"><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/terminos.html">Términos</a><a href="../legal/cookies.html">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com">equipo@avilamorasoluciones.com</a></div>
+  </footer>
 
     <script>
 
@@ -251,6 +253,17 @@
     </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
-<style>.ams-demo-notice{position:fixed;top:78px;right:18px;z-index:900;display:flex;align-items:center;gap:9px;padding:8px 10px 8px 12px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(10,11,13,.9);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18);backdrop-filter:blur(12px);font:800 10px/1 system-ui,Arial;letter-spacing:.06em;transition:opacity .35s ease,transform .35s ease}.ams-demo-notice strong{color:var(--primary, #fbbf24)}.ams-demo-notice button{width:20px;height:20px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.09);color:#fff;cursor:pointer;font:700 14px/20px system-ui,Arial}.ams-demo-notice button:hover{background:rgba(255,255,255,.18)}.ams-demo-notice.hide{opacity:0;transform:translateY(-8px);pointer-events:none}@media(max-width:600px){.ams-demo-notice{top:72px;right:10px;font-size:9px;padding-left:10px}}</style><script>(function(){var n=document.getElementById("amsDemoNotice");if(!n)return;var key="ams_demo_notice_dismissed_"+location.pathname;if(sessionStorage.getItem(key)==="1"){n.classList.add("hide");return}var hide=function(){n.classList.add("hide");sessionStorage.setItem(key,"1");setTimeout(function(){n.remove()},450)};n.querySelector("button").addEventListener("click",hide);setTimeout(hide,5000)})();</script>
+
+<style>
+#globalFooter{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 12px calc(18px + env(safe-area-inset-bottom));margin:42px 0 0;background:transparent;border-top:1px solid rgba(255,255,255,.09);border-radius:0;text-align:center;line-height:1.35;box-sizing:border-box;color:inherit;position:relative;z-index:1}
+#globalFooter .footer-primary-row{width:100%;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(3px,1.2vw,7px);white-space:nowrap;min-width:0;font-size:clamp(.62rem,2.65vw,.82rem);letter-spacing:-.02em}
+#globalFooter .footer-primary-row img{width:24px;height:16px;flex:0 0 auto;object-fit:cover;border-radius:3px;margin:0}
+#globalFooter .footer-primary-row .footer-link{white-space:nowrap;font-weight:900;color:inherit;text-decoration:none}
+#globalFooter .footer-separator{opacity:.55;flex:0 0 auto}
+#globalFooter .footer-legal-row{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 12px;font-size:.74rem;line-height:1.5}
+#globalFooter .footer-legal-row a{white-space:nowrap;color:inherit;text-decoration:none}
+#globalFooter a:hover{opacity:.78}
+@media(max-width:380px){#globalFooter .footer-primary-row{font-size:.59rem;gap:3px}#globalFooter .footer-primary-row img{width:21px;height:14px}#globalFooter .footer-legal-row{font-size:.68rem;gap:4px 9px}}
+</style>
 </body>
 </html>
