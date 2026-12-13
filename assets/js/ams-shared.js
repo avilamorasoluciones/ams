@@ -88,24 +88,6 @@
     });
   }
 
-  if (app === 'juegos' && isSubGame) {
-    var gameActions = document.querySelector('.topbar-actions');
-    if (gameActions && !gameActions.querySelector('.nav-pwa-shortcuts')) {
-      var shortcuts = document.createElement('nav');
-      shortcuts.className = 'nav-pwa-shortcuts';
-      shortcuts.setAttribute('aria-label', 'Soluciones AMS');
-      shortcuts.innerHTML = [
-        '<a class="nav-pwa-btn active" href="' + root + 'juegos/" title="Juegos (Actual)" aria-current="page" aria-label="Juegos">',
-          '<i class="nav-pwa-icon fa-solid fa-gamepad nav-icon-games" aria-hidden="true"></i><span class="nav-pwa-label">Juegos</span>',
-        '</a>',
-        '<a class="nav-pwa-btn" href="' + root + 'ayukcal/" title="AyuKcal" aria-label="AyuKcal"><i class="nav-pwa-icon fa-solid fa-heart-pulse nav-icon-health" aria-hidden="true"></i><span class="nav-pwa-label">AyuKcal</span></a>',
-        '<a class="nav-pwa-btn" href="' + root + 'herramientas/" title="Herramientas" aria-label="Herramientas">',
-          '<i class="nav-pwa-icon fa-solid fa-toolbox nav-icon-tools" aria-hidden="true"></i><span class="nav-pwa-label">Herramientas</span>',
-        '</a>'
-      ].join('');
-      gameActions.insertBefore(shortcuts, gameActions.querySelector('[data-theme-toggle]') || gameActions.firstChild);
-    }
-  }
 
   if (isSubGame && !document.querySelector('.ams-shared-bar') && !document.querySelector('.topbar')) {
     var bar = document.createElement('header');
