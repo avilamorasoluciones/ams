@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-games-20261213-8-shortcut-icons";
+﻿const CACHE_NAME = "ams-games-20261213-9-fa-menu";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
@@ -7,7 +7,7 @@ const APP_SHELL = [
   "../img/AMS-circle.svg?v=3",
   "./styles.css?v=20261213-4",
   "../assets/css/ams-shared.css?v=20261213-1",
-  "../assets/js/ams-shared.js?v=20261213-2",
+  "../assets/js/ams-shared.js?v=20261213-3",
   "./impostor.html",
   "./bomba.html",
   "./nosconocemos.html",
