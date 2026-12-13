@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-tools-v48-20261213-compact-footer";
+﻿const CACHE_NAME = "ams-tools-v49-20261213-shortcut-icons";
 const CACHE_PREFIX = 'ams-tools-';
 
 const APP_SHELL = [
@@ -6,8 +6,8 @@ const APP_SHELL = [
   './',
   './index.html',
   '../img/AMS-circle.svg?v=3',
-  '../assets/css/ams-shared.css?v=20261202-10',
-  '../assets/js/ams-shared.js?v=20261202-2',
+  '../assets/css/ams-shared.css?v=20261213-1',
+  '../assets/js/ams-shared.js?v=20261213-2',
   './manifest.webmanifest?v=21',
 ];
 
