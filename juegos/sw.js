@@ -1,10 +1,10 @@
-﻿const CACHE_NAME = "ams-games-20261213-3-ams-brand-icon";
+﻿const CACHE_NAME = "ams-games-20261213-4-ams-brand-icon-confirmed";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2", "../assets/fonts/plus-jakarta-sans-latin.woff2",
   "./",
   "./index.html",
-  "../img/AMS-circle.svg?v=2",
+  "../img/AMS-circle.svg?v=3",
   "./styles.css?v=20261203-1",
   "../assets/css/ams-shared.css?v=20261202-9",
   "../assets/js/ams-shared.js?v=20261201-1",
@@ -17,7 +17,7 @@ const APP_SHELL = [
   "./yonunca.html",
   "./scripts.js?v=20261006-55",
   "./scripts.js?v=20261001-46",
-  "./manifest.webmanifest?v=24",
+  "./manifest.webmanifest?v=25",
   "./datos.js?v=20261001-46",
   "./datos.js?v=20261003-48",
   "./impostor.js?v=20261004-12",
