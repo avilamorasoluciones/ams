@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "functions/karyneapi/**"
-      - ".github/workflows/karyneapi-smoke.yml"
+      - "LaCocinaDeKaryne/functions/karyneapi/**"
+      - "LaCocinaDeKaryne/.github/workflows/karyneapi-smoke.yml"
   workflow_dispatch:
 
 jobs:
@@ -20,7 +20,7 @@ jobs:
           curl --retry 8 --retry-delay 3 --retry-connrefused --fail-with-body --silent --show-error \
             -H "Origin: https://avilamorasoluciones.github.io" \
             "$API_URL/health" -o /tmp/health.json
-          node -e 'const x=require("/tmp/health.json"); if(!x.ok || x.database!=="neondb") process.exit(1); console.log(JSON.stringify({ok:x.ok,database:x.database,storageReady:x.storageReady}));'
+          node -e 'const x=require("/tmp/health.json"); if(!x.ok || x.database!=="neondb" || !x.storageReady) process.exit(1); console.log(JSON.stringify({ok:x.ok,database:x.database,storageReady:x.storageReady}));'
       - name: Comprobar catálogo público
         env:
           API_URL: https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech
@@ -29,7 +29,17 @@ jobs:
           curl --fail-with-body --silent --show-error \
             -H "Origin: https://avilamorasoluciones.github.io" \
             "$API_URL/api/catalog" -o /tmp/catalog.json
-          node -e 'const x=require("/tmp/catalog.json"); if(!x.config || !Array.isArray(x.products)) process.exit(1); console.log(JSON.stringify({catalog:"ok",products:x.products.length,business:x.config.businessName}));'
+          node -e 'const x=require("/tmp/catalog.json"); if(!x.config || !Array.isArray(x.config.paymentMethods) || !x.config.paymentMethods.length || !Array.isArray(x.products)) process.exit(1); console.log(JSON.stringify({catalog:"ok",products:x.products.length,paymentMethods:x.config.paymentMethods.length,business:x.config.businessName}));'
+      - name: Comprobar que el administrador está protegido
+        env:
+          API_URL: https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech
+        run: |
+          set -euo pipefail
+          code=$(curl --silent --output /tmp/bootstrap.json --write-out "%{http_code}" \
+            -H "Origin: https://avilamorasoluciones.github.io" \
+            "$API_URL/api/admin/bootstrap")
+          test "$code" = "401"
+          echo "El bootstrap administrativo exige sesión (401)."
       - name: Comprobar endpoint de autenticación
         env:
           API_URL: https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech
