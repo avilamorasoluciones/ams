@@ -1,10 +1,21 @@
 # La Cocina de Karyne
 
-Copia de publicación del proyecto La Cocina de Karyne, alojada bajo Avila Mora Soluciones.
+Sitio web de catálogo y gestión de pedidos.
 
-- Catálogo público: https://avilamorasoluciones.com/LaCocinaDeKaryne/
-- Administración: https://avilamorasoluciones.com/LaCocinaDeKaryne/admin/
-- Backend: Neon Function `karyneapi`, desplegado por separado.
-- Repositorio original de desarrollo: https://github.com/avilamorasoluciones/LaCocinaDeKaryne
+## Accesos
 
-Esta carpeta es una copia independiente para publicación. El repositorio original no se modifica ni se mueve.
+- Sitio público: https://avilamorasoluciones.com/LaCocinaDeKaryne/
+- Panel de administración: https://avilamorasoluciones.com/LaCocinaDeKaryne/admin/
+
+## Arquitectura
+
+- **Frontend:** sitio estático publicado mediante GitHub Pages.
+- **API:** función `karyneapi` en Neon.
+- **Base de datos:** PostgreSQL administrado por Neon.
+- **Imágenes:** Neon Object Storage.
+
+## Repositorios
+
+Este repositorio mantiene una publicación independiente para Avila Mora Soluciones. El repositorio de desarrollo original se administra por separado:
+
+https://github.com/avilamorasoluciones/LaCocinaDeKaryne
