@@ -1507,6 +1507,10 @@
     // sessionStorage conserva el token al recargar la página. Antes de mostrar
     // el panel, el servidor vuelve a validar la sesión y entrega los datos actuales.
     if (!DB.isLoggedIn()) {
+      // El login también debe mostrar el logo del negocio. Carga la configuración
+      // pública antes de pintar la pantalla de autenticación.
+      try { await DB.initPublic(); } catch (error) { console.warn('No se pudo cargar el logo público:', error); }
+      applySidebarBrand();
       showLogin();
       return;
     }
@@ -1525,6 +1529,10 @@
       // Un 401 elimina el token en cloud.js; un fallo de red no debe cerrar
       // una sesión que el servidor todavía no ha podido comprobar.
       const sessionStillStored = DB.isLoggedIn();
+      if (!DB.getConfig()?.logo) {
+        try { await DB.initPublic(); } catch (publicError) { console.warn('No se pudo cargar la configuración pública:', publicError); }
+      }
+      applySidebarBrand();
       showLogin();
       $('#loginError').textContent = sessionStillStored
         ? 'No se pudo comprobar tu sesión por un problema de conexión. Recarga la página o inicia sesión nuevamente.'
