@@ -57,7 +57,6 @@
         </div>
       </div>
 
-      <!-- DASHBOARD -->
       <section class="admin-view active" data-view="dashboard">
         <div class="admin-view-toolbar">
           <button type="button" class="btn-refresh" id="refreshDashboardBtn">🔄 Actualizar</button>
@@ -77,7 +76,6 @@
         </div>
       </section>
 
-      <!-- PRODUCTOS -->
       <section class="admin-view" data-view="productos">
         <div class="admin-card">
           <h2 id="productFormTitle">➕ Nuevo producto</h2>
@@ -100,7 +98,7 @@
               <label class="full">Descripción
                 <textarea name="description" rows="2" placeholder="Descripción breve del plato"></textarea>
               </label>
-              
+
               <div class="full" style="margin-bottom: 10px;">
                 <label style="flex-direction:row;align-items:center;gap:10px; margin-bottom: 10px;">
                   <span class="switch">
@@ -109,7 +107,7 @@
                   </span>
                   <span style="font-size:13px;font-weight:800;color:var(--text);">¿Las imágenes son variantes del producto? (Ej: Carne / Pollo)</span>
                 </label>
-                
+
                 <label style="margin-bottom:8px;">Imágenes del producto</label>
                 <div class="dynamic-images-list" id="imagesList"></div>
                 <button type="button" class="btn-secondary small" id="addImageBtn">+ Agregar otra imagen</button>
@@ -137,13 +135,12 @@
         </div>
       </section>
 
-      <!-- VENTAS -->
       <section class="admin-view" data-view="ventas">
         <div class="admin-card">
           <h2>📈 Resumen</h2>
           <div class="stats-grid" id="salesStats"></div>
         </div>
-        
+
         <div class="admin-card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
             <div>
@@ -184,7 +181,6 @@
         </div>
       </section>
 
-      <!-- CLIENTES -->
       <section class="admin-view" data-view="clientes">
         <div class="admin-card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
@@ -203,7 +199,6 @@
         </div>
       </section>
 
-      <!-- CONFIG -->
       <section class="admin-view" data-view="config">
         <div class="admin-card">
           <h2>🏪 Datos del negocio</h2>
@@ -273,7 +268,6 @@
     </main>
   </div>
 
-  <!-- MODAL HISTORIAL CLIENTE -->
   <div class="edit-order-modal" id="historyModal">
     <div class="edit-order-content">
       <h3 id="historyTitle">Historial del Cliente</h3>
@@ -284,7 +278,6 @@
     </div>
   </div>
 
-  <!-- MODAL EDITAR CLIENTE -->
   <div class="edit-order-modal" id="editClientModal">
     <div class="edit-order-content admin-form">
       <h3>✏️ Editar perfil del cliente</h3>
@@ -326,7 +319,6 @@
     </div>
   </div>
 
-  <!-- MODAL ELEGIR PERFIL PRINCIPAL PARA LA FUSIÓN -->
   <div class="edit-order-modal" id="mergeClientModal">
     <div class="edit-order-content admin-form">
       <h3>🔗 Unificar perfiles de clientes</h3>
@@ -339,7 +331,6 @@
     </div>
   </div>
 
-  <!-- MODAL LIMPIEZA SELECTIVA DE DATOS DE PRUEBA -->
   <div class="edit-order-modal" id="clearTestDataModal">
     <div class="edit-order-content admin-form">
       <h3>🧹 Limpiar datos de prueba</h3>
@@ -371,11 +362,10 @@
     </div>
   </div>
 
-  <!-- MODAL EDITAR PEDIDO / VENTA -->
   <div class="edit-order-modal" id="editOrderModal">
     <div class="edit-order-content admin-form">
       <h3 id="editModalTitle">✏️ Editar Pedido</h3>
-      
+
       <div class="modal-section">
         <h4 style="margin: 0 0 10px 0; font-size: 14px;">Datos del Cliente</h4>
         <div class="form-grid">
@@ -405,7 +395,7 @@
 
       <h4 style="margin: 16px 0 10px 0; font-size: 14px;">Productos</h4>
       <div id="editOrderItems"></div>
-      
+
       <div class="form-actions" style="margin-top: 20px;">
         <button class="btn-secondary" id="cancelEditOrder">Cancelar</button>
         <button class="btn-primary" id="saveEditOrder">Guardar Cambios</button>
