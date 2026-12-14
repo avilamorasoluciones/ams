@@ -837,7 +837,6 @@ async function cancelSale(id) {
   return{id:row.id,cancelled:true,inventoryReturned:true};
 }
 
-
 async function updateCustomer(id, body) {
   const patch = asObject(body);
   const fields = {
