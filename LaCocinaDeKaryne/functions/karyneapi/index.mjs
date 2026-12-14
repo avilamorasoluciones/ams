@@ -374,7 +374,13 @@ function validateProductPayload(body) {
 
 async function saveProduct(body, id = null) {
   const p = validateProductPayload(body);
-  const imageJson = JSON.stringify(p.images);
+  const imageJson = JSON.stringify(p.images.map((image) => ({
+    key: image.key || null,
+    variant_name: String(image.variantName || ''),
+    sort_order: Number.isInteger(image.sortOrder) ? image.sortOrder : 0,
+    mime_type: String(image.mimeType || 'image/jpeg'),
+    size_bytes: Math.max(0, Number(image.size) || 0),
+  })));
   if (!id) {
     const [row] = await query(
       `WITH new_product AS (
@@ -382,7 +388,7 @@ async function saveProduct(body, id = null) {
          VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id
        ), new_images AS (
          INSERT INTO product_images (product_id,object_key,variant_name,sort_order,mime_type,size_bytes)
-         SELECT np.id, x.key, x.variant_name, x.sort_order, x.mime_type, x.size_bytes
+         SELECT np.id, x.key, COALESCE(x.variant_name, ''), COALESCE(x.sort_order, 0), COALESCE(x.mime_type, 'image/jpeg'), COALESCE(x.size_bytes, 0)
            FROM new_product np
            CROSS JOIN LATERAL jsonb_to_recordset($8::jsonb) AS x(key text,variant_name text,sort_order int,mime_type text,size_bytes bigint)
          RETURNING id
@@ -399,7 +405,7 @@ async function saveProduct(body, id = null) {
        DELETE FROM product_images WHERE product_id IN (SELECT id FROM changed) RETURNING id
      ), new_images AS (
        INSERT INTO product_images (product_id,object_key,variant_name,sort_order,mime_type,size_bytes)
-       SELECT c.id,x.key,x.variant_name,x.sort_order,x.mime_type,x.size_bytes
+       SELECT c.id,x.key,COALESCE(x.variant_name,''),COALESCE(x.sort_order,0),COALESCE(x.mime_type,'image/jpeg'),COALESCE(x.size_bytes,0)
          FROM changed c CROSS JOIN LATERAL jsonb_to_recordset($9::jsonb) AS x(key text,variant_name text,sort_order int,mime_type text,size_bytes bigint)
        RETURNING id
      ) SELECT id FROM changed`,
