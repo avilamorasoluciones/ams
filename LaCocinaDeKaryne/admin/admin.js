@@ -1236,7 +1236,7 @@
       if (qt) {
         const p = DB.getProduct(qt.dataset.qToggle);
         if (p) {
-          try { await DB.updateProduct(p.id, { active: !p.active }); renderDashboard(); renderProductsList(); }
+          try { await DB.setProductActive(p.id, !p.active); renderDashboard(); renderProductsList(); }
           catch (error) { toast(error?.message || 'No se pudo actualizar el producto.', 'error'); }
         }
         return;
