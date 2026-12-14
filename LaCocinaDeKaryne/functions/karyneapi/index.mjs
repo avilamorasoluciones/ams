@@ -885,8 +885,6 @@ async function mergeCustomers(primaryId, secondaryIds) {
     throw Object.assign(new Error('Una o más fichas de cliente ya no existen. Actualiza el panel e inténtalo de nuevo.'), { status: 404 });
   }
 
-  // Toda la fusión se ejecuta junta: no se deja un grupo parcialmente unido
-  // si una actualización falla. El perfil elegido conserva sus datos actuales.
   await transaction([
     {
       query: 'UPDATE orders SET customer_id=$1::uuid,updated_at=now() WHERE customer_id=ANY($2::uuid[]) RETURNING id',
@@ -937,8 +935,6 @@ async function clearTestData(body) {
 
   const statements = [];
   if (clearSales) {
-    // Las cantidades de los movimientos vinculados a ventas/pedidos se invierten
-    // antes de borrar el historial, devolviendo el stock al nivel previo a las pruebas.
     statements.push({
       query: `WITH net AS (
         SELECT product_id,SUM(quantity_change)::int AS delta
