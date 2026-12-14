@@ -1,0 +1,61 @@
+name: Verificación de API de La Cocina de Karyne
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "LaCocinaDeKaryne/functions/karyneapi/**"
+      - ".github/workflows/karyneapi-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar API, base de datos y almacenamiento
+        env:
+          API_URL: https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech
+        run: |
+          set -euo pipefail
+          curl --retry 8 --retry-delay 3 --retry-connrefused --fail-with-body --silent --show-error \
+            -H "Origin: https://avilamorasoluciones.com" \
+            "$API_URL/health" -D /tmp/health-headers.txt -o /tmp/health.json
+          node -e 'const x=require("/tmp/health.json"); if(!x.ok || x.database!=="neondb" || !x.storageReady) process.exit(1); console.log(JSON.stringify({ok:x.ok,database:x.database,storageReady:x.storageReady}));'
+          grep -qi "access-control-allow-origin: https://avilamorasoluciones.com" /tmp/health-headers.txt
+
+      - name: Comprobar catálogo y métodos de pago
+        env:
+          API_URL: https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech
+        run: |
+          set -euo pipefail
+          curl --fail-with-body --silent --show-error \
+            -H "Origin: https://avilamorasoluciones.com" \
+            "$API_URL/api/catalog" -o /tmp/catalog.json
+          node -e 'const x=require("/tmp/catalog.json"); if(!x.config || !Array.isArray(x.config.paymentMethods) || !x.config.paymentMethods.length || !Array.isArray(x.products)) process.exit(1); console.log(JSON.stringify({catalog:"ok",products:x.products.length,paymentMethods:x.config.paymentMethods.length,business:x.config.businessName}));'
+
+      - name: Comprobar que el administrador está protegido
+        env:
+          API_URL: https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech
+        run: |
+          set -euo pipefail
+          code=$(curl --silent --output /tmp/bootstrap.json --write-out "%{http_code}" \
+            -H "Origin: https://avilamorasoluciones.com" \
+            "$API_URL/api/admin/bootstrap")
+          test "$code" = "401"
+          echo "El bootstrap administrativo exige sesión (401)."
+
+      - name: Comprobar rechazo de credenciales inválidas
+        env:
+          API_URL: https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech
+        run: |
+          set -euo pipefail
+          code=$(curl --silent --output /tmp/login.json --write-out "%{http_code}" \
+            -H "Origin: https://avilamorasoluciones.com" \
+            -H "Content-Type: application/json" \
+            -d '{"username":"__healthcheck_invalid__","password":"invalid"}' \
+            "$API_URL/api/auth/login")
+          test "$code" = "401"
+          echo "El endpoint de login rechaza credenciales inválidas (401)."
