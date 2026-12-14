@@ -1,0 +1,1080 @@
+import {
+  createHash,
+  createHmac,
+  pbkdf2 as pbkdf2Callback,
+  randomUUID,
+  timingSafeEqual,
+} from 'node:crypto';
+import { promisify } from 'node:util';
+
+const pbkdf2 = promisify(pbkdf2Callback);
+const BUCKET = 'karyne-images';
+const ALLOWED_ORIGINS = new Set([
+  'https://avilamorasoluciones.github.io',
+  'http://localhost:8000',
+  'http://127.0.0.1:8000',
+]);
+const DEFAULT_CONFIG = {
+  businessName: 'La Cocina de Karyne',
+  whatsapp: '',
+  heroText: 'Bienvenido a La Cocina de Karyne',
+  heroSubtext: 'Comida casera preparada con amor, directo a tu mesa.',
+  aboutText: '',
+  deliveryDate: '',
+  paymentMethods: ['Efectivo', 'Transferencia'],
+  logo: '',
+  logoKey: '',
+};
+
+const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
+  status,
+  headers: { 'content-type': 'application/json; charset=utf-8', ...headers },
+});
+const text = (message, status = 200, headers = {}) => new Response(message, { status, headers });
+const trimSlash = (value) => String(value || '').replace(/\/+$/, '');
+const digits = (value) => {
+  let out = String(value || '').replace(/\D/g, '');
+  if (out.startsWith('00')) out = out.slice(2);
+  if (out.length === 12 && out.startsWith('57')) out = out.slice(2);
+  if (out.length === 11 && out.startsWith('0')) out = out.slice(1);
+  return out;
+};
+const toIso = (value) => value ? new Date(value).toISOString() : null;
+const epoch = (value) => value ? new Date(value).getTime() : 0;
+const safeNumber = (value) => Number(value || 0);
+const pgUuidArray = (values) => `{${values.map((value) => String(value)).join(',')}}`;
+const pgTextArray = (values) => `{${values.map((value) => `\"${String(value).replace(/\\/g, '\\\\').replace(/\"/g, '\\\"')}\"`).join(',')}}`;
+const asObject = (value) => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+
+function corsHeaders(request) {
+  const origin = request.headers.get('origin') || '';
+  const allowed = ALLOWED_ORIGINS.has(origin) ? origin : 'https://avilamorasoluciones.github.io';
+  return {
+    'access-control-allow-origin': allowed,
+    'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
+    'access-control-allow-headers': 'Content-Type,Authorization',
+    'access-control-max-age': '86400',
+    'vary': 'Origin',
+  };
+}
+
+function pgValue(value, oid) {
+  if (value === null || value === undefined) return null;
+  switch (Number(oid)) {
+    case 16: return value === true || value === 't' || value === 'true';
+    case 20: case 21: case 23: case 700: case 701: case 1700:
+      return Number(value);
+    case 114: case 3802:
+      try { return JSON.parse(value); } catch { return value; }
+    default: return value;
+  }
+}
+
+function parseResult(result) {
+  const fields = Array.isArray(result?.fields) ? result.fields : [];
+  const rows = Array.isArray(result?.rows) ? result.rows : [];
+  return rows.map((row) => Object.fromEntries(fields.map((field, index) => [
+    field.name,
+    pgValue(row[index], field.dataTypeID),
+  ])));
+}
+
+async function databaseRequest(queryOrQueries, params = []) {
+  const connectionString = process.env.DATABASE_URL || process.env.DATABASE_URL_UNPOOLED;
+  if (!connectionString) throw new Error('Neon no inyectó DATABASE_URL en la función.');
+  const dbUrl = new URL(connectionString);
+  const endpoint = `https://${dbUrl.hostname}${dbUrl.port && dbUrl.port !== '5432' ? `:${dbUrl.port}` : ''}/sql`;
+  const isBatch = Array.isArray(queryOrQueries);
+  const body = isBatch
+    ? { queries: queryOrQueries.map((item) => ({ query: item.query, params: item.params || [] })) }
+    : { query: queryOrQueries, params };
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Neon-Connection-String': connectionString,
+      'Neon-Raw-Text-Output': 'true',
+      'Neon-Array-Mode': 'true',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = payload.message || payload.error || `Neon SQL respondió HTTP ${response.status}.`;
+    const error = new Error(detail);
+    error.status = response.status;
+    throw error;
+  }
+  if (isBatch) {
+    if (!Array.isArray(payload.results)) throw new Error('Neon devolvió una respuesta de transacción no reconocida.');
+    return payload.results.map(parseResult);
+  }
+  return parseResult(payload);
+}
+const query = (sql, params = []) => databaseRequest(sql, params);
+const transaction = (queries) => databaseRequest(queries);
+
+function publicObjectUrl(key) {
+  const endpoint = trimSlash(process.env.AWS_ENDPOINT_URL_S3);
+  if (!endpoint || !key) return '';
+  const encoded = String(key).split('/').map(encodeURIComponent).join('/');
+  return `${endpoint}/${BUCKET}/${encoded}`;
+}
+
+function configFromRow(row) {
+  if (!row) return { ...DEFAULT_CONFIG };
+  const logoKey = row.logo_key || '';
+  return {
+    businessName: row.business_name || DEFAULT_CONFIG.businessName,
+    whatsapp: row.whatsapp || '',
+    heroText: row.hero_text || DEFAULT_CONFIG.heroText,
+    heroSubtext: row.hero_subtext || DEFAULT_CONFIG.heroSubtext,
+    aboutText: row.about_text || '',
+    deliveryDate: row.delivery_date ? String(row.delivery_date).slice(0, 10) : '',
+    paymentMethods: Array.isArray(row.payment_methods) && row.payment_methods.length ? row.payment_methods : DEFAULT_CONFIG.paymentMethods,
+    logo: publicObjectUrl(logoKey),
+    logoKey,
+  };
+}
+
+async function getConfig() {
+  const [row] = await query('SELECT * FROM business_settings WHERE id = 1 LIMIT 1');
+  return configFromRow(row);
+}
+
+async function getProducts({ activeOnly = false } = {}) {
+  const products = await query(
+    `SELECT id, name, description, price, stock, category, active,
+            has_variants AS "hasVariants", created_at AS "createdAt"
+       FROM products
+      ${activeOnly ? 'WHERE active = true' : ''}
+      ORDER BY created_at DESC`,
+  );
+  if (!products.length) return [];
+  const ids = products.map((item) => item.id);
+  const images = await query(
+    `SELECT product_id AS "productId", object_key AS key, variant_name AS "variantName",
+            mime_type AS "mimeType", size_bytes AS size, sort_order AS "sortOrder"
+       FROM product_images WHERE product_id = ANY($1::uuid[])
+      ORDER BY sort_order, created_at`,
+    [pgUuidArray(ids)],
+  );
+  const grouped = new Map();
+  for (const item of images) {
+    if (!grouped.has(item.productId)) grouped.set(item.productId, []);
+    grouped.get(item.productId).push({
+      key: item.key,
+      url: publicObjectUrl(item.key),
+      variantName: item.variantName || '',
+      mimeType: item.mimeType || '',
+      size: safeNumber(item.size),
+    });
+  }
+  return products.map((item) => ({
+    id: item.id,
+    name: item.name,
+    description: item.description || '',
+    price: safeNumber(item.price),
+    stock: safeNumber(item.stock),
+    category: item.category || '',
+    active: !!item.active,
+    hasVariants: !!item.hasVariants,
+    images: grouped.get(item.id) || [],
+  }));
+}
+
+function mapCustomer(row) {
+  const nameParts = String(row.name || '').trim().split(/\s+/).filter(Boolean);
+  return {
+    id: row.id,
+    name: row.name || '',
+    firstName: row.first_name || nameParts[0] || '',
+    lastName: row.last_name || nameParts.slice(1).join(' '),
+    phone: row.phone || '',
+    address: row.address || '',
+    delivery: row.delivery || '',
+    deliveryTime: row.delivery_time || '',
+    payment: row.payment || '',
+    totalSpent: safeNumber(row.total_spent),
+    orderCount: safeNumber(row.order_count),
+    lastOrder: epoch(row.last_order_at),
+    lastOrderSubmittedAt: epoch(row.last_order_submitted_at),
+    createdAt: epoch(row.created_at),
+  };
+}
+function mapItem(row) {
+  return {
+    itemId: row.itemId || row.id || null,
+    productId: row.product_id || null,
+    name: row.product_name_snapshot || '',
+    qty: safeNumber(row.quantity),
+    price: safeNumber(row.unit_price),
+    variantName: row.variant_name || '',
+  };
+}
+function mapCustomerSnapshot(row) {
+  return {
+    id: row.customer_id || null,
+    name: row.customer_name_snapshot || '',
+    firstName: row.first_name || '',
+    lastName: row.last_name || '',
+    phone: row.customer_phone_snapshot || '',
+    address: row.address || '',
+    delivery: row.delivery || '',
+    deliveryTime: row.delivery_time || '',
+    payment: row.payment || '',
+  };
+}
+
+async function getAdminBootstrap() {
+  const results = await transaction([
+    { query: 'SELECT * FROM business_settings WHERE id = 1 LIMIT 1' },
+    { query: `SELECT id, name, description, price, stock, category, active, has_variants AS "hasVariants" FROM products ORDER BY created_at DESC` },
+    { query: `SELECT product_id AS "productId", object_key AS key, variant_name AS "variantName", mime_type AS "mimeType", size_bytes AS size, sort_order AS "sortOrder" FROM product_images ORDER BY sort_order, created_at` },
+    { query: `SELECT o.id, o.customer_id, o.status, o.total, o.source, o.payment, o.delivery, o.address, o.delivery_time AS "deliveryTime", o.customer_name_snapshot AS "customerName", o.customer_phone_snapshot AS "customerPhone", o.created_at AS "createdAt", o.confirmed_at AS "confirmedAt", c.first_name AS "firstName", c.last_name AS "lastName" FROM orders o LEFT JOIN customers c ON c.id=o.customer_id WHERE o.status='pending' ORDER BY o.created_at DESC` },
+    { query: `SELECT id, order_id AS "orderId", product_id AS "productId", product_name_snapshot AS name, variant_name AS "variantName", quantity AS qty, unit_price AS price, line_total AS "lineTotal" FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE status='pending') ORDER BY id` },
+    { query: `SELECT * FROM customers ORDER BY COALESCE(last_order_submitted_at,last_order_at,created_at) DESC` },
+    { query: `SELECT s.id, s.order_id AS "orderId", s.customer_id AS "customerId", s.total, s.source, s.status, s.cancelled_at AS "cancelledAt", s.created_at AS "createdAt", COALESCE(c.name,CASE WHEN s.source='manual' THEN 'Venta manual' ELSE '' END) AS "customerName", c.first_name AS "firstName", c.last_name AS "lastName", c.phone AS "customerPhone", c.address, c.delivery, c.delivery_time AS "deliveryTime", c.payment FROM sales s LEFT JOIN customers c ON c.id=s.customer_id ORDER BY s.created_at DESC` },
+    { query: `SELECT si.id AS "itemId", si.sale_id AS "saleId", si.product_id AS "productId", si.product_name_snapshot AS name, si.variant_name AS "variantName", si.quantity AS qty, si.unit_price AS price, si.line_total AS "lineTotal" FROM sale_items si ORDER BY si.id` },
+  ],);
+  const [settingsRows, productRows, imageRows, orderRows, orderItemRows, customerRows, saleRows, saleItemRows] = results;
+  const productImages = new Map();
+  for (const image of imageRows) {
+    if (!productImages.has(image.productId)) productImages.set(image.productId, []);
+    productImages.get(image.productId).push({
+      key: image.key, url: publicObjectUrl(image.key), variantName: image.variantName || '',
+      mimeType: image.mimeType || '', size: safeNumber(image.size),
+    });
+  }
+  const products = productRows.map((row) => ({
+    id: row.id, name: row.name, description: row.description || '', price: safeNumber(row.price),
+    stock: safeNumber(row.stock), category: row.category || '', active: !!row.active,
+    hasVariants: !!row.hasVariants, images: productImages.get(row.id) || [],
+  }));
+  const orderItems = new Map();
+  for (const row of orderItemRows) {
+    if (!orderItems.has(row.orderId)) orderItems.set(row.orderId, []);
+    orderItems.get(row.orderId).push(mapItem({ ...row, product_name_snapshot: row.name, quantity: row.qty, unit_price: row.price, product_id: row.productId, variant_name: row.variantName }));
+  }
+  const saleItems = new Map();
+  for (const row of saleItemRows) {
+    if (!saleItems.has(row.saleId)) saleItems.set(row.saleId, []);
+    saleItems.get(row.saleId).push(mapItem({ ...row, product_name_snapshot: row.name, quantity: row.qty, unit_price: row.price, product_id: row.productId, variant_name: row.variantName }));
+  }
+  const customers = customerRows.map(mapCustomer);
+  const customerById = new Map(customerRows.map((row) => [row.id, mapCustomer(row)]));
+  const pendingOrders = orderRows.map((row) => ({
+    id: row.id, status: row.status, total: safeNumber(row.total), source: row.source,
+    createdAt: row.createdAt, confirmedAt: row.confirmedAt,
+    items: orderItems.get(row.id) || [],
+    customer: {
+      ...(customerById.get(row.customer_id) || {}),
+      id: row.customer_id || null,
+      name: customerById.get(row.customer_id)?.name || row.customerName || '',
+      phone: customerById.get(row.customer_id)?.phone || row.customerPhone || '',
+      address: row.address || '', delivery: row.delivery || '',
+      deliveryTime: row.deliveryTime || '', payment: row.payment || '',
+      firstName: customerById.get(row.customer_id)?.firstName || row.firstName || '',
+      lastName: customerById.get(row.customer_id)?.lastName || row.lastName || '',
+    },
+  }));
+  const sales = saleRows.map((row) => {
+    const customer = row.customerId ? customerById.get(row.customerId) : null;
+    return {
+      id: row.id, orderId: row.orderId || null, customerId: row.customerId || null,
+      total: safeNumber(row.total), source: row.source, status: row.status || 'confirmed',
+      cancelledAt: row.cancelledAt || null, createdAt: row.createdAt,
+      items: saleItems.get(row.id) || [],
+      customer: customer ? { ...customer } : {
+        name: row.customerName || '', firstName: row.firstName || '', lastName: row.lastName || '',
+        phone: row.customerPhone || '', address: row.address || '', delivery: row.delivery || '',
+        deliveryTime: row.deliveryTime || '', payment: row.payment || '',
+      },
+    };
+  });
+  const histories = {};
+  for (const order of pendingOrders) {
+    const id = order.customer?.id;
+    if (!id) continue;
+    if (!histories[id]) histories[id] = [];
+    histories[id].push({ type: 'pending', id: order.id, createdAt: order.createdAt, total: order.total, items: order.items, customer: order.customer });
+  }
+  for (const sale of sales) {
+    const id = sale.customerId;
+    if (!id) continue;
+    if (!histories[id]) histories[id] = [];
+    histories[id].push({ type: 'sale', id: sale.id, createdAt: sale.createdAt, total: sale.total, items: sale.items, customer: sale.customer });
+  }
+  for (const rows of Object.values(histories)) rows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  return { config: configFromRow(settingsRows[0]), products, customers, pendingOrders, sales, histories };
+}
+
+async function passwordMatches(candidate) {
+  const username = process.env.ADMIN_USERNAME || process.env.ADMIN_USER || '';
+  if (!username || !process.env.ADMIN_PASSWORD_HASH || !process.env.ADMIN_PASSWORD_SALT) return false;
+  const saltText = process.env.ADMIN_PASSWORD_SALT;
+  const salt = /^[0-9a-f]{32,}$/i.test(saltText) ? Buffer.from(saltText, 'hex') : Buffer.from(saltText, 'base64');
+  const iterations = Math.min(Math.max(Number(process.env.ADMIN_PASSWORD_ITERATIONS || 310000), 100000), 1000000);
+  const expectedHex = process.env.ADMIN_PASSWORD_HASH.trim().replace(/^sha256\$/i, '');
+  if (!/^[0-9a-f]{64}$/i.test(expectedHex) || !salt.length) return false;
+  const actual = await pbkdf2(candidate, salt, iterations, 32, 'sha256');
+  const expected = Buffer.from(expectedHex, 'hex');
+  return timingSafeEqual(actual, expected);
+}
+function b64url(input) { return Buffer.from(input).toString('base64url'); }
+function createToken() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < 32) throw new Error('JWT_SECRET no está configurado correctamente.');
+  const now = Math.floor(Date.now() / 1000);
+  const header = b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = b64url(JSON.stringify({ sub: process.env.ADMIN_USERNAME || process.env.ADMIN_USER || 'admin', role: 'admin', iat: now, exp: now + 43200 }));
+  const signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${signature}`;
+}
+function verifyToken(request) {
+  const raw = request.headers.get('authorization') || '';
+  const token = raw.startsWith('Bearer ') ? raw.slice(7) : '';
+  const parts = token.split('.');
+  if (parts.length !== 3 || !process.env.JWT_SECRET) return false;
+  const expected = createHmac('sha256', process.env.JWT_SECRET).update(`${parts[0]}.${parts[1]}`).digest();
+  let actual;
+  try { actual = Buffer.from(parts[2], 'base64url'); } catch { return false; }
+  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return false;
+  try {
+    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    return payload.role === 'admin' && Number(payload.exp) > Math.floor(Date.now() / 1000);
+  } catch { return false; }
+}
+
+function validateProductPayload(body) {
+  const name = String(body.name || '').trim();
+  const price = Number(body.price);
+  const stock = Number(body.stock);
+  if (!name || !Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0) {
+    throw Object.assign(new Error('Revisa el nombre, precio y stock del producto.'), { status: 400 });
+  }
+  const images = Array.isArray(body.images)
+    ? body.images.filter((image) => image && (image.key || String(image.variantName || '').trim()))
+    : [];
+  return {
+    name, price, stock,
+    description: String(body.description || ''),
+    category: String(body.category || ''),
+    active: body.active !== false,
+    hasVariants: !!body.hasVariants,
+    images: images.map((image, index) => ({
+      key: image.key ? String(image.key) : null, variantName: String(image.variantName || ''),
+      mimeType: String(image.mimeType || 'image/jpeg'), size: Math.max(0, Number(image.size) || 0), sortOrder: index,
+    })),
+  };
+}
+
+async function saveProduct(body, id = null) {
+  const p = validateProductPayload(body);
+  const imageJson = JSON.stringify(p.images);
+  if (!id) {
+    const [row] = await query(
+      `WITH new_product AS (
+         INSERT INTO products (name,description,price,stock,category,active,has_variants)
+         VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id
+       ), new_images AS (
+         INSERT INTO product_images (product_id,object_key,variant_name,sort_order,mime_type,size_bytes)
+         SELECT np.id, x.key, x.variant_name, x.sort_order, x.mime_type, x.size_bytes
+           FROM new_product np
+           CROSS JOIN LATERAL jsonb_to_recordset($8::jsonb) AS x(key text,variant_name text,sort_order int,mime_type text,size_bytes bigint)
+         RETURNING id
+       ) SELECT id FROM new_product`,
+      [p.name,p.description,p.price,p.stock,p.category,p.active,p.hasVariants,imageJson],
+    );
+    return row;
+  }
+  const [row] = await query(
+    `WITH changed AS (
+       UPDATE products SET name=$2,description=$3,price=$4,stock=$5,category=$6,active=$7,has_variants=$8,updated_at=now()
+        WHERE id=$1::uuid RETURNING id
+     ), removed AS (
+       DELETE FROM product_images WHERE product_id IN (SELECT id FROM changed) RETURNING id
+     ), new_images AS (
+       INSERT INTO product_images (product_id,object_key,variant_name,sort_order,mime_type,size_bytes)
+       SELECT c.id,x.key,x.variant_name,x.sort_order,x.mime_type,x.size_bytes
+         FROM changed c CROSS JOIN LATERAL jsonb_to_recordset($9::jsonb) AS x(key text,variant_name text,sort_order int,mime_type text,size_bytes bigint)
+       RETURNING id
+     ) SELECT id FROM changed`,
+    [id,p.name,p.description,p.price,p.stock,p.category,p.active,p.hasVariants,imageJson],
+  );
+  return row || null;
+}
+
+async function sigv4PutObject(key, bytes, mimeType) {
+  const accessKey = process.env.AWS_ACCESS_KEY_ID;
+  const secretKey = process.env.AWS_SECRET_ACCESS_KEY;
+  const endpoint = process.env.AWS_ENDPOINT_URL_S3;
+  const region = process.env.AWS_REGION || 'us-east-2';
+  if (!accessKey || !secretKey || !endpoint) throw new Error('Neon Object Storage no tiene credenciales disponibles en la función.');
+  const endpointUrl = new URL(endpoint);
+  const canonicalUri = `/${BUCKET}/${key.split('/').map(encodeURIComponent).join('/')}`;
+  const url = `${endpointUrl.protocol}//${endpointUrl.host}${canonicalUri}`;
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+  const dateStamp = amzDate.slice(0, 8);
+  const payloadHash = createHash('sha256').update(bytes).digest('hex');
+  const canonicalHeaders = `content-type:${mimeType}\nhost:${endpointUrl.host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
+  const signedHeaders = 'content-type;host;x-amz-content-sha256;x-amz-date';
+  const canonicalRequest = `PUT\n${canonicalUri}\n\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
+  const scope = `${dateStamp}/${region}/s3/aws4_request`;
+  const stringToSign = `AWS4-HMAC-SHA256\n${amzDate}\n${scope}\n${createHash('sha256').update(canonicalRequest).digest('hex')}`;
+  const hmac = (keyBytes, value) => createHmac('sha256', keyBytes).update(value).digest();
+  const kDate = hmac(Buffer.from(`AWS4${secretKey}`), dateStamp);
+  const kRegion = hmac(kDate, region);
+  const kService = hmac(kRegion, 's3');
+  const kSigning = hmac(kService, 'aws4_request');
+  const signature = createHmac('sha256', kSigning).update(stringToSign).digest('hex');
+  const authorization = `AWS4-HMAC-SHA256 Credential=${accessKey}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
+  const response = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      'content-type': mimeType,
+      'x-amz-content-sha256': payloadHash,
+      'x-amz-date': amzDate,
+      authorization,
+    },
+    body: bytes,
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw new Error(`Neon Object Storage rechazó la imagen (${response.status}). ${detail.slice(0, 250)}`);
+  }
+}
+
+async function uploadImage(body) {
+  const dataUrl = String(body.dataUrl || '');
+  const match = /^data:(image\/(?:jpeg|png|webp));base64,([a-z0-9+/=]+)$/i.exec(dataUrl);
+  if (!match) throw Object.assign(new Error('La imagen debe ser JPG, PNG o WebP.'), { status: 400 });
+  const mimeType = match[1].toLowerCase();
+  const bytes = Buffer.from(match[2], 'base64');
+  if (!bytes.length || bytes.length > 8 * 1024 * 1024) throw Object.assign(new Error('La imagen supera el límite de 8 MB o está vacía.'), { status: 400 });
+  const extension = mimeType === 'image/jpeg' ? 'jpg' : mimeType.split('/')[1];
+  const key = `uploads/${randomUUID()}.${extension}`;
+  await sigv4PutObject(key, bytes, mimeType);
+  return { key, url: publicObjectUrl(key), mimeType, size: bytes.length };
+}
+
+async function createOrder(body) {
+  const customer = asObject(body.customer);
+  const items = Array.isArray(body.items) ? body.items : [];
+  const requestId = String(body.requestId || randomUUID()).slice(0, 128);
+  const name = String(customer.name || `${customer.firstName || ''} ${customer.lastName || ''}`).trim();
+  const phone = String(customer.phone || '').trim();
+  const normalized = digits(phone);
+  if (!name || normalized.length < 7 || !items.length) throw Object.assign(new Error('Completa los datos del cliente y agrega productos al pedido.'), { status: 400 });
+  const payloadItems = items.map((item) => ({
+    product_id: String(item.productId || ''),
+    qty: Math.max(0, Math.floor(Number(item.qty) || 0)),
+    variant_name: String(item.variantName || ''),
+    display_name: String(item.name || ''),
+  }));
+  if (payloadItems.some((item) => !/^[0-9a-f-]{36}$/i.test(item.product_id) || item.qty <= 0)) {
+    throw Object.assign(new Error('El pedido contiene un producto o una cantidad inválida.'), { status: 400 });
+  }
+  const [row] = await query(
+    `WITH incoming AS (
+       SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int,variant_name text,display_name text)
+     ), catalog_items AS (
+       SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,
+              p.name AS product_name,p.price
+         FROM incoming i JOIN products p ON p.id=i.product_id AND p.active=true
+        WHERE i.qty>0
+     ), validation AS (
+       SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS valid FROM catalog_items
+     ), customer_row AS (
+       INSERT INTO customers (name,first_name,last_name,phone,phone_normalized,address,delivery,delivery_time,payment,last_order_submitted_at)
+       SELECT $2,$3,$4,$5,$6,$7,$8,$9,$10,now() WHERE (SELECT valid FROM validation)
+       ON CONFLICT (phone_normalized) DO UPDATE SET name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,
+         phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,
+         payment=EXCLUDED.payment,last_order_submitted_at=now(),updated_at=now()
+       RETURNING id
+     ), new_order AS (
+       INSERT INTO orders (customer_id,status,source,total,payment,delivery,address,delivery_time,customer_name_snapshot,customer_phone_snapshot,client_request_id)
+       SELECT c.id,'pending','web',(SELECT SUM(price*qty) FROM catalog_items),$10,$8,$7,$9,$2,$5,$11
+         FROM customer_row c
+       ON CONFLICT (client_request_id) WHERE client_request_id IS NOT NULL DO NOTHING
+       RETURNING id,total,customer_id
+     ), new_items AS (
+       INSERT INTO order_items (order_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total)
+       SELECT o.id,i.product_id,CASE WHEN i.variant_name<>'' THEN i.product_name || ' (' || i.variant_name || ')' ELSE i.product_name END,i.variant_name,i.qty,i.price,i.qty*i.price
+         FROM new_order o CROSS JOIN catalog_items i
+       RETURNING id
+     )
+     SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_order) AS id,(SELECT total FROM new_order) AS total`,
+    [JSON.stringify(payloadItems),name,String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),requestId],
+  );
+  if (!row?.valid) throw Object.assign(new Error('Uno o más productos ya no están disponibles. Actualiza el catálogo e inténtalo de nuevo.'), { status: 409 });
+  if (row.id) return { id: row.id, total: safeNumber(row.total), status: 'pending' };
+  const [existing] = await query('SELECT id,total,status FROM orders WHERE client_request_id=$1 LIMIT 1', [requestId]);
+  if (existing) return { id: existing.id, total: safeNumber(existing.total), status: existing.status };
+  throw new Error('No se pudo registrar el pedido. Inténtalo nuevamente.');
+}
+
+async function confirmOrder(id) {
+  const [result] = await query(
+    `WITH target AS (
+       SELECT id,customer_id,status,total FROM orders WHERE id=$1::uuid FOR UPDATE
+     ), source_items AS (
+       SELECT oi.product_id,oi.product_name_snapshot,oi.variant_name,oi.quantity,oi.unit_price,oi.line_total
+         FROM order_items oi JOIN target t ON t.id=oi.order_id
+     ), stock_lines AS (
+       SELECT product_id,SUM(quantity)::int AS quantity FROM source_items GROUP BY product_id
+     ), stock_check AS (
+       SELECT COUNT(*)>0 AND COALESCE(BOOL_AND(p.id IS NOT NULL AND p.stock>=sl.quantity),false) AS enough
+         FROM stock_lines sl LEFT JOIN products p ON p.id=sl.product_id
+     ), new_sale AS (
+       INSERT INTO sales (order_id,customer_id,total,source)
+       SELECT t.id,t.customer_id,t.total,'web' FROM target t,stock_check sc
+        WHERE t.status='pending' AND sc.enough
+       ON CONFLICT (order_id) DO NOTHING
+       RETURNING id,order_id,customer_id,total
+     ), updated_products AS (
+       UPDATE products p SET stock=p.stock-sl.quantity,updated_at=now()
+         FROM stock_lines sl,new_sale ns WHERE p.id=sl.product_id
+       RETURNING p.id,p.name,sl.quantity
+     ), new_sale_items AS (
+       INSERT INTO sale_items (sale_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total)
+       SELECT ns.id,si.product_id,si.product_name_snapshot,si.variant_name,si.quantity,si.unit_price,si.line_total
+         FROM new_sale ns CROSS JOIN source_items si RETURNING id
+     ), movements AS (
+       INSERT INTO inventory_movements (product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
+       SELECT up.id,up.name,-up.quantity,'sale','order',ns.order_id
+         FROM updated_products up CROSS JOIN new_sale ns
+       ON CONFLICT (source_type,source_id,product_id) DO NOTHING RETURNING id
+     ), order_updated AS (
+       UPDATE orders o SET status='confirmed',confirmed_at=now(),updated_at=now()
+        FROM new_sale ns WHERE o.id=ns.order_id AND o.status='pending' RETURNING o.id,o.customer_id,o.total
+     ), customer_updated AS (
+       UPDATE customers c SET total_spent=c.total_spent+ou.total,order_count=c.order_count+1,last_order_at=now(),updated_at=now()
+         FROM order_updated ou WHERE c.id=ou.customer_id RETURNING c.id
+     )
+     SELECT (SELECT id FROM new_sale) AS sale_id,
+            COALESCE((SELECT enough FROM stock_check),false) AS enough,
+            (SELECT status FROM target) AS status`,
+    [id],
+  );
+  if (!result?.sale_id) {
+    if (result?.status === 'confirmed') return null;
+    if (result && result.enough === false && result.status === 'pending') {
+      throw Object.assign(new Error('No hay stock suficiente para confirmar este pedido. Ajusta el inventario y vuelve a intentarlo.'), { status: 409 });
+    }
+    throw Object.assign(new Error('El pedido no existe o ya no está pendiente.'), { status: 404 });
+  }
+  const [sale] = await query('SELECT id,total,source,created_at AS "createdAt" FROM sales WHERE id=$1::uuid', [result.sale_id]);
+  return sale ? { ...sale, total: safeNumber(sale.total) } : null;
+}
+
+async function manualSale(body) {
+  const items = Array.isArray(body.items) ? body.items : [];
+  if (!items.length) throw Object.assign(new Error('Agrega al menos un producto a la venta.'), { status: 400 });
+  const payloadItems = items.map((item) => ({ product_id: String(item.productId || ''), qty: Math.floor(Number(item.qty) || 0), variant_name: String(item.variantName || '') }));
+  if (payloadItems.some((item) => !/^[0-9a-f-]{36}$/i.test(item.product_id) || item.qty <= 0)) throw Object.assign(new Error('La venta contiene un producto o una cantidad inválida.'), { status: 400 });
+  const customer = asObject(body.customer);
+  const customerName = String(customer.name || '').trim();
+  const phone = String(customer.phone || '').trim();
+  const normalized = digits(phone);
+  const [row] = await query(
+    `WITH incoming AS (
+       SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int,variant_name text)
+     ), catalog_items AS (
+       SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,p.name AS product_name,p.price,p.stock
+         FROM incoming i JOIN products p ON p.id=i.product_id WHERE i.qty>0
+     ), validation AS (
+       SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS valid FROM catalog_items
+     ), customer_row AS (
+       INSERT INTO customers (name,first_name,last_name,phone,phone_normalized,address,delivery,delivery_time,payment,last_order_submitted_at)
+       SELECT COALESCE(NULLIF($2,''),$3),$4,$5,$6,NULLIF($7,''),$8,$9,$10,$11,now()
+        WHERE (SELECT valid FROM validation) AND (NULLIF($7,'') IS NOT NULL OR NULLIF($2,'') IS NOT NULL AND $2<>'Venta manual')
+       ON CONFLICT (phone_normalized) DO UPDATE SET name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,
+         phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,payment=EXCLUDED.payment,updated_at=now()
+       RETURNING id
+     ), stock_lines AS (
+       SELECT ci.product_id,SUM(ci.qty)::int AS qty,MIN(ci.stock)::int AS stock_before,
+              LEAST(MIN(ci.stock)::int,SUM(ci.qty)::int) AS applied
+         FROM catalog_items ci GROUP BY ci.product_id
+     ), new_sale AS (
+       INSERT INTO sales (customer_id,total,source)
+       SELECT (SELECT id FROM customer_row),(SELECT SUM(price*qty) FROM catalog_items),'manual'
+        WHERE (SELECT valid FROM validation) RETURNING id,total,customer_id
+     ), updated_products AS (
+       UPDATE products p SET stock=GREATEST(0,p.stock-sl.qty),updated_at=now()
+         FROM stock_lines sl,new_sale ns WHERE p.id=sl.product_id
+       RETURNING p.id
+     ), new_sale_items AS (
+       INSERT INTO sale_items (sale_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total)
+       SELECT ns.id,ci.product_id,CASE WHEN ci.variant_name<>'' THEN ci.product_name || ' (' || ci.variant_name || ')' ELSE ci.product_name END,ci.variant_name,ci.qty,ci.price,ci.qty*ci.price
+         FROM new_sale ns CROSS JOIN catalog_items ci RETURNING id
+     ), movements AS (
+       INSERT INTO inventory_movements (product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
+       SELECT p.id,p.name,-sl.applied,'manual_sale','sale',ns.id
+         FROM stock_lines sl JOIN products p ON p.id=sl.product_id CROSS JOIN new_sale ns
+        WHERE sl.applied>0
+       ON CONFLICT (source_type,source_id,product_id) DO NOTHING RETURNING id
+     ), customer_updated AS (
+       UPDATE customers c SET
+         total_spent=c.total_spent+ns.total,
+         order_count=c.order_count+1,
+         last_order_at=now(),
+         updated_at=now()
+         FROM new_sale ns WHERE c.id=ns.customer_id RETURNING c.id
+     )
+     SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_sale) AS id,
+            (SELECT total FROM new_sale) AS total,(SELECT id FROM customer_updated) AS customer_id`,
+    [JSON.stringify(payloadItems),customerName,customerName || 'Venta manual',String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || '')],
+  );
+  if (!row?.valid || !row.id) throw Object.assign(new Error('No se pudo registrar la venta. Comprueba los productos.'), { status: 409 });
+  return { id: row.id, total: safeNumber(row.total), source: 'manual' };
+}
+
+async function updatePendingOrder(id, body) {
+  const customer = asObject(body.customer);
+  const items = Array.isArray(body.items) ? body.items : [];
+  if (!items.length) throw Object.assign(new Error('El pedido no puede quedar vacío.'), { status: 400 });
+  const name = String(customer.name || `${customer.firstName || ''} ${customer.lastName || ''}`).trim();
+  const phone = String(customer.phone || '').trim();
+  const normalized = digits(phone);
+  if (!name || normalized.length < 7) throw Object.assign(new Error('Completa el nombre y celular del cliente.'), { status: 400 });
+  const values = items.map((item) => ({ product_id: String(item.productId || ''), qty: Math.floor(Number(item.qty) || 0), variant_name: String(item.variantName || '') }));
+  if (values.some((item) => !/^[0-9a-f-]{36}$/i.test(item.product_id) || item.qty <= 0)) throw Object.assign(new Error('Hay productos o cantidades inválidas.'), { status: 400 });
+  const [row] = await query(
+    `WITH target AS (SELECT id FROM orders WHERE id=$1::uuid AND status='pending' FOR UPDATE),
+     incoming AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(product_id uuid,qty int,variant_name text)),
+     valid_items AS (SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,p.name,p.price FROM incoming i JOIN products p ON p.id=i.product_id AND p.active=true WHERE i.qty>0),
+     valid AS (SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS ok FROM valid_items),
+     customer_row AS (
+       INSERT INTO customers(name,first_name,last_name,phone,phone_normalized,address,delivery,delivery_time,payment,last_order_submitted_at)
+       SELECT $3,$4,$5,$6,$7,$8,$9,$10,$11,now() WHERE EXISTS(SELECT 1 FROM target) AND (SELECT ok FROM valid)
+       ON CONFLICT(phone_normalized) DO UPDATE SET name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,payment=EXCLUDED.payment,updated_at=now()
+       RETURNING id
+     ), changed AS (
+       UPDATE orders o SET customer_id=(SELECT id FROM customer_row),total=(SELECT SUM(price*qty) FROM valid_items),payment=$11,delivery=$9,address=$8,delivery_time=$10,customer_name_snapshot=$3,customer_phone_snapshot=$6,updated_at=now()
+        WHERE o.id=$1::uuid AND o.status='pending' AND EXISTS(SELECT 1 FROM customer_row) RETURNING o.id
+     ), removed AS (DELETE FROM order_items WHERE order_id IN (SELECT id FROM changed) RETURNING id), added AS (
+       INSERT INTO order_items(order_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total)
+       SELECT c.id,v.product_id,CASE WHEN v.variant_name<>'' THEN v.name || ' (' || v.variant_name || ')' ELSE v.name END,v.variant_name,v.qty,v.price,v.qty*v.price FROM changed c CROSS JOIN valid_items v RETURNING id
+     ) SELECT (SELECT id FROM changed) AS id,(SELECT ok FROM valid) AS valid`,
+    [id,JSON.stringify(values),name,String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || '')],
+  );
+  if (!row?.id) throw Object.assign(new Error(row?.valid === false ? 'Hay productos que ya no están disponibles.' : 'El pedido no existe o ya no está pendiente.'), { status: 409 });
+  return { id: row.id };
+}
+
+async function updateSale(id, body) {
+  const customer=asObject(body.customer);
+  const incomingItems=Array.isArray(body.items)?body.items:[];
+  if(!incomingItems.length)throw Object.assign(new Error('La venta debe conservar al menos un producto.'),{status:400});
+  const items=incomingItems.map(item=>({item_id:String(item.itemId||''),qty:Number(item.qty)}));
+  if(items.some(item=>!/^[0-9a-f-]{36}$/i.test(item.item_id)||!Number.isInteger(item.qty)||item.qty<0))throw Object.assign(new Error('Las cantidades de la venta no son válidas.'),{status:400});
+  if(!items.some(item=>item.qty>0))throw Object.assign(new Error('La venta debe conservar al menos un producto.'),{status:400});
+  const name=String(customer.name||`${customer.firstName||''} ${customer.lastName||''}`).trim();
+  const phone=String(customer.phone||'').trim();
+  const normalized=digits(phone);
+  if(!name||normalized.length<7)throw Object.assign(new Error('Completa el nombre y celular del cliente.'),{status:400});
+  const [row]=await query(
+    `WITH target AS MATERIALIZED (
+      SELECT id,order_id,customer_id,status,created_at FROM sales WHERE id=$1::uuid FOR UPDATE
+    ), current_items AS MATERIALIZED (
+      SELECT si.id,si.product_id,si.quantity,si.unit_price FROM sale_items si JOIN target t ON t.id=si.sale_id FOR UPDATE OF si
+    ), incoming AS MATERIALIZED (
+      SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(item_id uuid,qty int)
+    ), item_check AS (
+      SELECT (SELECT COUNT(*) FROM current_items)>0
+       AND (SELECT COUNT(*) FROM current_items)=(SELECT COUNT(*) FROM incoming)
+       AND (SELECT COUNT(*) FROM incoming)=(SELECT COUNT(DISTINCT item_id) FROM incoming)
+       AND NOT EXISTS(SELECT 1 FROM incoming i LEFT JOIN current_items ci ON ci.id=i.item_id WHERE ci.id IS NULL OR i.qty<0)
+       AND EXISTS(SELECT 1 FROM incoming WHERE qty>0) AS ok
+    ), deltas AS MATERIALIZED (
+      SELECT ci.id,ci.product_id,ci.quantity AS old_qty,i.qty AS new_qty,ci.unit_price,(ci.quantity-i.qty)::int AS stock_delta
+       FROM current_items ci JOIN incoming i ON i.item_id=ci.id
+    ), stock_deltas AS MATERIALIZED (
+      SELECT product_id,SUM(stock_delta)::int AS stock_delta FROM deltas GROUP BY product_id
+    ), locked_products AS MATERIALIZED (
+      SELECT p.id,p.name,p.stock FROM products p JOIN stock_deltas sd ON sd.product_id=p.id ORDER BY p.id FOR UPDATE OF p
+    ), stock_check AS (
+      SELECT NOT EXISTS(SELECT 1 FROM stock_deltas sd LEFT JOIN locked_products lp ON lp.id=sd.product_id
+        WHERE sd.product_id IS NULL OR lp.id IS NULL OR (sd.stock_delta<0 AND lp.stock < -sd.stock_delta)) AS ok
+    ), validation AS (
+      SELECT EXISTS(SELECT 1 FROM target WHERE status='confirmed') AND (SELECT ok FROM item_check) AND (SELECT ok FROM stock_check) AS ok,
+        (SELECT status FROM target LIMIT 1) AS sale_status,(SELECT ok FROM item_check) AS items_ok,(SELECT ok FROM stock_check) AS stock_ok
+    ), customer_row AS (
+      INSERT INTO customers(name,first_name,last_name,phone,phone_normalized,address,delivery,delivery_time,payment)
+      SELECT $3,$4,$5,$6,$7,$8,$9,$10,$11 WHERE (SELECT ok FROM validation)
+      ON CONFLICT(phone_normalized) DO UPDATE SET name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,
+        phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,
+        payment=EXCLUDED.payment,updated_at=now()
+      RETURNING id
+    ), updated_items AS (
+      UPDATE sale_items si SET quantity=d.new_qty,line_total=d.new_qty*d.unit_price FROM deltas d,validation v
+       WHERE si.id=d.id AND d.new_qty>0 AND v.ok RETURNING si.id
+    ), removed_items AS (
+      DELETE FROM sale_items si USING deltas d,validation v WHERE si.id=d.id AND d.new_qty=0 AND v.ok RETURNING si.id
+    ), updated_products AS (
+      UPDATE products p SET stock=lp.stock+sd.stock_delta,updated_at=now()
+       FROM stock_deltas sd JOIN locked_products lp ON lp.id=sd.product_id CROSS JOIN validation v
+       WHERE p.id=lp.id AND sd.stock_delta<>0 AND v.ok RETURNING p.id,p.name
+    ), updated_movements AS (
+      UPDATE inventory_movements im SET quantity_change=im.quantity_change+sd.stock_delta,
+        movement_type=CASE WHEN im.quantity_change+sd.stock_delta>0 THEN 'restock' ELSE 'adjustment' END,created_at=now()
+       FROM stock_deltas sd,validation v
+       WHERE im.source_type='sale_edit' AND im.source_id=$1::uuid AND im.product_id=sd.product_id
+        AND sd.stock_delta<>0 AND v.ok AND im.quantity_change+sd.stock_delta<>0 RETURNING im.id
+    ), removed_movements AS (
+      DELETE FROM inventory_movements im USING stock_deltas sd,validation v
+       WHERE im.source_type='sale_edit' AND im.source_id=$1::uuid AND im.product_id=sd.product_id
+        AND sd.stock_delta<>0 AND v.ok AND im.quantity_change+sd.stock_delta=0 RETURNING im.id
+    ), new_movements AS (
+      INSERT INTO inventory_movements(product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
+      SELECT up.id,up.name,sd.stock_delta,CASE WHEN sd.stock_delta>0 THEN 'restock' ELSE 'adjustment' END,'sale_edit',$1::uuid
+       FROM updated_products up JOIN stock_deltas sd ON sd.product_id=up.id CROSS JOIN validation v
+       WHERE sd.stock_delta<>0 AND v.ok AND NOT EXISTS(SELECT 1 FROM inventory_movements im
+        WHERE im.source_type='sale_edit' AND im.source_id=$1::uuid AND im.product_id=up.id)
+      ON CONFLICT(source_type,source_id,product_id) DO NOTHING RETURNING id
+    ), changed_sale AS (
+      UPDATE sales s SET customer_id=(SELECT id FROM customer_row),total=(SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas)
+       WHERE s.id=$1::uuid AND s.status='confirmed' AND EXISTS(SELECT 1 FROM customer_row) AND (SELECT ok FROM validation)
+      RETURNING s.id,s.customer_id
+    ), stats AS (
+      UPDATE customers c SET
+       total_spent=COALESCE((SELECT SUM(s.total) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid),0)
+        + CASE WHEN c.id=(SELECT id FROM customer_row) THEN (SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas) ELSE 0 END,
+       order_count=(SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid)
+        + CASE WHEN c.id=(SELECT id FROM customer_row) THEN 1 ELSE 0 END
+        + (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='pending'),
+       last_order_at=CASE WHEN c.id=(SELECT id FROM customer_row)
+        THEN GREATEST(COALESCE((SELECT MAX(s.created_at) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid),'-infinity'::timestamptz),(SELECT created_at FROM target))
+        ELSE (SELECT MAX(s.created_at) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid) END,
+       updated_at=now()
+      WHERE c.id IN(SELECT customer_id FROM target WHERE customer_id IS NOT NULL UNION SELECT id FROM customer_row) RETURNING c.id
+    )
+    SELECT (SELECT id FROM changed_sale) AS id,(SELECT ok FROM validation) AS valid,
+      (SELECT items_ok FROM validation) AS items_ok,(SELECT stock_ok FROM validation) AS stock_ok,
+      (SELECT sale_status FROM validation) AS sale_status`,
+    [id,JSON.stringify(items),name,String(customer.firstName||''),String(customer.lastName||''),phone,normalized,String(customer.address||''),String(customer.delivery||''),String(customer.deliveryTime||''),String(customer.payment||'')],
+  );
+  if(!row?.id){
+    if(!row?.sale_status)throw Object.assign(new Error('No se encontró la venta.'),{status:404});
+    if(row.sale_status!=='confirmed')throw Object.assign(new Error('Solo se pueden editar ventas confirmadas y activas.'),{status:409});
+    if(row.items_ok===false)throw Object.assign(new Error('La lista de productos cambió. Recarga las ventas e inténtalo de nuevo.'),{status:409});
+    if(row.stock_ok===false)throw Object.assign(new Error('No hay existencias suficientes para aumentar esa cantidad. Ajusta el stock o reduce las unidades.'),{status:409});
+    throw Object.assign(new Error('No se pudo actualizar la venta.'),{status:409});
+  }
+  return{id:row.id,updated:true};
+}
+
+async function cancelSale(id) {
+  const cancellationId=randomUUID();
+  const [row]=await query(
+    `WITH target AS MATERIALIZED(SELECT id,order_id,customer_id,status FROM sales WHERE id=$1::uuid AND status='confirmed' FOR UPDATE),
+     net_movements AS MATERIALIZED(
+      SELECT im.product_id,SUM(im.quantity_change)::int AS net_change,MAX(im.product_name_snapshot) AS product_name
+       FROM inventory_movements im,target t
+       WHERE (t.order_id IS NOT NULL AND im.source_type='order' AND im.source_id=t.order_id)
+          OR (im.source_type='sale' AND im.source_id=t.id)
+          OR (im.source_type='sale_edit' AND im.source_id=t.id)
+       GROUP BY im.product_id HAVING SUM(im.quantity_change)<0
+     ), locked_products AS MATERIALIZED(
+      SELECT p.id,p.name,p.stock,nm.net_change FROM products p JOIN net_movements nm ON nm.product_id=p.id ORDER BY p.id FOR UPDATE OF p
+     ), returned_products AS(
+      UPDATE products p SET stock=lp.stock-lp.net_change,updated_at=now() FROM locked_products lp WHERE p.id=lp.id
+      RETURNING p.id,p.name,(-lp.net_change)::int AS quantity_returned
+     ), return_audit AS(
+      INSERT INTO inventory_movements(product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
+      SELECT p.id,p.name,p.quantity_returned,'restock','sale_cancel',$2::uuid FROM returned_products p WHERE p.quantity_returned>0
+      ON CONFLICT(source_type,source_id,product_id) DO NOTHING RETURNING id
+     ), changed_sale AS(
+      UPDATE sales s SET status='cancelled',cancelled_at=now() WHERE s.id=$1::uuid AND s.status='confirmed'
+      RETURNING s.id,s.order_id,s.customer_id
+     ), changed_order AS(
+      UPDATE orders o SET status='cancelled',cancelled_at=now(),updated_at=now() FROM changed_sale cs WHERE cs.order_id=o.id AND o.status='confirmed'
+      RETURNING o.id
+     ), stats AS(
+      UPDATE customers c SET
+       total_spent=COALESCE((SELECT SUM(s.total) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid),0),
+       order_count=(SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid)
+        +(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='pending'),
+       last_order_at=(SELECT MAX(s.created_at) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid),updated_at=now()
+      WHERE c.id IN(SELECT customer_id FROM changed_sale WHERE customer_id IS NOT NULL) RETURNING c.id
+     )
+     SELECT (SELECT id FROM changed_sale) AS id,(SELECT status FROM target LIMIT 1) AS sale_status`,
+    [id,cancellationId],
+  );
+  if(!row?.id){
+    if(!row?.sale_status)throw Object.assign(new Error('No se encontró la venta.'),{status:404});
+    throw Object.assign(new Error('Esta venta ya está anulada o no se puede anular.'),{status:409});
+  }
+  return{id:row.id,cancelled:true,inventoryReturned:true};
+}
+
+
+async function updateCustomer(id, body) {
+  const patch = asObject(body);
+  const fields = {
+    name: 'name', firstName: 'first_name', lastName: 'last_name', phone: 'phone',
+    address: 'address', delivery: 'delivery', deliveryTime: 'delivery_time', payment: 'payment',
+  };
+  const current = (await query('SELECT * FROM customers WHERE id=$1::uuid', [id]))[0];
+  if (!current) throw Object.assign(new Error('No se encontró el cliente.'), { status: 404 });
+  const values = {};
+  for (const [key, column] of Object.entries(fields)) if (patch[key] !== undefined) values[column] = String(patch[key] ?? '');
+  values.first_name = values.first_name ?? current.first_name;
+  values.last_name = values.last_name ?? current.last_name;
+  values.name = values.name ?? ([values.first_name, values.last_name].filter(Boolean).join(' ') || current.name);
+  values.phone = values.phone ?? current.phone;
+  values.phone_normalized = digits(values.phone) || null;
+  if (!values.phone_normalized || values.phone_normalized.length < 7) {
+    throw Object.assign(new Error('Ingresa un celular válido con al menos 7 dígitos.'), { status: 400 });
+  }
+  const [duplicate] = await query(
+    'SELECT id FROM customers WHERE phone_normalized=$1 AND id<>$2::uuid LIMIT 1',
+    [values.phone_normalized, id],
+  );
+  if (duplicate) {
+    throw Object.assign(new Error('Este celular ya está asociado a otra ficha. Selecciona ambas fichas en Clientes y pulsa Unificar para conservar todo el historial en un solo perfil.'), { status: 409 });
+  }
+  const [row] = await query(
+    `UPDATE customers SET name=$2,first_name=$3,last_name=$4,phone=$5,phone_normalized=$6,address=$7,delivery=$8,delivery_time=$9,payment=$10,updated_at=now()
+      WHERE id=$1::uuid RETURNING *`,
+    [id,values.name,values.first_name,values.last_name,values.phone,values.phone_normalized,values.address ?? current.address,values.delivery ?? current.delivery,values.delivery_time ?? current.delivery_time,values.payment ?? current.payment],
+  );
+  return mapCustomer(row);
+}
+
+async function mergeCustomers(primaryId, secondaryIds) {
+  const secondaryList = Array.isArray(secondaryIds) ? secondaryIds : [secondaryIds];
+  const uniqueSecondaryIds = [...new Set(secondaryList.map((id) => String(id || '')).filter((id) => id && id !== primaryId))];
+  if (!primaryId || !uniqueSecondaryIds.length) {
+    throw Object.assign(new Error('Selecciona el cliente que se conservará y al menos una ficha para unir.'), { status: 400 });
+  }
+
+  const [valid] = await query(
+    'SELECT COUNT(*)::int AS count FROM customers WHERE id=ANY($1::uuid[])',
+    [pgUuidArray([primaryId, ...uniqueSecondaryIds])],
+  );
+  if (safeNumber(valid?.count) !== uniqueSecondaryIds.length + 1) {
+    throw Object.assign(new Error('Una o más fichas de cliente ya no existen. Actualiza el panel e inténtalo de nuevo.'), { status: 404 });
+  }
+
+  // Toda la fusión se ejecuta junta: no se deja un grupo parcialmente unido
+  // si una actualización falla. El perfil elegido conserva sus datos actuales.
+  await transaction([
+    {
+      query: 'UPDATE orders SET customer_id=$1::uuid,updated_at=now() WHERE customer_id=ANY($2::uuid[]) RETURNING id',
+      params: [primaryId, pgUuidArray(uniqueSecondaryIds)],
+    },
+    {
+      query: 'UPDATE sales SET customer_id=$1::uuid WHERE customer_id=ANY($2::uuid[]) RETURNING id',
+      params: [primaryId, pgUuidArray(uniqueSecondaryIds)],
+    },
+    {
+      query: 'DELETE FROM customers WHERE id=ANY($1::uuid[]) RETURNING id',
+      params: [pgUuidArray(uniqueSecondaryIds)],
+    },
+    {
+      query: `UPDATE customers c SET
+        total_spent=COALESCE((SELECT SUM(s.total) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),0),
+        order_count=(SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed')
+          +(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='pending'),
+        last_order_at=(SELECT MAX(s.created_at) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),
+        last_order_submitted_at=(SELECT MAX(o.created_at) FROM orders o WHERE o.customer_id=c.id),
+        updated_at=now()
+        WHERE c.id=$1::uuid RETURNING id`,
+      params: [primaryId],
+    },
+  ]);
+
+  const [row] = await query('SELECT id FROM customers WHERE id=$1::uuid', [primaryId]);
+  if (!row) throw Object.assign(new Error('No se pudo completar la fusión de clientes.'), { status: 404 });
+  return { id: row.id, mergedCount: uniqueSecondaryIds.length };
+}
+
+async function clearTestData(body) {
+  const clearPending = body.clearPending === true;
+  const clearSales = body.clearSales === true;
+  const clearOrphanCustomers = body.clearOrphanCustomers === true;
+  if (!clearPending && !clearSales && !clearOrphanCustomers) {
+    throw Object.assign(new Error('Selecciona al menos un tipo de dato para limpiar.'), { status: 400 });
+  }
+
+  const result = {
+    restoredProducts: 0,
+    removedMovements: 0,
+    removedLinkedOrders: 0,
+    removedPendingOrders: 0,
+    removedSales: 0,
+    removedCustomers: 0,
+  };
+
+  const statements = [];
+  if (clearSales) {
+    // Las cantidades de los movimientos vinculados a ventas/pedidos se invierten
+    // antes de borrar el historial, devolviendo el stock al nivel previo a las pruebas.
+    statements.push({
+      query: `WITH net AS (
+        SELECT product_id,SUM(quantity_change)::int AS delta
+          FROM inventory_movements
+         WHERE source_type IN ('order','sale','sale_edit','sale_cancel')
+           AND product_id IS NOT NULL
+         GROUP BY product_id
+      )
+      UPDATE products p SET stock=GREATEST(0,p.stock-net.delta),updated_at=now()
+        FROM net WHERE p.id=net.product_id RETURNING p.id`,
+    });
+    statements.push({
+      query: `DELETE FROM inventory_movements
+        WHERE source_type IN ('order','sale','sale_edit','sale_cancel')
+        RETURNING id`,
+    });
+    statements.push({
+      query: `DELETE FROM orders
+        WHERE id IN (SELECT order_id FROM sales WHERE order_id IS NOT NULL)
+        RETURNING id`,
+    });
+    statements.push({
+      query: 'DELETE FROM sales RETURNING id',
+    });
+  }
+  if (clearPending) {
+    statements.push({
+      query: `DELETE FROM orders WHERE status='pending' RETURNING id`,
+    });
+  }
+  if (clearOrphanCustomers) {
+    statements.push({
+      query: `DELETE FROM customers c
+        WHERE NOT EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=c.id)
+          AND NOT EXISTS(SELECT 1 FROM sales s WHERE s.customer_id=c.id)
+        RETURNING id`,
+    });
+  }
+  statements.push({
+    query: `UPDATE customers c SET
+      total_spent=COALESCE((SELECT SUM(s.total) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),0),
+      order_count=(SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed')
+        +(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='pending'),
+      last_order_at=(SELECT MAX(s.created_at) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),
+      last_order_submitted_at=(SELECT MAX(o.created_at) FROM orders o WHERE o.customer_id=c.id),
+      updated_at=now()
+      RETURNING c.id`,
+  });
+
+  const results = await transaction(statements);
+  let cursor = 0;
+  if (clearSales) {
+    result.restoredProducts = results[cursor++]?.length || 0;
+    result.removedMovements = results[cursor++]?.length || 0;
+    result.removedLinkedOrders = results[cursor++]?.length || 0;
+    result.removedSales = results[cursor++]?.length || 0;
+  }
+  if (clearPending) result.removedPendingOrders = results[cursor++]?.length || 0;
+  if (clearOrphanCustomers) result.removedCustomers = results[cursor++]?.length || 0;
+  return { ...result, inventoryRestored: clearSales };
+}
+
+async function route(request) {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  const method = request.method.toUpperCase();
+  if (method === 'OPTIONS') return new Response(null, { status: 204 });
+
+  if (method === 'GET' && path === '/health') {
+    const [row] = await query('SELECT current_database() AS database, now() AS checked_at');
+    const storageReady = !!(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY && process.env.AWS_ENDPOINT_URL_S3 && process.env.AWS_REGION);
+    return json({ ok: true, database: row?.database || 'Neon', storageReady, checkedAt: row?.checked_at || new Date().toISOString() });
+  }
+  if (method === 'GET' && path === '/api/catalog') {
+    const [config, products] = await Promise.all([getConfig(),getProducts({ activeOnly: true })]);
+    return json({ config, products: await getProducts({ activeOnly: false }) });
+  }
+  if (method === 'POST' && path === '/api/auth/login') {
+    const body = await request.json().catch(() => ({}));
+    const expectedUser = process.env.ADMIN_USERNAME || process.env.ADMIN_USER || '';
+    const incomingUser = String(body.username || '').trim();
+    const incomingPass = String(body.password ?? '');
+    const userOk = expectedUser && incomingUser.length === expectedUser.length && timingSafeEqual(Buffer.from(incomingUser),Buffer.from(expectedUser));
+    const passOk = await passwordMatches(incomingPass);
+    if (!userOk || !passOk) return json({ error: 'Usuario o contraseña incorrectos.' }, 401);
+    return json({ token: createToken(), expiresIn: 43200 });
+  }
+
+  const protectedPaths = path.startsWith('/api/admin/');
+  if (protectedPaths && !verifyToken(request)) return json({ error: 'Tu sesión no es válida o ha expirado. Ingresa nuevamente.' }, 401);
+
+  if (method === 'GET' && path === '/api/admin/bootstrap') return json(await getAdminBootstrap());
+  if (method === 'POST' && path === '/api/orders') return json(await createOrder(await request.json()), 201);
+  if (method === 'POST' && path === '/api/admin/orders/confirm') {
+    const body = await request.json();
+    return json(await confirmOrder(String(body.id || '')));
+  }
+  const orderMatch = path.match(/^\/api\/admin\/orders\/([0-9a-f-]{36})$/i);
+  if (orderMatch && method === 'DELETE') {
+    const [row] = await query(`DELETE FROM orders WHERE id=$1::uuid AND status='pending' RETURNING id`, [orderMatch[1]]);
+    if (!row) throw Object.assign(new Error('Solo se pueden eliminar pedidos pendientes.'), { status: 404 });
+    return json({ id: row.id, deleted: true });
+  }
+  if (orderMatch && method === 'PATCH') return json(await updatePendingOrder(orderMatch[1],await request.json()));
+
+  if (method === 'POST' && path === '/api/admin/products') {
+    const row = await saveProduct(await request.json());
+    return json(row, 201);
+  }
+  const productMatch = path.match(/^\/api\/admin\/products\/([0-9a-f-]{36})$/i);
+  if (productMatch && method === 'PUT') {
+    const row = await saveProduct(await request.json(),productMatch[1]);
+    if (!row) throw Object.assign(new Error('No se encontró el producto.'), { status: 404 });
+    return json(row);
+  }
+  if (productMatch && method === 'DELETE') {
+    const [row] = await query('DELETE FROM products WHERE id=$1::uuid RETURNING id',[productMatch[1]]);
+    if (!row) throw Object.assign(new Error('No se encontró el producto.'), { status: 404 });
+    return json({ id: row.id, deleted: true });
+  }
+  if (method === 'POST' && path === '/api/admin/images') return json(await uploadImage(await request.json()),201);
+  if (method === 'POST' && path === '/api/admin/config') {
+    const body = asObject(await request.json());
+    const methods = Array.isArray(body.paymentMethods) ? body.paymentMethods.map((v)=>String(v).trim()).filter(Boolean) : DEFAULT_CONFIG.paymentMethods;
+    const [row] = await query(
+      `UPDATE business_settings SET business_name=$1,whatsapp=$2,hero_text=$3,hero_subtext=$4,about_text=$5,payment_methods=$6::text[],logo_key=$7,delivery_date=$8::date,updated_at=now() WHERE id=1 RETURNING *`,
+      [String(body.businessName || DEFAULT_CONFIG.businessName),String(body.whatsapp || '').replace(/\D/g,''),String(body.heroText || ''),String(body.heroSubtext || ''),String(body.aboutText || ''),pgTextArray(methods.length?methods:['Efectivo']),String(body.logoKey || '') || null,String(body.deliveryDate || '') || null],
+    );
+    return json({ config: configFromRow(row) });
+  }
+  if (method === 'POST' && path === '/api/admin/sales/manual') return json(await manualSale(await request.json()),201);
+  const cancelSaleMatch = path.match(/^\/api\/admin\/sales\/([0-9a-f-]{36})\/cancel$/i);
+  if (cancelSaleMatch && method === 'POST') return json(await cancelSale(cancelSaleMatch[1]));
+  const saleMatch = path.match(/^\/api\/admin\/sales\/([0-9a-f-]{36})$/i);
+  if (saleMatch && method === 'PATCH') return json(await updateSale(saleMatch[1],await request.json()));
+  const customerMatch = path.match(/^\/api\/admin\/customers\/([0-9a-f-]{36})$/i);
+  if (customerMatch && method === 'PATCH') return json(await updateCustomer(customerMatch[1],await request.json()));
+  if (method === 'POST' && path === '/api/admin/customers/merge') {
+    const body = await request.json();
+    return json(await mergeCustomers(String(body.primaryId || ''), body.secondaryIds || body.secondaryId || []));
+  }
+  if (method === 'POST' && path === '/api/admin/test-data/clear') {
+    return json(await clearTestData(asObject(await request.json())));
+  }
+  return json({ error: 'Ruta no encontrada.' },404);
+}
+
+export default {
+  async fetch(request) {
+    const headers = corsHeaders(request);
+    try {
+      const response = await route(request);
+      const merged = new Headers(response.headers);
+      for (const [key,value] of Object.entries(headers)) merged.set(key,value);
+      return new Response(response.body,{status:response.status,statusText:response.statusText,headers:merged});
+    } catch (error) {
+      console.error('[karyneapi]',error?.stack || error?.message || String(error));
+      const status = Number(error?.status) || (error?.message?.includes('duplicate key') ? 409 : 500);
+      const message = status >= 500 ? 'Ocurrió un error interno al procesar la solicitud.' : error.message;
+      return json({ error: message },status,headers);
+    }
+  },
+};
