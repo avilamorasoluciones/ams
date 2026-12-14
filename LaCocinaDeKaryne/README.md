@@ -14,8 +14,7 @@ Sitio web de catálogo y gestión de pedidos.
 - **Base de datos:** PostgreSQL administrado por Neon.
 - **Imágenes:** Neon Object Storage.
 
-## Repositorios
+## Mantenimiento
 
-Este repositorio mantiene una publicación independiente para Avila Mora Soluciones. El repositorio de desarrollo original se administra por separado:
+El código fuente, las pruebas y los flujos de verificación de esta aplicación se mantienen en este repositorio, dentro de la carpeta `LaCocinaDeKaryne/`. La publicación web se sirve desde el sitio de Avila Mora Soluciones y el backend se administra en Neon.
 
-https://github.com/avilamorasoluciones/LaCocinaDeKaryne
