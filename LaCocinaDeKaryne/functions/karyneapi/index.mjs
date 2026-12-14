@@ -231,7 +231,7 @@ function mapCustomerSnapshot(row) {
 
 async function getAdminBootstrap() {
   const results = await transaction([
-    { query: 'SELECT * FROM business_settings WHERE id = 1 LIMIT 1' },
+    { query: 'SELECT *,to_json(payment_methods) AS payment_methods_json FROM business_settings WHERE id = 1 LIMIT 1' },
     { query: `SELECT id, name, description, price, stock, category, active, has_variants AS "hasVariants" FROM products ORDER BY created_at DESC` },
     { query: `SELECT product_id AS "productId", object_key AS key, variant_name AS "variantName", mime_type AS "mimeType", size_bytes AS size, sort_order AS "sortOrder" FROM product_images ORDER BY sort_order, created_at` },
     { query: `SELECT o.id, o.customer_id, o.status, o.total, o.source, o.payment, o.delivery, o.address, o.delivery_time AS "deliveryTime", o.customer_name_snapshot AS "customerName", o.customer_phone_snapshot AS "customerPhone", o.created_at AS "createdAt", o.confirmed_at AS "confirmedAt", c.first_name AS "firstName", c.last_name AS "lastName" FROM orders o LEFT JOIN customers c ON c.id=o.customer_id WHERE o.status='pending' ORDER BY o.created_at DESC` },
@@ -1006,7 +1006,7 @@ async function route(request) {
   }
   if (method === 'GET' && path === '/api/catalog') {
     const [config, products] = await Promise.all([getConfig(),getProducts({ activeOnly: true })]);
-    return json({ config, products: await getProducts({ activeOnly: false }) });
+    return json({ config, products });
   }
   if (method === 'POST' && path === '/api/auth/login') {
     const body = await request.json().catch(() => ({}));
