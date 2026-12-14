@@ -1,4 +1,3 @@
-// admin.js — Lógica del panel de administración
 (function () {
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
@@ -43,14 +42,14 @@
   let currentLogoKey = '';
   let logoNeedsSave = false;
   let editingId = null;
-  let editingOrderId = null; 
+  let editingOrderId = null;
   let editingSaleId = null;
   let editingCustomerId = null;
   let selectedClients = new Set();
   let mergeSelectionIds = [];
   let panelAuthenticated = false;
-  
-  let currentImages = [{ url: '', variantName: '' }]; 
+
+  let currentImages = [{ url: '', variantName: '' }];
 
   function toast(msg, type = 'ok') {
     const t = $('#toast');
@@ -97,9 +96,6 @@
           let { width, height } = img;
           if (!width || !height) return reject(new Error('La imagen no tiene dimensiones válidas.'));
 
-          // Las imágenes de hasta 1400 px se guardan tal como fueron elegidas:
-          // no se vuelven a comprimir ni se reducen. Así el logo original de
-          // 591 x 539 px conserva todos sus píxeles y su nitidez.
           const MAX = 1400;
           if (width <= MAX && height <= MAX) return resolve(originalDataUrl);
 
@@ -161,7 +157,6 @@
     if (removeButton) removeButton.disabled = !currentLogo;
   }
 
-  // ============ AUTH ============
   function showLogin() {
     panelAuthenticated = false;
     $('#loginScreen').style.display = 'flex';
@@ -186,7 +181,7 @@
       $('#loginError').textContent = 'Usuario o contraseña incorrectos';
       f.reset();
       showPanel();
-      // Entorno inicial desde cero: no importar datos antiguos del navegador.
+
     } catch (error) {
       $('#loginError').textContent = error?.message || 'No se pudo iniciar sesión.';
       $('#loginError').classList.add('show');
@@ -253,7 +248,6 @@
     });
   }
 
-  // ============ DASHBOARD ============
   function renderDashboard() {
     const products = DB.getProducts(false);
     const sales = DB.getSales().filter(sale => sale.status !== 'cancelled');
@@ -321,7 +315,6 @@
     }
   }
 
-  // ============ CLIENTES ============
   function renderClients() {
     const clients = DB.getCustomers().sort((a, b) =>
       Math.max(b.lastOrderSubmittedAt || 0, b.lastOrder || 0) -
@@ -636,9 +629,9 @@
   function openEditModal(data, type) {
     editingOrderId = type === 'order' ? data.id : null;
     editingSaleId = type === 'sale' ? data.id : null;
-    
+
     $('#editModalTitle').textContent = type === 'order' ? '✏️ Editar Pedido Pendiente' : '✏️ Editar Venta Confirmada';
-    
+
     const c = data.customer || {};
     $('#editCustName').value = c.name || '';
     $('#editCustPhone').value = c.phone || '';
@@ -715,9 +708,9 @@
 
       const o = DB.getPendingOrders().find(x => x.id === editingOrderId);
       const oldCustomer = o ? o.customer : {};
-      
+
       const detectedCustomer = DB.getOrCreateCustomer(newCustomer.name, newCustomer.phone, newCustomer);
-      
+
       await DB.updatePendingOrder(editingOrderId, {
         items: newItems,
         total: newTotal,
@@ -725,7 +718,7 @@
         customer: { ...oldCustomer, ...newCustomer, id: detectedCustomer.id }
       });
       toast('Pedido actualizado ✅');
-    
+
     } else if (editingSaleId) {
       const s = DB.getSales().find(x => x.id === editingSaleId);
       const oldCustomer = s ? s.customer : {};
@@ -762,7 +755,6 @@
     }
   }
 
-  // ============ PRODUCTOS (MULTI-IMAGEN) ============
   function renderProductImages() {
     const container = $('#imagesList');
     const hasVariants = $('#hasVariantsToggle').checked;
@@ -870,7 +862,7 @@
     if (!p) return;
     editingId = id;
     currentImages = Array.isArray(p.images) && p.images.length > 0 ? p.images.map(i => ({...i})) : [{ url: '', variantName: '' }];
-    
+
     const form = $('#productForm');
     form.elements.id.value = p.id;
     form.elements.name.value = p.name || '';
@@ -924,7 +916,6 @@
     }
   }
 
-  // ============ VENTAS ============
   function renderSales() {
     const allSales = DB.getSales().slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     const sales = allSales.filter(sale => sale.status !== 'cancelled');
@@ -1069,9 +1060,9 @@
   // ============ EVENTOS ============
   function bindEvents() {
     $('#loginForm').addEventListener('submit', handleLogin);
-    
+
     $('#hasVariantsToggle').addEventListener('change', renderProductImages);
-    
+
     $('#addImageBtn').addEventListener('click', () => {
       currentImages.push({ url: '', variantName: '' });
       renderProductImages();
@@ -1116,9 +1107,9 @@
     });
 
     // MODAL EDITAR
-    $('#cancelEditOrder').addEventListener('click', () => { 
-      $('#editOrderModal').classList.remove('open'); 
-      editingOrderId = null; 
+    $('#cancelEditOrder').addEventListener('click', () => {
+      $('#editOrderModal').classList.remove('open');
+      editingOrderId = null;
       editingSaleId = null;
     });
     $('#saveEditOrder').addEventListener('click', saveEditModal);
@@ -1147,7 +1138,7 @@
 
     document.body.addEventListener('click', async (e) => {
       const t = e.target;
-      
+
       const conf = t.closest('[data-confirm]');
       if (conf) {
         const order = DB.getPendingOrders().find(item => item.id === conf.dataset.confirm);
@@ -1170,7 +1161,7 @@
         if (activeView === 'ventas') renderSales();
         return;
       }
-      
+
       const delOrder = t.closest('[data-delete-order]');
       if (delOrder) {
         if (confirm('¿Eliminar este pedido por completo? (No se descuenta stock)')) {
@@ -1265,7 +1256,7 @@
         const id = e.target.dataset.clientId;
         if (e.target.checked) selectedClients.add(id);
         else selectedClients.delete(id);
-        
+
         const mergeBtn = $('#mergeClientsBtn');
         mergeBtn.style.display = selectedClients.size >= 2 ? 'block' : 'none';
         return;
@@ -1367,7 +1358,7 @@
     pdfLibrariesPromise = (async () => {
       if (!window.jspdf?.jsPDF) {
         await loadPdfScript(
-          'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+          'https:
           'jspdf'
         );
       }
@@ -1398,7 +1389,6 @@
     }
   }
 
-  // === EXPORTACIÓN GENERAL ===
   async function exportData(type, format) {
     let data = [];
     let headers = [];
@@ -1417,7 +1407,7 @@
     }
 
     if (format === 'excel') {
-      let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; 
+      let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
       csvContent += headers.join(",") + "\n";
 
       data.forEach(item => {
@@ -1457,7 +1447,7 @@
       link.click();
       document.body.removeChild(link);
       toast('Excel descargado ✅');
-    
+
     } else {
       try {
         await ensurePdfLibraries();
@@ -1468,7 +1458,7 @@
 
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
-      
+
       doc.setFontSize(16);
       doc.setTextColor(219, 39, 119);
       doc.text(type === 'sales' ? "Reporte de Ventas" : "Directorio de Clientes", 14, 20);
@@ -1504,11 +1494,9 @@
   function initPanel() { applySidebarBrand(); switchView('dashboard'); }
 
   async function restoreSession() {
-    // sessionStorage conserva el token al recargar la página. Antes de mostrar
-    // el panel, el servidor vuelve a validar la sesión y entrega los datos actuales.
+
     if (!DB.isLoggedIn()) {
-      // El login también debe mostrar el logo del negocio. Carga la configuración
-      // pública antes de pintar la pantalla de autenticación.
+
       try { await DB.initPublic(); } catch (error) { console.warn('No se pudo cargar el logo público:', error); }
       applySidebarBrand();
       showLogin();
@@ -1526,8 +1514,7 @@
       $('#loginError').classList.remove('show');
       showPanel();
     } catch (error) {
-      // Un 401 elimina el token en cloud.js; un fallo de red no debe cerrar
-      // una sesión que el servidor todavía no ha podido comprobar.
+
       const sessionStillStored = DB.isLoggedIn();
       if (!DB.getConfig()?.logo) {
         try { await DB.initPublic(); } catch (publicError) { console.warn('No se pudo cargar la configuración pública:', publicError); }
