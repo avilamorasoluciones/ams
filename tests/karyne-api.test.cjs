@@ -89,5 +89,9 @@ test("Karyne retries an unchanged checkout with the same idempotency key", () =>
   assert.match(checkout, /f\.dataset\.orderRequestSignature !== requestSignature/);
   assert.match(checkout, /requestId: f\.dataset\.orderRequestId/);
   assert.ok(checkout.indexOf("delete f.dataset.orderRequestId") > checkout.indexOf("await DB.createPendingOrder"));
-  assert.match(publicHtml, /scripts\.js\?v=20261214-15/);
+  assert.match(checkout, /Cantidad solicitada:/);
+  assert.match(checkout, /Precio por unidad:/);
+  assert.match(checkout, /Subtotal del producto:/);
+  assert.doesNotMatch(checkout, /c\.qty \+ ' x '/);
+  assert.match(publicHtml, /scripts\.js\?v=20261214-16/);
 });

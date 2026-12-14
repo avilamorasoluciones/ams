@@ -534,11 +534,17 @@
       total += lt;
       const displayName = c.variantName ? p.name + ' (' + c.variantName + ')' : p.name;
       items.push({ productId: p.id, name: displayName, qty: c.qty, price: p.price, variantName: c.variantName });
-      lines.push(c.qty + ' x ' + displayName + ': ' + fmt(lt) + ' USD');
+      lines.push(
+        'Producto: ' + displayName,
+        'Cantidad solicitada: ' + c.qty + (c.qty === 1 ? ' unidad' : ' unidades'),
+        'Precio por unidad: ' + fmt(p.price) + ' USD',
+        'Subtotal del producto: ' + fmt(lt) + ' USD',
+        ''
+      );
     });
 
     if (!items.length) return toast('Los productos del pedido ya no están disponibles. Actualiza la página.');
-    lines.push('', 'Total: ' + fmt(total) + ' USD', '', 'Datos del cliente');
+    lines.push('', '*TOTAL DEL PEDIDO: ' + fmt(total) + ' USD*', '', 'Datos del cliente');
     lines.push('Nombre: ' + customer.name);
     lines.push('Celular: ' + customer.phone);
     lines.push('Método de pago: ' + customer.payment);
