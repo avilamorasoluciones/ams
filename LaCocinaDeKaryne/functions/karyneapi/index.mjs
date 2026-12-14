@@ -405,21 +405,22 @@ async function saveProduct(body, id = null) {
     );
     return row;
   }
-  const [row] = await query(
-    `WITH changed AS (
-       UPDATE products SET name=$2,description=$3,price=$4,stock=$5,category=$6,active=$7,has_variants=$8,updated_at=now()
-        WHERE id=$1::uuid RETURNING id
-     ), removed AS (
-       DELETE FROM product_images WHERE product_id IN (SELECT id FROM changed) RETURNING id
-     ), new_images AS (
-       INSERT INTO product_images (product_id,object_key,variant_name,sort_order,mime_type,size_bytes)
-       SELECT c.id,x.key,COALESCE(x.variant_name,''),COALESCE(x.sort_order,0),COALESCE(x.mime_type,'image/jpeg'),COALESCE(x.size_bytes,0)
-         FROM changed c CROSS JOIN LATERAL jsonb_to_recordset($9::jsonb) AS x(key text,variant_name text,sort_order int,mime_type text,size_bytes bigint)
-       RETURNING id
-     ) SELECT id FROM changed`,
-    [id,p.name,p.description,p.price,p.stock,p.category,p.active,p.hasVariants,imageJson],
-  );
-  return row || null;
+  const results = await transaction([
+    {
+      query: `UPDATE products SET name=$2,description=$3,price=$4,stock=$5,category=$6,active=$7,has_variants=$8,updated_at=now()
+        WHERE id=$1::uuid RETURNING id`,
+      params: [id,p.name,p.description,p.price,p.stock,p.category,p.active,p.hasVariants],
+    },
+    { query: 'DELETE FROM product_images WHERE product_id=$1::uuid', params: [id] },
+    {
+      query: `INSERT INTO product_images (product_id,object_key,variant_name,sort_order,mime_type,size_bytes)
+        SELECT $1::uuid,x.key,COALESCE(x.variant_name,''),COALESCE(x.sort_order,0),COALESCE(x.mime_type,'image/jpeg'),COALESCE(x.size_bytes,0)
+          FROM jsonb_to_recordset($2::jsonb) AS x(key text,variant_name text,sort_order int,mime_type text,size_bytes bigint)
+         WHERE EXISTS(SELECT 1 FROM products WHERE id=$1::uuid)`,
+      params: [id,imageJson],
+    },
+  ]);
+  return results[0]?.[0] || null;
 }
 
 async function sigv4PutObject(key, bytes, mimeType) {
@@ -542,9 +543,12 @@ async function confirmOrder(id) {
          FROM order_items oi JOIN target t ON t.id=oi.order_id
      ), stock_lines AS (
        SELECT product_id,SUM(quantity)::int AS quantity FROM source_items GROUP BY product_id
+     ), locked_products AS MATERIALIZED (
+       SELECT p.id,p.stock FROM products p JOIN stock_lines sl ON sl.product_id=p.id
+        ORDER BY p.id FOR UPDATE OF p
      ), stock_check AS (
-       SELECT COUNT(*)>0 AND COALESCE(BOOL_AND(p.id IS NOT NULL AND p.stock>=sl.quantity),false) AS enough
-         FROM stock_lines sl LEFT JOIN products p ON p.id=sl.product_id
+       SELECT COUNT(*)>0 AND COALESCE(BOOL_AND(lp.id IS NOT NULL AND lp.stock>=sl.quantity),false) AS enough
+         FROM stock_lines sl LEFT JOIN locked_products lp ON lp.id=sl.product_id
      ), new_sale AS (
        INSERT INTO sales (order_id,customer_id,total,source)
        SELECT t.id,t.customer_id,t.total,'web' FROM target t,stock_check sc
@@ -600,7 +604,7 @@ async function manualSale(body) {
     `WITH incoming AS (
        SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int,variant_name text)
      ), catalog_items AS (
-       SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,p.name AS product_name,p.price,p.stock
+       SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,p.name AS product_name,p.price
          FROM incoming i JOIN products p ON p.id=i.product_id WHERE i.qty>0
      ), validation AS (
        SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS valid FROM catalog_items
@@ -611,10 +615,15 @@ async function manualSale(body) {
        ON CONFLICT (phone_normalized) DO UPDATE SET name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,
          phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,payment=EXCLUDED.payment,updated_at=now()
        RETURNING id
+     ), locked_products AS MATERIALIZED (
+       SELECT p.id,p.name,p.stock FROM products p
+        JOIN (SELECT DISTINCT product_id FROM catalog_items) ci ON ci.product_id=p.id
+        ORDER BY p.id FOR UPDATE OF p
      ), stock_lines AS (
-       SELECT ci.product_id,SUM(ci.qty)::int AS qty,MIN(ci.stock)::int AS stock_before,
-              LEAST(MIN(ci.stock)::int,SUM(ci.qty)::int) AS applied
-         FROM catalog_items ci GROUP BY ci.product_id
+       SELECT ci.product_id,SUM(ci.qty)::int AS qty,MIN(lp.stock)::int AS stock_before,
+              LEAST(MIN(lp.stock)::int,SUM(ci.qty)::int) AS applied
+         FROM catalog_items ci JOIN locked_products lp ON lp.id=ci.product_id
+        GROUP BY ci.product_id
      ), new_sale AS (
        INSERT INTO sales (customer_id,total,source)
        SELECT (SELECT id FROM customer_row),(SELECT SUM(price*qty) FROM catalog_items),'manual'
@@ -1005,7 +1014,7 @@ async function route(request) {
     return json({ ok: true, database: row?.database || 'Neon', storageReady, checkedAt: row?.checked_at || new Date().toISOString() });
   }
   if (method === 'GET' && path === '/api/catalog') {
-    const [config, products] = await Promise.all([getConfig(),getProducts({ activeOnly: true })]);
+    const [config, products] = await Promise.all([getConfig(),getProducts({ activeOnly: false })]);
     return json({ config, products });
   }
   if (method === 'POST' && path === '/api/auth/login') {
