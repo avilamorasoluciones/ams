@@ -625,7 +625,6 @@
     $('#historyModal').classList.add('open');
   }
 
-  // ============ EDITAR PEDIDO / VENTA ============
   function openEditModal(data, type) {
     editingOrderId = type === 'order' ? data.id : null;
     editingSaleId = type === 'sale' ? data.id : null;
@@ -1005,7 +1004,6 @@
     }
   }
 
-  // ============ CONFIG ============
   function fillConfigForm() {
     const config = DB.getConfig();
     const form = $('#configForm');
@@ -1057,7 +1055,6 @@
     }
   }
 
-  // ============ EVENTOS ============
   function bindEvents() {
     $('#loginForm').addEventListener('submit', handleLogin);
 
@@ -1106,7 +1103,6 @@
       if (button) button.addEventListener('click', () => refreshAdminFromButton(button));
     });
 
-    // MODAL EDITAR
     $('#cancelEditOrder').addEventListener('click', () => {
       $('#editOrderModal').classList.remove('open');
       editingOrderId = null;
@@ -1114,7 +1110,6 @@
     });
     $('#saveEditOrder').addEventListener('click', saveEditModal);
 
-    // MODAL HISTORIAL Y EDICIÓN DE CLIENTE
     $('#closeHistory').addEventListener('click', () => $('#historyModal').classList.remove('open'));
     $('#cancelEditClient').addEventListener('click', () => {
       $('#editClientModal').classList.remove('open');
@@ -1122,12 +1117,10 @@
     });
     $('#saveEditClient').addEventListener('click', saveEditCustomer);
 
-    // UNIFICAR CLIENTES: el usuario elige qué perfil conservar.
     $('#mergeClientsBtn').addEventListener('click', () => openMergeCustomerModal(Array.from(selectedClients)));
     $('#cancelMergeClients').addEventListener('click', () => $('#mergeClientModal').classList.remove('open'));
     $('#confirmMergeClients').addEventListener('click', performMergeCustomers);
 
-    // Limpieza selectiva para cerrar una etapa de pruebas sin borrar catálogo ni configuración.
     $('#resetDB').addEventListener('click', openClearTestDataModal);
     $('#cancelClearTestData').addEventListener('click', () => $('#clearTestDataModal').classList.remove('open'));
     $('#clearTestDataPhrase').addEventListener('input', updateClearTestDataButton);
@@ -1250,7 +1243,6 @@
       }
     });
 
-    // Delegación de Checkboxes de clientes
     document.body.addEventListener('change', async (e) => {
       if (e.target.classList.contains('client-checkbox')) {
         const id = e.target.dataset.clientId;
@@ -1294,7 +1286,6 @@
       }
     });
 
-    // EXPORTACIÓN
     $('#exportSalesExcel').addEventListener('click', () => exportData('sales', 'excel'));
     $('#exportSalesPdf').addEventListener('click', () => exportData('sales', 'pdf'));
     $('#exportClientsExcel').addEventListener('click', () => exportData('clients', 'excel'));
@@ -1318,8 +1309,6 @@
     });
   }
 
-  // Las bibliotecas PDF se cargan solo al exportar. No deben bloquear
-  // el arranque del panel si el CDN externo está lento o no responde.
   let pdfLibrariesPromise = null;
 
   function loadPdfScript(src, key) {
