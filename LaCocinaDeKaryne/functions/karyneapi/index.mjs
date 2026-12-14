@@ -134,14 +134,14 @@ function configFromRow(row) {
     heroSubtext: row.hero_subtext || DEFAULT_CONFIG.heroSubtext,
     aboutText: row.about_text || '',
     deliveryDate: row.delivery_date ? String(row.delivery_date).slice(0, 10) : '',
-    paymentMethods: Array.isArray(row.payment_methods) && row.payment_methods.length ? row.payment_methods : DEFAULT_CONFIG.paymentMethods,
+    paymentMethods: Array.isArray(row.payment_methods_json) && row.payment_methods_json.length ? row.payment_methods_json : DEFAULT_CONFIG.paymentMethods,
     logo: publicObjectUrl(logoKey),
     logoKey,
   };
 }
 
 async function getConfig() {
-  const [row] = await query('SELECT * FROM business_settings WHERE id = 1 LIMIT 1');
+  const [row] = await query('SELECT *,to_json(payment_methods) AS payment_methods_json FROM business_settings WHERE id = 1 LIMIT 1');
   return configFromRow(row);
 }
 
@@ -1063,7 +1063,7 @@ async function route(request) {
     const body = asObject(await request.json());
     const methods = Array.isArray(body.paymentMethods) ? body.paymentMethods.map((v)=>String(v).trim()).filter(Boolean) : DEFAULT_CONFIG.paymentMethods;
     const [row] = await query(
-      `UPDATE business_settings SET business_name=$1,whatsapp=$2,hero_text=$3,hero_subtext=$4,about_text=$5,payment_methods=$6::text[],logo_key=$7,delivery_date=$8::date,updated_at=now() WHERE id=1 RETURNING *`,
+      `UPDATE business_settings SET business_name=$1,whatsapp=$2,hero_text=$3,hero_subtext=$4,about_text=$5,payment_methods=$6::text[],logo_key=$7,delivery_date=$8::date,updated_at=now() WHERE id=1 RETURNING *,to_json(payment_methods) AS payment_methods_json`,
       [String(body.businessName || DEFAULT_CONFIG.businessName),String(body.whatsapp || '').replace(/\D/g,''),String(body.heroText || ''),String(body.heroSubtext || ''),String(body.aboutText || ''),pgTextArray(methods.length?methods:['Efectivo']),String(body.logoKey || '') || null,String(body.deliveryDate || '') || null],
     );
     return json({ config: configFromRow(row) });
