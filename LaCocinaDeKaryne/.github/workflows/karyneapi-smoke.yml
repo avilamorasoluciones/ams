@@ -1,0 +1,44 @@
+name: Verificación de API de La Cocina de Karyne
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "functions/karyneapi/**"
+      - ".github/workflows/karyneapi-smoke.yml"
+  workflow_dispatch:
+
+jobs:
+  check-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar conexión con Neon
+        env:
+          API_URL: https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech
+        run: |
+          set -euo pipefail
+          curl --retry 8 --retry-delay 3 --retry-connrefused --fail-with-body --silent --show-error \
+            -H "Origin: https://avilamorasoluciones.github.io" \
+            "$API_URL/health" -o /tmp/health.json
+          node -e 'const x=require("/tmp/health.json"); if(!x.ok || x.database!=="neondb") process.exit(1); console.log(JSON.stringify({ok:x.ok,database:x.database,storageReady:x.storageReady}));'
+      - name: Comprobar catálogo público
+        env:
+          API_URL: https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech
+        run: |
+          set -euo pipefail
+          curl --fail-with-body --silent --show-error \
+            -H "Origin: https://avilamorasoluciones.github.io" \
+            "$API_URL/api/catalog" -o /tmp/catalog.json
+          node -e 'const x=require("/tmp/catalog.json"); if(!x.config || !Array.isArray(x.products)) process.exit(1); console.log(JSON.stringify({catalog:"ok",products:x.products.length,business:x.config.businessName}));'
+      - name: Comprobar endpoint de autenticación
+        env:
+          API_URL: https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech
+        run: |
+          set -euo pipefail
+          code=$(curl --silent --output /tmp/login.json --write-out "%{http_code}" \
+            -H "Origin: https://avilamorasoluciones.github.io" \
+            -H "Content-Type: application/json" \
+            -d '{"username":"__healthcheck_invalid__","password":"invalid"}' \
+            "$API_URL/api/auth/login")
+          test "$code" = "401"
+          echo "Endpoint de login responde correctamente a credenciales inválidas (401)."
