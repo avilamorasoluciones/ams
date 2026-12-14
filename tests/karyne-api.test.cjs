@@ -10,7 +10,7 @@ const admin = read("LaCocinaDeKaryne/admin/admin.js");
 const cloud = read("LaCocinaDeKaryne/cloud.js");
 const publicScripts = read("LaCocinaDeKaryne/scripts.js");
 const publicCss = read("LaCocinaDeKaryne/styles.css");
-const smokeWorkflow = read("LaCocinaDeKaryne/.github/workflows/karyneapi-smoke.yml");
+const smokeWorkflow = read(".github/workflows/karyneapi-smoke.yml");
 
 test("Karyne payment methods stay JSON arrays in public, admin bootstrap, and config saves", () => {
   assert.match(api, /paymentMethods:\s*Array\.isArray\(row\.payment_methods_json\)/);
@@ -73,6 +73,8 @@ test("Karyne public product and cart markup escapes database text before inserti
 
 test("Karyne live smoke workflow runs on backend changes and checks storage and admin protection", () => {
   assert.match(smokeWorkflow, /LaCocinaDeKaryne\/functions\/karyneapi\/\*\*/);
+  assert.match(smokeWorkflow, /\.github\/workflows\/karyneapi-smoke\.yml/);
+  assert.match(smokeWorkflow, /avilamorasoluciones\.com/);
   assert.match(smokeWorkflow, /!x\.storageReady/);
   assert.match(smokeWorkflow, /paymentMethods/);
   assert.match(smokeWorkflow, /\/api\/admin\/bootstrap/);
