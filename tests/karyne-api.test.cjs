@@ -1,0 +1,79 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+
+const root = path.resolve(__dirname, "..");
+const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
+const api = read("LaCocinaDeKaryne/functions/karyneapi/index.mjs");
+const admin = read("LaCocinaDeKaryne/admin/admin.js");
+const cloud = read("LaCocinaDeKaryne/cloud.js");
+const publicScripts = read("LaCocinaDeKaryne/scripts.js");
+const publicCss = read("LaCocinaDeKaryne/styles.css");
+const smokeWorkflow = read("LaCocinaDeKaryne/.github/workflows/karyneapi-smoke.yml");
+
+test("Karyne payment methods stay JSON arrays in public, admin bootstrap, and config saves", () => {
+  assert.match(api, /paymentMethods:\s*Array\.isArray\(row\.payment_methods_json\)/);
+  assert.match(api, /SELECT \*,to_json\(payment_methods\) AS payment_methods_json FROM business_settings/);
+  assert.match(api, /UPDATE business_settings SET[\s\S]*RETURNING \*,to_json\(payment_methods\) AS payment_methods_json/);
+  const bootstrap = api.slice(api.indexOf("async function getAdminBootstrap"), api.indexOf("async function ", api.indexOf("async function getAdminBootstrap") + 20));
+  assert.match(bootstrap, /to_json\(payment_methods\) AS payment_methods_json/);
+  assert.match(admin, /form\.elements\.paymentMethods\.value = \(DB\.getConfig\(\)\.paymentMethods/);
+  assert.match(cloud, /state\.config = \{ \.\.\.DEFAULT_CONFIG, \.\.\.\(data\.config \|\| \{\}\) \}/);
+});
+
+test("Karyne product edits replace image rows sequentially inside one transaction", () => {
+  const start = api.indexOf("async function saveProduct");
+  const end = api.indexOf("async function sigv4PutObject", start);
+  const source = api.slice(start, end);
+  const transactionStart = source.indexOf("const results = await transaction([");
+  const deleteAt = source.indexOf("DELETE FROM product_images", transactionStart);
+  const insertAt = source.indexOf("INSERT INTO product_images", transactionStart);
+  assert.ok(transactionStart >= 0, "Product update must use a transaction");
+  assert.ok(deleteAt > transactionStart, "Existing image rows must be removed inside the transaction");
+  assert.ok(insertAt > deleteAt, "Replacement image rows must be inserted after deletion");
+});
+
+test("Karyne order confirmation and manual sales lock products before computing stock movements", () => {
+  const confirmStart = api.indexOf("async function confirmOrder");
+  const manualStart = api.indexOf("async function manualSale");
+  const updateStart = api.indexOf("async function updateSale");
+  const confirmation = api.slice(confirmStart, manualStart);
+  const manual = api.slice(manualStart, updateStart);
+  assert.match(confirmation, /locked_products AS MATERIALIZED[\s\S]*ORDER BY p\.id FOR UPDATE OF p/);
+  assert.match(confirmation, /BOOL_AND\(lp\.id IS NOT NULL AND lp\.stock>=sl\.quantity\)/);
+  assert.match(manual, /locked_products AS MATERIALIZED[\s\S]*ORDER BY p\.id FOR UPDATE OF p/);
+  assert.match(manual, /MIN\(lp\.stock\)/);
+});
+
+test("Karyne keeps inactive product cards but performs only one public product query", () => {
+  const catalogStart = api.indexOf("if (method === 'GET' && path === '/api/catalog')");
+  const catalogEnd = api.indexOf("if (method === 'POST' && path === '/api/auth/login')", catalogStart);
+  const catalog = api.slice(catalogStart, catalogEnd);
+  assert.match(catalog, /getProducts\(\{ activeOnly: false \}\)/);
+  assert.match(catalog, /return json\(\{ config, products \}\)/);
+  assert.doesNotMatch(catalog, /getProducts\(\{ activeOnly: true \}\)/);
+  assert.match(publicScripts, /if \(inactive\) badge = '<span class="badge badge-inactive">No disponible<\/span>'/);
+});
+
+test("Karyne image upload validates formats and size; admin endpoints require a signed token", () => {
+  assert.match(api, /image\/\(\?:jpeg\|png\|webp\)/);
+  assert.match(api, /bytes\.length > 8 \* 1024 \* 1024/);
+  assert.match(api, /const protectedPaths = path\.startsWith\('\/api\/admin\/'\)/);
+  assert.match(api, /if \(protectedPaths && !verifyToken\(request\)\)/);
+});
+
+test("Karyne public product and cart markup escapes database text before inserting HTML", () => {
+  assert.match(publicScripts, /const esc = \(s\) =>[\s\S]*replace\(\/\[&<>\"'\]\//);
+  assert.match(publicScripts, /\$\{esc\(p\.name\)\}/);
+  assert.match(publicScripts, /\$\{esc\(p\.description\)\}/);
+  assert.match(publicScripts, /\$\{esc\(img\.url\)\}/);
+  assert.match(publicCss, /\.about-blob \{[^}]*inset: -16px/);
+});
+
+test("Karyne live smoke workflow runs on backend changes and checks storage and admin protection", () => {
+  assert.match(smokeWorkflow, /LaCocinaDeKaryne\/functions\/karyneapi\/\*\*/);
+  assert.match(smokeWorkflow, /!x\.storageReady/);
+  assert.match(smokeWorkflow, /paymentMethods/);
+  assert.match(smokeWorkflow, /\/api\/admin\/bootstrap/);
+});
