@@ -273,7 +273,7 @@ test("AyuKcal consent version matches the published privacy policy date", () => 
 test("All three main PWAs precache the current shared stylesheet version", () => {
   for (const app of ["ayukcal", "herramientas", "juegos"]) {
     const worker = read(`${app}/sw.js`);
-    assert.match(worker, /ams-shared\.css\?v=20261213-5/);
+    assert.match(worker, /ams-shared\.css\?v=20261213-6/);
     assert.doesNotMatch(worker, /ams-shared\.css\?v=20261213-4/);
   }
 });
