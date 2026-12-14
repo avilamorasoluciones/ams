@@ -1,4 +1,3 @@
-// scripts.js — Lógica de la página pública
 (function () {
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
@@ -116,7 +115,7 @@
       }
 
       let wa = String(config.whatsapp || '').replace(/\D/g, '');
-      // Si se guardó un celular colombiano de 10 dígitos, añade el indicativo 57.
+
       if (wa.length === 10) wa = '57' + wa;
       const hasWhatsapp = wa.length >= 10;
       const whatsappUrl = hasWhatsapp ? `https://wa.me/${wa}` : '';
@@ -131,7 +130,7 @@
           el.removeAttribute('aria-disabled');
           el.removeAttribute('title');
         } else {
-          // No dejar href="#" activo: ese enlace simplemente devuelve al inicio.
+
           el.href = '#';
           el.removeAttribute('target');
           el.setAttribute('aria-disabled', 'true');
@@ -153,7 +152,6 @@
       }
       if ($('#year')) $('#year').textContent = new Date().getFullYear();
 
-      // LLENAR MÉTODOS DE PAGO DINÁMICAMENTE
       const selPago = $('select[name="paymentMethod"]');
       if (selPago) {
         const methods = Array.isArray(config.paymentMethods)
@@ -193,7 +191,7 @@
       grid.innerHTML = sorted
         .map((p) => {
           if (!p) return '';
-          
+
           const imgs = Array.isArray(p.images) && p.images.length > 0 ? p.images : [{ url: '', variantName: '' }];
           const selectedIndex = Math.min(
             Math.max(0, Number(selectedVariants.get(String(p.id)) || 0)),
@@ -218,7 +216,7 @@
           else if (low) badge = `<span class="badge badge-low">¡Quedan ${stock}!</span>`;
 
           const hasMultiple = imgs.length > 1;
-          
+
           let carouselHTML = '';
           if (hasMultiple) {
             carouselHTML = `
@@ -363,13 +361,13 @@
   function addToCart(id) {
     const p = products.find((x) => x.id === id);
     if (!p || !p.active) return;
-    
+
     const variantIndex = selectedVariants.get(String(id)) || 0;
     const variantName = getVariantName(p, variantIndex);
 
     const stock = Number(p.stock) || 0;
     const item = cart.find((c) => c.productId === id && c.variantName === variantName);
-    
+
     if (item) {
       if (item.qty >= stock) return toast(`Solo quedan ${stock} unidades`);
       item.qty++;
@@ -424,7 +422,7 @@
           if (!p) return '';
           const line = p.price * c.qty;
           total += line;
-          
+
           let imgUrl = '';
           const productImages = Array.isArray(p.images) ? p.images : [];
           if (p.hasVariants && productImages.length > 0) {
@@ -437,7 +435,7 @@
           }
 
           const displayName = c.variantName ? `${esc(p.name)} (${esc(c.variantName)})` : esc(p.name);
-          
+
           return `
           <div class="cart-item">
             <div class="cart-item-img" ${imgUrl ? `style="background-image:url('${esc(imgUrl)}')"` : ''}>
@@ -552,9 +550,6 @@
     }
     if (customer.deliveryTime) lines.push('Hora de entrega: ' + formatTimeLabel(customer.deliveryTime));
 
-    // Reutilizar el mismo identificador cuando una respuesta de red se pierde:
-    // si el usuario reintenta exactamente el mismo pedido, la API devuelve el pedido
-    // ya creado en lugar de registrar otro. Si cambia cliente o carrito, se genera otro.
     const requestSignature = JSON.stringify({
       customer,
       items: items.map(item => ({ productId: item.productId, qty: item.qty, variantName: item.variantName || '' }))
@@ -566,8 +561,6 @@
         : (Date.now() + '-' + Math.random());
     }
 
-    // Abrir una pestaña de forma síncrona para evitar que Chrome bloquee WhatsApp
-    // después de esperar la respuesta segura de la API.
     const whatsappTab = window.open('about:blank', '_blank');
     submit.disabled = true;
     submit.textContent = 'Guardando pedido...';
@@ -603,7 +596,7 @@
   }
 
   function bindEvents() {
-    // Si el negocio aún no ha configurado un número, explicar el motivo sin navegar al inicio.
+
     document.addEventListener('click', (event) => {
       const target = event.target instanceof Element ? event.target : event.target?.parentElement;
       const unavailableLink = target?.closest('a.wa-unconfigured');
@@ -629,9 +622,6 @@
 
     if (closeMenuBtn) closeMenuBtn.addEventListener('click', closeMobileMenu);
 
-    // Delegación: cualquier enlace del menú lo cierra, también en futuras opciones.
-    // No se cancela el comportamiento nativo del enlace, por lo que el ancla
-    // sigue desplazando suavemente hasta la sección correspondiente.
     if (navLinks) {
       navLinks.addEventListener('click', (event) => {
         const link = event.target.closest('a');
