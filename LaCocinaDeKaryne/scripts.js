@@ -552,7 +552,20 @@
     }
     if (customer.deliveryTime) lines.push('Hora de entrega: ' + formatTimeLabel(customer.deliveryTime));
 
-    const whatsappUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(lines.join('\n'));
+    // Reutilizar el mismo identificador cuando una respuesta de red se pierde:
+    // si el usuario reintenta exactamente el mismo pedido, la API devuelve el pedido
+    // ya creado en lugar de registrar otro. Si cambia cliente o carrito, se genera otro.
+    const requestSignature = JSON.stringify({
+      customer,
+      items: items.map(item => ({ productId: item.productId, qty: item.qty, variantName: item.variantName || '' }))
+    });
+    if (f.dataset.orderRequestSignature !== requestSignature || !f.dataset.orderRequestId) {
+      f.dataset.orderRequestSignature = requestSignature;
+      f.dataset.orderRequestId = crypto.randomUUID
+        ? crypto.randomUUID()
+        : (Date.now() + '-' + Math.random());
+    }
+
     // Abrir una pestaña de forma síncrona para evitar que Chrome bloquee WhatsApp
     // después de esperar la respuesta segura de la API.
     const whatsappTab = window.open('about:blank', '_blank');
@@ -561,11 +574,15 @@
 
     try {
       await DB.createPendingOrder({
-        requestId: crypto.randomUUID ? crypto.randomUUID() : (Date.now() + '-' + Math.random()),
+        requestId: f.dataset.orderRequestId,
         items,
         total,
         customer
       });
+
+      delete f.dataset.orderRequestSignature;
+      delete f.dataset.orderRequestId;
+      const whatsappUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(lines.join('\n'));
 
       cart = [];
       saveCart();
