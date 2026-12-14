@@ -231,6 +231,17 @@
     return result;
   };
 
+  DB.setProductActive = async (id, active) => {
+    const result = await api('/api/admin/products/' + encodeURIComponent(id), {
+      method: 'PATCH',
+      body: JSON.stringify({ active: !!active })
+    }, true);
+    const product = state.products.find(item => String(item.id) === String(id));
+    if (product) product.active = !!active;
+    emitUpdate();
+    return result;
+  };
+
   DB.updateProduct = async (id, patch) => {
     const current = DB.getProduct(id) || {};
     const result = await api('/api/admin/products/' + encodeURIComponent(id), {
