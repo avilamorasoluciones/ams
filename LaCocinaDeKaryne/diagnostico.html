@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Diagnóstico · La Cocina de Karyne</title>
+  <style>
+    :root{color-scheme:light;--ink:#29202a;--muted:#716674;--pink:#d94686;--line:#eadde6;--bg:#fff8fc;--green:#147d52;--red:#b42318;--amber:#9a6700}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff8fc,#f9f1f8);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);padding:28px 16px}
+    main{max-width:680px;margin:0 auto}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 8px 30px #4a1b330d}
+    h1{font-size:24px;margin:0 0 4px}p{margin:6px 0;color:var(--muted)}.check{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid #f1e8ee}.check:last-child{border:0}
+    .dot{width:12px;height:12px;flex:none;border-radius:50%;background:#b9aeb7;margin-top:6px}.dot.ok{background:var(--green)}.dot.fail{background:var(--red)}.dot.warn{background:#d18a00}
+    .name{font-weight:700}.detail{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.status{font-size:12px;font-weight:800;margin-left:auto}.ok-text{color:var(--green)}.fail-text{color:var(--red)}.warn-text{color:var(--amber)}
+    button,a.action{border:0;border-radius:10px;padding:11px 16px;background:var(--pink);color:white;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+    button:disabled{opacity:.6;cursor:wait}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.secondary{background:#f6eaf1!important;color:#763453!important}
+    #summary{font-weight:700}.small{font-size:12px;color:var(--muted)}.loading{opacity:.7}
+  </style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>Diagnóstico de conexión</h1>
+    <p>La Cocina de Karyne · Entorno de pruebas con Neon</p>
+    <div id="summary">Comprobando el servidor...</div>
+    <div class="actions">
+      <button id="retry">Volver a comprobar</button>
+      <a class="action secondary" href="./admin/">Abrir administrador</a>
+      <a class="action secondary" href="./">Abrir catálogo</a>
+    </div>
+  </div>
+  <div class="card" id="checks" aria-live="polite">
+    <div class="check"><span class="dot"></span><div><div class="name">API de la aplicación</div><div class="detail">Esperando respuesta...</div></div></div>
+  </div>
+  <p class="small">Esta página no muestra contraseñas ni credenciales. Comprueba conectividad básica; no sustituye las pruebas de inicio de sesión, guardado de productos, pedidos, inventario ni subida real de imágenes.</p>
+</main>
+<script>
+(() => {
+  const API='https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech';
+  const checks=document.getElementById('checks');
+  const summary=document.getElementById('summary');
+  const retry=document.getElementById('retry');
+  function row(name,detail,state){
+    const label=state==='ok'?'Correcto':state==='fail'?'Error':'Revisión';
+    const tone=state==='ok'?'ok-text':state==='fail'?'fail-text':'warn-text';
+    return '<div class="check"><span class="dot '+state+'"></span><div style="min-width:0"><div class="name">'+name+'</div><div class="detail">'+detail+'</div></div><span class="status '+tone+'">'+label+'</span></div>';
+  }
+  async function get(path){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),12000);
+    try{
+      const res=await fetch(API+path,{method:'GET',cache:'no-store',headers:{'Accept':'application/json'},signal:controller.signal});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok)throw new Error(data.error||('HTTP '+res.status));
+      return data;
+    }finally{clearTimeout(timer);}
+  }
+  async function run(){
+    retry.disabled=true;retry.textContent='Comprobando...';checks.innerHTML='';summary.textContent='Comprobando API, base de datos y catálogo...';
+    const output=[];
+    let good=0,failed=0,warnings=0;
+    let health=null,catalog=null;
+    try{
+      health=await get('/health');good++;
+      output.push(row('API de la aplicación','La API respondió correctamente.','ok'));
+      output.push(row('Base de datos PostgreSQL','Conectada a '+(health.database||'Neon')+'.','ok'));
+      good++;
+      if(health.storageReady){output.push(row('Almacenamiento de imágenes','Neon Object Storage informa que está configurado.','ok'));good++;}
+      else{output.push(row('Almacenamiento de imágenes','La conexión de almacenamiento no está completa. Las subidas pueden fallar.','warn'));warnings++;}
+    }catch(error){
+      failed++;output.push(row('API / base de datos',error.name==='AbortError'?'La solicitud superó el tiempo de espera.':error.message,'fail'));
+      output.push(row('Almacenamiento de imágenes','No se pudo comprobar hasta que responda la API.','warn'));warnings++;
+    }
+    if(health){
+      try{
+        catalog=await get('/api/catalog');
+        const count=Array.isArray(catalog.products)?catalog.products.length:0;
+        if(count>0){output.push(row('Catálogo remoto',count+' producto(s) activo(s) disponibles.','ok'));good++;}
+        else{output.push(row('Catálogo remoto','La base de pruebas responde, pero todavía no tiene productos. Crea los productos desde el administrador.','warn'));warnings++;}
+      }catch(error){failed++;output.push(row('Catálogo remoto',error.message,'fail'));}
+    }
+    checks.innerHTML=output.join('');
+    summary.textContent=failed===0&&warnings===0?'Los servicios principales responden correctamente.':failed===0?'La API y la base de datos responden; revisa los puntos marcados para completar la configuración.':'Hay un problema que debemos corregir antes de probar pedidos.';
+    retry.disabled=false;retry.textContent='Volver a comprobar';
+  }
+  retry.addEventListener('click',run);
+  run();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="En La Cocina de Karyne preparamos comida casera con sazón de familia, ingredientes frescos y pedidos sencillos por WhatsApp. Consulta nuestro menú y haz tu pedido." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="theme-color" content="#fbcfe8" />
+  <link rel="canonical" href="https://avilamorasoluciones.com/LaCocinaDeKaryne/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Avila Mora Soluciones | La Cocina de Karyne" />
+  <meta property="og:title" content="La Cocina de Karyne | Comida casera" />
+  <meta property="og:description" content="Comida casera con sazón de familia. Explora el menú y haz tu pedido de forma sencilla por WhatsApp." />
+  <meta property="og:url" content="https://avilamorasoluciones.com/LaCocinaDeKaryne/" />
+  <meta property="og:image" content="https://avilamorasoluciones.com/LaCocinaDeKaryne/img/logo.jpeg" />
+  <meta property="og:image:secure_url" content="https://avilamorasoluciones.com/LaCocinaDeKaryne/img/logo.jpeg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:alt" content="Logo de La Cocina de Karyne" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="La Cocina de Karyne | Comida casera" />
+  <meta name="twitter:description" content="Comida casera con sazón de familia. Explora el menú y haz tu pedido por WhatsApp." />
+  <meta name="twitter:image" content="https://avilamorasoluciones.com/LaCocinaDeKaryne/img/logo.jpeg" />
+  <title>La Cocina de Karyne | Comida casera</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="icon" type="image/jpeg" href="img/logo.jpeg?v=20261214-2" sizes="any" />
+  <link rel="apple-touch-icon" href="img/logo.jpeg?v=20261214-1" />
+  <link rel="stylesheet" href="styles.css?v=20261214-8" />
+  <meta name="author" content="Avila Mora Soluciones" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#inicio" class="brand">
+        <span class="brand-logo" id="brandLogo"><span class="brand-initial">K</span></span>
+        <span class="brand-name" id="brandName">La Cocina de Karyne</span>
+      </a>
+      
+      <!-- CONTENEDOR DERECHO -->
+      <div class="nav-right">
+        <nav class="nav-links" id="navLinks">
+          <div class="mobile-nav-header">
+            <span>Menú</span>
+            <button class="icon-btn" id="closeMenuBtn" aria-label="Cerrar">✕</button>
+          </div>
+          <a href="#inicio">🏠 Inicio</a>
+          <a href="#productos">🍲 Productos</a>
+          <a href="#nosotros">👩🏻‍🍳 Nosotros</a>
+          <a href="#contacto">📞 Contacto</a>
+          <a href="#" class="btn-wa-nav" id="navWhatsapp" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+        </nav>
+
+        <button class="cart-btn" id="cartBtn" aria-label="Ver pedido" aria-controls="cartDrawer" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-controls="navLinks" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="inicio">
+    <div class="hero-content">
+      <span class="hero-badge">🍲 Hecho en casa</span>
+      <h1 id="heroTitle">Bienvenido a La Cocina de Karyne</h1>
+      <p id="heroSub">Comida casera preparada con amor, directo a tu mesa.</p>
+      <div class="hero-cta">
+        <a href="#productos" class="btn-primary">Ver productos</a>
+        <a href="#" class="btn-secondary" id="heroWa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Escríbenos</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="products-section" id="productos">
+    <div class="section-header">
+      <h2>Nuestros productos</h2>
+      <p>Preparados el día, con ingredientes frescos.</p>
+      <button type="button" class="btn-refresh" id="refreshCatalogBtn">🔄 Actualizar catálogo</button>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+    <div class="empty-state" id="emptyProducts" hidden>
+      <span>🍳</span>
+      <p>Aún no hay productos disponibles. Vuelve pronto.</p>
+    </div>
+  </section>
+
+  <section class="about" id="nosotros">
+    <div class="about-inner">
+      <div class="about-visual">
+        <div class="about-blob"></div>
+        <a class="about-admin-link" href="./admin/" aria-label="Acceso a administración" title="Administración">
+          <span class="about-emoji">👩🏻‍🍳</span>
+        </a>
+      </div>
+      <div class="about-text">
+        <h2>Sobre nosotros</h2>
+        <p id="aboutText">En La Cocina de Karyne preparamos cada plato como en casa. Ingredientes frescos, sazón de familia y entrega con cariño.</p>
+        <ul class="about-features">
+          <li>✅ Ingredientes frescos del día</li>
+          <li>✅ Pedidos directos por WhatsApp</li>
+          <li>✅ Entrega a domicilio coordinada</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contacto">
+    <div class="contact-inner">
+      <h2>¿Hacemos tu pedido?</h2>
+      <p>Escríbenos por WhatsApp y coordinamos la entrega.</p>
+      <a href="#" class="btn-primary big" id="contactWa" target="_blank" rel="noopener">
+        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Escríbenos por WhatsApp
+      </a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner" style="justify-content: center; text-align: center; border-bottom: none; padding-bottom: 0;">
+      <div>
+        <p style="font-size: 16px; margin-bottom: 8px;">
+          Hecho con mucho amor | 🇨🇴 <a class="ams-footer-brand" href="https://avilamorasoluciones.com" target="_blank" rel="noopener noreferrer" aria-label="Visitar Avila Mora Soluciones"><span>Avila Mora Soluciones</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a> | <span id="year"></span>
+        </p>
+        <p style="font-size: 14px;">
+          <a href="mailto:equipo@avilamorasoluciones.com" style="color: var(--pink-500); font-weight: 700; text-decoration: none;">equipo@avilamorasoluciones.com</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Tu pedido">
+    <div class="cart-header">
+      <h3>Tu pedido</h3>
+      <button class="icon-btn" id="closeCart" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    
+    <div class="cart-footer">
+      <div class="cart-total">
+        <span>Total (USD)</span>
+        <strong id="cartTotal">$0.00</strong>
+      </div>
+      
+      <form id="checkoutForm">
+        <label>Nombre <input type="text" name="customerName" required placeholder="Tu nombre" /></label>
+        <label>Apellido <input type="text" name="customerLastName" required placeholder="Tu apellido" /></label>
+        <label>Celular / WhatsApp <input type="tel" name="customerPhone" required placeholder="Ej: 3001234567" /></label>
+        <label>Método de pago
+          <select name="paymentMethod" id="paymentMethodSelect"></select>
+        </label>
+        <label>Tipo de entrega
+          <select name="deliveryType" id="deliveryType">
+            <option value="Domicilio">Domicilio</option>
+            <option value="Recoger">Recoger en el local</option>
+          </select>
+        </label>
+        <label id="addressLabel">Dirección de entrega <input type="text" name="customerAddress" placeholder="Calle, número, referencia" /></label>
+        <small class="delivery-date-reminder" id="deliveryDateReminder" hidden></small>
+        <label>Hora de entrega (opcional) <input type="time" name="deliveryTime" step="60" aria-label="Hora de entrega" /></label>
+        
+        <button type="submit" class="btn-primary full" style="margin-top: 10px;"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Comprar por WhatsApp</button>
+      </form>
+    </div>
+  </aside>
+
+  <a href="#" class="wa-float" id="waFloat" aria-label="WhatsApp" target="_blank" rel="noopener">
+    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+  </a>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="db.js?v=20261214-6"></script>
+  <script src="cloud.js?v=20261214-6"></script>
+  <script src="scripts.js?v=20261214-13"></script>
+</body>
+</html>

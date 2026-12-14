@@ -36,4 +36,9 @@
   <url>
     <loc>https://avilamorasoluciones.com/venezuela/</loc>
   </url>
+  <url>
+    <loc>https://avilamorasoluciones.com/LaCocinaDeKaryne/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.80</priority>
+  </url>
 </urlset>

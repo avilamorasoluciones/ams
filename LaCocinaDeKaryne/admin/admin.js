@@ -1,0 +1,1547 @@
+// admin.js — Lógica del panel de administración
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => document.querySelectorAll(s);
+  const fmt = (n) => '$' + Number(n || 0).toFixed(2);
+  function normalizeTimeInput(value) {
+    const raw = String(value || '').trim().toLowerCase().replace(/\s+/g, '').replace(/\./g, '');
+    if (!raw) return '';
+    const match = raw.match(/^(\d{1,2})(?::?(\d{2}))?(am|pm)?$/);
+    if (!match) return '';
+    let hour = Number(match[1]);
+    const minute = Number(match[2] || 0);
+    if (!Number.isInteger(hour) || !Number.isInteger(minute) || minute > 59) return '';
+    if (match[3]) {
+      if (hour < 1 || hour > 12) return '';
+      hour = (hour % 12) + (match[3] === 'pm' ? 12 : 0);
+    } else if (hour > 23) return '';
+    return String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+  }
+  function formatTimeLabel(value) {
+    const normalized = normalizeTimeInput(value);
+    if (!normalized) return String(value || '').trim();
+    const [hour, minute] = normalized.split(':').map(Number);
+    const date = new Date();
+    date.setHours(hour, minute, 0, 0);
+    return new Intl.DateTimeFormat('es-CO', { hour: 'numeric', minute: '2-digit', hour12: true }).format(date);
+  }
+  function bogotaDateKey(value) {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return '';
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(date);
+    const get = (type) => parts.find(part => part.type === type)?.value || '';
+    return `${get('year')}-${get('month')}-${get('day')}`;
+  }
+  const esc = (s) =>
+    String(s ?? '').replace(/[&<>"']/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
+    );
+
+  let currentLogo = '';
+  let currentLogoKey = '';
+  let logoNeedsSave = false;
+  let editingId = null;
+  let editingOrderId = null; 
+  let editingSaleId = null;
+  let editingCustomerId = null;
+  let selectedClients = new Set();
+  let mergeSelectionIds = [];
+  let panelAuthenticated = false;
+  
+  let currentImages = [{ url: '', variantName: '' }]; 
+
+  function toast(msg, type = 'ok') {
+    const t = $('#toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.style.background = type === 'error' ? 'var(--danger)' : 'var(--text)';
+    t.classList.add('show');
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  async function refreshAdminFromButton(button) {
+    if (!button || button.disabled) return;
+    const original = button.innerHTML;
+    button.disabled = true;
+    button.textContent = '⏳ Actualizando…';
+    try {
+      await DB.refreshAdmin();
+      toast('Datos actualizados ✅');
+    } catch (error) {
+      toast(error?.message || 'No se pudieron actualizar los datos.', 'error');
+    } finally {
+      button.disabled = false;
+      button.innerHTML = original;
+    }
+  }
+
+  function processImageFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file) return reject(new Error('Selecciona una imagen.'));
+      const supportedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!supportedTypes.includes(String(file.type || '').toLowerCase())) {
+        return reject(new Error('Usa una imagen JPG, PNG o WebP.'));
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        return reject(new Error('La imagen supera el límite de 8 MB. Elige una más ligera.'));
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const originalDataUrl = String(event.target?.result || '');
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (!width || !height) return reject(new Error('La imagen no tiene dimensiones válidas.'));
+
+          // Las imágenes de hasta 1400 px se guardan tal como fueron elegidas:
+          // no se vuelven a comprimir ni se reducen. Así el logo original de
+          // 591 x 539 px conserva todos sus píxeles y su nitidez.
+          const MAX = 1400;
+          if (width <= MAX && height <= MAX) return resolve(originalDataUrl);
+
+          const scale = MAX / Math.max(width, height);
+          width = Math.max(1, Math.round(width * scale));
+          height = Math.max(1, Math.round(height * scale));
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return reject(new Error('No se pudo preparar la imagen en este navegador.'));
+          if (file.type === 'image/jpeg') {
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, width, height);
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          try {
+            const output = file.type === 'image/png'
+              ? canvas.toDataURL('image/png')
+              : canvas.toDataURL(file.type, 0.93);
+            resolve(output);
+          } catch (error) {
+            reject(new Error('No se pudo procesar la imagen seleccionada.'));
+          }
+        };
+        img.onerror = () => reject(new Error('No se pudo abrir la imagen. Prueba con JPG, PNG o WebP.'));
+        img.src = originalDataUrl;
+      };
+      reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function businessInitial() {
+    const field = $('#configForm')?.elements?.businessName;
+    const name = field?.value?.trim() || DB.getConfig().businessName || 'Karyne';
+    return Array.from(name)[0]?.toUpperCase() || 'K';
+  }
+
+  function renderLogoPreview() {
+    const preview = $('#logoPreview');
+    if (!preview) return;
+
+    if (currentLogo) {
+      preview.innerHTML = `<img src="${esc(currentLogo)}" alt="Vista previa del logo" />`;
+    } else {
+      preview.innerHTML = '<span class="logo-placeholder" aria-hidden="true">📷</span>';
+    }
+
+    const status = $('#logoStatus');
+    if (status) {
+      status.textContent = currentLogo
+        ? (logoNeedsSave ? 'Imagen seleccionada; guarda los cambios' : 'Logo actualmente configurado')
+        : (logoNeedsSave ? 'El logo se quitará al guardar' : 'No hay un logo personalizado');
+    }
+
+    const removeButton = $('#removeLogo');
+    if (removeButton) removeButton.disabled = !currentLogo;
+  }
+
+  // ============ AUTH ============
+  function showLogin() {
+    panelAuthenticated = false;
+    $('#loginScreen').style.display = 'flex';
+    $('#adminPanel').hidden = true;
+  }
+  function showPanel() {
+    panelAuthenticated = true;
+    $('#loginScreen').style.display = 'none';
+    $('#adminPanel').hidden = false;
+    initPanel();
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const f = e.target;
+    const submit = f.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      const ok = await DB.login(f.elements.user.value.trim(), f.elements.pass.value);
+      if (!ok) throw new Error('Usuario o contraseña incorrectos.');
+      $('#loginError').classList.remove('show');
+      $('#loginError').textContent = 'Usuario o contraseña incorrectos';
+      f.reset();
+      showPanel();
+      // Entorno inicial desde cero: no importar datos antiguos del navegador.
+    } catch (error) {
+      $('#loginError').textContent = error?.message || 'No se pudo iniciar sesión.';
+      $('#loginError').classList.add('show');
+      DB.logout();
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
+  function bindNav() {
+    $$('.admin-nav button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchView(btn.dataset.view);
+        if (window.innerWidth <= 900) $('#adminSidebar').classList.remove('open');
+      });
+    });
+    $('#logoutBtn').addEventListener('click', () => {
+      if (confirm('¿Cerrar sesión?')) {
+        panelAuthenticated = false;
+        DB.logout();
+        location.reload();
+      }
+    });
+    $('#adminMenuToggle').addEventListener('click', () => {
+      $('#adminSidebar').classList.toggle('open');
+    });
+  }
+
+  function switchView(view) {
+    $$('.admin-nav button').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+    $$('.admin-view').forEach((v) => v.classList.toggle('active', v.dataset.view === view));
+
+    const titles = {
+      dashboard: ['Inicio rápido', 'Activa, ajusta precio y stock en un solo lugar.'],
+      productos: ['Productos', 'Gestiona tu catálogo, precios e inventario.'],
+      ventas: ['Ventas', 'Consulta ingresos y registra ventas manuales.'],
+      clientes: ['Clientes', 'Directorio de clientes guardados automáticamente.'],
+      config: ['Configuración', 'Datos del negocio y del catálogo público.'],
+    };
+    const [t, s] = titles[view] || ['Panel', ''];
+    $('#viewTitle').textContent = t;
+    $('#viewSub').textContent = s;
+
+    if (view === 'dashboard') renderDashboard();
+    if (view === 'productos') { renderProductsList(); resetProductForm(); }
+    if (view === 'ventas') renderSales();
+    if (view === 'clientes') { selectedClients.clear(); renderClients(); }
+    if (view === 'config') fillConfigForm();
+  }
+
+  function applySidebarBrand() {
+    const config = DB.getConfig();
+    const sidebarLogo = $('#sidebarLogo');
+    const loginLogo = $('#loginLogo');
+    const letter = businessInitial();
+
+    [sidebarLogo, loginLogo].forEach((element) => {
+      if (!element) return;
+      if (config.logo) {
+        element.innerHTML = `<img src="${esc(config.logo)}" alt="Logo de ${esc(config.businessName || 'el negocio')}" />`;
+      } else {
+        element.innerHTML = `<span>${letter}</span>`;
+      }
+    });
+  }
+
+  // ============ DASHBOARD ============
+  function renderDashboard() {
+    const products = DB.getProducts(false);
+    const sales = DB.getSales().filter(sale => sale.status !== 'cancelled');
+    const pending = DB.getPendingOrders();
+    const totalSales = sales.reduce((s, x) => s + (x.total || 0), 0);
+    const activeCount = products.filter((p) => p.active).length;
+    const lowStock = products.filter((p) => p.active && Number(p.stock) > 0 && Number(p.stock) <= 5).length;
+
+    $('#statsGrid').innerHTML = `
+      <div class="stat-card"><div class="stat-label">Ventas totales</div><div class="stat-value">${fmt(totalSales)}</div></div>
+      <div class="stat-card"><div class="stat-label">Productos activos</div><div class="stat-value">${activeCount}</div></div>
+      <div class="stat-card"><div class="stat-label">Pedidos pendientes</div><div class="stat-value ${pending.length ? 'warn' : ''}">${pending.length}</div></div>
+      <div class="stat-card ${lowStock ? 'warn' : ''}"><div class="stat-label">Stock bajo</div><div class="stat-value">${lowStock}</div></div>
+    `;
+
+    if (pending.length) {
+      $('#pendingSection').hidden = false;
+      $('#pendingList').innerHTML = pending
+        .map((o) => {
+          const items = (o.items || []).map((it) => `<li>${it.qty}x ${esc(it.name)}</li>`).join('');
+          return `
+            <div class="pending-order">
+              <div class="po-header">
+                <strong>Pedido #${o.id.slice(-4).toUpperCase()}</strong>
+                <span class="po-total">${fmt(o.total)}</span>
+              </div>
+              <ul>${items}</ul>
+              ${o.customer?.name ? `<div style="font-size:12px;"><strong>Cliente:</strong> ${esc(o.customer.name)}</div>` : ''}
+              ${o.customer?.phone ? `<div style="font-size:12px;"><strong>Cel:</strong> ${esc(o.customer.phone)}</div>` : ''}
+              ${o.customer?.payment ? `<div style="font-size:12px;"><strong>Pago:</strong> ${esc(o.customer.payment)}</div>` : ''}
+              ${o.customer?.delivery ? `<div style="font-size:12px;"><strong>Entrega:</strong> ${esc(o.customer.delivery)}</div>` : ''}
+              ${o.customer?.address ? `<div style="font-size:12px;"><strong>Dirección:</strong> ${esc(o.customer.address)}</div>` : ''}
+              ${o.customer?.deliveryTime ? `<div style="font-size:12px;"><strong>Hora:</strong> ${esc(o.customer.deliveryTime)}</div>` : ''}
+              <div class="po-actions">
+                <button class="btn-primary small" data-confirm="${o.id}">✅ Confirmar</button>
+                <button class="btn-secondary small" data-edit-order="${o.id}">✏️ Editar</button>
+                <button class="btn-danger small" data-delete-order="${o.id}">🗑️ Eliminar</button>
+              </div>
+            </div>`;
+        })
+        .join('');
+    } else {
+      $('#pendingSection').hidden = true;
+    }
+
+    if (products.length === 0) {
+      $('#quickList').innerHTML = `<div class="admin-empty"><span>🍽️</span>Sin productos. Ve a la pestaña Productos para crear el primero.</div>`;
+    } else {
+      $('#quickList').innerHTML = products
+        .map((p) => `
+          <div class="quick-row">
+            <div class="qr-name">${p.active ? '🟢' : '⚪'} ${esc(p.name)}</div>
+            <div class="qr-field">
+              <label>Precio</label>
+              <input type="number" min="0" step="0.01" value="${Number(p.price).toFixed(2)}" data-q-price="${p.id}" />
+            </div>
+            <div class="qr-field">
+              <label>Stock</label>
+              <input type="number" min="0" step="1" value="${Number(p.stock) || 0}" data-q-stock="${p.id}" />
+            </div>
+            <button class="qr-toggle ${p.active ? 'on' : ''}" data-q-toggle="${p.id}" title="Activar/desactivar"></button>
+            <button class="btn-secondary small" data-q-edit="${p.id}">Editar</button>
+          </div>`)
+        .join('');
+    }
+  }
+
+  // ============ CLIENTES ============
+  function renderClients() {
+    const clients = DB.getCustomers().sort((a, b) =>
+      Math.max(b.lastOrderSubmittedAt || 0, b.lastOrder || 0) -
+      Math.max(a.lastOrderSubmittedAt || 0, a.lastOrder || 0)
+    );
+    const list = $('#clientsList');
+    const mergeBtn = $('#mergeClientsBtn');
+
+    if (clients.length === 0) {
+      list.innerHTML = `<div class="admin-empty"><span>👥</span>Aún no hay clientes registrados.</div>`;
+      mergeBtn.style.display = 'none';
+      return;
+    }
+
+    mergeBtn.style.display = selectedClients.size >= 2 ? 'block' : 'none';
+    const businessName = 'Karyne';
+
+    list.innerHTML = clients.map((client) => {
+      const history = DB.getCustomerHistory(client.id);
+      const latestOrder = history[0] || null;
+      const latestDetails = latestOrder?.customer || {};
+      const nameParts = String(client.name || '').trim().split(/\s+/).filter(Boolean);
+      const firstName = client.firstName || latestDetails.firstName || nameParts[0] || '';
+      const lastName = client.lastName || latestDetails.lastName || nameParts.slice(1).join(' ');
+      const fullName = [firstName, lastName].filter(Boolean).join(' ') || client.name || 'Cliente sin nombre';
+      const phone = client.phone || latestDetails.phone || '';
+      const address = client.address || latestDetails.address || '';
+      const delivery = client.delivery || latestDetails.delivery || '';
+      const payment = client.payment || latestDetails.payment || '';
+      const deliveryTime = client.deliveryTime || latestDetails.deliveryTime || '';
+      const pendingCount = history.filter(order => order.type === 'pending').length;
+      const confirmedCount = history.filter(order => order.type === 'sale').length;
+      const cancelledCount = history.filter(order => order.type === 'cancelled').length;
+
+      let waBtn = '';
+      if (phone) {
+        let cleanPhone = String(phone).replace(/\D/g, '');
+        if (cleanPhone.startsWith('00')) cleanPhone = cleanPhone.slice(2);
+        if (cleanPhone.length === 10) cleanPhone = '57' + cleanPhone;
+        else if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = '57' + cleanPhone.slice(1);
+
+        const first = firstName || fullName.split(/\s+/)[0] || 'hola';
+        const message = delivery === 'Recoger'
+          ? `Hola ${first}. Tu pedido de ${businessName} está listo para recoger. Por favor, mantente pendiente. Muchas gracias.`
+          : `Hola ${first}. Tu pedido de ${businessName} va en camino. Por favor, mantente pendiente para recibirlo. Muchas gracias.`;
+        const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+        waBtn = `<a href="${esc(url)}" target="_blank" rel="noopener" class="btn-wa-chat" title="Avisar al cliente por WhatsApp" aria-label="Enviar WhatsApp a ${esc(fullName)}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>`;
+      }
+
+      const pendingLabel = pendingCount
+        ? `<span style="display:inline-block;background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;">⏳ ${pendingCount} pendiente${pendingCount === 1 ? '' : 's'}</span>`
+        : '';
+      const confirmedLabel = confirmedCount
+        ? `<span style="display:inline-block;background:#d1fae5;color:#065f46;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;">✅ ${confirmedCount} confirmado${confirmedCount === 1 ? '' : 's'}</span>`
+        : '';
+      const cancelledLabel = cancelledCount
+        ? `<span style="display:inline-block;background:#f3f4f6;color:#6b7280;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;">🚫 ${cancelledCount} anulado${cancelledCount === 1 ? '' : 's'}</span>`
+        : '';
+
+      return `
+        <div class="sale-row client-row" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center;">
+          <label style="display:flex;align-items:center;height:100%;padding:0 8px;">
+            <input type="checkbox" class="client-checkbox" data-client-id="${esc(client.id)}" ${selectedClients.has(client.id) ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--pink-500);cursor:pointer;">
+          </label>
+
+          <div class="client-details" style="min-width:0;">
+            <div style="font-weight:900;font-size:15px;color:var(--pink-600);">${esc(fullName)}</div>
+            <div style="font-size:12px;color:var(--text);margin-top:4px;line-height:1.65;">
+              👤 Nombre: ${esc(firstName || 'No registrado')}<br>
+              🪪 Apellido: ${esc(lastName || 'No registrado')}<br>
+              📱 Celular: ${esc(phone || 'Sin celular')}<br>
+              📍 Dirección: ${esc(address || 'Sin dirección registrada')}
+              ${delivery ? `<br>🚚 Entrega: ${esc(delivery)}` : ''}
+              ${payment ? `<br>💳 Pago: ${esc(payment)}` : ''}
+              ${deliveryTime ? `<br>🕒 Hora solicitada: ${esc(deliveryTime)}` : ''}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+              ${pendingLabel}
+              ${confirmedLabel}
+              ${cancelledLabel}
+              ${!pendingCount && !confirmedCount && !cancelledCount ? '<span style="font-size:11px;color:var(--text-muted);">Sin pedidos registrados</span>' : ''}
+            </div>
+          </div>
+
+          <div style="text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+            <div style="font-size:12px;font-weight:900;color:var(--success);">${fmt(client.totalSpent || 0)}</div>
+            <div style="font-size:10px;color:var(--text-muted);">Total confirmado</div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+              ${waBtn}
+              <button class="btn-secondary small" data-edit-client="${esc(client.id)}" style="padding:5px 9px;font-size:11px;">✏️ Editar</button>
+              <button class="btn-secondary small" data-view-history="${esc(client.id)}" style="padding:5px 9px;font-size:11px;">📋 Historial</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openEditCustomerModal(id) {
+    const customer = DB.getCustomers().find(item => item.id === id);
+    if (!customer) return toast('No se encontró el cliente.', 'error');
+
+    editingCustomerId = id;
+    $('#editClientFirstName').value = customer.firstName || '';
+    $('#editClientLastName').value = customer.lastName || '';
+    $('#editClientPhone').value = customer.phone || '';
+    $('#editClientAddress').value = customer.address || '';
+    $('#editClientDelivery').value = customer.delivery || '';
+    $('#editClientTime').value = normalizeTimeInput(customer.deliveryTime || '');
+    $('#editClientPayment').value = customer.payment || '';
+    $('#editClientModal').classList.add('open');
+  }
+
+  async function saveEditCustomer() {
+    if (!editingCustomerId) return;
+    const firstName = $('#editClientFirstName').value.trim();
+    const lastName = $('#editClientLastName').value.trim();
+    const phone = $('#editClientPhone').value.trim();
+    if (!firstName && !lastName) return toast('Ingresa al menos un nombre o apellido.', 'error');
+    if (phone.replace(/\D/g, '').length < 7) return toast('Ingresa un celular válido.', 'error');
+
+    const button = $('#saveEditClient');
+    button.disabled = true;
+    const patch = {
+      name: [firstName, lastName].filter(Boolean).join(' '),
+      firstName,
+      lastName,
+      phone,
+      address: $('#editClientAddress').value.trim(),
+      delivery: $('#editClientDelivery').value,
+      deliveryTime: normalizeTimeInput($('#editClientTime').value),
+      payment: $('#editClientPayment').value.trim()
+    };
+
+    try {
+      await DB.updateCustomerProfile(editingCustomerId, patch);
+      $('#editClientModal').classList.remove('open');
+      editingCustomerId = null;
+      toast('Perfil del cliente actualizado.');
+      renderClients();
+    } catch (error) {
+      toast(error?.message || 'No se pudo actualizar el perfil.', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function openMergeCustomerModal(ids) {
+    const clients = DB.getCustomers();
+    mergeSelectionIds = ids.filter(id => clients.some(client => client.id === id));
+    if (mergeSelectionIds.length < 2) return toast('Selecciona al menos dos clientes.', 'error');
+
+    const options = mergeSelectionIds.map((id, index) => {
+      const client = clients.find(item => item.id === id);
+      const history = DB.getCustomerHistory(id);
+      const fullName = [client.firstName, client.lastName].filter(Boolean).join(' ') || client.name || 'Cliente sin nombre';
+      return `
+        <label class="merge-primary-option">
+          <input type="radio" name="mergePrimary" value="${esc(client.id)}" ${index === 0 ? 'checked' : ''} />
+          <span>
+            <strong>${esc(fullName)}</strong>
+            <span>Celular: ${esc(client.phone || 'Sin celular')}</span>
+            <span>Dirección: ${esc(client.address || 'Sin dirección')}</span>
+            <small>${history.length} registro(s) en su historial · Total confirmado: ${fmt(client.totalSpent || 0)}</small>
+          </span>
+        </label>`;
+    }).join('');
+
+    $('#mergePrimaryOptions').innerHTML = options;
+    $('#mergeClientModal').classList.add('open');
+  }
+
+  async function performMergeCustomers() {
+    const primaryId = document.querySelector('input[name="mergePrimary"]:checked')?.value;
+    if (!primaryId) return toast('Selecciona el cliente principal.', 'error');
+    const secondaryIds = mergeSelectionIds.filter(id => id !== primaryId);
+    if (!secondaryIds.length) return toast('Selecciona al menos otra ficha para unir.', 'error');
+
+    const clients = DB.getCustomers();
+    const primary = clients.find(client => client.id === primaryId);
+    const secondaryNames = secondaryIds.map(id => clients.find(client => client.id === id)?.name || 'Cliente');
+    if (!confirm(`¿Unificar ${secondaryIds.length + 1} fichas en "${primary?.name || 'este cliente'}"?\n\nSe conservarán los datos de la ficha elegida y se trasladarán a ella todos los pedidos, ventas e historial de: ${secondaryNames.join(', ')}.`)) return;
+
+    const button = $('#confirmMergeClients');
+    button.disabled = true;
+    try {
+      await DB.mergeCustomers(primaryId, secondaryIds);
+      $('#mergeClientModal').classList.remove('open');
+      selectedClients.clear();
+      mergeSelectionIds = [];
+      toast('Fichas unificadas. Todo el historial quedó en el cliente seleccionado.');
+      renderClients();
+    } catch (error) {
+      toast(error?.message || 'No se pudieron unificar los clientes.', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function openClearTestDataModal() {
+    const pendingCount = DB.getPendingOrders().length;
+    const salesCount = DB.getSales().length;
+    const clientCount = DB.getCustomers().length;
+    $('#clearTestDataCounts').innerHTML =
+      '<strong>Datos actuales</strong><br>' +
+      'Pedidos pendientes: ' + pendingCount + '<br>' +
+      'Ventas (incluye anuladas): ' + salesCount + '<br>' +
+      'Fichas de clientes: ' + clientCount;
+
+    ['clearPendingData','clearSalesData','clearOrphanCustomers'].forEach(id => {
+      const input = $('#' + id);
+      if (input) input.checked = true;
+    });
+    $('#clearTestDataPhrase').value = '';
+    updateClearTestDataButton();
+    $('#clearTestDataModal').classList.add('open');
+  }
+
+  function updateClearTestDataButton() {
+    const phraseOk = $('#clearTestDataPhrase')?.value.trim().toUpperCase() === 'BORRAR PRUEBAS';
+    const hasSelection = ['clearPendingData','clearSalesData','clearOrphanCustomers']
+      .some(id => $('#' + id)?.checked);
+    $('#executeClearTestData').disabled = !phraseOk || !hasSelection;
+  }
+
+  async function executeClearTestData() {
+    const options = {
+      clearPending: $('#clearPendingData').checked,
+      clearSales: $('#clearSalesData').checked,
+      clearOrphanCustomers: $('#clearOrphanCustomers').checked
+    };
+    if (!options.clearPending && !options.clearSales && !options.clearOrphanCustomers) {
+      return toast('Selecciona qué datos deseas limpiar.', 'error');
+    }
+    if ($('#clearTestDataPhrase').value.trim().toUpperCase() !== 'BORRAR PRUEBAS') {
+      return toast('Escribe BORRAR PRUEBAS para confirmar.', 'error');
+    }
+
+    const button = $('#executeClearTestData');
+    button.disabled = true;
+    button.textContent = 'Limpiando datos...';
+    try {
+      const result = await DB.clearTestData(options);
+      $('#clearTestDataModal').classList.remove('open');
+      selectedClients.clear();
+      toast(
+        'Limpieza completada: ' + result.removedPendingOrders + ' pendientes, ' +
+        result.removedSales + ' ventas y ' + result.removedCustomers + ' clientes eliminados.' +
+        (result.inventoryRestored ? ' Inventario restaurado.' : ''),
+      );
+      renderDashboard();
+      renderSales();
+      renderClients();
+    } catch (error) {
+      toast(error?.message || 'No se pudieron limpiar los datos de prueba.', 'error');
+    } finally {
+      button.textContent = 'Limpiar datos seleccionados';
+      updateClearTestDataButton();
+    }
+  }
+
+  function openHistoryModal(id) {
+    const customer = DB.getCustomers().find(item => item.id === id);
+    const history = DB.getCustomerHistory(id);
+    if (!customer) return toast('No se encontró el cliente.', 'error');
+
+    const customerName = customer.name || [customer.firstName, customer.lastName].filter(Boolean).join(' ') || 'Cliente';
+    $('#historyTitle').textContent = `Historial de ${customerName}`;
+
+    if (history.length === 0) {
+      $('#historyList').innerHTML = '<p style="text-align:center;color:var(--text-muted);">No hay pedidos registrados.</p>';
+    } else {
+      $('#historyList').innerHTML = history.map((order) => {
+        const orderCustomer = order.customer || {};
+        const date = new Date(order.createdAt).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
+        const itemsText = (order.items || [])
+          .map(item => `${item.qty}x ${esc(item.name)}`)
+          .join(', ');
+        const isPending = order.type === 'pending';
+        const isCancelled = order.type === 'cancelled';
+        const badge = isPending ? '⏳ Pedido pendiente de confirmar' : isCancelled ? '🚫 Venta anulada' : '✅ Pedido confirmado';
+        const color = isPending ? 'var(--warning)' : isCancelled ? 'var(--text-muted)' : 'var(--success)';
+        const address = orderCustomer.address || (orderCustomer.delivery === 'Recoger' ? 'Recoge en el local' : 'No registrada');
+
+        return `
+          <div style="border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:10px;background:var(--bg);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <strong style="color:${color};font-size:12px;">${badge}</strong>
+              <span style="font-size:11px;color:var(--text-muted);">${esc(date)}</span>
+            </div>
+            <div style="font-size:13px;line-height:1.6;margin-bottom:8px;">
+              <strong>Cliente:</strong> ${esc(orderCustomer.name || customerName)}<br>
+              <strong>Celular:</strong> ${esc(orderCustomer.phone || customer.phone || 'No registrado')}<br>
+              <strong>Entrega:</strong> ${esc(orderCustomer.delivery || 'No especificada')}<br>
+              <strong>Dirección:</strong> ${esc(address)}<br>
+              <strong>Pago:</strong> ${esc(orderCustomer.payment || 'No especificado')}
+              ${orderCustomer.deliveryTime ? `<br><strong>Hora solicitada:</strong> ${esc(orderCustomer.deliveryTime)}` : ''}
+            </div>
+            <div style="font-size:13px;padding:9px;background:#fff;border-radius:8px;margin-bottom:8px;">
+              ${itemsText || 'Sin detalle de productos'}
+            </div>
+            <div style="font-weight:900;color:var(--pink-600);font-size:15px;text-align:right;">${fmt(order.total)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    $('#historyModal').classList.add('open');
+  }
+
+  // ============ EDITAR PEDIDO / VENTA ============
+  function openEditModal(data, type) {
+    editingOrderId = type === 'order' ? data.id : null;
+    editingSaleId = type === 'sale' ? data.id : null;
+    
+    $('#editModalTitle').textContent = type === 'order' ? '✏️ Editar Pedido Pendiente' : '✏️ Editar Venta Confirmada';
+    
+    const c = data.customer || {};
+    $('#editCustName').value = c.name || '';
+    $('#editCustPhone').value = c.phone || '';
+    $('#editCustAddress').value = c.address || '';
+    $('#editCustTime').value = normalizeTimeInput(c.deliveryTime);
+    $('#editCustPayment').value = c.payment || '';
+    $('#editCustDelivery').value = c.delivery || 'Domicilio';
+
+    if (type === 'sale') {
+      const items = Array.isArray(data.items) ? data.items : [];
+      $('#editOrderItems').innerHTML = items.map(item => `
+        <div class="edit-order-item">
+          <span>${esc(item.name)} · ${fmt(item.price)} c/u</span>
+          <input type="number" min="0" step="1" value="${Math.max(0, Number(item.qty) || 0)}"
+            data-sale-item-id="${esc(item.itemId || '')}" ${item.itemId ? '' : 'disabled'}
+            title="Cambiar la cantidad ajusta el inventario automáticamente." />
+        </div>
+      `).join('') + '<p class="field-help">Al reducir unidades, el stock se devuelve. Al aumentar, se descuenta del stock disponible. La venta debe conservar al menos un producto.</p>';
+    } else {
+      const products = DB.getProducts(false);
+      $('#editOrderItems').innerHTML = products
+        .map(p => {
+          const item = (data.items || []).find(it => it.productId === p.id);
+          const qty = item ? item.qty : 0;
+          return `
+            <div class="edit-order-item">
+              <span>${esc(p.name)} (${fmt(p.price)})</span>
+              <input type="number" min="0" step="1" value="${qty}" data-order-prod="${p.id}" data-price="${p.price}" />
+            </div>
+          `;
+        }).join('');
+    }
+
+    $('#editOrderModal').classList.add('open');
+  }
+
+  async function saveEditModal() {
+    const actionName = editingSaleId ? 'venta confirmada' : 'pedido pendiente';
+    if (!confirm(`¿Guardar los cambios de este ${actionName}?\n\nSe actualizarán los datos del cliente y, en el caso de una venta, también las existencias.`)) return;
+    const saveButton = $('#saveEditOrder');
+    saveButton.disabled = true;
+    try {
+    const newCustomer = {
+      name: $('#editCustName').value.trim(),
+      phone: $('#editCustPhone').value.trim(),
+      address: $('#editCustAddress').value.trim(),
+      deliveryTime: $('#editCustTime').value.trim(),
+      payment: $('#editCustPayment').value.trim(),
+      delivery: $('#editCustDelivery').value,
+    };
+    const nameParts = newCustomer.name.split(/\s+/).filter(Boolean);
+    newCustomer.firstName = nameParts.shift() || '';
+    newCustomer.lastName = nameParts.join(' ');
+
+    if (editingOrderId) {
+      const inputs = $$('#editOrderItems input');
+      const newItems = [];
+      let newTotal = 0;
+
+      inputs.forEach(input => {
+        const qty = parseInt(input.value, 10) || 0;
+        if (qty > 0) {
+          const productId = input.dataset.orderProd;
+          const price = parseFloat(input.dataset.price);
+          const p = DB.getProduct(productId);
+          if (p) {
+            newItems.push({ productId: p.id, name: p.name, qty, price });
+            newTotal += price * qty;
+          }
+        }
+      });
+
+      if (newItems.length === 0) return toast('El pedido no puede quedar vacío', 'error');
+
+      const o = DB.getPendingOrders().find(x => x.id === editingOrderId);
+      const oldCustomer = o ? o.customer : {};
+      
+      const detectedCustomer = DB.getOrCreateCustomer(newCustomer.name, newCustomer.phone, newCustomer);
+      
+      await DB.updatePendingOrder(editingOrderId, {
+        items: newItems,
+        total: newTotal,
+        customerId: detectedCustomer.id,
+        customer: { ...oldCustomer, ...newCustomer, id: detectedCustomer.id }
+      });
+      toast('Pedido actualizado ✅');
+    
+    } else if (editingSaleId) {
+      const s = DB.getSales().find(x => x.id === editingSaleId);
+      const oldCustomer = s ? s.customer : {};
+      const inputs = $('#editOrderItems input[data-sale-item-id]');
+      const saleItems = Array.from(inputs).map(input => ({
+        itemId: input.dataset.saleItemId,
+        qty: Number.parseInt(input.value, 10)
+      }));
+      if (!saleItems.length || saleItems.some(item => !item.itemId || !Number.isInteger(item.qty) || item.qty < 0) ||
+          !saleItems.some(item => item.qty > 0)) {
+        return toast('La venta debe conservar al menos un producto y las cantidades deben ser válidas.', 'error');
+      }
+
+      const detectedCustomer = DB.getOrCreateCustomer(newCustomer.name, newCustomer.phone, newCustomer);
+
+      await DB.updateSale(editingSaleId, {
+        items: saleItems,
+        customerId: detectedCustomer.id,
+        customer: { ...oldCustomer, ...newCustomer, id: detectedCustomer.id }
+      });
+      toast('Venta y existencias actualizadas ✅');
+    }
+
+    $('#editOrderModal').classList.remove('open');
+    editingOrderId = null;
+    editingSaleId = null;
+    renderDashboard();
+    renderSales();
+    renderClients();
+    } catch (error) {
+      toast(error?.message || 'No se pudieron guardar los cambios.', 'error');
+    } finally {
+      saveButton.disabled = false;
+    }
+  }
+
+  // ============ PRODUCTOS (MULTI-IMAGEN) ============
+  function renderProductImages() {
+    const container = $('#imagesList');
+    const hasVariants = $('#hasVariantsToggle').checked;
+
+    container.innerHTML = currentImages.map((img, i) => `
+      <div class="dynamic-image-row">
+        <div class="img-preview" ${img.url ? `style="background-image:url('${esc(img.url)}')"` : ''}>
+          ${!img.url ? '<span>📷</span>' : ''}
+        </div>
+        ${hasVariants ? `<input type="text" class="variant-input" placeholder="Nombre variante (Ej: Pollo)" value="${esc(img.variantName)}" data-idx="${i}" data-field="variantName">` : ''}
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <input type="file" id="imgFile-${i}" accept="image/*" class="img-input" data-idx="${i}">
+          <label for="imgFile-${i}" class="btn-secondary small">Subir</label>
+        </div>
+        <button type="button" class="remove-row" data-idx="${i}" title="Eliminar imagen">×</button>
+      </div>
+    `).join('');
+
+    container.querySelectorAll('.img-input').forEach(input => {
+      input.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const idx = parseInt(e.target.dataset.idx, 10);
+        try {
+          const dataUrl = await processImageFile(file);
+          const uploaded = await DB.uploadImage(dataUrl);
+          currentImages[idx] = { ...currentImages[idx], key: uploaded.key, url: uploaded.url, mimeType: uploaded.mimeType, size: uploaded.size };
+          renderProductImages();
+          toast('Imagen subida y guardada ✅');
+        } catch (err) {
+          toast(err?.message || 'Error con la imagen', 'error');
+        }
+      });
+    });
+
+    container.querySelectorAll('.variant-input').forEach(input => {
+      input.addEventListener('input', (e) => {
+        const idx = parseInt(e.target.dataset.idx, 10);
+        currentImages[idx].variantName = e.target.value;
+      });
+    });
+
+    container.querySelectorAll('.remove-row').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (currentImages.length === 1) return toast('Debe haber al menos una imagen', 'error');
+        const idx = parseInt(e.target.dataset.idx, 10);
+        currentImages.splice(idx, 1);
+        renderProductImages();
+      });
+    });
+  }
+
+  function renderProductsList() {
+    const products = DB.getProducts(false);
+    const list = $('#productsList');
+    if (products.length === 0) {
+      list.innerHTML = `<div class="admin-empty"><span>🍽️</span>Aún no hay productos.</div>`;
+      return;
+    }
+    list.innerHTML = products
+      .map((p) => {
+        const stock = Number(p.stock) || 0;
+        const stockClass = stock <= 0 ? 'out' : stock <= 5 ? 'low' : '';
+        const img = p.images && p.images.length > 0 ? p.images[0].url : '';
+        return `
+          <div class="ap-row">
+            <div class="ap-img" ${img ? `style="background-image:url('${esc(img)}')"` : ''}>
+              ${!img ? esc((p.name || '?').charAt(0).toUpperCase()) : ''}
+            </div>
+            <div class="ap-info">
+              <strong>${esc(p.name)} ${p.hasVariants ? '🎠' : ''}</strong>
+              <span>${fmt(p.price)} · ${esc(p.category || 'Sin categoría')}</span>
+            </div>
+            <span class="ap-stock-pill ${stockClass}">Stock: ${stock}</span>
+            <label class="switch" title="Visible/activo">
+              <input type="checkbox" data-toggle="${p.id}" ${p.active ? 'checked' : ''} />
+              <span class="switch-track"></span>
+            </label>
+            <div class="ap-actions">
+              <button class="btn-secondary small" data-edit="${p.id}">Editar</button>
+              <button class="btn-danger small" data-del="${p.id}">Eliminar</button>
+            </div>
+          </div>`;
+      })
+      .join('');
+  }
+
+  function resetProductForm() {
+    editingId = null;
+    currentImages = [{ url: '', variantName: '' }];
+    const form = $('#productForm');
+    form.reset();
+    form.elements.id.value = '';
+    form.elements.active.checked = true;
+    form.elements.hasVariants.checked = false;
+    $('#productFormTitle').textContent = '➕ Nuevo producto';
+    $('#cancelEdit').hidden = true;
+    $('#saveProduct').textContent = 'Guardar producto';
+    renderProductImages();
+  }
+
+  function editProduct(id) {
+    const p = DB.getProduct(id);
+    if (!p) return;
+    editingId = id;
+    currentImages = Array.isArray(p.images) && p.images.length > 0 ? p.images.map(i => ({...i})) : [{ url: '', variantName: '' }];
+    
+    const form = $('#productForm');
+    form.elements.id.value = p.id;
+    form.elements.name.value = p.name || '';
+    form.elements.price.value = p.price ?? '';
+    form.elements.stock.value = p.stock ?? '';
+    form.elements.category.value = p.category || '';
+    form.elements.description.value = p.description || '';
+    form.elements.active.checked = !!p.active;
+    form.elements.hasVariants.checked = !!p.hasVariants;
+
+    $('#productFormTitle').textContent = '✏️ Editar producto';
+    $('#cancelEdit').hidden = false;
+    $('#saveProduct').textContent = 'Guardar cambios';
+    renderProductImages();
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function handleProductSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const data = {
+      name: form.elements.name.value.trim(),
+      price: parseFloat(form.elements.price.value) || 0,
+      stock: parseInt(form.elements.stock.value, 10) || 0,
+      category: form.elements.category.value.trim(),
+      description: form.elements.description.value.trim(),
+      active: form.elements.active.checked,
+      hasVariants: form.elements.hasVariants.checked,
+      images: currentImages.filter(i => i.url || i.variantName),
+    };
+    if (!data.name) return toast('El nombre es obligatorio', 'error');
+    if (data.images.length === 0) data.images = [{ url: '', variantName: '' }];
+
+    const submit = $('#saveProduct');
+    submit.disabled = true;
+    try {
+      if (editingId) {
+        await DB.updateProduct(editingId, data);
+        toast('Producto actualizado ✅');
+      } else {
+        await DB.addProduct(data);
+        toast('Producto creado ✅');
+      }
+      resetProductForm();
+      renderProductsList();
+      renderDashboard();
+    } catch (error) {
+      toast(error?.message || 'No se pudo guardar el producto.', 'error');
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
+  // ============ VENTAS ============
+  function renderSales() {
+    const allSales = DB.getSales().slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    const sales = allSales.filter(sale => sale.status !== 'cancelled');
+    const total = sales.reduce((s, x) => s + (x.total || 0), 0);
+    const todayKey = bogotaDateKey(new Date());
+    const todaySales = sales.filter((sale) => bogotaDateKey(sale.createdAt) === todayKey);
+    const todayTotal = todaySales.reduce((s, x) => s + (x.total || 0), 0);
+
+    $('#salesStats').innerHTML = `
+      <div class="stat-card"><div class="stat-label">Ingresos totales</div><div class="stat-value">${fmt(total)}</div></div>
+      <div class="stat-card"><div class="stat-label">Ventas totales</div><div class="stat-value">${sales.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Ingresos hoy</div><div class="stat-value">${fmt(todayTotal)}</div></div>
+      <div class="stat-card"><div class="stat-label">Ventas hoy</div><div class="stat-value">${todaySales.length}</div></div>
+    `;
+
+    if (allSales.length === 0) {
+      $('#salesList').innerHTML = `<div class="admin-empty"><span>💸</span>Aún no hay ventas registradas.</div>`;
+    } else {
+      $('#salesList').innerHTML = allSales.map((s) => {
+        const cancelled = s.status === 'cancelled';
+        const itemsText = (s.items || []).map((it) => `${it.qty}x ${esc(it.name)}`).join(', ');
+        const date = new Date(s.createdAt).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
+        const badge = cancelled ? '🚫' : s.source === 'manual' ? '🔧' : '🌐';
+        return `
+          <div class="sale-row ${cancelled ? 'sale-row-cancelled' : ''}" ${cancelled ? 'style="opacity:.65;background:#f9fafb;"' : ''}>
+            <span>${badge}</span>
+            <div>
+              <div class="sale-items">${itemsText}</div>
+              <div class="sale-date">${date} · ${esc(s.customer?.name || 'N/A')} ${s.customer?.phone ? `(${esc(s.customer.phone)})` : ''}</div>
+              ${s.customer?.deliveryTime ? `<div style="font-size:11px; color:var(--pink-600);">⏰ ${esc(formatTimeLabel(s.customer.deliveryTime))}</div>` : ''}
+              ${cancelled ? '<div style="font-size:11px;font-weight:900;color:var(--text-muted);margin-top:3px;">VENTA ANULADA · INVENTARIO DEVUELTO</div>' : ''}
+            </div>
+            <span class="sale-total" ${cancelled ? 'style="text-decoration:line-through;color:var(--text-muted);"' : ''}>${fmt(s.total)}</span>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <span style="font-size:11px;color:var(--text-muted);text-align:right;">#${s.id.slice(-4).toUpperCase()}</span>
+              ${cancelled
+                ? '<span style="font-size:11px;color:var(--text-muted);text-align:right;">Anulada</span>'
+                : `<button class="btn-secondary small" style="padding:4px 8px; font-size:10px;" data-edit-sale="${s.id}">✏️ Editar</button><button class="btn-danger small" style="padding:4px 8px; font-size:10px;" data-cancel-sale="${s.id}">🚫 Anular</button>`}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    const products = DB.getProducts(false);
+    const sel = $('#manualProductSelect');
+    if (products.length === 0) {
+      sel.innerHTML = '<option value="">Sin productos creados</option>';
+    } else {
+      sel.innerHTML = products
+        .map((p) => {
+          const flag = p.active ? '🟢' : '⚪';
+          return `<option value="${p.id}">${flag} ${esc(p.name)} — ${fmt(p.price)} (stock ${p.stock})</option>`;
+        })
+        .join('');
+    }
+  }
+
+  async function handleManualSale(e) {
+    e.preventDefault();
+    const f = e.target;
+    const productId = f.elements.productId.value;
+    const qty = parseInt(f.elements.qty.value, 10) || 0;
+    if (!productId || qty <= 0) return toast('Datos inválidos', 'error');
+    const p = DB.getProduct(productId);
+    if (!p) return toast('Producto no encontrado', 'error');
+
+    const customerName = f.elements.customerName.value.trim() || 'Venta manual';
+    const customerPhone = f.elements.customerPhone.value.trim();
+    const total = Number(p.price) * qty;
+    const stockMessage = qty > Number(p.stock)
+      ? `La cantidad supera las existencias actuales (${p.stock}); el stock quedará en cero.`
+      : `Se descontarán ${qty} unidades del inventario.`;
+    if (!confirm(`¿Registrar esta venta manual?\n\nProducto: ${p.name}\nCantidad: ${qty}\nTotal: ${fmt(total)} USD\nCliente: ${customerName}\nCelular: ${customerPhone || 'No indicado'}\n\n${stockMessage}`)) return;
+
+    try {
+      await DB.addManualSale({
+        items: [{ productId: p.id, name: p.name, qty, price: p.price }],
+        total: p.price * qty,
+        customer: { name: customerName, phone: customerPhone },
+      });
+      toast(`Venta registrada · ${fmt(p.price * qty)} ✅`);
+      f.reset();
+      renderSales();
+      renderDashboard();
+    } catch (error) {
+      toast(error?.message || 'No se pudo registrar la venta.', 'error');
+    }
+  }
+
+  // ============ CONFIG ============
+  function fillConfigForm() {
+    const config = DB.getConfig();
+    const form = $('#configForm');
+    form.elements.businessName.value = config.businessName || '';
+    form.elements.whatsapp.value = config.whatsapp || '';
+    form.elements.heroText.value = config.heroText || '';
+    form.elements.heroSubtext.value = config.heroSubtext || '';
+    form.elements.aboutText.value = config.aboutText || '';
+    form.elements.deliveryDate.value = config.deliveryDate || '';
+    form.elements.paymentMethods.value = (config.paymentMethods || ['Efectivo']).join(', ');
+
+    currentLogo = config.logo || '';
+    currentLogoKey = config.logoKey || '';
+    logoNeedsSave = false;
+    renderLogoPreview();
+  }
+
+  async function handleConfigSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const methods = Array.from(new Set(
+      form.elements.paymentMethods.value
+        .split(',')
+        .map((method) => method.trim())
+        .filter(Boolean)
+    ));
+
+    try {
+      await DB.updateConfig({
+      businessName: form.elements.businessName.value.trim(),
+      whatsapp: form.elements.whatsapp.value.replace(/\D/g, ''),
+      heroText: form.elements.heroText.value.trim(),
+      heroSubtext: form.elements.heroSubtext.value.trim(),
+      aboutText: form.elements.aboutText.value.trim(),
+      deliveryDate: form.elements.deliveryDate.value || '',
+      paymentMethods: methods.length ? methods : ['Efectivo'],
+      logo: currentLogo,
+      logoKey: currentLogoKey
+      });
+
+      logoNeedsSave = false;
+      form.elements.paymentMethods.value = (DB.getConfig().paymentMethods || ['Efectivo']).join(', ');
+      form.elements.deliveryDate.value = DB.getConfig().deliveryDate || '';
+      renderLogoPreview();
+      applySidebarBrand();
+      toast('Configuración y métodos de pago guardados ✅');
+    } catch (error) {
+      toast(error?.message || 'No se pudo guardar la configuración.', 'error');
+    }
+  }
+
+  // ============ EVENTOS ============
+  function bindEvents() {
+    $('#loginForm').addEventListener('submit', handleLogin);
+    
+    $('#hasVariantsToggle').addEventListener('change', renderProductImages);
+    
+    $('#addImageBtn').addEventListener('click', () => {
+      currentImages.push({ url: '', variantName: '' });
+      renderProductImages();
+    });
+
+    $('#logoInput').addEventListener('change', async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await processImageFile(file);
+        const uploaded = await DB.uploadImage(dataUrl);
+        currentLogo = uploaded.url;
+        currentLogoKey = uploaded.key;
+        logoNeedsSave = true;
+        renderLogoPreview();
+        toast('Logo subido. Guarda los cambios para aplicarlo ✅');
+      } catch (error) {
+        toast(error?.message || 'No se pudo subir el logo.', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    });
+
+    $('#removeLogo').addEventListener('click', () => {
+      if (!currentLogo) return;
+      if (!confirm('¿Quitar el logo actual? El cambio se aplicará cuando guardes la configuración.')) return;
+      currentLogo = '';
+      currentLogoKey = '';
+      logoNeedsSave = true;
+      renderLogoPreview();
+      toast('El logo se quitará cuando guardes los cambios.');
+    });
+
+    $('#productForm').addEventListener('submit', handleProductSubmit);
+    $('#cancelEdit').addEventListener('click', resetProductForm);
+    $('#manualSaleForm').addEventListener('submit', handleManualSale);
+    $('#configForm').addEventListener('submit', handleConfigSubmit);
+
+    ['refreshDashboardBtn','refreshProductsBtn','refreshSalesBtn','refreshClientsBtn'].forEach(id => {
+      const button = document.getElementById(id);
+      if (button) button.addEventListener('click', () => refreshAdminFromButton(button));
+    });
+
+    // MODAL EDITAR
+    $('#cancelEditOrder').addEventListener('click', () => { 
+      $('#editOrderModal').classList.remove('open'); 
+      editingOrderId = null; 
+      editingSaleId = null;
+    });
+    $('#saveEditOrder').addEventListener('click', saveEditModal);
+
+    // MODAL HISTORIAL Y EDICIÓN DE CLIENTE
+    $('#closeHistory').addEventListener('click', () => $('#historyModal').classList.remove('open'));
+    $('#cancelEditClient').addEventListener('click', () => {
+      $('#editClientModal').classList.remove('open');
+      editingCustomerId = null;
+    });
+    $('#saveEditClient').addEventListener('click', saveEditCustomer);
+
+    // UNIFICAR CLIENTES: el usuario elige qué perfil conservar.
+    $('#mergeClientsBtn').addEventListener('click', () => openMergeCustomerModal(Array.from(selectedClients)));
+    $('#cancelMergeClients').addEventListener('click', () => $('#mergeClientModal').classList.remove('open'));
+    $('#confirmMergeClients').addEventListener('click', performMergeCustomers);
+
+    // Limpieza selectiva para cerrar una etapa de pruebas sin borrar catálogo ni configuración.
+    $('#resetDB').addEventListener('click', openClearTestDataModal);
+    $('#cancelClearTestData').addEventListener('click', () => $('#clearTestDataModal').classList.remove('open'));
+    $('#clearTestDataPhrase').addEventListener('input', updateClearTestDataButton);
+    ['clearPendingData','clearSalesData','clearOrphanCustomers'].forEach(id => {
+      $('#' + id).addEventListener('change', updateClearTestDataButton);
+    });
+    $('#executeClearTestData').addEventListener('click', executeClearTestData);
+
+    document.body.addEventListener('click', async (e) => {
+      const t = e.target;
+      
+      const conf = t.closest('[data-confirm]');
+      if (conf) {
+        const order = DB.getPendingOrders().find(item => item.id === conf.dataset.confirm);
+        if (!order) return toast('Este pedido ya no está pendiente. Actualiza el panel.', 'error');
+        const details = (order.items || []).map(item => item.qty + ' x ' + item.name).join(', ');
+        if (!confirm(`¿Confirmar el pedido de ${order.customer?.name || 'este cliente'}?\n\n${details}\nTotal: ${fmt(order.total)} USD\n\nEsta acción registrará la venta y descontará las existencias.`)) return;
+        conf.disabled = true;
+        let sale;
+        try { sale = await DB.confirmPendingOrder(conf.dataset.confirm); }
+        catch (error) { toast(error?.message || 'No se pudo confirmar el pedido.', 'error'); await DB.refreshAdmin(); if (conf.isConnected) conf.disabled = false; return; }
+        if (!sale) {
+          toast('No se pudo confirmar: el pedido ya no está pendiente. Actualiza el panel.', 'error');
+          renderDashboard();
+          return;
+        }
+        toast('Venta confirmada y stock descontado ✅');
+        renderDashboard();
+        renderClients();
+        const activeView = document.querySelector('.admin-view.active')?.dataset.view;
+        if (activeView === 'ventas') renderSales();
+        return;
+      }
+      
+      const delOrder = t.closest('[data-delete-order]');
+      if (delOrder) {
+        if (confirm('¿Eliminar este pedido por completo? (No se descuenta stock)')) {
+          try {
+            await DB.deletePendingOrder(delOrder.dataset.deleteOrder);
+            toast('Pedido cancelado 🗑️');
+            renderDashboard();
+          } catch (error) {
+            toast(error?.message || 'No se pudo cancelar el pedido.', 'error');
+          }
+        }
+        return;
+      }
+
+      const editOrder = t.closest('[data-edit-order]');
+      if (editOrder) {
+        const o = DB.getPendingOrders().find(x => x.id === editOrder.dataset.editOrder);
+        if (o) openEditModal(o, 'order');
+        return;
+      }
+
+      const editSale = t.closest('[data-edit-sale]');
+      if (editSale) {
+        const s = DB.getSales().find(x => x.id === editSale.dataset.editSale);
+        if (s) openEditModal(s, 'sale');
+        return;
+      }
+
+      const cancelSaleButton = t.closest('[data-cancel-sale]');
+      if (cancelSaleButton) {
+        const sale = DB.getSales().find(item => item.id === cancelSaleButton.dataset.cancelSale);
+        if (!sale || sale.status === 'cancelled') return;
+        const customerName = sale.customer?.name || 'el cliente';
+        if (!confirm(`¿Anular la venta de ${customerName}?\n\nSe conservará en el historial y se devolverá al inventario la cantidad que realmente se descontó.`)) return;
+        cancelSaleButton.disabled = true;
+        try {
+          await DB.cancelSale(sale.id);
+          toast('Venta anulada e inventario actualizado ✅');
+          renderDashboard();
+          renderSales();
+          renderClients();
+        } catch (error) {
+          toast(error?.message || 'No se pudo anular la venta.', 'error');
+        } finally {
+          cancelSaleButton.disabled = false;
+        }
+        return;
+      }
+
+      const editClient = t.closest('[data-edit-client]');
+      if (editClient) {
+        openEditCustomerModal(editClient.dataset.editClient);
+        return;
+      }
+
+      const viewHist = t.closest('[data-view-history]');
+      if (viewHist) {
+        openHistoryModal(viewHist.dataset.viewHistory);
+        return;
+      }
+
+      const qt = t.closest('[data-q-toggle]');
+      if (qt) {
+        const p = DB.getProduct(qt.dataset.qToggle);
+        if (p) {
+          try { await DB.updateProduct(p.id, { active: !p.active }); renderDashboard(); renderProductsList(); }
+          catch (error) { toast(error?.message || 'No se pudo actualizar el producto.', 'error'); }
+        }
+        return;
+      }
+      const qe = t.closest('[data-q-edit]');
+      if (qe) { switchView('productos'); setTimeout(() => editProduct(qe.dataset.qEdit), 50); return; }
+      const ed = t.closest('[data-edit]');
+      if (ed) return editProduct(ed.dataset.edit);
+      const del = t.closest('[data-del]');
+      if (del) {
+        if (confirm('¿Eliminar este producto?')) {
+          try {
+            await DB.deleteProduct(del.dataset.del);
+            toast('Producto eliminado');
+            renderProductsList();
+            renderDashboard();
+          } catch (error) { toast(error?.message || 'No se pudo eliminar el producto.', 'error'); }
+        }
+        return;
+      }
+    });
+
+    // Delegación de Checkboxes de clientes
+    document.body.addEventListener('change', async (e) => {
+      if (e.target.classList.contains('client-checkbox')) {
+        const id = e.target.dataset.clientId;
+        if (e.target.checked) selectedClients.add(id);
+        else selectedClients.delete(id);
+        
+        const mergeBtn = $('#mergeClientsBtn');
+        mergeBtn.style.display = selectedClients.size >= 2 ? 'block' : 'none';
+        return;
+      }
+
+      const price = e.target.closest('[data-q-price]');
+      if (price) {
+        const product = DB.getProduct(price.dataset.qPrice);
+        const nextPrice = Math.max(0, parseFloat(price.value) || 0);
+        if (product && nextPrice !== Number(product.price) && !confirm(`¿Cambiar el precio de ${product.name} de ${fmt(product.price)} a ${fmt(nextPrice)}?`)) {
+          price.value = Number(product.price).toFixed(2);
+          return;
+        }
+        try { await DB.updateProduct(price.dataset.qPrice, { price: nextPrice }); toast('Precio actualizado'); }
+        catch (error) { toast(error?.message || 'No se pudo actualizar el precio.', 'error'); }
+        return;
+      }
+      const stock = e.target.closest('[data-q-stock]');
+      if (stock) {
+        const product = DB.getProduct(stock.dataset.qStock);
+        const nextStock = Math.max(0, parseInt(stock.value, 10) || 0);
+        if (product && nextStock !== Number(product.stock) && !confirm(`¿Cambiar el stock de ${product.name} de ${product.stock} a ${nextStock} unidades?`)) {
+          stock.value = Number(product.stock) || 0;
+          return;
+        }
+        try { await DB.updateProduct(stock.dataset.qStock, { stock: nextStock }); toast('Stock actualizado'); }
+        catch (error) { toast(error?.message || 'No se pudo actualizar el stock.', 'error'); }
+        return;
+      }
+      const tg = e.target.closest('[data-toggle]');
+      if (tg) {
+        try { await DB.updateProduct(tg.dataset.toggle, { active: tg.checked }); toast(tg.checked ? 'Producto activado 🟢' : 'Producto desactivado ⚪'); renderDashboard(); }
+        catch (error) { toast(error?.message || 'No se pudo actualizar el producto.', 'error'); }
+        return;
+      }
+    });
+
+    // EXPORTACIÓN
+    $('#exportSalesExcel').addEventListener('click', () => exportData('sales', 'excel'));
+    $('#exportSalesPdf').addEventListener('click', () => exportData('sales', 'pdf'));
+    $('#exportClientsExcel').addEventListener('click', () => exportData('clients', 'excel'));
+    $('#exportClientsPdf').addEventListener('click', () => exportData('clients', 'pdf'));
+
+    let refreshQueued = false;
+    window.addEventListener('db-updated', () => {
+      if (!panelAuthenticated || refreshQueued) return;
+      refreshQueued = true;
+
+      window.requestAnimationFrame(() => {
+        refreshQueued = false;
+        if (!panelAuthenticated) return;
+
+        renderDashboard();
+        const currentView = document.querySelector('.admin-view.active')?.dataset.view;
+        if (currentView === 'ventas') renderSales();
+        if (currentView === 'productos') renderProductsList();
+        if (currentView === 'clientes') renderClients();
+      });
+    });
+  }
+
+  // Las bibliotecas PDF se cargan solo al exportar. No deben bloquear
+  // el arranque del panel si el CDN externo está lento o no responde.
+  let pdfLibrariesPromise = null;
+
+  function loadPdfScript(src, key) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.dataset.adminPdfLibrary = key;
+
+      let settled = false;
+      const timeout = setTimeout(() => {
+        script.remove();
+        finish(new Error('Tiempo de espera agotado al cargar la biblioteca PDF.'));
+      }, 12000);
+
+      function finish(error) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        if (error) reject(error);
+        else resolve();
+      }
+
+      script.onload = () => finish();
+      script.onerror = () => {
+        script.remove();
+        finish(new Error('No se pudo descargar la biblioteca PDF.'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  async function ensurePdfLibraries() {
+    if (pdfLibrariesPromise) return pdfLibrariesPromise;
+
+    pdfLibrariesPromise = (async () => {
+      if (!window.jspdf?.jsPDF) {
+        await loadPdfScript(
+          'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+          'jspdf'
+        );
+      }
+
+      if (!window.jspdf?.jsPDF) {
+        throw new Error('La biblioteca jsPDF no quedó disponible.');
+      }
+
+      let probe = new window.jspdf.jsPDF();
+      if (typeof probe.autoTable !== 'function') {
+        await loadPdfScript(
+          'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js',
+          'jspdf-autotable'
+        );
+        probe = new window.jspdf.jsPDF();
+      }
+
+      if (typeof probe.autoTable !== 'function') {
+        throw new Error('El complemento de tablas PDF no quedó disponible.');
+      }
+    })();
+
+    try {
+      await pdfLibrariesPromise;
+    } catch (error) {
+      pdfLibrariesPromise = null;
+      throw error;
+    }
+  }
+
+  // === EXPORTACIÓN GENERAL ===
+  async function exportData(type, format) {
+    let data = [];
+    let headers = [];
+    let filename = '';
+
+    if (type === 'sales') {
+      data = DB.getSales().slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      if (data.length === 0) return toast('No hay ventas', 'error');
+      headers = ['Fecha', 'Estado', 'Cliente', 'Celular', 'Hora Entrega', 'Dirección', 'Pago', 'Productos', 'Total USD'];
+      filename = `Ventas_${new Date().toISOString().slice(0,10)}`;
+    } else if (type === 'clients') {
+      data = DB.getCustomers().sort((a, b) => b.lastOrder - a.lastOrder);
+      if (data.length === 0) return toast('No hay clientes', 'error');
+      headers = ['Nombre', 'Celular', 'Dirección', 'Pago', 'Pedidos', 'Total Gastado'];
+      filename = `Clientes_${new Date().toISOString().slice(0,10)}`;
+    }
+
+    if (format === 'excel') {
+      let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; 
+      csvContent += headers.join(",") + "\n";
+
+      data.forEach(item => {
+        let row = [];
+        if (type === 'sales') {
+          const c = item.customer || {};
+          const items = (item.items || []).map(i => `${i.qty}x ${i.name}`).join(' | ');
+          row = [
+            new Date(item.createdAt).toLocaleString('es-CO'),
+            item.status === 'cancelled' ? 'Anulada' : 'Confirmada',
+            `"${c.name || 'N/A'}"`,
+            `"${c.phone || 'N/A'}"`,
+            `"${c.deliveryTime || 'N/A'}"`,
+            `"${c.address || 'N/A'}"`,
+            `"${c.payment || 'N/A'}"`,
+            `"${items}"`,
+            item.total
+          ];
+        } else {
+          row = [
+            `"${item.name}"`,
+            `"${item.phone || 'N/A'}"`,
+            `"${item.address || 'N/A'}"`,
+            `"${item.payment || 'N/A'}"`,
+            item.orderCount || 0,
+            item.totalSpent || 0
+          ];
+        }
+        csvContent += row.join(',') + "\n";
+      });
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `${filename}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast('Excel descargado ✅');
+    
+    } else {
+      try {
+        await ensurePdfLibraries();
+      } catch (error) {
+        toast('No se pudo cargar el módulo PDF. Revisa la conexión e inténtalo de nuevo.', 'error');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      
+      doc.setFontSize(16);
+      doc.setTextColor(219, 39, 119);
+      doc.text(type === 'sales' ? "Reporte de Ventas" : "Directorio de Clientes", 14, 20);
+      doc.setFontSize(9);
+      doc.setTextColor(100);
+      doc.text(`Generado: ${new Date().toLocaleString('es-CO')}`, 14, 26);
+
+      const tableBody = data.map(item => {
+        if (type === 'sales') {
+          const c = item.customer || {};
+          const items = (item.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
+          return [new Date(item.createdAt).toLocaleDateString('es-CO'), item.status === 'cancelled' ? 'ANULADA' : 'CONFIRMADA', c.name || 'N/A', c.phone || 'N/A', items, `${item.total.toFixed(2)}`];
+        } else {
+          return [item.name, item.phone || 'N/A', item.address || 'N/A', `${item.orderCount || 0}`, `$${item.totalSpent.toFixed(2)}`];
+        }
+      });
+
+      doc.autoTable({
+        startY: 32,
+        head: [type === 'sales' ? ['Fecha', 'Estado', 'Cliente', 'Celular', 'Productos', 'Total'] : ['Nombre', 'Celular', 'Dirección', 'Pedidos', 'Total']],
+        body: tableBody,
+        theme: 'grid',
+        headStyles: { fillColor: [236, 72, 153], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [253, 242, 248] },
+        styles: { fontSize: 8, cellPadding: 3 },
+      });
+
+      doc.save(`${filename}.pdf`);
+      toast('PDF descargado ✅');
+    }
+  }
+
+  function initPanel() { applySidebarBrand(); switchView('dashboard'); }
+
+  async function restoreSession() {
+    // sessionStorage conserva el token al recargar la página. Antes de mostrar
+    // el panel, el servidor vuelve a validar la sesión y entrega los datos actuales.
+    if (!DB.isLoggedIn()) {
+      showLogin();
+      return;
+    }
+
+    const form = $('#loginForm');
+    const submit = form?.querySelector('button[type="submit"]');
+    const hint = $('.login-hint');
+    if (submit) submit.disabled = true;
+    if (hint) hint.textContent = 'Verificando tu sesión segura...';
+
+    try {
+      await DB.refreshAdmin();
+      $('#loginError').classList.remove('show');
+      showPanel();
+    } catch (error) {
+      // Un 401 elimina el token en cloud.js; un fallo de red no debe cerrar
+      // una sesión que el servidor todavía no ha podido comprobar.
+      const sessionStillStored = DB.isLoggedIn();
+      showLogin();
+      $('#loginError').textContent = sessionStillStored
+        ? 'No se pudo comprobar tu sesión por un problema de conexión. Recarga la página o inicia sesión nuevamente.'
+        : 'Tu sesión ha expirado o ya no es válida. Inicia sesión nuevamente.';
+      $('#loginError').classList.add('show');
+    } finally {
+      if (submit) submit.disabled = false;
+      if (hint) hint.textContent = 'La sesión se conserva mientras esta pestaña permanezca abierta.';
+    }
+  }
+
+  function init() {
+    bindNav();
+    bindEvents();
+    restoreSession();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administración - LCDK</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+  <link rel="icon" type="image/jpeg" href="../img/logo.jpeg?v=20261214-2" sizes="any" />
+  <link rel="apple-touch-icon" href="../img/logo.jpeg?v=20261214-1" />
+  <link rel="stylesheet" href="../styles.css?v=20261214-10" />
+  <meta name="robots" content="noindex,nofollow" />
+</head>
+<body>
+
+  <div class="admin-login" id="loginScreen">
+    <div class="login-card">
+      <div class="brand-logo" id="loginLogo"><span>K</span></div>
+      <h1>Panel de administración</h1>
+      <p>La Cocina de Karyne</p>
+      <form id="loginForm">
+        <label>Usuario
+          <input type="text" name="user" value="admin" autocomplete="username" required autofocus />
+        </label>
+        <label>Contraseña
+          <input type="password" name="pass" autocomplete="current-password" required />
+        </label>
+        <div class="login-error" id="loginError">Usuario o contraseña incorrectos</div>
+        <button type="submit" class="btn-primary full">Entrar</button>
+      </form>
+      <div class="login-hint">Acceso de pruebas conectado a Neon.</div>
+    </div>
+  </div>
+
+  <div class="admin-layout" id="adminPanel" hidden>
+
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a href="../index.html" class="brand">
+        <span class="brand-logo small" id="sidebarLogo"><span>K</span></span>
+      </a>
+      <nav class="admin-nav">
+        <button data-view="dashboard" class="active"><span class="nav-icon">📊</span><span>Inicio</span></button>
+        <button data-view="productos"><span class="nav-icon">🍲</span><span>Productos</span></button>
+        <button data-view="ventas"><span class="nav-icon">💰</span><span>Ventas</span></button>
+        <button data-view="clientes"><span class="nav-icon">👥</span><span>Clientes</span></button>
+        <button data-view="config"><span class="nav-icon">⚙️</span><span>Configuración</span></button>
+      </nav>
+      <button class="admin-logout" id="logoutBtn"><span class="nav-icon">🚪</span><span>Cerrar sesión</span></button>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <button class="admin-hamburger" id="adminMenuToggle">☰</button>
+        <div>
+          <h1 id="viewTitle">Inicio rápido</h1>
+          <p id="viewSub">Activa, ajusta precio y stock en un solo lugar.</p>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <section class="admin-view active" data-view="dashboard">
+        <div class="admin-view-toolbar">
+          <button type="button" class="btn-refresh" id="refreshDashboardBtn">🔄 Actualizar</button>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="admin-card" id="pendingSection" hidden>
+          <h2>🔔 Pedidos pendientes de confirmar</h2>
+          <p class="card-sub">Clientes que ya mandaron mensaje por WhatsApp. Confirma para descontar stock y registrar la venta.</p>
+          <div id="pendingList"></div>
+        </div>
+
+        <div class="admin-card">
+          <h2>⚡ Edición rápida</h2>
+          <p class="card-sub">Activa, cambia precio y stock al instante. Los cambios se reflejan en el catálogo.</p>
+          <div class="quick-list" id="quickList"></div>
+        </div>
+      </section>
+
+      <!-- PRODUCTOS -->
+      <section class="admin-view" data-view="productos">
+        <div class="admin-card">
+          <h2 id="productFormTitle">➕ Nuevo producto</h2>
+          <p class="card-sub">Agrega platos, precios, inventario e imágenes.</p>
+          <form class="admin-form" id="productForm">
+            <input type="hidden" name="id" />
+            <div class="form-grid">
+              <label class="full">Nombre del producto
+                <input name="name" required placeholder="Ej: Hamburguesa" />
+              </label>
+              <label>Precio (USD)
+                <input name="price" type="number" min="0" step="0.01" required placeholder="3.50" />
+              </label>
+              <label>Stock / cantidad
+                <input name="stock" type="number" min="0" step="1" required placeholder="40" />
+              </label>
+              <label>Categoría
+                <input name="category" placeholder="Sopas, Platos fuertes, etc." />
+              </label>
+              <label class="full">Descripción
+                <textarea name="description" rows="2" placeholder="Descripción breve del plato"></textarea>
+              </label>
+              
+              <div class="full" style="margin-bottom: 10px;">
+                <label style="flex-direction:row;align-items:center;gap:10px; margin-bottom: 10px;">
+                  <span class="switch">
+                    <input type="checkbox" name="hasVariants" id="hasVariantsToggle" />
+                    <span class="switch-track"></span>
+                  </span>
+                  <span style="font-size:13px;font-weight:800;color:var(--text);">¿Las imágenes son variantes del producto? (Ej: Carne / Pollo)</span>
+                </label>
+                
+                <label style="margin-bottom:8px;">Imágenes del producto</label>
+                <div class="dynamic-images-list" id="imagesList"></div>
+                <button type="button" class="btn-secondary small" id="addImageBtn">+ Agregar otra imagen</button>
+              </div>
+
+              <label class="full" style="flex-direction:row;align-items:center;gap:10px; margin-top: 10px;">
+                <span class="switch">
+                  <input type="checkbox" name="active" checked />
+                  <span class="switch-track"></span>
+                </span>
+                <span style="font-size:13px;font-weight:800;color:var(--text);">Visible y disponible para la venta</span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" id="cancelEdit" hidden>Cancelar</button>
+              <button type="submit" class="btn-primary" id="saveProduct">Guardar producto</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h2>📦 Inventario</h2>
+          <p class="card-sub">Todos tus productos. Toca el switch para activar/desactivar.</p>
+          <div class="admin-products-list" id="productsList"></div>
+        </div>
+      </section>
+
+      <!-- VENTAS -->
+      <section class="admin-view" data-view="ventas">
+        <div class="admin-card">
+          <h2>📈 Resumen</h2>
+          <div class="stats-grid" id="salesStats"></div>
+        </div>
+        
+        <div class="admin-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <div>
+              <h2>🧾 Historial de ventas</h2>
+              <p class="card-sub" style="margin-bottom:0;">Ventas confirmadas. Edita cantidades y datos del cliente; el inventario se ajusta automáticamente.</p>
+            </div>
+            <div class="export-actions">
+              <button type="button" class="btn-refresh" id="refreshSalesBtn">🔄 Actualizar</button>
+              <button class="btn-secondary small" id="exportSalesExcel">📥 Excel</button>
+              <button class="btn-primary small" id="exportSalesPdf" style="background: #ef4444;">📄 PDF</button>
+            </div>
+          </div>
+          <div id="salesList"></div>
+        </div>
+
+        <div class="admin-card">
+          <h2>➕ Venta manual</h2>
+          <p class="card-sub">Registra una venta que llegó por WhatsApp sin pasar por la web.</p>
+          <form class="admin-form" id="manualSaleForm">
+            <div class="form-grid">
+              <label class="full">Producto
+                <select name="productId" id="manualProductSelect" required></select>
+              </label>
+              <label>Cantidad
+                <input name="qty" type="number" min="1" value="1" required />
+              </label>
+              <label>Nombre cliente (opcional)
+                <input name="customerName" placeholder="Opcional" />
+              </label>
+              <label>Celular cliente (opcional)
+                <input name="customerPhone" placeholder="Opcional" />
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Registrar venta</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- CLIENTES -->
+      <section class="admin-view" data-view="clientes">
+        <div class="admin-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <div>
+              <h2>👥 Directorio de Clientes</h2>
+              <p class="card-sub" style="margin-bottom:0;">Selecciona dos o más para unificar si están repetidos.</p>
+            </div>
+            <div class="export-actions">
+              <button type="button" class="btn-refresh" id="refreshClientsBtn">🔄 Actualizar</button>
+              <button class="btn-danger small" id="mergeClientsBtn" style="display: none;">🔗 Unificar</button>
+              <button class="btn-secondary small" id="exportClientsExcel">📥 Excel</button>
+              <button class="btn-primary small" id="exportClientsPdf" style="background: #ef4444;">📄 PDF</button>
+            </div>
+          </div>
+          <div id="clientsList"></div>
+        </div>
+      </section>
+
+      <!-- CONFIG -->
+      <section class="admin-view" data-view="config">
+        <div class="admin-card">
+          <h2>🏪 Datos del negocio</h2>
+          <p class="card-sub">Esta información aparece en el catálogo público.</p>
+          <form class="admin-form" id="configForm">
+            <div class="form-grid config-grid">
+              <label>Nombre del negocio
+                <input name="businessName" required />
+              </label>
+              <label>WhatsApp (con código de país, sin símbolos)
+                <input name="whatsapp" placeholder="573043344962" required inputmode="tel" />
+              </label>
+              <label>Texto principal del catálogo
+                <input name="heroText" placeholder="Bienvenido a nuestro negocio" />
+              </label>
+              <label>Subtítulo del catálogo
+                <input name="heroSubtext" placeholder="Comida casera preparada con amor" />
+              </label>
+              <label class="full">Texto "Sobre nosotros"
+                <textarea name="aboutText" rows="4" placeholder="Cuéntales a tus clientes qué hace especial tu negocio."></textarea>
+              </label>
+              <label>Fecha prevista de cocina / entregas
+                <input type="date" name="deliveryDate" />
+                <span class="field-help">La fecha se mostrará como recordatorio junto al campo de hora del pedido.</span>
+              </label>
+              <label class="full">Métodos de pago (separados por coma)
+                <input name="paymentMethods" placeholder="Efectivo, Transferencia, Nequi" />
+                <span class="field-help">Separa cada alternativa con una coma. Se mostrarán como opciones en el formulario del pedido.</span>
+              </label>
+
+              <div class="full config-logo-section">
+                <div class="config-logo-heading">
+                  <h3>Logo del negocio</h3>
+                  <p>Sube una imagen para reemplazar la inicial que aparece en el catálogo y en el panel.</p>
+                </div>
+                <div class="img-upload">
+                  <div class="img-preview logo-preview" id="logoPreview" role="img" aria-label="Vista previa del logo">
+                    <span class="logo-placeholder" aria-hidden="true">📷</span>
+                  </div>
+                  <div class="img-upload-info">
+                    <div>
+                      <strong id="logoStatus">No hay un logo personalizado</strong>
+                      <p>Formatos de imagen habituales. La imagen se optimiza automáticamente antes de guardarse.</p>
+                    </div>
+                    <div class="img-upload-actions">
+                      <input type="file" id="logoInput" accept="image/*" />
+                      <label for="logoInput" class="btn-secondary small">Elegir imagen</label>
+                      <button type="button" class="btn-danger small" id="removeLogo" disabled>Quitar logo</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Guardar cambios</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h2>⚠️ Zona de datos</h2>
+          <p class="card-sub">Limpia pedidos, ventas y clientes de la etapa de pruebas. Las ventas eliminadas revierten sus movimientos de inventario. Los productos, imágenes y configuración del negocio se conservan.</p>
+          <button class="btn-danger" id="resetDB" title="Limpiar datos de prueba">🧹 Limpiar datos de prueba</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL HISTORIAL CLIENTE -->
+  <div class="edit-order-modal" id="historyModal">
+    <div class="edit-order-content">
+      <h3 id="historyTitle">Historial del Cliente</h3>
+      <div id="historyList" style="margin-bottom: 20px;"></div>
+      <div class="form-actions">
+        <button class="btn-secondary" id="closeHistory">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR CLIENTE -->
+  <div class="edit-order-modal" id="editClientModal">
+    <div class="edit-order-content admin-form">
+      <h3>✏️ Editar perfil del cliente</h3>
+      <p class="card-sub" style="margin: -8px 0 16px;">Este perfil conserva el historial y las ventas asociadas al celular.</p>
+      <div class="modal-section">
+        <div class="form-grid">
+          <label>Nombre
+            <input type="text" id="editClientFirstName" autocomplete="given-name" required />
+          </label>
+          <label>Apellido
+            <input type="text" id="editClientLastName" autocomplete="family-name" />
+          </label>
+          <label class="full">Celular
+            <input type="tel" id="editClientPhone" autocomplete="tel" required />
+          </label>
+          <label class="full">Dirección
+            <input type="text" id="editClientAddress" autocomplete="street-address" />
+          </label>
+          <label>Tipo de entrega
+            <select id="editClientDelivery">
+              <option value="">Sin especificar</option>
+              <option value="Domicilio">Domicilio</option>
+              <option value="Recoger">Recoger en local</option>
+            </select>
+          </label>
+          <label>Hora habitual
+            <input type="time" id="editClientTime" step="60" />
+          </label>
+          <label class="full">Método de pago habitual
+            <input type="text" id="editClientPayment" />
+          </label>
+        </div>
+      </div>
+      <p class="card-sub" style="margin-bottom: 14px;">El mismo celular, aunque se escriba con espacios o con el indicativo +57, identifica la misma ficha. Para unir dos fichas existentes, selecciónalas y usa «Unificar».</p>
+      <div class="form-actions">
+        <button class="btn-secondary" id="cancelEditClient">Cancelar</button>
+        <button class="btn-primary" id="saveEditClient">Guardar perfil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ELEGIR PERFIL PRINCIPAL PARA LA FUSIÓN -->
+  <div class="edit-order-modal" id="mergeClientModal">
+    <div class="edit-order-content admin-form">
+      <h3>🔗 Unificar perfiles de clientes</h3>
+      <p class="card-sub">Selecciona el cliente que se conservará. Su nombre, celular, dirección y datos de contacto serán los principales; los pedidos, ventas e historial de las demás fichas se trasladarán a este perfil.</p>
+      <div id="mergePrimaryOptions" class="merge-primary-options"></div>
+      <div class="form-actions">
+        <button class="btn-secondary" id="cancelMergeClients">Cancelar</button>
+        <button class="btn-primary" id="confirmMergeClients">Unificar historiales</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LIMPIEZA SELECTIVA DE DATOS DE PRUEBA -->
+  <div class="edit-order-modal" id="clearTestDataModal">
+    <div class="edit-order-content admin-form">
+      <h3>🧹 Limpiar datos de prueba</h3>
+      <div id="clearTestDataCounts" class="cleanup-summary"></div>
+      <div class="cleanup-options">
+        <label class="cleanup-option">
+          <input type="checkbox" id="clearPendingData" checked />
+          <span><strong>Eliminar pedidos pendientes</strong>Se borrarán los pedidos sin confirmar. No se modifica el inventario.</span>
+        </label>
+        <label class="cleanup-option">
+          <input type="checkbox" id="clearSalesData" checked />
+          <span><strong>Eliminar ventas confirmadas y anuladas</strong>Se eliminará su historial y se restaurará el stock descontado por esas ventas.</span>
+        </label>
+        <label class="cleanup-option">
+          <input type="checkbox" id="clearOrphanCustomers" checked />
+          <span><strong>Eliminar fichas de clientes sin historial</strong>Se borrarán los perfiles que ya no tengan pedidos ni ventas asociados.</span>
+        </label>
+      </div>
+      <div class="cleanup-warning">
+        Esta operación no se puede deshacer. Los productos, imágenes, precios y configuración del negocio no se borrarán.
+      </div>
+      <label class="full">Para habilitar la limpieza, escribe BORRAR PRUEBAS
+        <input type="text" id="clearTestDataPhrase" placeholder="BORRAR PRUEBAS" autocomplete="off" />
+      </label>
+      <div class="form-actions" style="margin-top:16px;">
+        <button class="btn-secondary" id="cancelClearTestData">Cancelar</button>
+        <button class="btn-danger" id="executeClearTestData" disabled>Limpiar datos seleccionados</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR PEDIDO / VENTA -->
+  <div class="edit-order-modal" id="editOrderModal">
+    <div class="edit-order-content admin-form">
+      <h3 id="editModalTitle">✏️ Editar Pedido</h3>
+      
+      <div class="modal-section">
+        <h4 style="margin: 0 0 10px 0; font-size: 14px;">Datos del Cliente</h4>
+        <div class="form-grid">
+          <label class="full">Nombre
+            <input type="text" id="editCustName" />
+          </label>
+          <label class="full">Celular
+            <input type="tel" id="editCustPhone" />
+          </label>
+          <label class="full">Dirección
+            <input type="text" id="editCustAddress" />
+          </label>
+          <label>Hora de entrega
+            <input type="time" id="editCustTime" step="60" />
+          </label>
+          <label>Método de pago
+            <input type="text" id="editCustPayment" />
+          </label>
+          <label class="full">Tipo de entrega
+            <select id="editCustDelivery">
+              <option value="Domicilio">Domicilio</option>
+              <option value="Recoger">Recoger en local</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <h4 style="margin: 16px 0 10px 0; font-size: 14px;">Productos</h4>
+      <div id="editOrderItems"></div>
+      
+      <div class="form-actions" style="margin-top: 20px;">
+        <button class="btn-secondary" id="cancelEditOrder">Cancelar</button>
+        <button class="btn-primary" id="saveEditOrder">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="../db.js?v=20261214-8"></script>
+  <script src="../cloud.js?v=20261214-12"></script>
+  <script src="admin.js?v=20261214-21"></script>
+</body>
+</html>
