@@ -79,3 +79,13 @@ test("Karyne live smoke workflow runs on backend changes and checks storage and 
   assert.match(smokeWorkflow, /paymentMethods/);
   assert.match(smokeWorkflow, /\/api\/admin\/bootstrap/);
 });
+
+test("Karyne retries an unchanged checkout with the same idempotency key", () => {
+  const start = publicScripts.indexOf("async function submitCheckout");
+  const end = publicScripts.indexOf("\n  function ", start + 25);
+  const checkout = publicScripts.slice(start, end);
+  assert.match(checkout, /requestSignature = JSON\.stringify/);
+  assert.match(checkout, /f\.dataset\.orderRequestSignature !== requestSignature/);
+  assert.match(checkout, /requestId: f\.dataset\.orderRequestId/);
+  assert.ok(checkout.indexOf("delete f.dataset.orderRequestId") > checkout.indexOf("await DB.createPendingOrder"));
+});
