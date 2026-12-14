@@ -1,5 +1,3 @@
-// cloud.js — Adaptador remoto para GitHub Pages + Neon API.
-// No contiene contraseñas ni credenciales de PostgreSQL/Storage.
 (() => {
   'use strict';
 
@@ -98,8 +96,6 @@
     return data;
   }
 
-  // DB es un binding global léxico creado por db.js (no una propiedad de window).
-  // Los scripts clásicos comparten ese entorno global.
   DB.initPublic = refreshPublic;
   DB.refreshAdmin = refreshAdmin;
   DB.isCloud = true;
@@ -126,7 +122,6 @@
     return normalized ? state.customers.find(item => normalizeName(item.name) === normalized) || null : null;
   };
 
-  // Solo prepara el modal. El servidor vuelve a resolver la ficha por teléfono al guardar.
   DB.getOrCreateCustomer = (name, phone, profile = {}) => {
     const existing = DB.findCustomer(name, phone);
     if (existing) return { ...existing, ...profile };
@@ -158,8 +153,7 @@
         })
       });
     } catch (error) {
-      // Separar un rechazo del endpoint de login de un fallo posterior de sesión.
-      // No registrar ni mostrar la contraseña ni el contenido de la solicitud.
+
       throw new Error('La API rechazó la solicitud de acceso en /api/auth/login: ' +
         (error?.message || 'error desconocido'));
     }
@@ -326,8 +320,6 @@
 
   DB.apiHealth = async () => api('/health');
 
-  // Actualizar el panel mientras está abierto y visible para recibir pedidos
-  // de otros dispositivos sin mantener consultas cuando el usuario se ausenta.
   if (location.pathname.includes('/admin/')) {
     let refreshInFlight = false;
     setInterval(async () => {
