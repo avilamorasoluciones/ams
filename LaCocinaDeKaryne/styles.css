@@ -553,12 +553,12 @@ input, textarea, select { font-family: inherit; }
 .about { min-height: 100svh; box-sizing: border-box; display: flex; align-items: center; background: white; padding: 90px 20px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .about-inner { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: center; }
 .about-visual { position: relative; height: 280px; display: flex; align-items: center; justify-content: center; }
-.about-blob { position: absolute; inset: 0; background: linear-gradient(135deg, var(--pink-100), var(--pink-300)); border-radius: 40% 60% 70% 30% / 50% 40% 60% 50%; animation: blob 14s ease-in-out infinite; }
+.about-blob { position: absolute; inset: -16px; background: linear-gradient(135deg, var(--pink-100), var(--pink-300)); border-radius: 40% 60% 70% 30% / 50% 40% 60% 50%; animation: blob 12.5s ease-in-out infinite; }
 @keyframes blob { 0%, 100% { border-radius: 40% 60% 70% 30% / 50% 40% 60% 50%; } 50% { border-radius: 60% 40% 30% 70% / 60% 60% 40% 40%; } }
-.about-admin-link { display: inline-flex; align-items: center; justify-content: center; color: inherit; text-decoration: none; border-radius: 28px; cursor: pointer; }
+.about-admin-link { display: inline-flex; align-items: center; justify-content: center; padding: 0; color: inherit; text-decoration: none; border: 0; border-radius: 0; background: transparent !important; box-shadow: none !important; appearance: none; -webkit-appearance: none; cursor: pointer; }
 .about-admin-link:focus-visible { outline: 3px solid var(--pink-400); outline-offset: 8px; }
-.about-emoji { position: relative; font-size: 110px; z-index: 1; filter: drop-shadow(0 12px 24px rgba(159, 103, 135, 0.3)); transition: transform .2s ease, filter .2s ease; }
-.about-admin-link:hover .about-emoji { transform: translateY(-4px) scale(1.035); filter: drop-shadow(0 13px 22px rgba(159,103,135,.24)); }
+.about-emoji { position: relative; display: block; padding: 0; font-size: 110px; line-height: 1; z-index: 1; background: transparent !important; border: 0; box-shadow: none; filter: none; transition: transform .2s ease; }
+.about-admin-link:hover .about-emoji { transform: translateY(-4px) scale(1.035); filter: none; }
 .about-text h2 { font-size: 34px; margin: 0 0 16px; font-weight: 900; }
 .about-text p { color: var(--text-muted); font-size: 16px; line-height: 1.7; margin: 0 0 20px; }
 .about-features { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
