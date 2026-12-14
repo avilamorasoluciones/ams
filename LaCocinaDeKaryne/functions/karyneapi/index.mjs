@@ -372,6 +372,14 @@ function validateProductPayload(body) {
   };
 }
 
+async function setProductActive(id, active) {
+  const [row] = await query(
+    'UPDATE products SET active=$2,updated_at=now() WHERE id=$1::uuid RETURNING id,active',
+    [id, !!active],
+  );
+  return row || null;
+}
+
 async function saveProduct(body, id = null) {
   const p = validateProductPayload(body);
   const imageJson = JSON.stringify(p.images.map((image) => ({
@@ -1033,6 +1041,13 @@ async function route(request) {
     return json(row, 201);
   }
   const productMatch = path.match(/^\/api\/admin\/products\/([0-9a-f-]{36})$/i);
+  if (productMatch && method === 'PATCH') {
+    const body = asObject(await request.json());
+    if (typeof body.active !== 'boolean') throw Object.assign(new Error('El estado del producto no es válido.'), { status: 400 });
+    const row = await setProductActive(productMatch[1], body.active);
+    if (!row) throw Object.assign(new Error('No se encontró el producto.'), { status: 404 });
+    return json(row);
+  }
   if (productMatch && method === 'PUT') {
     const row = await saveProduct(await request.json(),productMatch[1]);
     if (!row) throw Object.assign(new Error('No se encontró el producto.'), { status: 404 });
