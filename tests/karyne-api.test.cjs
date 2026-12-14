@@ -9,6 +9,7 @@ const api = read("LaCocinaDeKaryne/functions/karyneapi/index.mjs");
 const admin = read("LaCocinaDeKaryne/admin/admin.js");
 const cloud = read("LaCocinaDeKaryne/cloud.js");
 const publicScripts = read("LaCocinaDeKaryne/scripts.js");
+const publicHtml = read("LaCocinaDeKaryne/index.html");
 const publicCss = read("LaCocinaDeKaryne/styles.css");
 const smokeWorkflow = read(".github/workflows/karyneapi-smoke.yml");
 
@@ -88,4 +89,5 @@ test("Karyne retries an unchanged checkout with the same idempotency key", () =>
   assert.match(checkout, /f\.dataset\.orderRequestSignature !== requestSignature/);
   assert.match(checkout, /requestId: f\.dataset\.orderRequestId/);
   assert.ok(checkout.indexOf("delete f.dataset.orderRequestId") > checkout.indexOf("await DB.createPendingOrder"));
+  assert.match(publicHtml, /scripts\.js\?v=20261214-14/);
 });
