@@ -1,6 +1,3 @@
-/* ============================================================
-   LA COCINA DE KARYNE — Design System
-============================================================ */
 :root {
   --pink-50:  #faf6f8;
   --pink-100: #f4edf1;
@@ -45,7 +42,6 @@ button { font-family: inherit; cursor: pointer; }
 input, textarea, select { font-family: inherit; }
 [hidden] { display: none !important; }
 
-/* ================ BOTONES ================ */
 .btn-primary,
 .btn-secondary,
 .btn-danger,
@@ -101,7 +97,6 @@ input, textarea, select { font-family: inherit; }
 }
 .icon-btn:hover { background: var(--pink-100); color: var(--pink-600); }
 
-/* ================ NAVBAR ================ */
 .navbar {
   position: sticky;
   top: 0;
@@ -117,7 +112,7 @@ input, textarea, select { font-family: inherit; }
   padding: 12px 20px;
   display: flex;
   align-items: center;
-  justify-content: space-between; /* SEPARA EXTREMOS */
+  justify-content: space-between;
 }
 .brand {
   display: flex;
@@ -154,14 +149,13 @@ input, textarea, select { font-family: inherit; }
   image-rendering: auto;
 }
 .brand-logo.small { width: 36px; height: 36px; border-radius: 50%; font-size: 16px; }
-.brand-name { 
-  font-size: 18px; 
-  white-space: nowrap; 
-  overflow: hidden; 
-  text-overflow: ellipsis; 
+.brand-name {
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* NAV RIGHT (Carrito y Menú) */
 .nav-right {
   display: flex;
   align-items: center;
@@ -250,7 +244,6 @@ input, textarea, select { font-family: inherit; }
   transition: all 0.25s;
 }
 
-/* ================ HERO ================ */
 .hero {
   position: relative;
   overflow: hidden;
@@ -311,7 +304,6 @@ input, textarea, select { font-family: inherit; }
   justify-content: center;
 }
 
-/* ================ SECTION HEADER ================ */
 .section-header { text-align: center; margin-bottom: 44px; }
 .section-header h2 {
   font-size: clamp(26px, 4vw, 40px);
@@ -322,7 +314,6 @@ input, textarea, select { font-family: inherit; }
 }
 .section-header p { color: var(--text-muted); font-size: 17px; margin: 0; }
 
-/* ================ PRODUCTOS ================ */
 .products-section {
   max-width: 1200px;
   margin: 0 auto;
@@ -368,7 +359,6 @@ input, textarea, select { font-family: inherit; }
   justify-content: center;
 }
 
-/* CARRUSEL */
 .carousel-container {
   position: relative;
   width: 100%;
@@ -442,7 +432,6 @@ input, textarea, select { font-family: inherit; }
 .badge-low { background: #fef3c7; color: #b45309; }
 .badge-inactive { background: #e5e7eb; color: #4b5563; }
 
-/* SELECTOR DE VARIANTES */
 .variant-selector {
   display: flex;
   flex-wrap: wrap;
@@ -549,7 +538,6 @@ input, textarea, select { font-family: inherit; }
 .empty-state span { font-size: 56px; display: block; margin-bottom: 12px; }
 .empty-state p { margin: 0; font-size: 16px; }
 
-/* ================ ABOUT & CONTACT & FOOTER ================ */
 .about { min-height: 100svh; box-sizing: border-box; display: flex; align-items: center; background: white; padding: 90px 20px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .about-inner { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: center; }
 .about-visual { position: relative; height: 280px; display: flex; align-items: center; justify-content: center; }
@@ -626,8 +614,6 @@ input, textarea, select { font-family: inherit; }
   .ams-footer-brand, .wa-float::before, .wa-float::after { animation: none; }
 }
 
-
-/* ================ CARRITO DRAWER ================ */
 .cart-overlay { position: fixed; inset: 0; background: rgba(31, 41, 55, 0.45); z-index: 199; opacity: 0; pointer-events: none; transition: opacity 0.3s; backdrop-filter: blur(2px); }
 .cart-overlay.open { opacity: 1; pointer-events: auto; }
 
@@ -664,7 +650,6 @@ input, textarea, select { font-family: inherit; }
 #checkoutForm input, #checkoutForm select { padding: 10px 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 14px; font-weight: 600; background: var(--pink-50); outline: none; width: 100%; margin-top: 4px; transition: all 0.2s; }
 #checkoutForm input:focus, #checkoutForm select:focus { border-color: var(--pink-400); background: white; box-shadow: 0 0 0 3px var(--pink-100); }
 
-/* ================ WHATSAPP FLOAT & TOAST ================ */
 .wa-float { position: fixed; isolation: isolate; bottom: 22px; right: 22px; width: 60px; height: 60px; border-radius: 50%; background: #9f6787; color: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(159, 103, 135, 0.45); z-index: 150; transition: transform 0.2s, box-shadow 0.2s; animation: floatIn 0.5s ease both 0.5s; }
 .wa-float::before, .wa-float::after { content: ''; position: absolute; inset: -7px; border: 2px solid rgba(159,103,135,.48); border-radius: 50%; z-index: -1; pointer-events: none; animation: waRipple 2.8s ease-out infinite; }
 .wa-float::after { animation-delay: 1.4s; }
@@ -678,7 +663,6 @@ input, textarea, select { font-family: inherit; }
 .toast { position: fixed; bottom: 100px; left: 50%; transform: translate(-50%, 20px); background: var(--text); color: white; padding: 12px 22px; border-radius: 999px; font-weight: 700; font-size: 14px; box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: all 0.3s; z-index: 500; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* ================ RESPONSIVE PÚBLICO ================ */
 @media (max-width: 860px) {
   .about-inner { grid-template-columns: 1fr; gap: 32px; text-align: center; }
   .about-visual { height: 200px; }
@@ -687,7 +671,7 @@ input, textarea, select { font-family: inherit; }
 
 @media (max-width: 768px) {
   .nav-toggle { display: flex; }
-  
+
   .nav-links {
     position: fixed; top: 0; left: 0; right: 0; background: white; flex-direction: column;
     padding: 20px; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
@@ -698,10 +682,9 @@ input, textarea, select { font-family: inherit; }
   .nav-links a { width: 100%; text-align: left; padding: 14px 20px; font-size: 16px; border-radius: 12px; background: var(--pink-50); }
   .nav-links a:hover { background: var(--pink-100); }
   .mobile-nav-header { display: flex; justify-content: space-between; align-items: center; width: 100%; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px; font-weight: 900; font-size: 18px; color: var(--pink-600); }
-  
-  /* Forzar que el carrito y el menu queden juntos a la derecha */
+
   .nav-right { margin-left: auto; gap: 8px; }
-  
+
   .hero { min-height: calc(100vh - 69px); min-height: calc(100svh - 69px); min-height: calc(100dvh - 69px); padding: 44px 20px; }
   .products-section { padding: 50px 16px; }
   .products-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
@@ -721,9 +704,6 @@ input, textarea, select { font-family: inherit; }
   .cart-item-remove { grid-area: remove; }
 }
 
-/* ============================================================
-   ADMIN PANEL
-============================================================ */
 .admin-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); }
 .login-card { background: white; border-radius: var(--radius-lg); padding: 40px 32px; width: min(400px, 100%); box-shadow: var(--shadow-lg); }
 .login-card .brand-logo { width: 60px; height: 60px; margin: 0 auto 20px; font-size: 26px; border-radius: 50%; background: #fff; box-shadow: 0 4px 18px rgba(52, 53, 55, 0.10); }
@@ -797,10 +777,9 @@ input, textarea, select { font-family: inherit; }
 .admin-form input:focus, .admin-form textarea:focus, .admin-form select:focus { border-color: var(--pink-400); background: white; box-shadow: 0 0 0 4px var(--pink-100); }
 .admin-form .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px; }
 
-/* REDISEÑO DE UPLOADS */
 .img-upload { display: flex; gap: 20px; align-items: center; background: var(--bg); padding: 16px; border-radius: 12px; border: 1px dashed var(--pink-300); margin-top: 8px; }
 .img-upload-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-.img-upload input[type="file"] { display: none; } /* OCULTAR NATIVO */
+.img-upload input[type="file"] { display: none; }
 .img-preview { width: 80px; height: 80px; border-radius: 12px; background: linear-gradient(135deg, var(--pink-100), var(--pink-200)); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; color: var(--pink-400); flex-shrink: 0; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
 .img-preview img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -868,13 +847,13 @@ input, textarea, select { font-family: inherit; }
   .admin-sidebar.open { transform: translateX(0); }
   .admin-sidebar .brand { padding: 0 0 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; justify-content: center; }
   .admin-sidebar .brand-logo { width: 70px; height: 70px; font-size: 32px; }
-  
+
   .admin-nav { flex-direction: column; overflow-x: visible; }
   .admin-nav button { padding: 12px 14px; white-space: normal; }
   .admin-nav button span:not(.nav-icon) { display: inline; }
   .admin-logout { padding: 12px 14px; }
   .admin-logout span:not(.nav-icon) { display: inline; font-size: 14px; }
-  
+
   .admin-hamburger { display: flex; }
   .admin-main { padding: 16px; margin-top: 10px; }
   .admin-header { flex-direction: row; justify-content: flex-start; gap: 16px; margin-bottom: 16px; }
@@ -887,9 +866,6 @@ input, textarea, select { font-family: inherit; }
   .ap-row .ap-actions { grid-column: 1 / -1; justify-content: flex-end; }
 }
 
-/* ============================================================
-   AJUSTES FINALES: NAVEGACIÓN, CARRITO Y CONFIGURACIÓN
-============================================================ */
 .nav-container { gap: 12px; }
 .brand { flex: 1 1 auto; min-width: 0; }
 .brand-name { min-width: 0; max-width: clamp(105px, 34vw, 250px); }
@@ -1017,7 +993,6 @@ body.cart-open { overflow: hidden; }
   #checkoutForm input, #checkoutForm select { padding: 8px 10px; }
 }
 
-/* Configuración del negocio: jerarquía visual y carga de logo */
 .config-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
@@ -1083,7 +1058,6 @@ body.cart-open { overflow: hidden; }
   .config-logo-section .img-upload-actions { width: 100%; }
 }
 
-/* Ficha de cliente: datos de contacto y pedidos pendientes/confirmados */
 .client-row { align-items: start; }
 .client-row .client-details { min-width: 0; overflow-wrap: anywhere; }
 .client-row .client-details > div { overflow-wrap: anywhere; }
@@ -1106,15 +1080,10 @@ body.cart-open { overflow: hidden; }
   }
 }
 
-
-
-/* NAVBAR: ocultar el nombre del negocio en móviles */
 @media (max-width: 767.98px) {
   .brand-name { display: none; }
 }
 
-
-/* Botones de actualización manual */
 .btn-refresh {
   display: inline-flex;
   align-items: center;
@@ -1145,8 +1114,6 @@ body.cart-open { overflow: hidden; }
   .admin-card-heading .btn-refresh { min-height: 36px; }
 }
 
-
-/* Nitidez del logo y controles de fusión / limpieza de datos */
 .logo-preview img {
   display: block;
   width: 100%;
