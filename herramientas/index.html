@@ -32,23 +32,23 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"></noscript>
 
     <noscript></noscript>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" media="print" onload="this.media='all'">
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script>if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}</script>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    
+    
+    
     
 
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+    
+    
+    
+
+    
 
     <style>
 
@@ -628,7 +628,7 @@
 #globalFooter .footer-primary-row img{width:24px;height:16px;flex:0 0 auto;object-fit:cover;border-radius:3px;margin:0}
 #globalFooter .footer-primary-row .footer-link{white-space:nowrap;font-weight:900}
 #globalFooter .footer-legal-row{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 12px;font-size:.74rem;line-height:1.5}
-#globalFooter .footer-legal-row a{white-space:nowrap}
+#globalFooter .footer-legal-row a{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 7px;box-sizing:border-box;border-radius:8px}
 @media(max-width:560px){#globalFooter{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:10px!important;padding-inline:10px!important}#globalFooter>.footer-primary-row{display:flex!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;flex-wrap:nowrap!important;white-space:nowrap!important}#globalFooter>.footer-legal-row{display:flex!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;flex-wrap:wrap!important}}
 @media(max-width:380px){#globalFooter .footer-primary-row{font-size:.59rem;gap:3px}#globalFooter .footer-primary-row img{width:21px;height:14px}#globalFooter .footer-legal-row{font-size:.68rem;gap:4px 9px}}
 </style>
@@ -1032,7 +1032,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
                     </div>
 
                     <div class="micro-options">
-                        <label class="form-label d-flex justify-content-between">Calidad de compresión: <span id="comp-val">60%</span></label>
+                        <label class="form-label d-flex justify-content-between" for="comp-quality">Calidad de compresión: <span id="comp-val">60%</span></label>
                         <input type="range" class="form-range" id="comp-quality" min="0.1" max="1" step="0.05" value="0.6" disabled>
                     </div>
                     <button class="btn btn-ams mt-auto" id="btn-compress" disabled>Reducir Peso</button>
@@ -1055,13 +1055,14 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
                     </div>
 
                     <div class="micro-options">
+                        <label class="form-label" for="conv-format">Formato de salida</label>
                         <select class="form-select mb-2" id="conv-format" disabled>
                             <option value="image/webp">A WebP (Recomendado)</option>
                             <option value="image/jpeg">A JPG</option>
                             <option value="image/png">A PNG</option>
                             <option value="image/avif">A AVIF</option>
                         </select>
-                        <label class="form-label d-flex justify-content-between mb-0">Calidad: <span id="conv-val">85%</span></label>
+                        <label class="form-label d-flex justify-content-between mb-0" for="conv-quality">Calidad: <span id="conv-val">85%</span></label>
                         <input type="range" class="form-range" id="conv-quality" min="0.1" max="1" step="0.05" value="0.85" disabled>
                     </div>
                     <button class="btn btn-ams mt-auto" id="btn-conv" disabled>Convertir</button>
@@ -1120,7 +1121,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
                     <div class="workspace-container" id="ws-compress-pdf"><div class="file-grid" id="grid-compress-pdf"></div></div>
 
                     <div class="micro-options mb-2">
-                        <label class="form-label d-flex justify-content-between mb-0">Calidad de compresión: <span id="pdf-comp-val">60%</span></label>
+                        <label class="form-label d-flex justify-content-between mb-0" for="pdf-comp-quality">Calidad de compresión: <span id="pdf-comp-val">60%</span></label>
                         <input type="range" class="form-range" id="pdf-comp-quality" min="0.1" max="1" step="0.1" value="0.6" disabled>
                     </div>
                     <button class="btn btn-ams mt-auto" id="btn-compress-pdf" disabled>Comprimir Archivo</button>
@@ -1250,6 +1251,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
                     </label>
                     <div class="workspace-container" id="ws-rotate"><div class="file-grid" id="grid-rotate"></div></div>
 
+                    <label class="form-label d-block text-center" for="rotate-angle">Ángulo de giro</label>
                     <select class="form-select text-center mb-2" id="rotate-angle" disabled>
                         <option value="90">Derecha (+90°)</option>
                         <option value="180">De Cabeza (180°)</option>
@@ -1383,7 +1385,17 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
 
         render();
     })();
-    </script>    <script>
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (window.pdfjsLib) window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
         const currentYearNode = document.getElementById('current-year');
         if (currentYearNode) currentYearNode.textContent = new Date().getFullYear();
         const PDFLib = window.PDFLib || {};
@@ -2146,7 +2158,9 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
 
                 document.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{if(btn.id.startsWith('btn-')&&!btn.disabled){btn.classList.add('button-pulse');setTimeout(()=>btn.classList.remove('button-pulse'),350)}}));
 
-    </script>
+    
+    });
+</script>
 <script src="../assets/js/contacto.js?v=20261212-2"></script>
 
     <nav class="ams-pwa-bottom-bar" aria-label="Categorías de herramientas">
