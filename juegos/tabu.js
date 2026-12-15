@@ -81,6 +81,7 @@ const TabuGame = (() => {
     document.querySelectorAll(".im-screen").forEach(s => s.classList.remove("active"));
     $(id).classList.add("active");
     document.body.classList.toggle("playing", id !== "t-scr-lobby" && id !== "t-scr-teams");
+    document.body.classList.toggle("tabu-live-round", id === "t-scr-game");
     saveSession(id);
   }
 
