@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-tools-v54-20261213-cache-fix";
+﻿const CACHE_NAME = "ams-tools-v55-20261215-tools-repair";
 const CACHE_PREFIX = 'ams-tools-';
 
 const APP_SHELL = [
@@ -8,7 +8,7 @@ const APP_SHELL = [
   '../img/AMS-circle.svg?v=3',
   '../assets/css/ams-shared.css?v=20261213-6',
   '../assets/js/ams-shared.js?v=20261213-5',
-  './manifest.webmanifest?v=21',
+  './manifest.webmanifest?v=22',
 ];
 
 const EXTERNAL_HOSTS = new Set([

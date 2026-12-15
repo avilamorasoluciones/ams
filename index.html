@@ -687,6 +687,43 @@
 </style>
   <link rel="stylesheet" href="assets/css/planes.css?v=20261212-2" />
   <link rel="stylesheet" href="assets/css/ams-font.css?v=20261116-2" />
+  <style id="ams-clients-portfolio">
+    .ams-client-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:940px;margin:0 auto}
+    .ams-client-card{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+    .ams-client-visual{position:relative;isolation:isolate;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(145deg,#142238,#1b3147);border-bottom:1px solid rgba(148,163,184,.16)}
+    .ams-client-visual>img{display:block;width:100%;height:100%;object-fit:contain!important;object-position:center;background:rgba(8,17,30,.24)}
+    .ams-client-image-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#dce7f1;font-weight:800;background:radial-gradient(circle at 50% 30%,rgba(159,103,135,.28),transparent 60%),linear-gradient(145deg,#142238,#1b3147)}
+    .ams-client-image-fallback i{font-size:2.6rem;color:#d4a3bf}
+    .ams-client-visual.is-fallback .ams-client-image-fallback{display:flex}
+    .ams-client-info{display:flex;flex-direction:column;align-items:flex-start;gap:9px;flex:1;padding:20px 22px 22px!important}
+    .ams-client-kicker{font-size:.7rem;letter-spacing:.12em;font-weight:900;color:#c08ba8;opacity:.95}
+    .ams-client-info h3{margin:0;color:inherit;font-size:1.12rem;font-weight:900;line-height:1.25}
+    .ams-client-info p{margin:0;color:inherit;opacity:.78;font-size:.92rem;line-height:1.55}
+    .ams-client-link,.ams-client-disabled{display:inline-flex;align-items:center;gap:9px;margin-top:auto;padding-top:8px;font-size:.9rem;font-weight:850;text-decoration:none}
+    .ams-client-link{color:#c58eac!important;transition:color .2s ease,gap .2s ease}
+    .ams-client-link:hover{color:#e6b4cf!important;gap:13px}
+    .ams-client-disabled{color:#a9b7c5!important;cursor:not-allowed}
+    .ams-construction-art{display:block;width:100%;height:100%}
+    .ams-construction-overlay{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(246,199,106,.45);border-radius:999px;background:rgba(12,25,40,.78);color:#ffe2a4;font-size:.72rem;font-weight:900;letter-spacing:.03em;backdrop-filter:blur(8px)}
+    .ams-crane-load{animation:ams-crane-lift 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:top center}
+    .ams-welding-sparks{transform-origin:50% 50%;animation:ams-weld-spark .75s steps(2,end) infinite}
+    .ams-construction-welder{animation:ams-welder-glow 1.5s ease-in-out infinite}
+    @keyframes ams-crane-lift{0%,100%{transform:translateY(0)}50%{transform:translateY(19px)}}
+    @keyframes ams-weld-spark{0%,100%{opacity:.25;transform:scale(.65) rotate(-8deg)}45%{opacity:1;transform:scale(1.12) rotate(9deg)}}
+    @keyframes ams-welder-glow{0%,100%{opacity:.82}50%{opacity:1}}
+    html.ams-motion-paused .ams-crane-load,html.ams-motion-paused .ams-welding-sparks,html.ams-motion-paused .ams-construction-welder{animation-play-state:paused!important}
+    @media(max-width:740px){
+      .ams-client-grid{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:14px;margin:0 -16px;padding:2px max(8vw,16px) 14px;scroll-snap-type:x mandatory;scroll-padding-inline:8vw;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+      .ams-client-grid::-webkit-scrollbar{display:none}
+      .ams-client-grid>.ams-client-card{flex:0 0 min(84vw,350px);width:min(84vw,350px);scroll-snap-align:center;scroll-snap-stop:always}
+      .ams-client-info{padding:17px 18px 19px!important}
+    }
+    @media(prefers-reduced-motion:reduce){.ams-crane-load,.ams-welding-sparks,.ams-construction-welder{animation:none!important}}
+    body.light-theme .ams-client-visual>img{background:#f1f5f9}
+    body.light-theme .ams-client-info p{color:#475569}
+    body.light-theme .ams-client-info h3{color:#172033}
+    body.light-theme .ams-client-disabled{color:#64748b!important}
+  </style>
 </head>
 
 <body>
@@ -768,6 +805,7 @@
         <li><a href="#servicios">Servicios</a></li>
         <li><a href="#planes">Planes</a></li>
         <li><a href="#portafolio">Ejemplos</a></li>
+        <li><a href="#clientes">Clientes</a></li>
         <li><a href="#contacto">Contacto</a></li>
       </ul>
 
@@ -860,6 +898,7 @@
           <a href="#inicio">Inicio <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a href="#sistemas">Sistemas <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a href="#portafolio">Ejemplos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a href="#clientes">Clientes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a href="#recursos">Recursos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
       </div>
@@ -1209,7 +1248,90 @@
               <p>Datos claros para consultar y decidir.</p>
             </div>
           </div>
+          <div class="portfolio-card" data-aos="fade-up" data-aos-delay="340">
+            <div class="portfolio-img-container"><img src="img/ALCDK.webp" alt="Sistema administrativo de La Cocina de Karyne" loading="lazy" decoding="async" /></div>
+            <div class="portfolio-info">
+              <h4 class="accent-heading accent-primary">La Cocina de Karyne · Sistema</h4>
+              <p>Administración de productos, pedidos e inventario.</p>
+            </div>
+          </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="clientes">
+    <div class="container">
+      <div class="section-head" data-aos="fade-up">
+        <h2 class="section-title">Clientes</h2>
+        <p class="section-sub">Proyectos desarrollados y soluciones que estamos construyendo junto a nuestros clientes.</p>
+      </div>
+      <div class="ams-client-grid">
+        <article class="portfolio-card ams-client-card" data-aos="fade-up" data-aos-delay="80">
+          <div class="ams-client-visual">
+            <img src="img/LCDK.webp" alt="Página web de La Cocina de Karyne" loading="lazy" decoding="async" onerror="this.hidden=true;this.parentElement.classList.add('is-fallback')" />
+            <div class="ams-client-image-fallback" aria-hidden="true"><i class="fa-solid fa-utensils"></i><span>La Cocina de Karyne</span></div>
+          </div>
+          <div class="portfolio-info ams-client-info">
+            <span class="ams-client-kicker">CLIENTE · COLOMBIA</span>
+            <h3>La Cocina de Karyne</h3>
+            <p>Sitio web y catálogo digital para presentar sus productos y recibir pedidos por WhatsApp.</p>
+            <a class="ams-client-link" href="./LaCocinaDeKaryne/">Visitar proyecto <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+          </div>
+        </article>
+
+        <article class="portfolio-card ams-client-card ams-client-card-construction" data-aos="fade-up" data-aos-delay="160">
+          <div class="ams-client-visual ams-construction-visual">
+            <svg class="ams-construction-art" viewBox="0 0 640 360" role="img" aria-labelledby="intercargo-title intercargo-desc">
+              <title id="intercargo-title">Intercargo Venezuela, proyecto en construcción</title>
+              <desc id="intercargo-desc">Una grúa levanta una carga junto a una estructura en construcción y un soldador genera chispas.</desc>
+              <defs>
+                <linearGradient id="ic-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#122b48"/><stop offset="1" stop-color="#263b52"/></linearGradient>
+                <linearGradient id="ic-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d6478"/><stop offset="1" stop-color="#172b3e"/></linearGradient>
+              </defs>
+              <rect width="640" height="360" fill="url(#ic-sky)"/>
+              <circle cx="530" cy="55" r="25" fill="#f6c76a" opacity=".8"/>
+              <path d="M0 265 95 220 160 250 245 205 315 248 400 215 485 251 560 220 640 250V360H0Z" fill="#31485b"/>
+              <path d="M0 302H640V360H0Z" fill="url(#ic-floor)"/>
+              <g fill="none" stroke="#afc2d0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M395 298V150H575V298M395 198H575M395 246H575M455 150V298M515 150V298"/>
+                <path d="M386 150H584M386 198H584M386 246H584" stroke-width="4" opacity=".6"/>
+                <path d="M395 150 455 198 515 150 575 198M395 246 455 198 515 246 575 198" stroke-width="3" opacity=".5"/>
+              </g>
+              <g>
+                <path d="M112 302V96" stroke="#f2b84b" stroke-width="13" stroke-linecap="round"/>
+                <path d="M88 302H136M98 280H126M98 252H126M98 224H126M98 196H126M98 168H126M98 140H126M98 112H126" stroke="#20394f" stroke-width="4"/>
+                <path d="M112 102 160 58 398 58" fill="none" stroke="#f2b84b" stroke-width="10" stroke-linecap="round"/>
+                <path d="M160 58 218 102M218 58 276 102M276 58 334 102M334 58 392 102" fill="none" stroke="#d89432" stroke-width="4"/>
+                <path d="M160 58V102M218 58V102M276 58V102M334 58V102M392 58V102" stroke="#d89432" stroke-width="3"/>
+                <path d="M112 102 73 78 73 58" fill="none" stroke="#f2b84b" stroke-width="6"/>
+                <circle cx="112" cy="58" r="11" fill="#f2b84b"/>
+                <g class="ams-crane-load">
+                  <path d="M350 58V177" stroke="#f4d18b" stroke-width="3"/>
+                  <path d="M338 177H362L357 191H343Z" fill="#e9a63c" stroke="#2a4054" stroke-width="3"/>
+                  <rect x="330" y="191" width="40" height="26" rx="4" fill="#df8e34" stroke="#2a4054" stroke-width="3"/>
+                  <path d="M338 198H362M338 207H362" stroke="#f9d38c" stroke-width="3"/>
+                </g>
+              </g>
+              <g class="ams-construction-welder">
+                <path d="M245 282 275 252 300 282M259 266H287" stroke="#c6d4df" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <path d="M284 258 300 247 313 239" stroke="#e7a74b" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <g class="ams-welding-sparks" fill="#ffd36e">
+                  <path d="M313 239l-2-14 6 10 8-9-3 15 12-2-11 8z"/>
+                  <circle cx="328" cy="226" r="3"/><circle cx="303" cy="220" r="2.5"/><circle cx="337" cy="244" r="2"/>
+                </g>
+              </g>
+              <path d="M0 300H640" stroke="#e3ad57" stroke-width="3" opacity=".65"/>
+            </svg>
+            <span class="ams-construction-overlay"><i class="fa-solid fa-helmet-safety" aria-hidden="true"></i> Proyecto en construcción</span>
+          </div>
+          <div class="portfolio-info ams-client-info">
+            <span class="ams-client-kicker">CLIENTE · VENEZUELA</span>
+            <h3>Intercargo Venezuela</h3>
+            <p>Estamos desarrollando su espacio digital. Pronto compartiremos el resultado.</p>
+            <span class="ams-client-disabled"><i class="fa-solid fa-lock" aria-hidden="true"></i> Próximamente disponible</span>
+          </div>
+        </article>
       </div>
     </div>
   </section>
