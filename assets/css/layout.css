@@ -162,6 +162,7 @@ section.section { padding: 64px 0; }
 .service h4, .service h3 { margin: 0 0 8px; font-size: 1.12rem; font-weight: 900; letter-spacing: -0.2px; }
 .service p { margin: 0; color: rgba(203,213,225,0.95); font-weight: 500; font-size: 0.98rem; flex: 1 1 auto; }
 .service .micro { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; justify-content: flex-start; flex: 0 0 auto; }
+.service > a.btn { margin-top: 18px; align-self: flex-start; min-height: 44px; }
 .tag { font-size: 12px; font-weight: 900; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: rgba(248,250,252,0.92); max-width: 100%; }
 
 .plan-card .bullets {
