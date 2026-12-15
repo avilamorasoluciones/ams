@@ -161,8 +161,9 @@ test("Store demo cart supports named, keyboard-operable controls and live totals
   assert.match(ecommerce, /cartTotal\.textContent\s*=/);
   assert.match(ecommerce, /event\.key === 'Escape'/);
   assert.doesNotMatch(ecommerce, /href="#"/);
-  assert.match(tools, /id="btn-uuid-copy"[^>]*aria-label="Copiar UUID"/);
-  assert.match(tools, /id="btn-copy-pass"[^>]*aria-label="Copiar contraseña"/);
+  assert.match(tools, /id="btn-compress-pdf"/);
+  assert.match(tools, /id="btn-conv"/);
+  assert.doesNotMatch(tools, /id="btn-uuid-copy"|id="btn-copy-pass"/);
 });
 
 test("Game pages permit zoom and the service worker does not cache out-of-scope requests", () => {

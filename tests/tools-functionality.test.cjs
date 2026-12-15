@@ -7,14 +7,6 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
 
-test("Herramientas: Web y Desarrollo muestra el icono Font Awesome de escritorio", () => {
-  const html = read("herramientas/index.html");
-  assert.ok(html.includes('<svg class="ams-category-pc-icon" viewBox="0 0 448 512" width="18" height="18" aria-hidden="true" focusable="false">'));
-  assert.ok(html.includes("WEB Y DESARROLLO</p>"));
-  assert.ok(html.includes('href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"'));
-  assert.doesNotMatch(html, /all\.min\.css" media="print"/);
-});
-
 test("Herramientas: solo conserva las categorías PDF e Imágenes", () => {
   const html = read("herramientas/index.html");
   const cardIds = [...html.matchAll(/class="tool-card"[^>]*id="([^"]+)"/g)].map(match => match[1]);
@@ -74,7 +66,7 @@ test("Herramientas: PDF, ZIP y arrastrar/ordenar no bloquean las demás funcione
   assert.match(html, /typeof window\.Sortable === 'function'/);
   assert.match(html, /No se pudo cargar el motor ZIP/);
   assert.match(html, /No se pudo cargar la herramienta de recorte/);
-  assert.match(html, /No se pudo cargar el generador QR/);
+  assert.doesNotMatch(html, /qrcodejs|generador QR/i);
 });
 
 test("Herramientas: conversión WebP y compresión no requieren ZIP para una imagen", () => {
