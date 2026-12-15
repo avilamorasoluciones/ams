@@ -84,6 +84,10 @@ test("tools page defers heavy libraries and labels its controls accessibly", () 
   const toolsPage = fs.readFileSync(path.join(root, "herramientas/index.html"), "utf8");
   for (const library of [
     "bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js",
+    "sortablejs@1.15.7/Sortable.min.js"
+  ]) {
+    assert.match(toolsPage, new RegExp('<script defer src="[^"]*' + library.replace(/[.*+?^${}()|[\]\\]/g, '\\  for (const library of [
+    "bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js",
     "pdf-lib@1.17.1/dist/pdf-lib.min.js",
     "pdf.js/3.11.174/pdf.min.js",
     "jszip/3.10.1/jszip.min.js",
@@ -91,6 +95,25 @@ test("tools page defers heavy libraries and labels its controls accessibly", () 
     "sortablejs@1.15.7/Sortable.min.js"
   ]) {
     assert.match(toolsPage, new RegExp('<script defer src="[^"]*' + library.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+  }') + '"'));
+  }
+  for (const library of [
+    "pdf-lib@1.17.1/dist/pdf-lib.min.js",
+    "pdf.js/3.11.174/pdf.min.js",
+    "jszip/3.10.1/jszip.min.js",
+    "cropperjs/1.6.1/cropper.min.js"
+  ]) {
+    assert.ok(toolsPage.includes(library), "Missing on-demand library loader for " + library);
+    assert.doesNotMatch(toolsPage, new RegExp('<script defer src="[^"]*' + library.replace(/[.*+?^${}()|[\]\\]/g, '\\  for (const library of [
+    "bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js",
+    "pdf-lib@1.17.1/dist/pdf-lib.min.js",
+    "pdf.js/3.11.174/pdf.min.js",
+    "jszip/3.10.1/jszip.min.js",
+    "cropperjs/1.6.1/cropper.min.js",
+    "sortablejs@1.15.7/Sortable.min.js"
+  ]) {
+    assert.match(toolsPage, new RegExp('<script defer src="[^"]*' + library.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+  }') + '"'));
   }
   for (const id of ["comp-quality", "conv-format", "conv-quality", "pdf-comp-quality", "rotate-angle"]) {
     assert.match(toolsPage, new RegExp('<label[^>]*for="' + id + '"'), `Missing accessible label for ${id}`);
