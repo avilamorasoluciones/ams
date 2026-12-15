@@ -1601,7 +1601,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
             if(window.amsLoading) window.amsLoading(false);
         }
         async function amsLoadEditablePdf(file){
-            await await requirePdfLibrary();
+            await requirePdfLibrary();
             if(!file) throw new Error('Selecciona un PDF primero.');
             if(file.type && file.type!=='application/pdf' && !/\.pdf$/i.test(file.name||'')) throw new Error('El archivo "'+(file.name||'sin nombre')+'" no parece ser un PDF.');
             try{
@@ -1741,7 +1741,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
             try {
                 const file = wsCompressPdf.getFile();
                 if (!file) throw new Error('Selecciona un PDF primero.');
-                requirePdfLibrary();
+                await requirePdfLibrary();
                 const pdfjs = await requirePdfJsLibrary();
                 const quality = Math.min(1, Math.max(0.1, parseFloat(pdfCompQuality.value) || 0.6));
                 const loadingTask = pdfjs.getDocument({ data: await file.arrayBuffer() });
@@ -1772,7 +1772,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
         document.getElementById('btn-merge').addEventListener('click', async () => {
             const btn = document.getElementById('btn-merge'); btn.innerHTML = 'Uniendo...';
             try {
-                requirePdfLibrary();
+                await requirePdfLibrary();
                 const doc = await PDFDocument.create(), files = wsMerge.getFiles();
                 if(files.length < 2) throw new Error('Selecciona al menos dos PDFs para unirlos.');
                 for (let index=0; index<files.length; index++) {
@@ -1905,7 +1905,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
             if(pdfOrganizerState.busy||!pdfOrganizerState.pages.length)return;
             pdfOrganizerState.busy=true; pdfOrganizerUpdate();
             try{
-                requirePdfLibrary();
+                await requirePdfLibrary();
                 const out=await PDFDocument.create();
                 const cache=new Map();
                 for(const p of pdfOrganizerState.pages){
@@ -1926,7 +1926,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
         document.getElementById('btn-img2pdf').addEventListener('click', async () => {
             const btn = document.getElementById('btn-img2pdf'); btn.innerHTML = 'Generando...';
             try {
-                requirePdfLibrary();
+                await requirePdfLibrary();
                 const doc = await PDFDocument.create();
                 const files = wsImg2Pdf.getFiles();
                 for (let f of files) {
