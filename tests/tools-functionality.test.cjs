@@ -15,6 +15,42 @@ test("Herramientas: Web y Desarrollo muestra el icono Font Awesome de escritorio
   assert.doesNotMatch(html, /all\.min\.css" media="print"/);
 });
 
+test("Herramientas: solo conserva las categorías PDF e Imágenes", () => {
+  const html = read("herramientas/index.html");
+  const cardIds = [...html.matchAll(/class="tool-card"[^>]*id="([^"]+)"/g)].map(match => match[1]);
+  const expected = [
+    "tool-compress", "tool-conv", "tool-circle", "tool-resize",
+    "tool-compress-pdf", "tool-merge", "tool-pdf-organizer", "tool-img2pdf",
+    "tool-split", "tool-pdf2img", "tool-remove", "tool-rotate", "tool-watermark"
+  ];
+  assert.deepEqual(cardIds, expected);
+  const filters = [...html.matchAll(/class="tool-filter[^"]*"[^>]*data-filter="([^"]+)"[\s\S]*?<b>(\d+)<\/b>/g)]
+    .map(match => [match[1], Number(match[2])]);
+  assert.deepEqual(filters, [["all", 13], ["pdf", 9], ["images", 4]]);
+  assert.doesNotMatch(html, /WEB Y DESARROLLO|UTILIDADES Y CONVERSIÓN|#tool-(minify|base64|json|regex|meta|favicon|csv|uuid|timestamp|units|text|color|qr|pass)\b/i);
+  const menuLinks = [...html.matchAll(/class="menu-link"[^>]*href="#([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(menuLinks, expected.map(id => id));
+  assert.match(html, /Herramientas prácticas para documentos PDF e imágenes/);
+});
+
+test("Herramientas: elimina el código y las dependencias de Web y Utilidades sin afectar PDF e imágenes", () => {
+  const html = read("herramientas/index.html");
+  const script = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .find(([, attrs, source]) => !/\bsrc\s*=/.test(attrs) && source.includes("const PDFLib = window.PDFLib"));
+  assert.ok(script, "Debe existir el controlador principal");
+  assert.doesNotMatch(script[2], /QRCode|btn-gen-pass|btn-format-json|btn-b64-encode|btn-ts-now|btn-csv|regex-pattern|meta-title/);
+  assert.match(script[2], /new WorkspaceManager\('compress'/);
+  assert.match(script[2], /new WorkspaceManager\('compress-pdf'/);
+  assert.match(script[2], /initResizeTool/);
+  assert.match(script[2], /pdfOrganizerAddFiles/);
+  assert.doesNotMatch(html, /qrcodejs/i);
+  assert.match(html, /pdf-lib@1\.17\.1/);
+  assert.match(html, /pdf\.js\/3\.11\.174/);
+  assert.match(html, /cropperjs\/1\.6\.1/);
+  assert.match(html, /jszip\/3\.10\.1/);
+  assert.match(html, /Sortable\.min\.js/);
+});
+
 test("Herramientas: todos los scripts inline ejecutables tienen sintaxis válida", () => {
   const html = read("herramientas/index.html");
   const blocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -68,10 +104,10 @@ test("Herramientas: el minificador HTML elimina comentarios HTML con regex váli
 test("Herramientas: el nuevo caché de PWA evita servir la versión rota", () => {
   const html = read("herramientas/index.html");
   const worker = read("herramientas/sw.js");
-  assert.ok(html.includes("manifest.webmanifest?v=26"));
-  assert.ok(html.includes("./sw.js?v=26"));
-  assert.match(worker, /ams-tools-v59-20261215-inline-pc-icon/);
-  assert.match(worker, /manifest\.webmanifest\?v=26/);
+  assert.ok(html.includes("manifest.webmanifest?v=27"));
+  assert.ok(html.includes("./sw.js?v=27"));
+  assert.match(worker, /ams-tools-v60-20261215-pdf-images-only/);
+  assert.match(worker, /manifest\.webmanifest\?v=27/);
 });
 
 test("Página principal: La Cocina de Karyne aparece como cliente y como sistema", () => {
