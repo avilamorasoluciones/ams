@@ -753,7 +753,7 @@ const DB_VERDADRETO = {
     "Ponte una almohada bajo la camisa, actúa como si estuvieras embarazado/a y simula dar a luz.",
     "Habla únicamente mediante preguntas durante tus próximos dos turnos.",
     "Huele la axila de la persona que tengas a la derecha (por encima de la ropa) y califica el olor del 1 al 10.",
-    "Tómate un shot de lo que el grupo decida (agua con limón, vinagre, o un trago fuerte).",
+    "Tómate un sorbo de lo que el grupo decida (agua con limón, vinagre o una bebida fuerte).",
     "Intenta dibujar un retrato de la persona que tienes al frente pero con los ojos completamente cerrados.",
     "Imita el sonido de tres animales distintos (sin decir cuáles son) y el grupo no podrá avanzar hasta que los adivine."
   ]
@@ -1648,7 +1648,7 @@ const DB_TABU = [
       "Música",
       "Escuchar",
       "Canciones",
-      "Playlist",
+      "Lista de reproducción",
       "Podcast"
     ]
   },
