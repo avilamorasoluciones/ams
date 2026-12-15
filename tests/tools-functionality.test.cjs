@@ -9,7 +9,7 @@ const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
 
 test("Herramientas: el título Web y Desarrollo usa un icono Font Awesome en lugar de un emoji", () => {
   const html = read("herramientas/index.html");
-  assert.match(html, /<i class="fa-solid fa-code" aria-hidden="true"><\\/i> WEB Y DESARROLLO<\\/p>/);
+  assert.ok(html.includes('<i class="fa-solid fa-code" aria-hidden="true"></i> WEB Y DESARROLLO</p>'));
   assert.doesNotMatch(html, /💻 WEB Y DESARROLLO/);
 });
 
