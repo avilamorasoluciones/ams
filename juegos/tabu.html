@@ -68,8 +68,25 @@
     .tabu-category-list input { margin:0; width:18px; height:18px; accent-color:var(--accent,var(--primary)); }
     @media(max-width:520px){ .tabu-category-list { grid-template-columns:1fr; } }
     .tabu-cancel-btn { position:absolute; top:10px; right:10px; width:42px; height:42px; border-radius:50%; z-index:2; }
-    .tabu-game-cancel-btn { width:100%; min-height:52px; margin-bottom:10px; border-radius:12px; font-weight:900; }
-    #t-scr-game { position:relative; }
+    .tabu-game-cancel-btn { width:100%; min-height:48px; margin:8px 0 0; border-radius:12px; font-weight:900; }
+    #t-scr-game { position:relative; gap:8px; }
+    body.tabu-live-round #t-page-intro { display:none !important; }
+    body.tabu-live-round #mainContent > .wrap { padding-top:8px; padding-bottom:calc(12px + var(--safe-bottom)); }
+    body.tabu-live-round #t-scr-game > .box { gap:7px; }
+    body.tabu-live-round .tabu-live-turn { gap:3px; margin:0; padding:7px 10px; }
+    body.tabu-live-round .timer-text { font-size:clamp(2.25rem, 9vw, 3rem); line-height:1; margin:0; }
+    body.tabu-live-round .card-word { padding:12px 10px; gap:4px; }
+    body.tabu-live-round .tabu-main-word { font-size:clamp(1.8rem, 7vw, 2.35rem); margin:0; }
+    body.tabu-live-round .forbidden-box { padding:9px 10px; gap:4px; }
+    body.tabu-live-round .forbidden-list { font-size:1.05rem; line-height:1.35; }
+    body.tabu-live-round #t-scr-game .row-tight { margin:0 !important; gap:6px; }
+    body.tabu-live-round #t-scr-game .mini-stat { padding:5px 8px; }
+    body.tabu-live-round .tabu-controls { margin-top:0; gap:8px; }
+    body.tabu-live-round .tabu-controls .btn { min-height:46px; }
+    @media(max-width:520px) {
+      body.tabu-live-round #mainContent > .wrap { padding-left:10px; padding-right:10px; }
+      body.tabu-live-round #t-scr-game { gap:7px; }
+    }
     .tabu-confirm-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     @media (max-width: 520px) {
       .tabu-controls { gap: 8px; }
@@ -107,7 +124,7 @@
     <div class="wrap">
       <section class="section active">
         <div class="stack">
-          <div class="box narrow stack center">
+          <div id="t-page-intro" class="box narrow stack center">
             <div class="game-page-hero-icon"><img src="game-tabu.svg" alt=""></div>
             <h1 class="game-title">Tabú </h1>
             <div class="game-audio-tip"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#music"></use></svg><span><strong>Antes de empezar:</strong> sube el volumen del celular para escuchar los avisos y sonidos del juego.</span></div>
@@ -194,7 +211,6 @@
               </div>
 
               <div id="t-scr-game" class="im-screen center">
-                <button type="button" class="btn danger tabu-game-cancel-btn" id="t-btnCancelGame" aria-label="Cancelar partida" title="Cancelar partida"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Cancelar partida</span></button>
                 <div class="box stack compact">
                   <div class="tabu-game-context">
                     <span class="tabu-turn-badge" id="t-liveTeam">Equipo 1</span>
@@ -205,14 +221,6 @@
                     <p><span class="tabu-live-label">Equipo que juega:</span> <strong id="t-livePlayingTeam">-</strong></p>
                     <p><span class="tabu-live-label">Equipo que vigila:</span> <strong id="t-liveWatchingTeam">-</strong></p>
                   </div>
-                  <div class="timer-text" id="t-uiTimer">01:00</div>
-
-                  <div class="row row-tight" style="margin-bottom: 8px;">
-                    <div class="mini-stat compact-surface"><span>Aciertos</span><strong class="color-green" id="t-liveCorrect">0</strong></div>
-                    <div class="mini-stat compact-surface"><span>Tabús</span><strong class="color-danger" id="t-liveTaboo">0</strong></div>
-                    <div class="mini-stat compact-surface"><span>Saltos</span><strong class="muted" id="t-liveSkip">0</strong></div>
-                  </div>
-
                   <div class="card-word stack compact">
                     <div class="badge badge-cyan" id="t-catBadge">-</div>
                     <div class="tabu-main-word" id="t-txtMainWord">-</div>
@@ -221,12 +229,19 @@
                     <span class="label-muted color-danger">Palabras Prohibidas</span>
                     <ul class="forbidden-list" id="t-uiForbiddenList"></ul>
                   </div>
+                  <div class="timer-text" id="t-uiTimer">01:00</div>
+                  <div class="row row-tight" style="margin-bottom: 8px;">
+                    <div class="mini-stat compact-surface"><span>Aciertos</span><strong class="color-green" id="t-liveCorrect">0</strong></div>
+                    <div class="mini-stat compact-surface"><span>Tabús</span><strong class="color-danger" id="t-liveTaboo">0</strong></div>
+                    <div class="mini-stat compact-surface"><span>Saltos</span><strong class="muted" id="t-liveSkip">0</strong></div>
+                  </div>
                 </div>
                 <div class="tabu-controls">
                   <button type="button" class="btn success" id="t-btnCorrect"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#check"></use></svg><span>Acierto</span></button>
                   <button type="button" class="btn danger" id="t-btnTaboo"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Tabú</span></button>
                   <button type="button" class="btn ghost btn-full" id="t-btnSkip"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#next"></use></svg><span>Saltar</span></button>
                 </div>
+                <button type="button" class="btn danger tabu-game-cancel-btn" id="t-btnCancelGame" aria-label="Cancelar partida" title="Cancelar partida"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Cancelar partida</span></button>
               </div>
 
               <div id="t-scr-cancel" class="im-screen center">
