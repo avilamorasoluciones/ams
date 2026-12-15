@@ -766,7 +766,7 @@ const ImpostorGame = (() => {
     }
 
     if (players.length === 0) {
-      list.innerHTML = '<div class="muted center full-width">Agrega mínimo 3 jugadores.</div>';
+      list.innerHTML = '<div class="muted center full-width">Añade al menos tres jugadores.</div>';
       return;
     }
 
@@ -927,7 +927,7 @@ const ImpostorGame = (() => {
     const minimum = getMinimumPlayers(impostors);
 
     if (players.length < minimum) {
-      alert(`Con ${impostors} impostor(es), necesitas mínimo ${minimum} jugadores.`);
+      alert(`Con ${impostors} impostor(es), necesitas al menos ${minimum} jugadores.`);
       return;
     }
 
