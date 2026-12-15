@@ -153,7 +153,7 @@ test("Karyne admin credentials are editable, hashed, and revoke existing session
   assert.doesNotMatch(credentialMigration, /password text/i);
   assert.match(api, /SELECT username,password_hash,password_salt,password_iterations,session_version FROM admin_credentials/);
   assert.match(api, /pbkdf2\(newPassword, Buffer\.from\(passwordSalt, 'hex'\), passwordIterations, 32, 'sha256'\)/);
-  assert.match(api, /session_version=EXCLUDED\.session_version/);
+  assert.match(api, /session_version=admin_credentials\.session_version\+1/);
   assert.match(api, /Number\(payload\.ver\) === credentials\.sessionVersion/);
   assert.match(api, /status: 403/);
   assert.match(api, /La contraseña actual no es correcta\./);
