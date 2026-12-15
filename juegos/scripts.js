@@ -384,7 +384,7 @@ const Tools = (() => {
       <div id="dice-modal" class="tool-overlay" role="dialog" aria-modal="true" aria-labelledby="dice-modal-title">
         <div class="box narrow stack center tool-modal-card">
           <button type="button" class="btn ghost modal-close-btn" data-tool-close="dice" aria-label="Cerrar modal de dado">×</button>
-          <h2 id="dice-modal-title" class="modal-title color-accent">Lanzar Dado</h2>
+          <h2 id="dice-modal-title" class="modal-title color-accent">Lanzar dado</h2>
           <p class="muted modal-copy">Un comodín para decidir quién empieza, ordenar turnos o desempatar sin salir del juego.</p>
           <div id="dice-result" class="dice-stage" aria-live="polite" aria-label="Resultado del dado">
             <div class="dice-cube" aria-hidden="true">
@@ -402,14 +402,14 @@ const Tools = (() => {
       <div id="cards-modal" class="tool-overlay" role="dialog" aria-modal="true" aria-labelledby="cards-modal-title">
         <div class="box narrow stack center tool-modal-card">
           <button type="button" class="btn ghost modal-close-btn" data-tool-close="cards" aria-label="Cerrar modal de cartas">×</button>
-          <h2 id="cards-modal-title" class="modal-title color-danger">Sacar Carta</h2>
+          <h2 id="cards-modal-title" class="modal-title color-danger">Sacar carta</h2>
           <p class="muted modal-copy">Un comodín para resolver decisiones al azar, formar equipos o desempatar dentro de la partida.</p>
           <div id="card-result" class="card-result-box" aria-live="polite">
             <div class="playing-card playing-card-back" aria-label="Carta lista para sacar">
               <span class="playing-card-mark">AMS</span>
             </div>
           </div>
-          <button type="button" class="btn danger btn-xl" data-tool-card>¡Sacar Carta!</button>
+          <button type="button" class="btn danger btn-xl" data-tool-card>¡Sacar carta!</button>
         </div>
       </div>`;
     while (host.firstElementChild) document.body.appendChild(host.firstElementChild);
