@@ -1040,7 +1040,7 @@
   }
 
   function bindPasswordVisibility() {
-    $('[data-password-toggle]').forEach((button) => {
+    $$('[data-password-toggle]').forEach((button) => {
       button.addEventListener('click', () => {
         const input = document.getElementById(button.dataset.passwordToggle);
         if (!input) return;
