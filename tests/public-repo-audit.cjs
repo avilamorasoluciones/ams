@@ -134,7 +134,7 @@ test("commercial service pages have indexable metadata, structured data and site
 });
 
 
-test("all sitemap pages install the same Google Tag Manager container exactly once", () => {
+test("GA4 loads only after explicit analytics consent and tracks AMS contact intent", () => {
   const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
   const urls = [...sitemap.matchAll(/<loc>(https:\/\/avilamorasoluciones\.com[^<]*)<\/loc>/g)].map(match => new URL(match[1]));
   assert.ok(urls.length > 0, "Expected public sitemap URLs");
@@ -144,8 +144,22 @@ test("all sitemap pages install the same Google Tag Manager container exactly on
     const file = path.join(root, relative);
     assert.ok(fs.existsSync(file), "Missing sitemap page file: " + relative);
     const html = fs.readFileSync(file, "utf8");
-    assert.equal((html.match(/GTM-TGQ6ZDZQ/g) || []).length, 2, "Expected one GTM loader and one noscript fallback in " + relative);
-    assert.match(html, /googletagmanager\.com\/gtm\.js\?id=GTM-TGQ6ZDZQ/);
-    assert.match(html, /googletagmanager\.com\/ns\.html\?id=GTM-TGQ6ZDZQ/);
+    assert.match(html, /src="\/assets\/js\/ams-analytics\.js/, "Missing consent-managed analytics loader in " + relative);
+    assert.doesNotMatch(html, /googletagmanager\.com\/(?:gtm|ns)\.html/, "Static GTM must not load before consent in " + relative);
   }
+
+  const analytics = fs.readFileSync(path.join(root, "assets/js/ams-analytics.js"), "utf8");
+  assert.match(analytics, /ams-analytics-consent-v1/);
+  assert.match(analytics, /if \(!hasAnalyticsConsent\(\) \|\| containerRequested\) return/);
+  assert.match(analytics, /whatsapp_click/);
+  assert.match(analytics, /project_form_open/);
+  assert.match(analytics, /email_click/);
+  assert.match(analytics, /phone_click/);
+  assert.doesNotMatch(analytics, /(?:input|textarea)\.value|new FormData\(/i);
+
+  const cookies = fs.readFileSync(path.join(root, "legal/cookies.html"), "utf8");
+  const privacy = fs.readFileSync(path.join(root, "legal/privacidad.html"), "utf8");
+  assert.match(cookies, /Google Analytics 4/);
+  assert.match(cookies, /Rechazar analítica/);
+  assert.match(privacy, /analítica opcional/);
 });
