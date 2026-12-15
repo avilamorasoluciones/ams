@@ -123,6 +123,7 @@ test("commercial service pages have indexable metadata, structured data and site
     assert.match(html, /<meta name="description" content="[^"]{70,160}">/);
     assert.ok(html.includes('<link rel="canonical" href="' + canonical + '">'), "Canonical mismatch in " + file);
     assert.match(html, /<meta name="robots" content="index,follow/);
+    assert.match(html, /\.ams-service-page nav\{position:static;inset:auto;z-index:auto;padding:0;background:transparent;backdrop-filter:none;border:0;transition:none\}/, "Global fixed nav must not overlap service page content in " + file);
     assert.equal((html.match(/<h1\b/gi) || []).length, 1, "Expected one H1 in " + file);
     const jsonLd = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert.ok(jsonLd, "Missing structured data in " + file);
