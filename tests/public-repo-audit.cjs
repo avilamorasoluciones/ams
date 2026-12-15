@@ -132,3 +132,20 @@ test("commercial service pages have indexable metadata, structured data and site
     assert.ok(homepage.includes(canonical.replace("https://avilamorasoluciones.com", ".")), "Homepage does not link to " + canonical);
   }
 });
+
+
+test("all sitemap pages install the same Google Tag Manager container exactly once", () => {
+  const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
+  const urls = [...sitemap.matchAll(/<loc>(https:\/\/avilamorasoluciones\.com[^<]*)<\/loc>/g)].map(match => new URL(match[1]));
+  assert.ok(urls.length > 0, "Expected public sitemap URLs");
+  for (const url of urls) {
+    let relative = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+    if (!relative || relative.endsWith("/")) relative += "index.html";
+    const file = path.join(root, relative);
+    assert.ok(fs.existsSync(file), "Missing sitemap page file: " + relative);
+    const html = fs.readFileSync(file, "utf8");
+    assert.equal((html.match(/GTM-TGQ6ZDZQ/g) || []).length, 2, "Expected one GTM loader and one noscript fallback in " + relative);
+    assert.match(html, /googletagmanager\.com\/gtm\.js\?id=GTM-TGQ6ZDZQ/);
+    assert.match(html, /googletagmanager\.com\/ns\.html\?id=GTM-TGQ6ZDZQ/);
+  }
+});
