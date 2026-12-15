@@ -117,10 +117,10 @@ test("Herramientas: no quedan restos de las categorías eliminadas", () => {
 test("Herramientas: el nuevo caché de PWA evita servir la versión rota", () => {
   const html = read("herramientas/index.html");
   const worker = read("herramientas/sw.js");
-  assert.ok(html.includes("manifest.webmanifest?v=27"));
-  assert.ok(html.includes("./sw.js?v=27"));
-  assert.match(worker, /ams-tools-v60-20261215-pdf-images-only/);
-  assert.match(worker, /manifest\.webmanifest\?v=27/);
+  assert.ok(html.includes("manifest.webmanifest?v=28"));
+  assert.ok(html.includes("./sw.js?v=28"));
+  assert.match(worker, /ams-tools-v61-20261215-static-bg-clean-menu/);
+  assert.match(worker, /manifest\.webmanifest\?v=28/);
 });
 
 test("Página principal: La Cocina de Karyne aparece como cliente y como sistema", () => {
