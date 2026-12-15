@@ -178,13 +178,19 @@
       const ok = await DB.login(f.elements.user.value.trim(), f.elements.pass.value);
       if (!ok) throw new Error('Usuario o contraseña incorrectos.');
       $('#loginError').classList.remove('show');
-      $('#loginError').textContent = 'Usuario o contraseña incorrectos';
+      $('#loginError').textContent = '';
       f.reset();
       showPanel();
-
     } catch (error) {
-      $('#loginError').textContent = error?.message || 'No se pudo iniciar sesión.';
+      const invalidCredentials = error?.message === 'Usuario o contraseña incorrectos.';
+      $('#loginError').textContent = invalidCredentials
+        ? 'Usuario o contraseña incorrectos.'
+        : 'No se pudo iniciar sesión en este momento. Inténtalo de nuevo.';
       $('#loginError').classList.add('show');
+      if (invalidCredentials) {
+        f.elements.pass.value = '';
+        f.elements.pass.focus();
+      }
       DB.logout();
     } finally {
       submit.disabled = false;

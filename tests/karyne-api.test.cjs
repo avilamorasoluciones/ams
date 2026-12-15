@@ -134,3 +134,14 @@ test("Karyne production CORS only allows the published site origins", () => {
   assert.match(allowedOrigins, /https:\/\/www\.avilamorasoluciones\.com/);
   assert.doesNotMatch(allowedOrigins, /localhost|127\.0\.0\.1/i);
 });
+
+test("Karyne login shows invalid credentials clearly and never exposes API diagnostics", () => {
+  assert.match(api, /json\(\{ error: 'Usuario o contraseña incorrectos\.' \}, 401\)/);
+  assert.match(cloud, /error\?\.message === 'Usuario o contraseña incorrectos\.'/);
+  assert.match(cloud, /No se pudo validar el acceso en este momento\. Inténtalo de nuevo\./);
+  assert.match(cloud, /No se pudo cargar el panel de administración\. Inténtalo de nuevo\./);
+  assert.doesNotMatch(cloud, /La API rechazó la solicitud de acceso/);
+  assert.doesNotMatch(cloud, /el endpoint de acceso aceptó las credenciales/i);
+  assert.match(admin, /invalidCredentials[\s\S]{0,120}Usuario o contraseña incorrectos\./);
+  assert.doesNotMatch(admin, /loginError'\)\.textContent = error\?\.message/);
+});

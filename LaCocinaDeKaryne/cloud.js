@@ -153,13 +153,19 @@
         })
       });
     } catch (error) {
-
-      throw new Error('La API rechazó la solicitud de acceso en /api/auth/login: ' +
-        (error?.message || 'error desconocido'));
+      // Only credential rejection is safe and useful to show in the login form.
+      if (error?.message === 'Usuario o contraseña incorrectos.') {
+        throw new Error('Usuario o contraseña incorrectos.');
+      }
+      console.error('Karyne login request failed:', error);
+      throw new Error('No se pudo validar el acceso en este momento. Inténtalo de nuevo.');
     }
 
     token = result.token || '';
-    if (!token) throw new Error('El endpoint de acceso respondió correctamente, pero no devolvió un token de sesión.');
+    if (!token) {
+      console.error('Karyne login endpoint returned no session token.');
+      throw new Error('No se pudo completar el inicio de sesión. Inténtalo de nuevo.');
+    }
     sessionStorage.setItem(TOKEN_KEY, token);
     try {
       await refreshAdmin();
@@ -167,8 +173,8 @@
     } catch (error) {
       token = '';
       sessionStorage.removeItem(TOKEN_KEY);
-      throw new Error('El endpoint de acceso aceptó las credenciales, pero /api/admin/bootstrap rechazó la sesión: ' +
-        (error?.message || 'error desconocido'));
+      console.error('Karyne admin bootstrap failed after login:', error);
+      throw new Error('No se pudo cargar el panel de administración. Inténtalo de nuevo.');
     }
   };
 
