@@ -38,7 +38,7 @@
   <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml" />
   <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=25";document.head.appendChild(m);}</script>
   <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=20261215-4" />
+  <link rel="stylesheet" href="styles.css?v=20261215-5" />
   <style>
     .team-card { padding: 12px; border-radius: 12px; background: var(--player-bg); border: 1px solid var(--border-light); margin-bottom: 10px;}
     .team-name { font-weight: 900; color: var(--primary); margin-bottom: 6px; font-size: 1.1rem; }
@@ -193,6 +193,39 @@
       .tabu-controls { gap: 8px; }
       .tabu-controls .btn { min-height: 54px; }
     }
+  
+    /* Tablet horizontal: configuración en dos paneles; ronda a ancho completo. */
+    @media (min-width:760px) and (max-width:1366px) and (orientation:landscape) {
+      body.game-tabu #mainContent > .wrap {
+        max-width:1320px;
+        padding:16px 24px 24px;
+      }
+      body.game-tabu #mainContent > .wrap > .section > .stack {
+        display:grid;
+        grid-template-columns:minmax(230px,.72fr) minmax(0,1.28fr);
+        align-items:start;
+        gap:20px;
+        width:100%;
+      }
+      body.game-tabu #t-page-intro {
+        width:100%;
+        max-width:none;
+        margin:0;
+        padding:20px 18px;
+        position:sticky;
+        top:16px;
+      }
+      body.game-tabu #mainContent .box.narrow.shell {
+        width:100%;
+        max-width:none;
+        min-width:0;
+        margin:0;
+      }
+      body.tabu-live-round #mainContent > .wrap > .section > .stack > .box.narrow.shell {
+        grid-column:1 / -1;
+      }
+    }
+
   </style>
 <meta name="description" content="Tabú es un juego gratuito de palabras y rondas para jugar en grupo desde el navegador.">
     <meta name="robots" content="index,follow">
