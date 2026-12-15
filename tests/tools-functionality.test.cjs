@@ -9,7 +9,8 @@ const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
 
 test("Herramientas: Web y Desarrollo muestra el icono Font Awesome de escritorio", () => {
   const html = read("herramientas/index.html");
-  assert.ok(html.includes('<i class="fa-solid fa-desktop" aria-hidden="true"></i> WEB Y DESARROLLO</p>'));
+  assert.ok(html.includes('<svg class="ams-category-pc-icon" viewBox="0 0 448 512" width="18" height="18" aria-hidden="true" focusable="false">'));
+  assert.ok(html.includes("WEB Y DESARROLLO</p>"));
   assert.ok(html.includes('href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"'));
   assert.doesNotMatch(html, /all\.min\.css" media="print"/);
 });
@@ -67,10 +68,10 @@ test("Herramientas: el minificador HTML elimina comentarios HTML con regex váli
 test("Herramientas: el nuevo caché de PWA evita servir la versión rota", () => {
   const html = read("herramientas/index.html");
   const worker = read("herramientas/sw.js");
-  assert.ok(html.includes("manifest.webmanifest?v=25"));
-  assert.ok(html.includes("./sw.js?v=25"));
-  assert.match(worker, /ams-tools-v58-20261215-desktop-icon/);
-  assert.match(worker, /manifest\.webmanifest\?v=25/);
+  assert.ok(html.includes("manifest.webmanifest?v=26"));
+  assert.ok(html.includes("./sw.js?v=26"));
+  assert.match(worker, /ams-tools-v59-20261215-inline-pc-icon/);
+  assert.match(worker, /manifest\.webmanifest\?v=26/);
 });
 
 test("Página principal: La Cocina de Karyne aparece como cliente y como sistema", () => {

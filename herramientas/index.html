@@ -25,7 +25,7 @@
     <meta name="apple-mobile-web-app-title" content="Avila Mora Soluciones - Herramientas" />
     <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml">
     <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3">
-    <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=25";document.head.appendChild(m);}</script>
+    <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=26";document.head.appendChild(m);}</script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style" />
@@ -967,7 +967,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
             <a href="#tool-rotate" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-yellow-ams"><i class="fa-solid fa-arrows-rotate"></i></div> Girar Documento</a>
             <a href="#tool-watermark" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-blue-ams"><i class="fa-solid fa-fingerprint"></i></div> Marca de Agua</a>
 
-            <p class="text-muted small mt-4 mb-2 fw-bold d-flex align-items-center gap-2"><i class="fa-solid fa-desktop" aria-hidden="true"></i> WEB Y DESARROLLO</p>
+            <p class="text-muted small mt-4 mb-2 fw-bold d-flex align-items-center gap-2"><svg class="ams-category-pc-icon" viewBox="0 0 448 512" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M400 32H48C21.5 32 0 53.5 0 80v240c0 26.5 21.5 48 48 48h128v64H112c-8.8 0-16 7.2-16 16s7.2 16 16 16h224c8.8 0 16-7.2 16-16s-7.2-16-16-16h-64v-64h128c26.5 0 48-21.5 48-48V80c0-26.5-21.5-48-48-48zM48 80h352v240H48V80z"/></svg> WEB Y DESARROLLO</p>
             <a href="#tool-minify" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-yellow-ams"><i class="fa-solid fa-file-zipper"></i></div> Minificador de Código</a>
             <a href="#tool-base64" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-purple-ams"><i class="fa-solid fa-code"></i></div> Base64</a>
             <a href="#tool-json" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-purple-ams"><i class="fa-solid fa-file-code"></i></div> Formateador JSON</a>
@@ -2279,7 +2279,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
 
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=25').catch(err => console.warn('AMS PWA:', err));
+                navigator.serviceWorker.register('./sw.js?v=26').catch(err => console.warn('AMS PWA:', err));
             });
         }
 
