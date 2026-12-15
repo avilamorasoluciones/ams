@@ -13,8 +13,6 @@ const ALLOWED_ORIGINS = new Set([
   'https://avilamorasoluciones.github.io',
   'https://avilamorasoluciones.com',
   'https://www.avilamorasoluciones.com',
-  'http://localhost:8000',
-  'http://127.0.0.1:8000',
 ]);
 const DEFAULT_CONFIG = {
   businessName: 'La Cocina de Karyne',

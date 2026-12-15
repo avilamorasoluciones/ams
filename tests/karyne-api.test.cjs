@@ -126,3 +126,11 @@ test("Karyne admin login does not prefill the account name", () => {
   assert.match(adminHtml, /name="user" autocomplete="username"/);
   assert.doesNotMatch(adminHtml, /name="user"[^>]*value=/);
 });
+
+
+test("Karyne production CORS only allows the published site origins", () => {
+  const allowedOrigins = api.slice(api.indexOf("const ALLOWED_ORIGINS"), api.indexOf("const DEFAULT_CONFIG"));
+  assert.match(allowedOrigins, /https:\/\/avilamorasoluciones\.com/);
+  assert.match(allowedOrigins, /https:\/\/www\.avilamorasoluciones\.com/);
+  assert.doesNotMatch(allowedOrigins, /localhost|127\.0\.0\.1/i);
+});
