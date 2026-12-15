@@ -958,6 +958,9 @@
     form.elements.aboutText.value = config.aboutText || '';
     form.elements.deliveryDate.value = config.deliveryDate || '';
     form.elements.paymentMethods.value = (config.paymentMethods || ['Efectivo']).join(', ');
+    const credentialsForm = $('#credentialsForm');
+    credentialsForm.elements.adminUsername.value = DB.getAdminUsername() || '';
+    credentialsForm.resetPasswordFields?.();
 
     currentLogo = config.logo || '';
     currentLogoKey = config.logoKey || '';
@@ -999,8 +1002,63 @@
     }
   }
 
+  async function handleCredentialsSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const submit = form.querySelector('button[type="submit"]');
+    const username = form.elements.adminUsername.value.trim();
+    const currentPassword = form.elements.currentPassword.value;
+    const newPassword = form.elements.newPassword.value;
+    const confirmPassword = form.elements.confirmPassword.value;
+
+    if (newPassword && newPassword.length < 12) {
+      toast('La nueva contraseña debe tener al menos 12 caracteres.', 'error');
+      form.elements.newPassword.focus();
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast('La confirmación no coincide con la nueva contraseña.', 'error');
+      form.elements.confirmPassword.focus();
+      return;
+    }
+
+    submit.disabled = true;
+    try {
+      const result = await DB.updateAdminCredentials({ currentPassword, username, newPassword });
+      DB.logout();
+      form.reset();
+      const loginForm = $('#loginForm');
+      loginForm.elements.user.value = result.username || username;
+      loginForm.elements.pass.value = '';
+      showLogin();
+      $('#loginError').textContent = 'Credenciales actualizadas. Inicia sesión con tu nuevo usuario y contraseña.';
+      $('#loginError').classList.add('show');
+    } catch (error) {
+      toast(error?.message || 'No se pudieron actualizar las credenciales.', 'error');
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
+  function bindPasswordVisibility() {
+    $('[data-password-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.passwordToggle);
+        if (!input) return;
+        const visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        button.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        button.setAttribute('aria-pressed', String(visible));
+        const icon = button.querySelector('i');
+        if (icon) icon.className = visible ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+      });
+    });
+  }
+
   function bindEvents() {
     $('#loginForm').addEventListener('submit', handleLogin);
+    $('#credentialsForm').addEventListener('submit', handleCredentialsSubmit);
+    bindPasswordVisibility();
 
     $('#hasVariantsToggle').addEventListener('change', renderProductImages);
 
