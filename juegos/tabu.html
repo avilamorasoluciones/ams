@@ -97,11 +97,11 @@
       grid-template-columns:minmax(0,1fr);
       grid-template-areas:
         "live"
+        "timer"
         "context"
         "word"
         "forbidden"
         "controls"
-        "timer"
         "stats";
       align-items:stretch;
     }
@@ -142,7 +142,22 @@
         justify-content:center;
         text-align:center;
       }
-      body.tabu-live-round .tabu-game-context { justify-content:center; gap:24px; }
+      body.tabu-live-round .tabu-game-context {
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        flex-wrap:nowrap;
+        gap:24px;
+        min-height:44px;
+      }
+      body.tabu-live-round .tabu-game-context > * {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        min-height:36px;
+        line-height:1.2;
+        margin:0;
+      }
       body.tabu-live-round .card-word,
       body.tabu-live-round .forbidden-box { min-width:0; }
       body.tabu-live-round .tabu-main-word { font-size:clamp(2rem,3.5vw,3.25rem); }
