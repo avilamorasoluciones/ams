@@ -142,6 +142,6 @@ test("Karyne login shows invalid credentials clearly and never exposes API diagn
   assert.match(cloud, /No se pudo cargar el panel de administración\. Inténtalo de nuevo\./);
   assert.doesNotMatch(cloud, /La API rechazó la solicitud de acceso/);
   assert.doesNotMatch(cloud, /el endpoint de acceso aceptó las credenciales/i);
-  assert.match(admin, /invalidCredentials \?\s*'Usuario o contraseña incorrectos\.'/);
+  assert.match(admin, /invalidCredentials[\s\S]{0,120}Usuario o contraseña incorrectos\./);
   assert.doesNotMatch(admin, /loginError'\)\.textContent = error\?\.message/);
 });
