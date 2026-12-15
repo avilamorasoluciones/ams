@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "ams-tools-v57-20261215-inline-category-icon";
+﻿const CACHE_NAME = "ams-tools-v58-20261215-desktop-icon";
 const CACHE_PREFIX = 'ams-tools-';
 
 const APP_SHELL = [
@@ -8,7 +8,7 @@ const APP_SHELL = [
   '../img/AMS-circle.svg?v=3',
   '../assets/css/ams-shared.css?v=20261213-6',
   '../assets/js/ams-shared.js?v=20261213-5',
-  './manifest.webmanifest?v=24',
+  './manifest.webmanifest?v=25',
 ];
 
 const EXTERNAL_HOSTS = new Set([
