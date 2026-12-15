@@ -162,6 +162,6 @@ test("GA4 loads only after explicit analytics consent and tracks AMS contact int
   assert.match(cookies, /Google Analytics 4/);
   assert.match(analytics, /data-ams-consent="reject">Rechazar/);
   assert.match(analytics, /data-ams-consent="accept">Aceptar/);
-  assert.doesNotMatch(analytics, /ams-consent-manager|Preferencias de cookies/);
+  assert.doesNotMatch(analytics, /managerButton|id = "ams-consent-manager"|Preferencias de cookies/);
   assert.match(privacy, /analítica opcional/);
 });
