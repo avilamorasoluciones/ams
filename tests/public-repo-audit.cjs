@@ -79,3 +79,47 @@ test("internal quote utility is marked for exclusion from search indexing", () =
   assert.match(quoteTool, /<meta name="robots" content="noindex, nofollow, noarchive">/);
   assert.match(quoteTool, /<meta name="googlebot" content="noindex, nofollow, noarchive">/);
 });
+
+test("tools page defers heavy libraries and labels its controls accessibly", () => {
+  const toolsPage = fs.readFileSync(path.join(root, "herramientas/index.html"), "utf8");
+  for (const library of [
+    "bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js",
+    "pdf-lib@1.17.1/dist/pdf-lib.min.js",
+    "pdf.js/3.11.174/pdf.min.js",
+    "jszip/3.10.1/jszip.min.js",
+    "cropperjs/1.6.1/cropper.min.js",
+    "sortablejs@1.15.7/Sortable.min.js"
+  ]) {
+    assert.match(toolsPage, new RegExp('<script defer src="[^"]*' + library.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+  }
+  for (const id of ["comp-quality", "conv-format", "conv-quality", "pdf-comp-quality", "rotate-angle"]) {
+    assert.match(toolsPage, new RegExp('<label[^>]*for="' + id + '"'), `Missing accessible label for ${id}`);
+  }
+  assert.match(toolsPage, /footer-legal-row a\{[^}]*min-height:44px/);
+  assert.ok(toolsPage.includes("document.addEventListener('DOMContentLoaded'"), "The main tools script must wait for deferred libraries");
+});
+
+
+test("commercial service pages have indexable metadata, structured data and sitemap entries", () => {
+  const servicePages = [
+    ["servicios/paginas-web/index.html", "https://avilamorasoluciones.com/servicios/paginas-web/"],
+    ["servicios/tiendas-virtuales/index.html", "https://avilamorasoluciones.com/servicios/tiendas-virtuales/"],
+    ["servicios/sistemas-a-medida/index.html", "https://avilamorasoluciones.com/servicios/sistemas-a-medida/"],
+    ["servicios/administracion-mantenimiento-web/index.html", "https://avilamorasoluciones.com/servicios/administracion-mantenimiento-web/"]
+  ];
+  const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
+  const homepage = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  for (const [file, canonical] of servicePages) {
+    const html = fs.readFileSync(path.join(root, file), "utf8");
+    assert.match(html, /<title>[^<]+<\/title>/);
+    assert.match(html, /<meta name="description" content="[^"]{70,160}">/);
+    assert.ok(html.includes('<link rel="canonical" href="' + canonical + '">'), "Canonical mismatch in " + file);
+    assert.match(html, /<meta name="robots" content="index,follow/);
+    assert.equal((html.match(/<h1\b/gi) || []).length, 1, "Expected one H1 in " + file);
+    const jsonLd = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(jsonLd, "Missing structured data in " + file);
+    assert.ok(JSON.parse(jsonLd[1])["@graph"].some(item => item["@type"] === "Service"), "Missing Service schema in " + file);
+    assert.ok(sitemap.includes("<loc>" + canonical + "</loc>"), "Missing sitemap entry for " + canonical);
+    assert.ok(homepage.includes(canonical.replace("https://avilamorasoluciones.com", ".")), "Homepage does not link to " + canonical);
+  }
+});
