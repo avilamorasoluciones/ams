@@ -78,6 +78,9 @@ test("Página principal: La Cocina de Karyne aparece como cliente y como sistema
   assert.match(html, /<section class="section" id="clientes">/);
   assert.match(html, /img\/LCDK\.webp/);
   assert.match(html, /img\/ALCDK\.webp/);
+  assert.match(html, /Sistema de pedidos de preventa optimizado/);
+  assert.match(html, /CLIENTE · VENEZUELA/);
+  assert.doesNotMatch(html, /CLIENTE · COLOMBIA/);
   assert.match(html, /href="\.\/LaCocinaDeKaryne\/"/);
   assert.match(html, /href="#clientes">Clientes/);
 });
