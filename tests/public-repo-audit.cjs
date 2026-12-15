@@ -182,3 +182,10 @@ test("GA4 event contract is explicit and does not claim external form opens are 
   assert.match(guide, /como máximo un evento/i);
   assert.doesNotMatch(analytics, /(?:input|textarea)\.value|new FormData\(/i);
 });
+
+test("GitHub Pages excludes internal utilities from the public deployment", () => {
+  const config = fs.readFileSync(path.join(root, "_config.yml"), "utf8");
+  assert.match(config, /^exclude:\s*\n\s+- interno\//m);
+  const quoteTool = fs.readFileSync(path.join(root, "interno/cotizador.html"), "utf8");
+  assert.match(quoteTool, /<meta name="robots" content="noindex, nofollow, noarchive">/);
+});
