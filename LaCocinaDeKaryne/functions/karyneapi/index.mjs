@@ -340,7 +340,7 @@ async function passwordMatches(candidate, credentials) {
   const saltText = String(credentials.passwordSalt);
   const salt = /^[0-9a-f]{32,}$/i.test(saltText) ? Buffer.from(saltText, 'hex') : Buffer.from(saltText, 'base64');
   const iterations = Math.min(Math.max(Number(credentials.passwordIterations || 310000), 100000), 1000000);
-  const expectedHex = String(credentials.passwordHash).trim().replace(/^sha256\\$/i, '');
+  const expectedHex = String(credentials.passwordHash).trim().replace(/^sha256\$/i, '');
   if (!/^[0-9a-f]{64}$/i.test(expectedHex) || !salt.length) return false;
   const actual = await pbkdf2(String(candidate ?? ''), salt, iterations, 32, 'sha256');
   const expected = Buffer.from(expectedHex, 'hex');
