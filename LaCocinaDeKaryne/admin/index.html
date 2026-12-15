@@ -20,7 +20,7 @@
       <p>La Cocina de Karyne</p>
       <form id="loginForm" method="post">
         <label>Usuario
-          <input type="text" name="user" value="admin" autocomplete="username" required autofocus />
+          <input type="text" name="user" autocomplete="username" required autofocus />
         </label>
         <label>Contraseña
           <input type="password" name="pass" autocomplete="current-password" required />
@@ -258,11 +258,6 @@
           </form>
         </div>
 
-        <div class="admin-card">
-          <h2>⚠️ Zona de datos</h2>
-          <p class="card-sub">Limpia pedidos, ventas y clientes de la etapa de pruebas. Las ventas eliminadas revierten sus movimientos de inventario. Los productos, imágenes y configuración del negocio se conservan.</p>
-          <button class="btn-danger" id="resetDB" title="Limpiar datos de prueba">🧹 Limpiar datos de prueba</button>
-        </div>
       </section>
 
     </main>
@@ -327,37 +322,6 @@
       <div class="form-actions">
         <button class="btn-secondary" id="cancelMergeClients">Cancelar</button>
         <button class="btn-primary" id="confirmMergeClients">Unificar historiales</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="edit-order-modal" id="clearTestDataModal">
-    <div class="edit-order-content admin-form">
-      <h3>🧹 Limpiar datos de prueba</h3>
-      <div id="clearTestDataCounts" class="cleanup-summary"></div>
-      <div class="cleanup-options">
-        <label class="cleanup-option">
-          <input type="checkbox" id="clearPendingData" checked />
-          <span><strong>Eliminar pedidos pendientes</strong>Se borrarán los pedidos sin confirmar. No se modifica el inventario.</span>
-        </label>
-        <label class="cleanup-option">
-          <input type="checkbox" id="clearSalesData" checked />
-          <span><strong>Eliminar ventas confirmadas y anuladas</strong>Se eliminará su historial y se restaurará el stock descontado por esas ventas.</span>
-        </label>
-        <label class="cleanup-option">
-          <input type="checkbox" id="clearOrphanCustomers" checked />
-          <span><strong>Eliminar fichas de clientes sin historial</strong>Se borrarán los perfiles que ya no tengan pedidos ni ventas asociados.</span>
-        </label>
-      </div>
-      <div class="cleanup-warning">
-        Esta operación no se puede deshacer. Los productos, imágenes, precios y configuración del negocio no se borrarán.
-      </div>
-      <label class="full">Para habilitar la limpieza, escribe BORRAR PRUEBAS
-        <input type="text" id="clearTestDataPhrase" placeholder="BORRAR PRUEBAS" autocomplete="off" />
-      </label>
-      <div class="form-actions" style="margin-top:16px;">
-        <button class="btn-secondary" id="cancelClearTestData">Cancelar</button>
-        <button class="btn-danger" id="executeClearTestData" disabled>Limpiar datos seleccionados</button>
       </div>
     </div>
   </div>

@@ -514,68 +514,6 @@
     }
   }
 
-  function openClearTestDataModal() {
-    const pendingCount = DB.getPendingOrders().length;
-    const salesCount = DB.getSales().length;
-    const clientCount = DB.getCustomers().length;
-    $('#clearTestDataCounts').innerHTML =
-      '<strong>Datos actuales</strong><br>' +
-      'Pedidos pendientes: ' + pendingCount + '<br>' +
-      'Ventas (incluye anuladas): ' + salesCount + '<br>' +
-      'Fichas de clientes: ' + clientCount;
-
-    ['clearPendingData','clearSalesData','clearOrphanCustomers'].forEach(id => {
-      const input = $('#' + id);
-      if (input) input.checked = true;
-    });
-    $('#clearTestDataPhrase').value = '';
-    updateClearTestDataButton();
-    $('#clearTestDataModal').classList.add('open');
-  }
-
-  function updateClearTestDataButton() {
-    const phraseOk = $('#clearTestDataPhrase')?.value.trim().toUpperCase() === 'BORRAR PRUEBAS';
-    const hasSelection = ['clearPendingData','clearSalesData','clearOrphanCustomers']
-      .some(id => $('#' + id)?.checked);
-    $('#executeClearTestData').disabled = !phraseOk || !hasSelection;
-  }
-
-  async function executeClearTestData() {
-    const options = {
-      clearPending: $('#clearPendingData').checked,
-      clearSales: $('#clearSalesData').checked,
-      clearOrphanCustomers: $('#clearOrphanCustomers').checked
-    };
-    if (!options.clearPending && !options.clearSales && !options.clearOrphanCustomers) {
-      return toast('Selecciona qué datos deseas limpiar.', 'error');
-    }
-    if ($('#clearTestDataPhrase').value.trim().toUpperCase() !== 'BORRAR PRUEBAS') {
-      return toast('Escribe BORRAR PRUEBAS para confirmar.', 'error');
-    }
-
-    const button = $('#executeClearTestData');
-    button.disabled = true;
-    button.textContent = 'Limpiando datos...';
-    try {
-      const result = await DB.clearTestData(options);
-      $('#clearTestDataModal').classList.remove('open');
-      selectedClients.clear();
-      toast(
-        'Limpieza completada: ' + result.removedPendingOrders + ' pendientes, ' +
-        result.removedSales + ' ventas y ' + result.removedCustomers + ' clientes eliminados.' +
-        (result.inventoryRestored ? ' Inventario restaurado.' : ''),
-      );
-      renderDashboard();
-      renderSales();
-      renderClients();
-    } catch (error) {
-      toast(error?.message || 'No se pudieron limpiar los datos de prueba.', 'error');
-    } finally {
-      button.textContent = 'Limpiar datos seleccionados';
-      updateClearTestDataButton();
-    }
-  }
-
   function openHistoryModal(id) {
     const customer = DB.getCustomers().find(item => item.id === id);
     const history = DB.getCustomerHistory(id);
@@ -1120,14 +1058,6 @@
     $('#mergeClientsBtn').addEventListener('click', () => openMergeCustomerModal(Array.from(selectedClients)));
     $('#cancelMergeClients').addEventListener('click', () => $('#mergeClientModal').classList.remove('open'));
     $('#confirmMergeClients').addEventListener('click', performMergeCustomers);
-
-    $('#resetDB').addEventListener('click', openClearTestDataModal);
-    $('#cancelClearTestData').addEventListener('click', () => $('#clearTestDataModal').classList.remove('open'));
-    $('#clearTestDataPhrase').addEventListener('input', updateClearTestDataButton);
-    ['clearPendingData','clearSalesData','clearOrphanCustomers'].forEach(id => {
-      $('#' + id).addEventListener('change', updateClearTestDataButton);
-    });
-    $('#executeClearTestData').addEventListener('click', executeClearTestData);
 
     document.body.addEventListener('click', async (e) => {
       const t = e.target;

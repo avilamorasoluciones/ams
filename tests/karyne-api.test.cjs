@@ -113,3 +113,16 @@ test("Karyne retries an unchanged checkout with the same idempotency key", () =>
   assert.doesNotMatch(checkout, /c\.qty \+ ' x '/);
   assert.match(publicHtml, /scripts\.js\?v=20261214-16/);
 });
+
+
+test("Karyne production admin no longer exposes test-data cleanup controls", () => {
+  assert.doesNotMatch(adminHtml, /clearTestData|resetDB|BORRAR PRUEBAS|etapa de pruebas/i);
+  assert.doesNotMatch(admin, /clearTestData|resetDB|test-data\/clear/i);
+  assert.doesNotMatch(cloud, /clearTestData|test-data\/clear/i);
+  assert.doesNotMatch(api, /clearTestData|test-data\/clear/i);
+});
+
+test("Karyne admin login does not prefill the account name", () => {
+  assert.match(adminHtml, /name="user" autocomplete="username"/);
+  assert.doesNotMatch(adminHtml, /name="user"[^>]*value=/);
+});

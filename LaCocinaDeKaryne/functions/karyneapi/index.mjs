@@ -916,87 +916,6 @@ async function mergeCustomers(primaryId, secondaryIds) {
   return { id: row.id, mergedCount: uniqueSecondaryIds.length };
 }
 
-async function clearTestData(body) {
-  const clearPending = body.clearPending === true;
-  const clearSales = body.clearSales === true;
-  const clearOrphanCustomers = body.clearOrphanCustomers === true;
-  if (!clearPending && !clearSales && !clearOrphanCustomers) {
-    throw Object.assign(new Error('Selecciona al menos un tipo de dato para limpiar.'), { status: 400 });
-  }
-
-  const result = {
-    restoredProducts: 0,
-    removedMovements: 0,
-    removedLinkedOrders: 0,
-    removedPendingOrders: 0,
-    removedSales: 0,
-    removedCustomers: 0,
-  };
-
-  const statements = [];
-  if (clearSales) {
-    statements.push({
-      query: `WITH net AS (
-        SELECT product_id,SUM(quantity_change)::int AS delta
-          FROM inventory_movements
-         WHERE source_type IN ('order','sale','sale_edit','sale_cancel')
-           AND product_id IS NOT NULL
-         GROUP BY product_id
-      )
-      UPDATE products p SET stock=GREATEST(0,p.stock-net.delta),updated_at=now()
-        FROM net WHERE p.id=net.product_id RETURNING p.id`,
-    });
-    statements.push({
-      query: `DELETE FROM inventory_movements
-        WHERE source_type IN ('order','sale','sale_edit','sale_cancel')
-        RETURNING id`,
-    });
-    statements.push({
-      query: `DELETE FROM orders
-        WHERE id IN (SELECT order_id FROM sales WHERE order_id IS NOT NULL)
-        RETURNING id`,
-    });
-    statements.push({
-      query: 'DELETE FROM sales RETURNING id',
-    });
-  }
-  if (clearPending) {
-    statements.push({
-      query: `DELETE FROM orders WHERE status='pending' RETURNING id`,
-    });
-  }
-  if (clearOrphanCustomers) {
-    statements.push({
-      query: `DELETE FROM customers c
-        WHERE NOT EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=c.id)
-          AND NOT EXISTS(SELECT 1 FROM sales s WHERE s.customer_id=c.id)
-        RETURNING id`,
-    });
-  }
-  statements.push({
-    query: `UPDATE customers c SET
-      total_spent=COALESCE((SELECT SUM(s.total) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),0),
-      order_count=(SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed')
-        +(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='pending'),
-      last_order_at=(SELECT MAX(s.created_at) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),
-      last_order_submitted_at=(SELECT MAX(o.created_at) FROM orders o WHERE o.customer_id=c.id),
-      updated_at=now()
-      RETURNING c.id`,
-  });
-
-  const results = await transaction(statements);
-  let cursor = 0;
-  if (clearSales) {
-    result.restoredProducts = results[cursor++]?.length || 0;
-    result.removedMovements = results[cursor++]?.length || 0;
-    result.removedLinkedOrders = results[cursor++]?.length || 0;
-    result.removedSales = results[cursor++]?.length || 0;
-  }
-  if (clearPending) result.removedPendingOrders = results[cursor++]?.length || 0;
-  if (clearOrphanCustomers) result.removedCustomers = results[cursor++]?.length || 0;
-  return { ...result, inventoryRestored: clearSales };
-}
-
 async function route(request) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
@@ -1082,9 +1001,6 @@ async function route(request) {
   if (method === 'POST' && path === '/api/admin/customers/merge') {
     const body = await request.json();
     return json(await mergeCustomers(String(body.primaryId || ''), body.secondaryIds || body.secondaryId || []));
-  }
-  if (method === 'POST' && path === '/api/admin/test-data/clear') {
-    return json(await clearTestData(asObject(await request.json())));
   }
   return json({ error: 'Ruta no encontrada.' },404);
 }
