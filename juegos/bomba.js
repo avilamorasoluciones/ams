@@ -26,7 +26,7 @@ const BombaGame = (() => {
     const shuffled = window.Utils.shuffleArray([...DB_BOMBA]);
 
     pool = shuffled;
-    if (pool.length === 0) return alert("Error cargando palabras");
+    if (pool.length === 0) return alert("Error al cargar las palabras");
 
     nextRound();
   }
