@@ -28,7 +28,7 @@ test("Herramientas: solo conserva las categorías PDF e Imágenes", () => {
 test("Herramientas: elimina el código y las dependencias de Web y Utilidades sin afectar PDF e imágenes", () => {
   const html = read("herramientas/index.html");
   const script = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-    .find(([, attrs, source]) => !/\bsrc\s*=/.test(attrs) && source.includes("const PDFLib = window.PDFLib"));
+    .find(([, attrs, source]) => !/\bsrc\s*=/.test(attrs) && source.includes("function loadAmsScript"));
   assert.ok(script, "Debe existir el controlador principal");
   assert.doesNotMatch(script[2], /QRCode|btn-gen-pass|btn-format-json|btn-b64-encode|btn-ts-now|btn-csv|regex-pattern|meta-title/);
   assert.match(script[2], /new WorkspaceManager\('compress'/);
@@ -79,17 +79,17 @@ test("Herramientas: todos los scripts inline ejecutables tienen sintaxis válida
 
 test("Herramientas: PDF, ZIP y arrastrar/ordenar no bloquean las demás funciones", () => {
   const html = read("herramientas/index.html");
-  assert.match(html, /const PDFLib = window\.PDFLib \|\| \{\}/);
-  assert.match(html, /function requirePdfLibrary\(\)/);
+  assert.match(html, /async function requirePdfLibrary\(\)/);
+  assert.match(html, /async function requirePdfJsLibrary\(\)/);
   assert.match(html, /typeof window\.Sortable === 'function'/);
-  assert.match(html, /No se pudo cargar el motor ZIP/);
+  assert.match(html, /No se pudo cargar una biblioteca/);
   assert.match(html, /No se pudo cargar la herramienta de recorte/);
   assert.doesNotMatch(html, /qrcodejs|generador QR/i);
 });
 
 test("Herramientas: conversión WebP y compresión no requieren ZIP para una imagen", () => {
   const html = read("herramientas/index.html");
-  assert.match(html, /function createAmsZipIfNeeded\(fileCount\)/);
+  assert.match(html, /async function createAmsZipIfNeeded\(fileCount\)/);
   assert.match(html, /createAmsZipIfNeeded\(files\.length\)/);
   assert.match(html, /if \(zip\) zip\.file\(name, blob\)/);
   assert.match(html, /if\(zip\) zip\.file\(newName, blob\)/);

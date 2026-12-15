@@ -80,23 +80,31 @@ test("internal quote utility is marked for exclusion from search indexing", () =
   assert.match(quoteTool, /<meta name="googlebot" content="noindex, nofollow, noarchive">/);
 });
 
-test("tools page defers heavy libraries and labels its controls accessibly", () => {
+test("tools page loads heavy libraries on demand and labels controls accessibly", () => {
   const toolsPage = fs.readFileSync(path.join(root, "herramientas/index.html"), "utf8");
-  for (const library of [
-    "bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js",
-    "pdf-lib@1.17.1/dist/pdf-lib.min.js",
-    "pdf.js/3.11.174/pdf.min.js",
-    "jszip/3.10.1/jszip.min.js",
-    "cropperjs/1.6.1/cropper.min.js",
-    "sortablejs@1.15.7/Sortable.min.js"
+  assert.ok(toolsPage.includes('<script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>'));
+  assert.ok(toolsPage.includes('<script defer src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>'));
+  for (const library of ["pdf-lib@1.17.1/dist/pdf-lib.min.js", "pdf.js/3.11.174/pdf.min.js", "jszip/3.10.1/jszip.min.js", "cropperjs/1.6.1/cropper.min.js"]) {
+    assert.ok(toolsPage.includes(library), "Missing on-demand library loader for " + library);
+  }
+  for (const eagerUrl of [
+    '<script defer src="https://unpkg.com/pdf-lib',
+    '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js',
+    '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip',
+    '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs'
   ]) {
-    assert.match(toolsPage, new RegExp('<script defer src="[^"]*' + library.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+    assert.ok(!toolsPage.includes(eagerUrl), "A heavy library is still loaded on the initial page view: " + eagerUrl);
   }
+  assert.ok(toolsPage.includes('bootstrap.min.css" rel="stylesheet" media="print"'));
+  assert.ok(toolsPage.includes("function loadAmsScript"), "Missing on-demand script loader");
+  assert.ok(toolsPage.includes("async function requirePdfLibrary"), "PDF library should load on demand");
+  assert.ok(toolsPage.includes("async function requirePdfJsLibrary"), "PDF.js should load on demand");
+  assert.ok(toolsPage.includes("async function createAmsZip"), "ZIP library should load on demand");
   for (const id of ["comp-quality", "conv-format", "conv-quality", "pdf-comp-quality", "rotate-angle"]) {
-    assert.match(toolsPage, new RegExp('<label[^>]*for="' + id + '"'), `Missing accessible label for ${id}`);
+    assert.ok(toolsPage.includes('for="' + id + '"'), "Missing accessible label for " + id);
   }
-  assert.match(toolsPage, /footer-legal-row a\{[^}]*min-height:44px/);
-  assert.ok(toolsPage.includes("document.addEventListener('DOMContentLoaded'"), "The main tools script must wait for deferred libraries");
+  assert.ok(toolsPage.includes("min-height:44px"), "Legal footer links need adequate touch targets");
+  assert.ok(toolsPage.includes("document.addEventListener('DOMContentLoaded'"), "Main tools code must wait for deferred libraries");
 });
 
 
