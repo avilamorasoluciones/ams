@@ -124,13 +124,6 @@
     <div class="wrap">
       <section class="section active">
         <div class="stack">
-          <div id="t-page-intro" class="box narrow stack center">
-            <div class="game-page-hero-icon"><img src="game-tabu.svg" alt=""></div>
-            <h1 class="game-title">Tabú </h1>
-            <div class="game-audio-tip"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#music"></use></svg><span><strong>Antes de empezar:</strong> sube el volumen del celular para escuchar los avisos y sonidos del juego.</span></div>
-            <p class="game-sub">Haz que tu equipo adivine la palabra sin decir las prohibidas. El equipo contrario te vigila.</p>
-          </div>
-
           <div class="box narrow shell">
             <div class="stack">
 
@@ -224,6 +217,11 @@
                     <span class="label-muted color-danger">Palabras Prohibidas</span>
                     <ul class="forbidden-list" id="t-uiForbiddenList"></ul>
                   </div>
+                <div class="tabu-controls">
+                  <button type="button" class="btn success" id="t-btnCorrect"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#check"></use></svg><span>Acierto</span></button>
+                  <button type="button" class="btn danger" id="t-btnTaboo"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Tabú</span></button>
+                  <button type="button" class="btn ghost btn-full" id="t-btnSkip"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#next"></use></svg><span>Saltar</span></button>
+                </div>
                   <div class="tabu-live-turn" aria-live="polite" aria-label="Información del turno actual">
                     <p><span class="tabu-live-label">Adivinando:</span> <strong id="t-liveSpeaker">-</strong></p>
                     <p><span class="tabu-live-label">Equipo que juega:</span> <strong id="t-livePlayingTeam">-</strong></p>
@@ -236,11 +234,7 @@
                     <div class="mini-stat compact-surface"><span>Saltos</span><strong class="muted" id="t-liveSkip">0</strong></div>
                   </div>
                 </div>
-                <div class="tabu-controls">
-                  <button type="button" class="btn success" id="t-btnCorrect"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#check"></use></svg><span>Acierto</span></button>
-                  <button type="button" class="btn danger" id="t-btnTaboo"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Tabú</span></button>
-                  <button type="button" class="btn ghost btn-full" id="t-btnSkip"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#next"></use></svg><span>Saltar</span></button>
-                </div>
+
                 <button type="button" class="btn danger tabu-game-cancel-btn" id="t-btnCancelGame" aria-label="Cancelar partida" title="Cancelar partida"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Cancelar partida</span></button>
               </div>
 
