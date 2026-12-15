@@ -29,7 +29,7 @@
     <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml">
     <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3">
     <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=28";document.head.appendChild(m);}</script>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" media="print" onload="this.media='all'">
 
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" media="print" onload="this.media='all'" />
@@ -776,8 +776,8 @@
     body.light-theme .tool-filter.active b{background:rgba(255,255,255,.18);color:#fff}
 </style>
   <link rel="stylesheet" href="../assets/css/ams-shared.css?v=20261213-6">
-  <link rel="stylesheet" href="../assets/css/ams-scrollbar.css?v=20261213-1">
-  <link rel="stylesheet" href="../assets/css/ams-font.css?v=20261116-2" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/css/ams-scrollbar.css?v=20261213-1">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/css/ams-font.css?v=20261116-2" />
 <style id="ams-tools-navbar-final-adjustments">
 
 body.ams-shared[data-ams-app="herramientas"] .topbar {
@@ -1387,23 +1387,40 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
     })();
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    
+    
+    
+    
     <script defer src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
     <script>
     document.addEventListener('DOMContentLoaded', () => {
-        if (window.pdfjsLib) window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
         const currentYearNode = document.getElementById('current-year');
         if (currentYearNode) currentYearNode.textContent = new Date().getFullYear();
-        const PDFLib = window.PDFLib || {};
-        const { PDFDocument, rgb, degrees } = PDFLib;
-        function requirePdfLibrary() {
-            if (!PDFDocument || typeof rgb !== 'function' || typeof degrees !== 'function') {
-                throw new Error('La biblioteca PDF no pudo cargarse. Comprueba tu conexión y recarga la página para usar las herramientas PDF.');
+        let PDFDocument, rgb, degrees;
+        const amsScriptPromises = new Map();
+        function loadAmsScript(src, test) {
+            if (test()) return Promise.resolve();
+            if (amsScriptPromises.has(src)) return amsScriptPromises.get(src);
+            const promise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src; script.async = true;
+                script.onload = () => test() ? resolve() : reject(new Error('La biblioteca solicitada no quedó disponible.'));
+                script.onerror = () => reject(new Error('No se pudo cargar una biblioteca. Comprueba tu conexión e inténtalo de nuevo.'));
+                document.head.appendChild(script);
+            });
+            amsScriptPromises.set(src, promise); return promise;
+        }
+        async function requirePdfLibrary() {
+            if (!PDFDocument) {
+                await loadAmsScript('https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => !!window.PDFLib?.PDFDocument);
+                ({ PDFDocument, rgb, degrees } = window.PDFLib);
             }
+            if (!PDFDocument || typeof rgb !== 'function' || typeof degrees !== 'function') throw new Error('La biblioteca PDF no pudo cargarse. Comprueba tu conexión y recarga la página para usar las herramientas PDF.');
+        }
+        async function requirePdfJsLibrary() {
+            await loadAmsScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', () => !!window.pdfjsLib);
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            return window.pdfjsLib;
         }
 
         function downloadFile(byteData, fileName, mimeType = 'application/octet-stream') {
@@ -1426,12 +1443,12 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
             return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
         }
 
-        function createAmsZip() {
-            if (typeof window.JSZip !== 'function') throw new Error('No se pudo cargar el motor ZIP. Recarga la página o prueba con menos archivos.');
+        async function createAmsZip() {
+            await loadAmsScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', () => typeof window.JSZip === 'function');
             return new window.JSZip();
         }
-        function createAmsZipIfNeeded(fileCount) {
-            return fileCount > 1 ? createAmsZip() : null;
+        async function createAmsZipIfNeeded(fileCount) {
+            return fileCount > 1 ? await createAmsZip() : null;
         }
         async function loadAmsImage(file) {
             if (typeof window.createImageBitmap === 'function') {
@@ -1584,7 +1601,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
             if(window.amsLoading) window.amsLoading(false);
         }
         async function amsLoadEditablePdf(file){
-            requirePdfLibrary();
+            await await requirePdfLibrary();
             if(!file) throw new Error('Selecciona un PDF primero.');
             if(file.type && file.type!=='application/pdf' && !/\.pdf$/i.test(file.name||'')) throw new Error('El archivo "'+(file.name||'sin nombre')+'" no parece ser un PDF.');
             try{
@@ -1620,7 +1637,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
             try {
                 const files = wsCompress.getFiles();
                 if (!files.length) throw new Error('Selecciona al menos una imagen.');
-                const zip = createAmsZipIfNeeded(files.length), q = parseFloat(compQuality.value);
+                const zip = await createAmsZipIfNeeded(files.length), q = parseFloat(compQuality.value);
                 for (let file of files) {
                     const img = await loadAmsImage(file), canvas = document.createElement('canvas');
                     let w = img.width, h = img.height;
@@ -1669,7 +1686,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
                 const extension = extMap[targetFormat], quality = parseFloat(document.getElementById('conv-quality').value);
                 const files = wsConv.getFiles();
                 if (!files.length) throw new Error('Selecciona al menos una imagen.');
-                const zip = createAmsZipIfNeeded(files.length);
+                const zip = await createAmsZipIfNeeded(files.length);
 
                 for (let file of files) {
                     const img = await loadAmsImage(file), canvas = document.createElement('canvas');
@@ -1692,14 +1709,11 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
         const circInp = document.getElementById('circle-input'), circBtn = document.getElementById('btn-circle');
         const cropperContainer = document.getElementById('cropper-container'), cropperImage = document.getElementById('cropper-image');
         const dropZoneCirc = document.getElementById('drop-zone-circ'), btnCancelCrop = document.getElementById('btn-cancel-crop');
-        circInp.addEventListener('change', (e) => {
+        circInp.addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if(file) {
-                if (typeof window.Cropper !== 'function') {
-                    amsToast('No se pudo cargar la herramienta de recorte. Recarga la página e inténtalo de nuevo.', 'error');
-                    circInp.value = '';
-                    return;
-                }
+                try { await loadAmsScript('https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js', () => typeof window.Cropper === 'function'); }
+                catch (error) { amsToastError(error, 'No se pudo cargar la herramienta de recorte.'); circInp.value = ''; return; }
                 const reader = new FileReader();
                 reader.onload = (event) => {
                     dropZoneCirc.style.display = 'none'; cropperContainer.style.display = 'block'; cropperImage.src = event.target.result;
@@ -1728,9 +1742,8 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
                 const file = wsCompressPdf.getFile();
                 if (!file) throw new Error('Selecciona un PDF primero.');
                 requirePdfLibrary();
-                if (!window.pdfjsLib) throw new Error('No se pudo cargar el motor PDF. Recarga la página e inténtalo de nuevo.');
+                const pdfjs = await requirePdfJsLibrary();
                 const quality = Math.min(1, Math.max(0.1, parseFloat(pdfCompQuality.value) || 0.6));
-                const pdfjs = window.pdfjsLib;
                 const loadingTask = pdfjs.getDocument({ data: await file.arrayBuffer() });
                 const pdf = await loadingTask.promise;
                 const newPdf = await PDFDocument.create();
@@ -1816,10 +1829,10 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
             if(!files.length){amsToast('Selecciona al menos un PDF','error');return;}
             pdfOrganizerState.busy=true; pdfOrganizerUpdate();
             try{
-                if (!window.pdfjsLib) throw new Error('No se pudo cargar el motor de lectura PDF. Recarga la página e inténtalo de nuevo.');
+                const pdfjs = await requirePdfJsLibrary();
                 for(const file of files){
                     const bytes=await file.arrayBuffer();
-                    const pdf=await window.pdfjsLib.getDocument({data:bytes}).promise;
+                    const pdf=await pdfjs.getDocument({data:bytes}).promise;
                     for(let n=1;n<=pdf.numPages;n++){
                         const thumb=await pdfOrganizerRenderPage(pdf,n);
                         pdfOrganizerState.pages.push({file,page:n,thumb,name:file.name});
@@ -1962,9 +1975,9 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
             try {
                 const file = wsPdf2Img.getFile();
                 if (!file) throw new Error('Selecciona un PDF primero.');
-                if (!window.pdfjsLib) throw new Error('No se pudo cargar el motor de lectura PDF. Recarga la página e inténtalo de nuevo.');
-                const pdf = await window.pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
-                const zip = createAmsZip();
+                const pdfjs = await requirePdfJsLibrary();
+                const pdf = await pdfjs.getDocument({data: await file.arrayBuffer()}).promise;
+                const zip = await createAmsZip();
                 for(let i = 1; i <= pdf.numPages; i++) {
                     const page = await pdf.getPage(i); const viewport = page.getViewport({scale: 2.0}); const canvas = document.createElement('canvas');
                     canvas.width = viewport.width; canvas.height = viewport.height;
