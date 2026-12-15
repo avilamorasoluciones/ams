@@ -69,7 +69,7 @@ test("Herramientas: el nuevo caché de PWA evita servir la versión rota", () =>
   assert.ok(html.includes("manifest.webmanifest?v=23"));
   assert.ok(html.includes("./sw.js?v=23"));
   assert.match(worker, /ams-tools-v56-20261215-web-category-icon/);
-  assert.match(worker, /manifest\.webmanifest\?v=22/);
+  assert.match(worker, /manifest\.webmanifest\?v=23/);
 });
 
 test("Página principal: La Cocina de Karyne aparece como cliente y como sistema", () => {
