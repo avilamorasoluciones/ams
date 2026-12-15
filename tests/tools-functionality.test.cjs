@@ -7,9 +7,10 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
 
-test("Herramientas: el título Web y Desarrollo usa un icono Font Awesome en lugar de un emoji", () => {
+test("Herramientas: el título Web y Desarrollo incluye un icono SVG integrado que no depende de Font Awesome", () => {
   const html = read("herramientas/index.html");
-  assert.ok(html.includes('<i class="fa-solid fa-code" aria-hidden="true"></i> WEB Y DESARROLLO</p>'));
+  assert.ok(html.includes('<svg class="ams-category-icon"'));
+  assert.ok(html.includes('</svg> WEB Y DESARROLLO</p>'));
   assert.doesNotMatch(html, /💻 WEB Y DESARROLLO/);
 });
 
@@ -66,10 +67,10 @@ test("Herramientas: el minificador HTML elimina comentarios HTML con regex váli
 test("Herramientas: el nuevo caché de PWA evita servir la versión rota", () => {
   const html = read("herramientas/index.html");
   const worker = read("herramientas/sw.js");
-  assert.ok(html.includes("manifest.webmanifest?v=23"));
-  assert.ok(html.includes("./sw.js?v=23"));
-  assert.match(worker, /ams-tools-v56-20261215-web-category-icon/);
-  assert.match(worker, /manifest\.webmanifest\?v=23/);
+  assert.ok(html.includes("manifest.webmanifest?v=24"));
+  assert.ok(html.includes("./sw.js?v=24"));
+  assert.match(worker, /ams-tools-v57-20261215-inline-category-icon/);
+  assert.match(worker, /manifest\.webmanifest\?v=24/);
 });
 
 test("Página principal: La Cocina de Karyne aparece como cliente y como sistema", () => {
@@ -87,6 +88,9 @@ test("Página principal: Intercargo solo figura como proyecto en construcción, 
   assert.match(html, /Proyecto en construcción/);
   assert.match(html, /ams-crane-load/);
   assert.match(html, /ams-welding-sparks/);
+  assert.match(html, /class="ams-welder-person"/);
+  assert.match(html, /class="ams-welder-helmet"/);
+  assert.doesNotMatch(html, /M245 282 275 252 300 282/);
   const section = html.match(/<section class="section" id="clientes">([\s\S]*?)<\/section>/)?.[1] || "";
   assert.ok(section.length > 0);
   assert.doesNotMatch(section, /<a\b[^>]*intercargo/i);

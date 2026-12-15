@@ -1288,6 +1288,7 @@
               <defs>
                 <linearGradient id="ic-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#122b48"/><stop offset="1" stop-color="#263b52"/></linearGradient>
                 <linearGradient id="ic-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d6478"/><stop offset="1" stop-color="#172b3e"/></linearGradient>
+                <radialGradient id="ic-arc-glow"><stop offset="0" stop-color="#fff8c9" stop-opacity="1"/><stop offset=".35" stop-color="#ffcf62" stop-opacity=".9"/><stop offset="1" stop-color="#ff9b35" stop-opacity="0"/></radialGradient>
               </defs>
               <rect width="640" height="360" fill="url(#ic-sky)"/>
               <circle cx="530" cy="55" r="25" fill="#f6c76a" opacity=".8"/>
@@ -1314,11 +1315,28 @@
                 </g>
               </g>
               <g class="ams-construction-welder">
-                <path d="M245 282 275 252 300 282M259 266H287" stroke="#c6d4df" stroke-width="6" fill="none" stroke-linecap="round"/>
-                <path d="M284 258 300 247 313 239" stroke="#e7a74b" stroke-width="5" fill="none" stroke-linecap="round"/>
-                <g class="ams-welding-sparks" fill="#ffd36e">
-                  <path d="M313 239l-2-14 6 10 8-9-3 15 12-2-11 8z"/>
-                  <circle cx="328" cy="226" r="3"/><circle cx="303" cy="220" r="2.5"/><circle cx="337" cy="244" r="2"/>
+                <g class="ams-welder-person">
+                  <path d="M245 259 Q258 264 273 258 L278 278 L293 291 Q297 297 290 301 L270 293 L253 279 L244 292 L229 297 Q222 296 226 289 L237 266Z" fill="#263f55" stroke="#c6d4df" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M224 292 L240 292 L238 300 L218 302 Q213 301 216 296Z M274 292 L291 297 L296 304 L278 304 L267 298Z" fill="#172b3e" stroke="#d6e0e8" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M255 229 Q267 224 279 232 L293 246 L281 261 L269 248 L258 271 L238 265 L248 241Z" fill="#d99a3d" stroke="#e0e8ef" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M255 237 L266 244 L258 263" fill="none" stroke="#f7c86c" stroke-width="3" opacity=".9"/>
+                  <path d="M267 222 L268 229" stroke="#d6a06f" stroke-width="6" stroke-linecap="round"/>
+                  <g class="ams-welder-helmet">
+                    <path d="M255 216 Q256 201 270 199 Q284 201 287 214 L282 218 L259 220Z" fill="#1a2d42" stroke="#dce6ee" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M255 214 Q270 210 286 214 L286 221 L258 223Z" fill="#e6b14d" stroke="#24394e" stroke-width="2"/>
+                    <path d="M260 221 L278 221" stroke="#fff1bd" stroke-width="2"/>
+                  </g>
+                </g>
+                <g class="ams-welder-arm">
+                  <path d="M277 237 Q287 237 296 244 L307 238" fill="none" stroke="#d99a3d" stroke-width="11" stroke-linecap="round"/>
+                  <path d="M299 243 L309 237" fill="none" stroke="#c7d4df" stroke-width="7" stroke-linecap="round"/>
+                  <path d="M306 239 L318 226 L322 229 L312 244Z" fill="#26394d" stroke="#dce6ee" stroke-width="2"/>
+                  <path d="M317 229 L322 224" stroke="#f6c76a" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <circle cx="322" cy="224" r="14" fill="url(#ic-arc-glow)"/>
+                <g class="ams-welding-sparks" fill="none" stroke-linecap="round" stroke-width="3">
+                  <path d="M322 224l-7-12m7 12 9-14m-9 14 15-3m-15 3 10 9m-10-9-9 10m9-10-16-1" stroke="#ffd56d"/>
+                  <path d="M322 224l-3-7m3 7 6-8m-6 8 9 0" stroke="#fff7cf" stroke-width="2"/>
                 </g>
               </g>
               <path d="M0 300H640" stroke="#e3ad57" stroke-width="3" opacity=".65"/>
