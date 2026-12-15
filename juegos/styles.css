@@ -4479,3 +4479,29 @@ select {
     max-width: 100%;
   }
 }
+
+/* Stack the game and its "how to play" information on phones.
+   Keep the existing side-by-side layout on larger screens; Tabú is excluded. */
+@media (max-width: 700px) {
+  body:not(.game-tabu) main#mainContent {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  body:not(.game-tabu) main#mainContent > .wrap {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  body:not(.game-tabu) main#mainContent > .game-seo-copy {
+    flex: 0 0 auto;
+    width: calc(100% - 24px);
+    max-width: 720px;
+    min-width: 0;
+    margin: 0 auto 24px;
+    overflow-wrap: anywhere;
+  }
+}
