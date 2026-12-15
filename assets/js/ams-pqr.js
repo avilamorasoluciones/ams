@@ -20,7 +20,6 @@
   let lastFocused = null;
   let preparedSignature = "";
   let preparedReference = "";
-  let preparedTime = "";
   let preparedWhatsappUrl = "";
 
   const focusableSelector = [
@@ -149,15 +148,13 @@
     if (!preparedReference || signature !== preparedSignature) {
       preparedSignature = signature;
       preparedReference = createReference();
-      preparedTime = preparedAt();
       if (referenceValue) referenceValue.textContent = preparedReference;
     }
     if (referenceBox) referenceBox.hidden = false;
 
     const lines = [
       "SOLICITUD PQR — AVILA MORA SOLUCIONES (AMS)",
-      "Código de referencia PQR: " + preparedReference,
-      "Fecha y hora de preparación: " + preparedTime + " (hora de Colombia; no equivale a la recepción efectiva)",
+      "Radicado PQR: " + preparedReference,
       "",
       "TIPO DE SOLICITUD",
       "Clasificación: " + value(data, "requestType"),
@@ -189,7 +186,7 @@
       "Declaro que la información suministrada es correcta y autorizo su tratamiento para gestionar y responder esta solicitud, conforme a la Política de Privacidad de AMS.",
       "Solicito confirmación de recepción, fecha y hora efectiva de radicación y el mecanismo para consultar el seguimiento.",
       "",
-      "Este código permite identificar la solicitud. La radicación y su fecha y hora efectivas se confirman cuando AMS recibe este mensaje en WhatsApp. La fecha de preparación del formulario no sustituye la hora de recepción."
+      "Este número identifica la solicitud. El radicado queda asociado al caso cuando AMS recibe este mensaje en WhatsApp. La fecha y hora efectiva de radicación corresponden a la marca de recepción del chat y AMS las confirmará en esta conversación."
     ];
 
     preparedWhatsappUrl = "https://wa.me/573052547072?text=" + encodeURIComponent(lines.join("\n"));
@@ -199,7 +196,7 @@
     }
     if (status) {
       status.hidden = false;
-      status.textContent = "Código generado: " + preparedReference + ". Se abrirá WhatsApp con este código y el resumen. Pulsa «Enviar» para presentar la PQR. Cuando AMS reciba el mensaje, confirmará la fecha y hora efectiva de recepción y el seguimiento.";
+      status.textContent = "Radicado generado: " + preparedReference + ". Se abrirá WhatsApp con el radicado y el resumen. Pulsa «Enviar» para presentar la PQR. Cuando AMS reciba el mensaje, confirmará la fecha y hora efectiva de recepción y el seguimiento.";
     }
     if (submitButton) {
       submitButton.innerHTML = '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Abrir WhatsApp';
