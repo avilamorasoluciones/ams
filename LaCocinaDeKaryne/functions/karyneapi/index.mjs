@@ -949,7 +949,7 @@ async function route(request) {
   if (method === 'GET' && path === '/health') {
     const [row] = await query('SELECT current_database() AS database, now() AS checked_at');
     const storageReady = !!(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY && process.env.AWS_ENDPOINT_URL_S3);
-    return json({ ok: true, database: row?.database || 'Neon', storageReady, checkedAt: row?.checked_at || new Date().toISOString() });
+    return json({ ok: true, storageReady, checkedAt: row?.checked_at || new Date().toISOString() });
   }
   if (method === 'GET' && path === '/api/catalog') {
     const [config, products] = await Promise.all([getConfig(),getProducts({ activeOnly: false })]);

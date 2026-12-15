@@ -167,3 +167,12 @@ test("Karyne admin credentials are editable, hashed, and revoke existing session
   assert.match(admin, /bindPasswordVisibility/);
   assert.match(admin, /confirmPassword\.value/);
 });
+
+
+test("Karyne user-facing errors never expose infrastructure or raw server diagnostics", () => {
+  assert.match(cloud, /Never show infrastructure, provider, SQL, endpoint, or raw server diagnostics/);
+  assert.match(cloud, /No pudimos completar la operación en este momento/);
+  assert.doesNotMatch(cloud, /throw new Error\(data\.error/);
+  assert.doesNotMatch(api, /database:\s*row\?\.database\s*\|\|\s*'Neon'/);
+  assert.match(api, /return json\(\{ ok: true, storageReady,/);
+});

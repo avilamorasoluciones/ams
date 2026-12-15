@@ -65,8 +65,36 @@
       if (response.status === 401 && authenticated) {
         token = '';
         sessionStorage.removeItem(TOKEN_KEY);
+        throw new Error('Tu sesión ha finalizado. Ingresa nuevamente.');
       }
-      throw new Error(data.error || 'Error del servidor (' + response.status + ').');
+
+      // Never show infrastructure, provider, SQL, endpoint, or raw server diagnostics in the interface.
+      const safeMessages = new Map([
+        ['Usuario o contraseña incorrectos.', 'Usuario o contraseña incorrectos.'],
+        ['La contraseña actual no es correcta.', 'La contraseña actual no es correcta.'],
+        ['El nombre de usuario no es válido.', 'Revisa el nombre de usuario e inténtalo nuevamente.'],
+        ['El nombre de usuario ya está en uso.', 'Ese nombre de usuario ya está en uso. Elige otro.'],
+        ['La nueva contraseña debe tener al menos 12 caracteres.', 'La nueva contraseña debe tener al menos 12 caracteres.'],
+        ['La confirmación no coincide con la nueva contraseña.', 'La confirmación no coincide con la nueva contraseña.'],
+        ['No se encontró el cliente.', 'No se encontró el cliente.'],
+        ['Solo se pueden eliminar pedidos pendientes.', 'Solo se pueden eliminar pedidos pendientes.'],
+        ['El pedido no existe o ya fue procesado.', 'El pedido no existe o ya fue procesado.']
+      ]);
+      const safeMessage = typeof data.error === 'string' ? safeMessages.get(data.error) : '';
+      if (safeMessage) throw new Error(safeMessage);
+      if (response.status === 400 || response.status === 422) {
+        throw new Error('Revisa la información ingresada e inténtalo nuevamente.');
+      }
+      if (response.status === 404) {
+        throw new Error('No se encontró la información solicitada. Actualiza la página e inténtalo nuevamente.');
+      }
+      if (response.status === 409) {
+        throw new Error('No se pudo completar la operación porque la información cambió. Actualiza la página e inténtalo nuevamente.');
+      }
+      if (response.status === 413) {
+        throw new Error('El archivo es demasiado grande. Selecciona uno más pequeño.');
+      }
+      throw new Error('No pudimos completar la operación en este momento. Inténtalo nuevamente más tarde.');
     }
     return data;
   }
