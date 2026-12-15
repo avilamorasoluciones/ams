@@ -309,15 +309,6 @@
     return result;
   };
 
-  DB.clearTestData = async (options) => {
-    const result = await api('/api/admin/test-data/clear', {
-      method: 'POST',
-      body: JSON.stringify(options || {})
-    }, true);
-    await refreshAdmin();
-    return result;
-  };
-
   DB.apiHealth = async () => api('/health');
 
   if (location.pathname.includes('/admin/')) {

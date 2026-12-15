@@ -68,3 +68,14 @@ test("independent PWA folders keep their own service worker and manifest", () =>
     assert.match(html + "\n" + scripts, /serviceWorker\.register|navigator\.serviceWorker/, `Missing service worker registration in ${app}`);
   }
 });
+
+
+test("production repository excludes the obsolete Karyne diagnostics page", () => {
+  assert.equal(fs.existsSync(path.join(root, "LaCocinaDeKaryne/diagnostico.html")), false);
+});
+
+test("internal quote utility is marked for exclusion from search indexing", () => {
+  const quoteTool = fs.readFileSync(path.join(root, "interno/cotizador.html"), "utf8");
+  assert.match(quoteTool, /<meta name="robots" content="noindex, nofollow, noarchive">/);
+  assert.match(quoteTool, /<meta name="googlebot" content="noindex, nofollow, noarchive">/);
+});
