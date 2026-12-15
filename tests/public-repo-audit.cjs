@@ -165,3 +165,20 @@ test("GA4 loads only after explicit analytics consent and tracks AMS contact int
   assert.doesNotMatch(analytics, /managerButton|id = "ams-consent-manager"|Preferencias de cookies/);
   assert.match(privacy, /analítica opcional/);
 });
+
+
+test("GA4 event contract is explicit and does not claim external form opens are submitted leads", () => {
+  const analytics = fs.readFileSync(path.join(root, "assets/js/ams-analytics.js"), "utf8");
+  const guide = fs.readFileSync(path.join(root, "docs/GA4-GTM-SETUP.md"), "utf8");
+  assert.match(analytics, /const GTM_ID = "GTM-TGQ6ZDZQ"/);
+  assert.match(analytics, /const GA4_ID = "G-Q140P121C3"/);
+  for (const eventName of ["whatsapp_click", "email_click", "phone_click", "project_form_open"]) {
+    assert.ok(analytics.includes('track("' + eventName + '"'), "Missing event " + eventName);
+    assert.ok(guide.includes("`" + eventName + "`"), "Missing documentation for " + eventName);
+  }
+  assert.match(guide, /no confirma envío/i);
+  assert.match(guide, /No debe renombrarse ni contabilizarse como lead enviado/i);
+  assert.match(guide, /no exista otra instalación directa de GA4/i);
+  assert.match(guide, /como máximo un evento/i);
+  assert.doesNotMatch(analytics, /(?:input|textarea)\.value|new FormData\(/i);
+});
