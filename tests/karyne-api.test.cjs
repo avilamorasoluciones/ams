@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
@@ -12,6 +13,17 @@ const publicScripts = read("LaCocinaDeKaryne/scripts.js");
 const publicHtml = read("LaCocinaDeKaryne/index.html");
 const publicCss = read("LaCocinaDeKaryne/styles.css");
 const smokeWorkflow = read(".github/workflows/karyneapi-smoke.yml");
+
+test("Karyne public and admin scripts are valid JavaScript", () => {
+  const sources = [
+    ["LaCocinaDeKaryne/scripts.js", publicScripts],
+    ["LaCocinaDeKaryne/cloud.js", cloud],
+    ["LaCocinaDeKaryne/admin/admin.js", admin]
+  ];
+  for (const [filename, source] of sources) {
+    assert.doesNotThrow(() => new vm.Script(source, { filename }), filename);
+  }
+});
 
 test("Karyne payment methods stay JSON arrays in public, admin bootstrap, and config saves", () => {
   assert.match(api, /paymentMethods:\s*Array\.isArray\(row\.payment_methods_json\)/);
