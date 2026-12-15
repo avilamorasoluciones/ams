@@ -4515,3 +4515,282 @@ main#mainContent .game-seo-copy p {
     padding: 18px;
   }
 }
+
+
+/* Tablet horizontal: layout específico para los juegos de AMS. */
+@media (min-width: 760px) and (max-width: 1366px) and (orientation: landscape) {
+  body.game-impostor,
+  body.game-bomba,
+  body.game-nosconocemos,
+  body.game-rompehielo,
+  body.game-verdadreto,
+  body.game-yonunca {
+    min-height: 100dvh;
+  }
+
+  body.game-impostor #mainContent > .wrap,
+  body.game-bomba #mainContent > .wrap,
+  body.game-nosconocemos #mainContent > .wrap,
+  body.game-rompehielo #mainContent > .wrap,
+  body.game-verdadreto #mainContent > .wrap,
+  body.game-yonunca #mainContent > .wrap {
+    max-width: 1320px !important;
+    padding: 16px 24px 24px !important;
+  }
+
+  body.game-impostor #mainContent > .wrap > .section > .stack,
+  body.game-bomba #mainContent > .wrap > .section > .stack,
+  body.game-nosconocemos #mainContent > .wrap > .section > .stack,
+  body.game-rompehielo #mainContent > .wrap > .section > .stack,
+  body.game-verdadreto #mainContent > .wrap > .section > .stack,
+  body.game-yonunca #mainContent > .wrap > .section > .stack {
+    display: grid !important;
+    grid-template-columns: minmax(230px, .72fr) minmax(0, 1.28fr);
+    align-items: start;
+    gap: 20px;
+    width: 100%;
+  }
+
+  body.game-impostor #mainContent > .wrap > .section > .stack > .impostor-hero,
+  body.game-bomba #mainContent > .wrap > .section > .stack > .box.narrow:not(.shell),
+  body.game-nosconocemos #mainContent > .wrap > .section > .stack > .box.narrow:not(.shell),
+  body.game-rompehielo #mainContent > .wrap > .section > .stack > .box.narrow:not(.shell),
+  body.game-verdadreto #mainContent > .wrap > .section > .stack > .box.narrow:not(.shell),
+  body.game-yonunca #mainContent > .wrap > .section > .stack > .box.narrow:not(.shell) {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 20px 18px;
+    position: sticky;
+    top: 16px;
+    gap: 10px;
+  }
+
+  body.game-impostor #mainContent > .wrap > .section > .stack > .box.narrow.shell,
+  body.game-bomba #mainContent > .wrap > .section > .stack > .box.narrow.shell,
+  body.game-nosconocemos #mainContent > .wrap > .section > .stack > .box.narrow.shell,
+  body.game-rompehielo #mainContent > .wrap > .section > .stack > .box.narrow.shell,
+  body.game-verdadreto #mainContent > .wrap > .section > .stack > .box.narrow.shell,
+  body.game-yonunca #mainContent > .wrap > .section > .stack > .box.narrow.shell {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0;
+    margin: 0 !important;
+  }
+
+  body.game-impostor .game-page-hero-icon,
+  body.game-bomba .game-page-hero-icon,
+  body.game-nosconocemos .game-page-hero-icon,
+  body.game-rompehielo .game-page-hero-icon,
+  body.game-verdadreto .game-page-hero-icon,
+  body.game-yonunca .game-page-hero-icon {
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 2px;
+  }
+
+  body.game-impostor .game-audio-tip,
+  body.game-bomba .game-audio-tip,
+  body.game-nosconocemos .game-audio-tip,
+  body.game-rompehielo .game-audio-tip,
+  body.game-verdadreto .game-audio-tip,
+  body.game-yonunca .game-audio-tip {
+    margin-top: 4px;
+  }
+
+  body.game-impostor .im-screen.active,
+  body.game-bomba .im-screen.active,
+  body.game-nosconocemos .im-screen.active,
+  body.game-rompehielo .im-screen.active,
+  body.game-verdadreto .im-screen.active,
+  body.game-yonunca .im-screen.active {
+    min-width: 0;
+  }
+
+  /* Impostor: turno y temporizador en paralelo; votación amplia. */
+  body.game-impostor #i-scr-game.im-screen.active {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.1fr) minmax(250px, .9fr);
+    align-items: stretch;
+    gap: 16px;
+  }
+  body.game-impostor #i-scr-game > .box {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    padding: 22px;
+  }
+  body.game-impostor #i-scr-game #i-uiTimer {
+    font-size: clamp(3.5rem, 7vw, 5.5rem);
+    line-height: 1;
+    margin: 8px 0;
+  }
+  body.game-impostor #i-scr-game .row {
+    flex-wrap: nowrap;
+  }
+  body.game-impostor #i-scr-vote .box {
+    width: 100%;
+  }
+  body.game-impostor .impostor-vote-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Bomba: categoría y bomba como foco; acción separada y accesible. */
+  body.game-bomba #b-scr-game.im-screen.active {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(190px, .42fr);
+    align-items: stretch;
+    gap: 18px;
+  }
+  body.game-bomba #b-scr-game > .box {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    padding: 22px;
+  }
+  body.game-bomba #b-txtWord {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+  }
+  body.game-bomba #b-bombEmoji {
+    font-size: clamp(5rem, 10vw, 8rem);
+    line-height: 1;
+  }
+  body.game-bomba #b-btnStop {
+    align-self: center;
+    min-height: 72px;
+    font-size: 1.2rem;
+  }
+
+  /* ¿Nos conocemos?: pregunta y opciones comparten el ancho disponible. */
+  body.game-nosconocemos #nc-scr-pass-main.im-screen.active,
+  body.game-nosconocemos #nc-scr-pass-guess.im-screen.active {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, .55fr);
+    align-items: center;
+    gap: 18px;
+  }
+  body.game-nosconocemos #nc-scr-secret.im-screen.active,
+  body.game-nosconocemos #nc-scr-guess.im-screen.active {
+    display: grid !important;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 18px;
+  }
+  body.game-nosconocemos #nc-scr-secret > .box,
+  body.game-nosconocemos #nc-scr-guess > .box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px 18px;
+    width: 100%;
+    min-width: 0;
+  }
+  body.game-nosconocemos #nc-scr-secret .label-muted,
+  body.game-nosconocemos #nc-scr-guess .label-muted,
+  body.game-nosconocemos #nc-scr-secret h2,
+  body.game-nosconocemos #nc-scr-guess h2 {
+    grid-column: 1 / -1;
+  }
+  body.game-nosconocemos #nc-uiOptionsMain,
+  body.game-nosconocemos #nc-uiOptionsGuess {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  body.game-nosconocemos #nc-scr-result.im-screen.active {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, .55fr);
+    align-items: center;
+    gap: 16px;
+  }
+  body.game-nosconocemos #nc-scr-result > .box {
+    width: 100%;
+    min-width: 0;
+  }
+  body.game-nosconocemos #nc-scr-result > button {
+    grid-column: 2;
+  }
+
+  /* Rompehielo y Yo Nunca: contenido protagonista y acciones en panel propio. */
+  body.game-rompehielo #r-scr-game.im-screen.active,
+  body.game-yonunca #yn-scr-game.im-screen.active {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(210px, .42fr);
+    align-items: stretch;
+    gap: 14px 18px;
+  }
+  body.game-rompehielo #r-scr-game > .box,
+  body.game-yonunca #yn-scr-game > .box {
+    width: 100%;
+    min-width: 0;
+    min-height: 280px;
+    justify-content: center;
+    padding: 26px;
+  }
+  body.game-rompehielo #r-txtQuestion,
+  body.game-yonunca #yn-txtPrompt {
+    font-size: clamp(1.8rem, 3.8vw, 2.8rem);
+    line-height: 1.22;
+  }
+  body.game-rompehielo #r-scr-game > button,
+  body.game-yonunca #yn-scr-game > button {
+    grid-column: 2;
+    align-self: center;
+    min-height: 58px;
+    margin: 0 !important;
+  }
+
+  /* Verdad o Reto: jugador a un lado, decisiones al otro. */
+  body.game-verdadreto #vr-scr-choose.im-screen.active {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(230px, .55fr);
+    align-items: center;
+    gap: 14px 18px;
+  }
+  body.game-verdadreto #vr-scr-choose > .box {
+    width: 100%;
+    min-width: 0;
+  }
+  body.game-verdadreto #vr-scr-choose > .row,
+  body.game-verdadreto #vr-scr-choose > #vr-btnEndChoose {
+    grid-column: 2;
+  }
+  body.game-verdadreto #vr-scr-choose > .row {
+    flex-wrap: nowrap;
+    align-self: end;
+  }
+  body.game-verdadreto #vr-scr-choose > #vr-btnEndChoose {
+    align-self: start;
+    margin: 0 !important;
+  }
+  body.game-verdadreto #vr-scr-action.im-screen.active {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, .45fr);
+    align-items: center;
+    gap: 18px;
+  }
+  body.game-verdadreto #vr-scr-action > .box {
+    width: 100%;
+    min-height: 280px;
+    justify-content: center;
+  }
+  body.game-verdadreto #vr-scr-action > #vr-btnNextTurn {
+    min-height: 64px;
+  }
+
+  /* Los nombres de participantes aprovechan varias columnas en la configuración. */
+  body.game-impostor #i-uiPlayerList,
+  body.game-nosconocemos #nc-uiPlayerList,
+  body.game-verdadreto #vr-uiPlayerList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 32dvh;
+    overflow-y: auto;
+  }
+  body.game-impostor .player-tag,
+  body.game-nosconocemos .player-tag,
+  body.game-verdadreto .player-tag {
+    min-width: 0;
+  }
+}
