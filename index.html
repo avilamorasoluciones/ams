@@ -25,7 +25,7 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <link rel="preload" href="assets/css/styles.css?v=20261214-1" as="style" fetchpriority="high" />
+  <link rel="preload" href="assets/css/styles.css?v=20261214-2" as="style" fetchpriority="high" />
   <title>Avila Mora Soluciones | Desarrollo web y sistemas Colombia</title>
   <meta name="description" content="Páginas web, tiendas y sistemas a medida para negocios en Colombia. Desarrollo y administración en un solo equipo." />
   <meta name="theme-color" content="#0f172a" />
@@ -136,7 +136,7 @@
   })();
 </script>
 
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261214-1" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261214-2" />
   <link rel="stylesheet" href="assets/css/ams-scrollbar.css?v=20261213-1" />
 
   <style>
@@ -1521,7 +1521,28 @@
       .ams-footer-legal{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
       .ams-footer-legal a{color:inherit;text-decoration:none}
       @media(max-width:520px){
-        .ams-footer-legal{gap:11px}
+        .ams-footer-legal{
+          display:grid;
+          grid-template-columns:repeat(2,minmax(0,1fr));
+          justify-items:center;
+          align-items:center;
+          column-gap:16px;
+          row-gap:13px;
+          width:100%;
+          max-width:360px;
+          margin:0 auto;
+          padding:0 8px;
+          box-sizing:border-box;
+        }
+        .ams-footer-legal a{
+          display:block;
+          max-width:100%;
+          text-align:center;
+          overflow-wrap:anywhere;
+          line-height:1.45;
+        }
+        .ams-footer-links{width:100%;padding-bottom:6px;box-sizing:border-box}
+        footer{padding-bottom:calc(104px + var(--safe-bottom))!important}
       }
 
       @media(max-width:520px){
