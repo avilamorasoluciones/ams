@@ -960,6 +960,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
             <p class="text-muted small mt-4 mb-2 fw-bold" style="font-size: 0.75rem;">📄 DOCUMENTOS PDF</p>
             <a href="#tool-compress-pdf" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-orange-ams"><i class="fa-solid fa-file-zipper"></i></div> Comprimir PDF</a>
             <a href="#tool-merge" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-cyan-ams"><i class="fa-solid fa-layer-group"></i></div> Unir Documentos</a>
+            <a href="#tool-pdf-organizer" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-purple-ams"><i class="fa-solid fa-table-cells-large"></i></div> Organizar PDF</a>
             <a href="#tool-img2pdf" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-purple-ams"><i class="fa-regular fa-image"></i></div> Imágenes a PDF</a>
             <a href="#tool-split" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-cyan-ams"><i class="fa-solid fa-scissors"></i></div> Extraer Páginas</a>
             <a href="#tool-pdf2img" class="menu-link" data-bs-dismiss="offcanvas"><div class="menu-icon text-red-ams"><i class="fa-solid fa-file-image"></i></div> Extraer Fotos de PDF</a>
@@ -1307,7 +1308,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
             const grid = card.closest('.tool-grid');
             const header = grid?.previousElementSibling?.classList.contains('section-header') ? grid.previousElementSibling : null;
             const title = (header?.querySelector('h2')?.textContent || '').toLocaleLowerCase('es');
-            const key = title.includes('pdf') ? 'pdf' : title.includes('multimedia') || title.includes('imágenes') ? 'images' : title.includes('web y desarrollo') ? 'web' : 'utils';
+            const key = title.includes('pdf') ? 'pdf' : 'images';
             card.dataset.toolCategory = key;
             card.dataset.searchText = [card.querySelector('h3,h4')?.textContent || '', card.querySelector('p')?.textContent || '', key].join(' ').toLocaleLowerCase('es');
         });
