@@ -34,7 +34,7 @@ const VerdadRetoGame = (() => {
   function renderPlayers() {
     const list = $("vr-uiPlayerList");
     if (players.length === 0) {
-      list.innerHTML = '<div class="muted center full-width">Agrega mínimo 2 jugadores.</div>';
+      list.innerHTML = '<div class="muted center full-width">Añade al menos dos jugadores.</div>';
       return;
     }
     list.innerHTML = players.map((p, i) => `

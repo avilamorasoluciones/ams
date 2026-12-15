@@ -159,7 +159,7 @@ const TabuGame = (() => {
     loadPersistentDeck(uniqueCards);
     usedWords = [];
 
-    if (pool.length === 0) return alert("Error cargando palabras.");
+    if (pool.length === 0) return alert("Error al cargar las palabras.");
 
     const shuffledPlayers = window.Utils.shuffleArray([...players]);
     teams = Array.from({length: numTeams}, (_, i) => ({
@@ -440,7 +440,7 @@ const TabuGame = (() => {
     $("t-statPoints").textContent = pointsEarned > 0 ? `+${pointsEarned}` : pointsEarned;
 
     const isLastTurn = (currentRound === maxRounds && activeTeamIndex === teams.length - 1);
-    $("t-btnNextTurn").innerHTML = isLastTurn ? window.uiIcon("crown") + " Ver Resultados" : "Siguiente Turno " + window.uiIcon("next");
+    $("t-btnNextTurn").innerHTML = isLastTurn ? window.uiIcon("crown") + " Ver resultados" : "Siguiente turno " + window.uiIcon("next");
 
     changeScreen("t-scr-turn-summary");
   }

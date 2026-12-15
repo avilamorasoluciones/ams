@@ -390,7 +390,7 @@ const ImpostorGame = (() => {
     "Béisbol":"Deporte de bate y pelota en el que los jugadores corren por bases después de golpear.",
     "Sóftbol":"Deporte parecido al béisbol que usa una pelota más grande y se juega en un campo diferente.",
     "Rugby":"Deporte de contacto en el que se avanza con un balón ovalado y se puede llevar con las manos.",
-    "Frisbee":"Disco plástico que se lanza por el aire y se atrapa con las manos.",
+    "Disco volador":"Disco plástico que se lanza por el aire y se atrapa con las manos.",
     "Hockey":"Deporte en el que se usa un palo para mover un disco o una pelota hacia una portería.",
     "Pesca":"Actividad que consiste en capturar peces usando herramientas como caña, anzuelo o redes.",
     "Buceo":"Actividad de sumergirse bajo el agua usando técnicas y, muchas veces, equipo especial.",
@@ -465,7 +465,7 @@ const ImpostorGame = (() => {
     "Caja de herramientas":"Recipiente donde se guardan organizadas herramientas para reparar o construir.",
     "Escuadra":"Instrumento con forma de ángulo que se usa para medir o dibujar líneas rectas y perpendiculares.",
     "Gancho":"Objeto curvo diseñado para sujetar, colgar o enganchar cosas.",
-    "Tubo":"Objeto largo y hueco por dentro que puede servir para transportar líquidos, aire o cables.",
+    "Tubo":"Tubo de vidrio de forma cilíndrica que se usa en laboratorios para contener pequeñas muestras.",
     "Bolsa":"Recipiente flexible con asas o abertura que se usa para transportar objetos.",
     "Buzón":"Compartimento donde se reciben cartas y otros envíos postales.",
     "Vasija":"Recipiente generalmente de barro, cerámica u otro material, usado para contener líquidos u objetos.",
@@ -551,7 +551,7 @@ const ImpostorGame = (() => {
       ]
     },
     {
-      words: new Set("Fútbol Baloncesto Béisbol Sóftbol Tenis Voleibol Rugby Frisbee Hockey Boxeo Karate Pesca Buceo Golf Esquí Ciclismo Escalada Gimnasia Bolos Dardos Ajedrez Baile Natación".split(" ")),
+      words: new Set(["Fútbol", "Baloncesto", "Béisbol", "Sóftbol", "Tenis", "Voleibol", "Rugby", "Disco volador", "Hockey", "Boxeo", "Karate", "Pesca", "Buceo", "Golf", "Esquí", "Ciclismo", "Escalada", "Gimnasia", "Bolos", "Dardos", "Ajedrez", "Baile", "Natación"]),
       clues: [
         "Es una actividad que suele tener reglas y una forma específica de practicarla.",
         "Puede aparecer tanto en clases como en competencias.",
@@ -766,7 +766,7 @@ const ImpostorGame = (() => {
     }
 
     if (players.length === 0) {
-      list.innerHTML = '<div class="muted center full-width">Agrega mínimo 3 jugadores.</div>';
+      list.innerHTML = '<div class="muted center full-width">Añade al menos tres jugadores.</div>';
       return;
     }
 
@@ -927,7 +927,7 @@ const ImpostorGame = (() => {
     const minimum = getMinimumPlayers(impostors);
 
     if (players.length < minimum) {
-      alert(`Con ${impostors} impostor(es), necesitas mínimo ${minimum} jugadores.`);
+      alert(`Con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}, necesitas al menos ${minimum} jugadores.`);
       return;
     }
 
