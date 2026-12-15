@@ -180,31 +180,6 @@
           </form>
         </div>
 
-        <div class="admin-card security-card">
-          <h2>🔐 Seguridad y acceso</h2>
-          <p class="card-sub">Cambia el usuario y la contraseña para entrar al panel. Se te pedirá la contraseña actual para confirmar el cambio.</p>
-          <form class="admin-form" id="credentialsForm">
-            <div class="form-grid config-grid">
-              <label>Nombre de usuario
-                <input name="adminUsername" type="text" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" required />
-                <span class="field-help">Entre 3 y 32 caracteres. Puedes usar letras, números, punto, guion y guion bajo.</span>
-              </label>
-              <label>Contraseña actual
-                <span class="password-input-wrap"><input type="password" name="currentPassword" id="currentAdminPassword" autocomplete="current-password" required /><button type="button" class="password-toggle" data-password-toggle="currentAdminPassword" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
-              </label>
-              <label>Nueva contraseña
-                <span class="password-input-wrap"><input type="password" name="newPassword" id="newAdminPassword" autocomplete="new-password" minlength="12" maxlength="128" /><button type="button" class="password-toggle" data-password-toggle="newAdminPassword" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
-                <span class="field-help">Mínimo 12 caracteres. Déjala vacía si solo deseas cambiar el usuario.</span>
-              </label>
-              <label>Confirmar nueva contraseña
-                <span class="password-input-wrap"><input type="password" name="confirmPassword" id="confirmAdminPassword" autocomplete="new-password" maxlength="128" /><button type="button" class="password-toggle" data-password-toggle="confirmAdminPassword" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
-              </label>
-            </div>
-            <div class="form-actions">
-              <button type="submit" class="btn-primary">Actualizar credenciales</button>
-            </div>
-          </form>
-        </div>
       </section>
 
       <section class="admin-view" data-view="clientes">
@@ -284,6 +259,31 @@
           </form>
         </div>
 
+        <div class="admin-card security-card">
+          <h2>🔐 Seguridad y acceso</h2>
+          <p class="card-sub">Cambia el usuario y la contraseña para entrar al panel. Se te pedirá la contraseña actual para confirmar el cambio.</p>
+          <form class="admin-form" id="credentialsForm">
+            <div class="form-grid config-grid">
+              <label>Nombre de usuario
+                <input name="adminUsername" type="text" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" required />
+                <span class="field-help">Entre 3 y 32 caracteres. Puedes usar letras, números, punto, guion y guion bajo.</span>
+              </label>
+              <label>Contraseña actual
+                <span class="password-input-wrap"><input type="password" name="currentPassword" id="currentAdminPassword" autocomplete="current-password" required /><button type="button" class="password-toggle" data-password-toggle="currentAdminPassword" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
+              </label>
+              <label>Nueva contraseña
+                <span class="password-input-wrap"><input type="password" name="newPassword" id="newAdminPassword" autocomplete="new-password" minlength="12" maxlength="128" /><button type="button" class="password-toggle" data-password-toggle="newAdminPassword" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
+                <span class="field-help">Mínimo 12 caracteres. Déjala vacía si solo deseas cambiar el usuario.</span>
+              </label>
+              <label>Confirmar nueva contraseña
+                <span class="password-input-wrap"><input type="password" name="confirmPassword" id="confirmAdminPassword" autocomplete="new-password" maxlength="128" /><button type="button" class="password-toggle" data-password-toggle="confirmAdminPassword" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Actualizar credenciales</button>
+            </div>
+          </form>
+        </div>
       </section>
 
     </main>
