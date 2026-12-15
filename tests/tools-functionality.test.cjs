@@ -43,6 +43,24 @@ test("Herramientas: elimina el código y las dependencias de Web y Utilidades si
   assert.match(html, /Sortable\.min\.js/);
 });
 
+test("Herramientas: barra inferior y PWA solo anuncian PDF e imágenes", () => {
+  const html = read("herramientas/index.html");
+  const manifest = JSON.parse(read("herramientas/manifest.webmanifest"));
+  assert.doesNotMatch(html, /data-ams-target-filter="web"|<span>Web<\/span>/i);
+  assert.match(html, /data-ams-target-filter="pdf"/);
+  assert.match(html, /data-ams-target-filter="images"/);
+  assert.match(manifest.description, /PDF e imágenes/);
+  assert.doesNotMatch(manifest.description, /utilidades/i);
+  assert.match(html, /manifest\.webmanifest\?v=28/);
+  assert.match(html, /sw\.js\?v=28/);
+});
+
+test("Herramientas: el fondo no ejecuta animaciones de luz permanentes", () => {
+  const html = read("herramientas/index.html");
+  assert.match(html, /body::before\s*\{[^}]*animation:\s*none/s);
+  assert.doesNotMatch(html, /animation:\s*h errBgFloat|@keyframes\s+herrBgFloat/i);
+});
+
 test("Herramientas: todos los scripts inline ejecutables tienen sintaxis válida", () => {
   const html = read("herramientas/index.html");
   const blocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
