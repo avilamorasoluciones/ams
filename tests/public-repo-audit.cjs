@@ -96,5 +96,5 @@ test("tools page defers heavy libraries and labels its controls accessibly", () 
     assert.match(toolsPage, new RegExp('<label[^>]*for="' + id + '"'), `Missing accessible label for ${id}`);
   }
   assert.match(toolsPage, /footer-legal-row a\{[^}]*min-height:44px/);
-  assert.match(toolsPage, /document\\.addEventListener/);
+  assert.ok(toolsPage.includes("document.addEventListener('DOMContentLoaded'"), "The main tools script must wait for deferred libraries");
 });
