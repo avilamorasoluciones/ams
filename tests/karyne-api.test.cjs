@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, "..");
 const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
 const api = read("LaCocinaDeKaryne/functions/karyneapi/index.mjs");
 const admin = read("LaCocinaDeKaryne/admin/admin.js");
+const adminHtml = read("LaCocinaDeKaryne/admin/index.html");
 const cloud = read("LaCocinaDeKaryne/cloud.js");
 const publicScripts = read("LaCocinaDeKaryne/scripts.js");
 const publicHtml = read("LaCocinaDeKaryne/index.html");
@@ -23,6 +24,11 @@ test("Karyne public and admin scripts are valid JavaScript", () => {
   for (const [filename, source] of sources) {
     assert.doesNotThrow(() => new vm.Script(source, { filename }), filename);
   }
+});
+
+test("Karyne login submits without exposing credentials in the URL", () => {
+  assert.match(adminHtml, /<form id="loginForm" method="post">/);
+  assert.doesNotMatch(adminHtml, /Acceso de pruebas conectado a Neon/);
 });
 
 test("Karyne payment methods stay JSON arrays in public, admin bootstrap, and config saves", () => {

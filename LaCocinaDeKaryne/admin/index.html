@@ -18,7 +18,7 @@
       <div class="brand-logo" id="loginLogo"><span>K</span></div>
       <h1>Panel de administración</h1>
       <p>La Cocina de Karyne</p>
-      <form id="loginForm">
+      <form id="loginForm" method="post">
         <label>Usuario
           <input type="text" name="user" value="admin" autocomplete="username" required autofocus />
         </label>
@@ -28,7 +28,7 @@
         <div class="login-error" id="loginError">Usuario o contraseña incorrectos</div>
         <button type="submit" class="btn-primary full">Entrar</button>
       </form>
-      <div class="login-hint">Acceso de pruebas conectado a Neon.</div>
+      <div class="login-hint">Ingresa tus credenciales para acceder al panel de administración.</div>
     </div>
   </div>
 
@@ -407,6 +407,6 @@
 
   <script src="../db.js?v=20261214-9"></script>
   <script src="../cloud.js?v=20261214-14"></script>
-  <script src="admin.js?v=20261214-24"></script>
+  <script src="admin.js?v=20261215-25"></script>
 </body>
 </html>
