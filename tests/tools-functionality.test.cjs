@@ -86,6 +86,16 @@ test("Página principal: La Cocina de Karyne aparece como cliente y como sistema
   assert.match(html, /href="#clientes">Clientes/);
 });
 
+test("Página principal: la animación de Intercargo se pausa fuera de pantalla sin desactivar efectos globales", () => {
+  const html = read("index.html");
+  assert.match(html, /ams-crane-lift 7\.5s/);
+  assert.match(html, /animation-play-state:paused/);
+  assert.match(html, /ams-client-card-construction\.is-animation-visible/);
+  assert.match(html, /new IntersectionObserver/);
+  assert.match(html, /const selector = "\.hero-card,\.system-card/);
+  assert.doesNotMatch(html, /ams-performance-optimization/);
+});
+
 test("Página principal: Intercargo solo figura como proyecto en construcción, sin enlace", () => {
   const html = read("index.html");
   assert.match(html, /Intercargo Venezuela/);

@@ -705,12 +705,14 @@
     .ams-client-disabled{color:#a9b7c5!important;cursor:not-allowed}
     .ams-construction-art{display:block;width:100%;height:100%}
     .ams-construction-overlay{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(246,199,106,.45);border-radius:999px;background:rgba(12,25,40,.78);color:#ffe2a4;font-size:.72rem;font-weight:900;letter-spacing:.03em;backdrop-filter:blur(8px)}
-    .ams-crane-load{animation:ams-crane-lift 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:top center}
-    .ams-welding-sparks{transform-origin:50% 50%;animation:ams-weld-spark .75s steps(2,end) infinite}
-    .ams-construction-welder{animation:ams-welder-glow 1.5s ease-in-out infinite}
-    @keyframes ams-crane-lift{0%,100%{transform:translateY(0)}50%{transform:translateY(19px)}}
-    @keyframes ams-weld-spark{0%,100%{opacity:.25;transform:scale(.65) rotate(-8deg)}45%{opacity:1;transform:scale(1.12) rotate(9deg)}}
-    @keyframes ams-welder-glow{0%,100%{opacity:.82}50%{opacity:1}}
+    /* La escena solo anima sus elementos mientras la tarjeta está cerca del viewport. */
+    .ams-crane-load{animation:ams-crane-lift 7.5s ease-in-out infinite;animation-play-state:paused;transform-box:fill-box;transform-origin:top center}
+    .ams-welding-sparks{transform-origin:50% 50%;animation:ams-weld-spark 1.45s steps(2,end) infinite;animation-play-state:paused}
+    .ams-construction-welder{animation:none}
+    .ams-client-card-construction.is-animation-visible .ams-crane-load,
+    .ams-client-card-construction.is-animation-visible .ams-welding-sparks{animation-play-state:running}
+    @keyframes ams-crane-lift{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+    @keyframes ams-weld-spark{0%,100%{opacity:.3}50%{opacity:1}}
     html.ams-motion-paused .ams-crane-load,html.ams-motion-paused .ams-welding-sparks,html.ams-motion-paused .ams-construction-welder{animation-play-state:paused!important}
     @media(max-width:740px){
       .ams-client-grid{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:14px;margin:0 -16px;padding:2px max(8vw,16px) 14px;scroll-snap-type:x mandatory;scroll-padding-inline:8vw;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -724,31 +726,6 @@
     body.light-theme .ams-client-info h3{color:#172033}
     body.light-theme .ams-client-disabled{color:#64748b!important}
   </style>
-
-  <style id="ams-performance-optimization">
-    /* Reducir trabajo continuo de GPU/CPU: conservar transiciones por interacción, no animaciones permanentes. */
-    body::before,
-    body:not(.ams-shared) :is(.section-head .section-title,header.hero h1,.block-title,.ams-plan-annual,.cta h2),
-    body:not(.ams-shared) .fa-solid:not(nav .fa-solid):not(.mobile-panel .fa-solid),
-    body:not(.ams-shared) .fa-regular:not(nav .fa-regular):not(.mobile-panel .fa-regular),
-    body:not(.ams-shared) .fa-brands:not(nav .fa-brands):not(.mobile-panel .fa-brands),
-    body:not(.ams-shared) .ams-plan-card :is(.ams-plan-icon i,.ams-plan-features li i),
-    .brand-text-animated,
-    .nav-motion-toggle {
-      animation:none!important;
-      will-change:auto!important;
-    }
-    .brand-text-animated { background-position:50% 50%!important; }
-    .btn-ams::after { animation:none!important; display:none!important; }
-    .ams-welding-sparks,.ams-construction-welder { animation:none!important; }
-    .ams-crane-load { animation:ams-crane-lift-lite 8s ease-in-out infinite; will-change:transform; }
-    @keyframes ams-crane-lift-lite {
-      0%,100% { transform:translateY(0); }
-      50% { transform:translateY(6px); }
-    }
-    @media(prefers-reduced-motion:reduce) { .ams-crane-load { animation:none!important; } }
-  </style>
-
 </head>
 
 <body>
@@ -1764,6 +1741,88 @@
   </script>
 
 
-  
+    <script id="ams-intercargo-motion-visibility">
+    (() => {
+      const card = document.querySelector(".ams-client-card-construction");
+      if (!card) return;
+      if (!("IntersectionObserver" in window)) {
+        card.classList.add("is-animation-visible");
+        return;
+      }
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          card.classList.toggle("is-animation-visible", entry.isIntersecting);
+        }
+      }, { rootMargin: "80px 0px", threshold: 0.01 });
+      observer.observe(card);
+    })();
+  </script>
+
+<script>
+    (() => {
+      const selector = ".hero-card,.system-card,.ams-plan-card,.portfolio-card,.faq-card,.service,.demo,.ams-service-assurance-item,.ams-plan-custom-note,.ams-resource-card";
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const cards = document.querySelectorAll(selector);
+      if (!cards.length) return;
+      cards.forEach(card => {
+        card.classList.add("ams-3d-ready");
+        let frame = 0;
+        let rect = null;
+        let touchReset = 0;
+        const reset = () => {
+          if (frame) cancelAnimationFrame(frame);
+          if (touchReset) clearTimeout(touchReset);
+          frame = 0;
+          touchReset = 0;
+          rect = null;
+          card.classList.remove("is-tilting","is-touching");
+          card.style.setProperty("--tilt-x","0deg");
+          card.style.setProperty("--tilt-y","0deg");
+          card.style.setProperty("--glare-x","50%");
+          card.style.setProperty("--glare-y","0%");
+          card.style.setProperty("--lift","0px");
+          card.style.setProperty("--tilt-scale","1");
+        };
+        card.addEventListener("pointerenter", event => {
+          if (event.pointerType !== "touch") rect = card.getBoundingClientRect();
+        },{passive:true});
+        card.addEventListener("pointerdown", event => {
+          if (event.pointerType !== "touch") return;
+          if (touchReset) clearTimeout(touchReset);
+          rect = card.getBoundingClientRect();
+          card.classList.add("is-touching");
+          card.classList.add("is-tilting");
+          card.style.setProperty("--lift","-3px");
+          card.style.setProperty("--tilt-scale","1.012");
+        },{passive:true});
+        card.addEventListener("pointermove", event => {
+          if (event.pointerType === "touch" && !rect) rect = card.getBoundingClientRect();
+          if (!rect || !rect.width || !rect.height || frame) return;
+          const px = event.clientX, py = event.clientY;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            const x = Math.max(0,Math.min(1,(px-rect.left)/rect.width));
+            const y = Math.max(0,Math.min(1,(py-rect.top)/rect.height));
+            card.classList.add("is-tilting");
+            card.style.setProperty("--tilt-x",((x-.5)*9).toFixed(2)+"deg");
+            card.style.setProperty("--tilt-y",((.5-y)*7).toFixed(2)+"deg");
+            card.style.setProperty("--glare-x",(x*100).toFixed(1)+"%");
+            card.style.setProperty("--glare-y",(y*100).toFixed(1)+"%");
+            card.style.setProperty("--lift","-2px");
+            card.style.setProperty("--tilt-scale","1.008");
+          });
+        },{passive:true});
+        card.addEventListener("pointerup", event => {
+          if (event.pointerType !== "touch") return;
+          touchReset = window.setTimeout(reset,220);
+        },{passive:true});
+        card.addEventListener("pointerleave", event => {
+          if (event.pointerType !== "touch") reset();
+        },{passive:true});
+        card.addEventListener("pointercancel",reset,{passive:true});
+        card.addEventListener("blur",reset,true);
+      });
+    })();
+  </script>
 </body>
 </html>
