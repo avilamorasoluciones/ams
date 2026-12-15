@@ -12,7 +12,8 @@ Función de backend `karyneapi`, desplegada en Neon.
 
 ## Migraciones
 
-La migración `migrations/20261214_delivery_date_and_variants.sql` incorpora el campo `business_settings.delivery_date` y permite registrar variaciones de producto antes de asociarles una imagen.
+- `migrations/20261214_delivery_date_and_variants.sql` incorpora el campo `business_settings.delivery_date` y permite registrar variaciones de producto antes de asociarles una imagen.
+- `migrations/20261215_admin_credentials.sql` crea el almacenamiento seguro de las credenciales editables del administrador.
 
 ## Paquete de despliegue
 
@@ -26,13 +27,15 @@ El archivo ZIP generado se puede utilizar para desplegar la función en Neon.
 
 ## Variables de entorno
 
-La función requiere las siguientes variables:
+La función requiere estas variables para la autenticación inicial:
 
-- `ADMIN_USERNAME`
+- `ADMIN_USERNAME` (o `ADMIN_USER`)
 - `ADMIN_PASSWORD_SALT`
 - `ADMIN_PASSWORD_HASH`
-- `ADMIN_PASSWORD_ITERATIONS`
+- `ADMIN_PASSWORD_ITERATIONS` (opcional; predeterminado: 310000)
 - `JWT_SECRET`
+
+Después de guardar credenciales nuevas desde **Configuración > Seguridad y acceso**, el usuario y el hash PBKDF2 se almacenan en `admin_credentials`. La contraseña nunca se guarda en texto plano. Cada cambio incrementa `session_version` e invalida las sesiones anteriores. Las variables de entorno quedan como credenciales iniciales de respaldo.
 
 Neon proporciona `DATABASE_URL` y, cuando Object Storage está habilitado, las variables de entorno compatibles con S3.
 

@@ -2,6 +2,7 @@ import {
   createHash,
   createHmac,
   pbkdf2 as pbkdf2Callback,
+  randomBytes,
   randomUUID,
   timingSafeEqual,
 } from 'node:crypto';
@@ -307,32 +308,55 @@ async function getAdminBootstrap() {
     histories[id].push({ type: 'sale', id: sale.id, createdAt: sale.createdAt, total: sale.total, items: sale.items, customer: sale.customer });
   }
   for (const rows of Object.values(histories)) rows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  return { config: configFromRow(settingsRows[0]), products, customers, pendingOrders, sales, histories };
+  const credentials = await getAdminCredentials();
+  return { config: configFromRow(settingsRows[0]), products, customers, pendingOrders, sales, histories, credentials: { username: credentials.username } };
 }
 
-async function passwordMatches(candidate) {
-  const username = process.env.ADMIN_USERNAME || process.env.ADMIN_USER || '';
-  if (!username || !process.env.ADMIN_PASSWORD_HASH || !process.env.ADMIN_PASSWORD_SALT) return false;
-  const saltText = process.env.ADMIN_PASSWORD_SALT;
+async function getAdminCredentials() {
+  const [row] = await query(
+    'SELECT username,password_hash,password_salt,password_iterations,session_version FROM admin_credentials WHERE id=1 LIMIT 1',
+  );
+  if (row) {
+    return {
+      username: String(row.username || ''),
+      passwordHash: String(row.password_hash || ''),
+      passwordSalt: String(row.password_salt || ''),
+      passwordIterations: Math.min(Math.max(Number(row.password_iterations || 310000), 100000), 1000000),
+      sessionVersion: Number(row.session_version || 1),
+      fromDatabase: true,
+    };
+  }
+  return {
+    username: process.env.ADMIN_USERNAME || process.env.ADMIN_USER || '',
+    passwordHash: process.env.ADMIN_PASSWORD_HASH || '',
+    passwordSalt: process.env.ADMIN_PASSWORD_SALT || '',
+    passwordIterations: Math.min(Math.max(Number(process.env.ADMIN_PASSWORD_ITERATIONS || 310000), 100000), 1000000),
+    sessionVersion: 0,
+    fromDatabase: false,
+  };
+}
+async function passwordMatches(candidate, credentials) {
+  if (!credentials?.username || !credentials.passwordHash || !credentials.passwordSalt) return false;
+  const saltText = String(credentials.passwordSalt);
   const salt = /^[0-9a-f]{32,}$/i.test(saltText) ? Buffer.from(saltText, 'hex') : Buffer.from(saltText, 'base64');
-  const iterations = Math.min(Math.max(Number(process.env.ADMIN_PASSWORD_ITERATIONS || 310000), 100000), 1000000);
-  const expectedHex = process.env.ADMIN_PASSWORD_HASH.trim().replace(/^sha256\$/i, '');
+  const iterations = Math.min(Math.max(Number(credentials.passwordIterations || 310000), 100000), 1000000);
+  const expectedHex = String(credentials.passwordHash).trim().replace(/^sha256\$/i, '');
   if (!/^[0-9a-f]{64}$/i.test(expectedHex) || !salt.length) return false;
-  const actual = await pbkdf2(candidate, salt, iterations, 32, 'sha256');
+  const actual = await pbkdf2(String(candidate ?? ''), salt, iterations, 32, 'sha256');
   const expected = Buffer.from(expectedHex, 'hex');
   return timingSafeEqual(actual, expected);
 }
 function b64url(input) { return Buffer.from(input).toString('base64url'); }
-function createToken() {
+function createToken(username, sessionVersion) {
   const secret = process.env.JWT_SECRET;
   if (!secret || secret.length < 32) throw new Error('JWT_SECRET no está configurado correctamente.');
   const now = Math.floor(Date.now() / 1000);
   const header = b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-  const payload = b64url(JSON.stringify({ sub: process.env.ADMIN_USERNAME || process.env.ADMIN_USER || 'admin', role: 'admin', iat: now, exp: now + 43200 }));
+  const payload = b64url(JSON.stringify({ sub: username, role: 'admin', ver: Number(sessionVersion || 0), iat: now, exp: now + 43200 }));
   const signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
   return `${header}.${payload}.${signature}`;
 }
-function verifyToken(request) {
+async function verifyToken(request) {
   const raw = request.headers.get('authorization') || '';
   const token = raw.startsWith('Bearer ') ? raw.slice(7) : '';
   const parts = token.split('.');
@@ -341,10 +365,12 @@ function verifyToken(request) {
   let actual;
   try { actual = Buffer.from(parts[2], 'base64url'); } catch { return false; }
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return false;
-  try {
-    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-    return payload.role === 'admin' && Number(payload.exp) > Math.floor(Date.now() / 1000);
-  } catch { return false; }
+  let payload;
+  try { payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')); }
+  catch { return false; }
+  if (payload.role !== 'admin' || Number(payload.exp) <= Math.floor(Date.now() / 1000)) return false;
+  const credentials = await getAdminCredentials();
+  return payload.sub === credentials.username && Number(payload.ver) === credentials.sessionVersion;
 }
 
 function validateProductPayload(body) {
@@ -931,19 +957,58 @@ async function route(request) {
   }
   if (method === 'POST' && path === '/api/auth/login') {
     const body = await request.json().catch(() => ({}));
-    const expectedUser = process.env.ADMIN_USERNAME || process.env.ADMIN_USER || '';
+    const credentials = await getAdminCredentials();
     const incomingUser = String(body.username || '').trim();
     const incomingPass = String(body.password ?? '');
-    const userOk = expectedUser && incomingUser.length === expectedUser.length && timingSafeEqual(Buffer.from(incomingUser),Buffer.from(expectedUser));
-    const passOk = await passwordMatches(incomingPass);
+    const expectedUser = Buffer.from(credentials.username);
+    const suppliedUser = Buffer.from(incomingUser);
+    const userOk = expectedUser.length > 0 && suppliedUser.length === expectedUser.length && timingSafeEqual(suppliedUser, expectedUser);
+    const passOk = await passwordMatches(incomingPass, credentials);
     if (!userOk || !passOk) return json({ error: 'Usuario o contraseña incorrectos.' }, 401);
-    return json({ token: createToken(), expiresIn: 43200 });
+    return json({ token: createToken(credentials.username, credentials.sessionVersion), expiresIn: 43200 });
   }
 
   const protectedPaths = path.startsWith('/api/admin/');
-  if (protectedPaths && !verifyToken(request)) return json({ error: 'Tu sesión no es válida o ha expirado. Ingresa nuevamente.' }, 401);
+  if (protectedPaths && !(await verifyToken(request))) return json({ error: 'Tu sesión no es válida o ha expirado. Ingresa nuevamente.' }, 401);
 
   if (method === 'GET' && path === '/api/admin/bootstrap') return json(await getAdminBootstrap());
+  if (method === 'POST' && path === '/api/admin/credentials') {
+    const body = asObject(await request.json());
+    const current = await getAdminCredentials();
+    const currentPassword = String(body.currentPassword ?? '');
+    if (!(await passwordMatches(currentPassword, current))) {
+      throw Object.assign(new Error('La contraseña actual no es correcta.'), { status: 403 });
+    }
+
+    const username = String(body.username || '').trim();
+    if (!/^[A-Za-z0-9._-]{3,32}$/.test(username)) {
+      throw Object.assign(new Error('El usuario debe tener entre 3 y 32 caracteres: letras, números, punto, guion o guion bajo.'), { status: 400 });
+    }
+
+    const newPassword = String(body.newPassword ?? '');
+    let passwordHash = current.passwordHash;
+    let passwordSalt = current.passwordSalt;
+    let passwordIterations = current.passwordIterations;
+    if (newPassword) {
+      if (newPassword.length < 12 || newPassword.length > 128) {
+        throw Object.assign(new Error('La nueva contraseña debe tener entre 12 y 128 caracteres.'), { status: 400 });
+      }
+      passwordIterations = 310000;
+      passwordSalt = randomBytes(32).toString('hex');
+      passwordHash = (await pbkdf2(newPassword, Buffer.from(passwordSalt, 'hex'), passwordIterations, 32, 'sha256')).toString('hex');
+    }
+
+    const sessionVersion = current.sessionVersion + 1;
+    await query(
+      `INSERT INTO admin_credentials (id,username,password_hash,password_salt,password_iterations,session_version,updated_at)
+       VALUES (1,$1,$2,$3,$4,$5,now())
+       ON CONFLICT (id) DO UPDATE SET username=EXCLUDED.username,password_hash=EXCLUDED.password_hash,
+         password_salt=EXCLUDED.password_salt,password_iterations=EXCLUDED.password_iterations,
+         session_version=admin_credentials.session_version+1,updated_at=now()`,
+      [username,passwordHash,passwordSalt,passwordIterations,sessionVersion],
+    );
+    return json({ ok: true, username, sessionInvalidated: true });
+  }
   if (method === 'POST' && path === '/api/orders') return json(await createOrder(await request.json()), 201);
   if (method === 'POST' && path === '/api/admin/orders/confirm') {
     const body = await request.json();

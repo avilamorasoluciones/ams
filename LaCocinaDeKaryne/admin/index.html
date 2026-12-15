@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <link rel="icon" type="image/jpeg" href="../img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="../img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="../styles.css?v=20261214-12" />
+  <link rel="stylesheet" href="../styles.css?v=20261215-13" />
   <meta name="robots" content="noindex,nofollow" />
 </head>
 <body>
@@ -23,7 +23,7 @@
           <input type="text" name="user" autocomplete="username" required autofocus />
         </label>
         <label>Contraseña
-          <input type="password" name="pass" autocomplete="current-password" required />
+          <span class="password-input-wrap"><input type="password" name="pass" id="loginPassword" autocomplete="current-password" required /><button type="button" class="password-toggle" data-password-toggle="loginPassword" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
         </label>
         <div class="login-error" id="loginError">Usuario o contraseña incorrectos</div>
         <button type="submit" class="btn-primary full">Entrar</button>
@@ -179,6 +179,7 @@
             </div>
           </form>
         </div>
+
       </section>
 
       <section class="admin-view" data-view="clientes">
@@ -258,6 +259,31 @@
           </form>
         </div>
 
+        <div class="admin-card security-card">
+          <h2>🔐 Seguridad y acceso</h2>
+          <p class="card-sub">Cambia el usuario y la contraseña para entrar al panel. Se te pedirá la contraseña actual para confirmar el cambio.</p>
+          <form class="admin-form" id="credentialsForm">
+            <div class="form-grid config-grid">
+              <label>Nombre de usuario
+                <input name="adminUsername" type="text" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" required />
+                <span class="field-help">Entre 3 y 32 caracteres. Puedes usar letras, números, punto, guion y guion bajo.</span>
+              </label>
+              <label>Contraseña actual
+                <span class="password-input-wrap"><input type="password" name="currentPassword" id="currentAdminPassword" autocomplete="current-password" required /><button type="button" class="password-toggle" data-password-toggle="currentAdminPassword" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
+              </label>
+              <label>Nueva contraseña
+                <span class="password-input-wrap"><input type="password" name="newPassword" id="newAdminPassword" autocomplete="new-password" minlength="12" maxlength="128" /><button type="button" class="password-toggle" data-password-toggle="newAdminPassword" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
+                <span class="field-help">Mínimo 12 caracteres. Déjala vacía si solo deseas cambiar el usuario.</span>
+              </label>
+              <label>Confirmar nueva contraseña
+                <span class="password-input-wrap"><input type="password" name="confirmPassword" id="confirmAdminPassword" autocomplete="new-password" maxlength="128" /><button type="button" class="password-toggle" data-password-toggle="confirmAdminPassword" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Actualizar credenciales</button>
+            </div>
+          </form>
+        </div>
       </section>
 
     </main>
@@ -370,7 +396,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="../db.js?v=20261214-9"></script>
-  <script src="../cloud.js?v=20261215-15"></script>
-  <script src="admin.js?v=20261215-25"></script>
+  <script src="../cloud.js?v=20261215-16"></script>
+  <script src="admin.js?v=20261215-26"></script>
 </body>
 </html>

@@ -22,6 +22,7 @@
     pendingOrders: [],
     sales: [],
     histories: {},
+    adminUsername: '',
     initialized: false
   };
 
@@ -77,6 +78,7 @@
     state.pendingOrders = Array.isArray(data.pendingOrders) ? data.pendingOrders : [];
     state.sales = Array.isArray(data.sales) ? data.sales : [];
     state.histories = data.histories && typeof data.histories === 'object' ? data.histories : {};
+    state.adminUsername = String(data.credentials?.username || '');
     state.initialized = true;
     emitUpdate();
   }
@@ -101,6 +103,7 @@
   DB.isCloud = true;
 
   DB.getConfig = () => ({ ...DEFAULT_CONFIG, ...state.config });
+  DB.getAdminUsername = () => state.adminUsername;
   DB.getProducts = (activeOnly = false) => {
     const items = state.products.slice();
     return activeOnly ? items.filter(item => item.active) : items;
@@ -185,6 +188,7 @@
     state.pendingOrders = [];
     state.sales = [];
     state.histories = {};
+    state.adminUsername = '';
     emitUpdate();
   };
   DB.isLoggedIn = () => !!token;
@@ -261,6 +265,11 @@
   DB.uploadImage = async (dataUrl) => api('/api/admin/images', {
     method: 'POST',
     body: JSON.stringify({ dataUrl })
+  }, true);
+
+  DB.updateAdminCredentials = async ({ currentPassword, username, newPassword }) => api('/api/admin/credentials', {
+    method: 'POST',
+    body: JSON.stringify({ currentPassword, username, newPassword: newPassword || '' })
   }, true);
 
   DB.updateConfig = async (patch) => {
