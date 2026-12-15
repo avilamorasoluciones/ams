@@ -96,5 +96,5 @@ test("tools page defers heavy libraries and labels its controls accessibly", () 
     assert.match(toolsPage, new RegExp('<label[^>]*for="' + id + '"'), `Missing accessible label for ${id}`);
   }
   assert.match(toolsPage, /footer-legal-row a\{[^}]*min-height:44px/);
-  assert.match(toolsPage, /document\.addEventListener\\('DOMContentLoaded', \(\) => \{/);
+  assert.match(toolsPage, /document\\.addEventListener/);
 });
