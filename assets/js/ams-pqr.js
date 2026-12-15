@@ -15,7 +15,13 @@
   const status = document.getElementById("amsPqrStatus");
   const fallback = document.getElementById("amsPqrWhatsappFallback");
   const submitButton = document.getElementById("amsPqrSubmit");
+  const referenceBox = document.getElementById("amsPqrGeneratedReference");
+  const referenceValue = document.getElementById("amsPqrGeneratedReferenceValue");
   let lastFocused = null;
+  let preparedSignature = "";
+  let preparedReference = "";
+  let preparedTime = "";
+  let preparedWhatsappUrl = "";
 
   const focusableSelector = [
     "a[href]:not([aria-hidden='true'])",
@@ -37,6 +43,8 @@
     openers.forEach((trigger) => trigger.setAttribute("aria-expanded", "true"));
     if (status) { status.hidden = true; status.textContent = ""; }
     if (fallback) fallback.hidden = true;
+    if (referenceBox) referenceBox.hidden = Boolean(!preparedReference);
+    if (referenceValue) referenceValue.textContent = preparedReference;
     if (submitButton) {
       submitButton.innerHTML = '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Continuar a WhatsApp';
       submitButton.setAttribute("aria-label", "Continuar a WhatsApp con el resumen de la PQR");
@@ -105,14 +113,51 @@
     }
   };
 
+  const createReference = () => {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Bogota",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(now);
+    const dateParts = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    const dateCode = dateParts.year + dateParts.month + dateParts.day;
+
+    let randomHex = "";
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      randomHex = window.crypto.randomUUID().replace(/-/g, "");
+    } else if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      const bytes = new Uint8Array(16);
+      window.crypto.getRandomValues(bytes);
+      randomHex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    } else {
+      randomHex = Array.from({ length: 32 }, () =>
+        Math.floor(Math.random() * 16).toString(16)
+      ).join("");
+    }
+
+    return "AMS-PQR-" + dateCode + "-" + randomHex.toUpperCase();
+  };
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
 
     const data = new FormData(form);
+    const signature = JSON.stringify(Array.from(data.entries()));
+    if (!preparedReference || signature !== preparedSignature) {
+      preparedSignature = signature;
+      preparedReference = createReference();
+      preparedTime = preparedAt();
+      if (referenceValue) referenceValue.textContent = preparedReference;
+    }
+    if (referenceBox) referenceBox.hidden = false;
+
     const lines = [
       "SOLICITUD PQR — AVILA MORA SOLUCIONES (AMS)",
-      "Fecha y hora de preparación: " + preparedAt() + " (hora de Colombia)",
+      "Código de referencia PQR: " + preparedReference,
+      "Fecha y hora de preparación: " + preparedTime + " (hora de Colombia; no equivale a la recepción efectiva)",
       "",
       "TIPO DE SOLICITUD",
       "Clasificación: " + value(data, "requestType"),
@@ -142,26 +187,26 @@
       value(data, "evidence") || "No indicados. Si existen archivos, los adjuntaré directamente en WhatsApp.",
       "",
       "Declaro que la información suministrada es correcta y autorizo su tratamiento para gestionar y responder esta solicitud, conforme a la Política de Privacidad de AMS.",
-      "Solicito confirmación de recepción, número de radicado con fecha y hora y mecanismo para consultar el seguimiento.",
+      "Solicito confirmación de recepción, fecha y hora efectiva de radicación y el mecanismo para consultar el seguimiento.",
       "",
-      "Este mensaje fue preparado desde el formulario PQR de avilamorasoluciones.com. La solicitud se envía únicamente cuando pulse Enviar en WhatsApp."
+      "Este código permite identificar la solicitud. La radicación y su fecha y hora efectivas se confirman cuando AMS recibe este mensaje en WhatsApp. La fecha de preparación del formulario no sustituye la hora de recepción."
     ];
 
-    const whatsappUrl = "https://wa.me/573052547072?text=" + encodeURIComponent(lines.join("\n"));
+    preparedWhatsappUrl = "https://wa.me/573052547072?text=" + encodeURIComponent(lines.join("\n"));
     if (fallback) {
-      fallback.href = whatsappUrl;
+      fallback.href = preparedWhatsappUrl;
       fallback.hidden = false;
     }
     if (status) {
       status.hidden = false;
-      status.textContent = "Tu resumen está preparado. Se abrirá WhatsApp para que revises la información y pulses «Enviar». Cuando AMS reciba el mensaje, registrará la solicitud y te comunicará el número de radicado, la fecha y hora de recepción y el mecanismo de seguimiento.";
+      status.textContent = "Código generado: " + preparedReference + ". Se abrirá WhatsApp con este código y el resumen. Pulsa «Enviar» para presentar la PQR. Cuando AMS reciba el mensaje, confirmará la fecha y hora efectiva de recepción y el seguimiento.";
     }
     if (submitButton) {
-      submitButton.innerHTML = '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Abrir WhatsApp nuevamente';
-      submitButton.setAttribute("aria-label", "Abrir WhatsApp con el resumen de la PQR");
+      submitButton.innerHTML = '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Abrir WhatsApp';
+      submitButton.setAttribute("aria-label", "Abrir WhatsApp con el código y resumen de la PQR");
     }
 
-    const whatsappWindow = window.open(whatsappUrl, "_blank");
+    const whatsappWindow = window.open(preparedWhatsappUrl, "_blank");
     if (whatsappWindow) {
       try { whatsappWindow.opener = null; } catch (_) {}
     }
