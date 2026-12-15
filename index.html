@@ -730,6 +730,7 @@
     body.light-theme .ams-client-disabled{color:#64748b!important}
   </style>
   <script src="/assets/js/ams-analytics.js?v=20261214-2" defer></script>
+  <link rel="stylesheet" href="/assets/css/ams-pqr.css?v=20261215-1">
 </head>
 
 <body>
@@ -1739,9 +1740,130 @@
       <a href="./legal/terminos.html">Términos</a>
       <a href="./legal/cookies.html">Cookies</a>
       <a href="#" data-ams-open-cookie-preferences>Preferencias de cookies</a>
-      <a href="mailto:equipo@avilamorasoluciones.com?subject=PQR%20-%20Avila%20Mora%20Soluciones&body=Hola%20AMS,%0A%0AQuiero%20presentar%20una%20PQR.%0A%0ANombre:%0AAsunto:%0ADetalle:%0A">PQR</a>
+      <a href="#amsPqrModal" data-ams-pqr-open aria-haspopup="dialog" aria-controls="amsPqrModal">PQR</a>
     </div>
   </div></footer>
+
+
+  <div class="ams-pqr-modal" id="amsPqrModal" hidden aria-hidden="true">
+    <div class="ams-pqr-backdrop" data-ams-pqr-close></div>
+    <section class="ams-pqr-dialog" role="dialog" aria-modal="true" aria-labelledby="amsPqrTitle" aria-describedby="amsPqrIntro" tabindex="-1">
+      <header class="ams-pqr-header">
+        <div class="ams-pqr-mark" aria-hidden="true"><i class="fa-solid fa-headset"></i></div>
+        <div class="ams-pqr-heading">
+          <span class="ams-pqr-eyebrow">ATENCIÓN AL CLIENTE · AMS</span>
+          <h2 id="amsPqrTitle">Presenta tu PQR</h2>
+          <p id="amsPqrIntro">Cuéntanos qué ocurrió o qué necesitas. Revisaremos tu solicitud y te contactaremos por los datos que compartas.</p>
+        </div>
+        <button class="ams-pqr-close" type="button" data-ams-pqr-close aria-label="Cerrar formulario"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </header>
+      <div class="ams-pqr-body">
+        <div class="ams-pqr-notice" role="note">
+          <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+          <div><strong>¿Cómo funciona?</strong> Completa el formulario y continúa a WhatsApp. Allí debes pulsar <strong>Enviar</strong> para presentar la solicitud. Cuando AMS reciba tu mensaje, registrará su recepción y te facilitará el número de radicado, la fecha y hora y el mecanismo de seguimiento.</div>
+        </div>
+        <p class="ams-pqr-required-note"><span aria-hidden="true">*</span> Campos obligatorios. No incluyas contraseñas, códigos de acceso ni datos completos de tarjetas.</p>
+
+        <form id="amsPqrForm">
+          <div class="ams-pqr-grid">
+            <div class="ams-pqr-field">
+              <label for="amsPqrType">Tipo de solicitud <span>*</span></label>
+              <select class="ams-pqr-control" id="amsPqrType" name="requestType" required>
+                <option value="">Selecciona una opción</option>
+                <option value="Petición">Petición — solicitud de información o gestión</option>
+                <option value="Queja">Queja — inconformidad con la atención</option>
+                <option value="Reclamo">Reclamo — inconformidad con un servicio contratado</option>
+                <option value="Sugerencia">Sugerencia o felicitación</option>
+              </select>
+            </div>
+            <div class="ams-pqr-field">
+              <label for="amsPqrTopic">Tema relacionado <span>*</span></label>
+              <select class="ams-pqr-control" id="amsPqrTopic" name="topic" required>
+                <option value="">Selecciona el tema</option>
+                <option value="Páginas web y desarrollo">Páginas web y desarrollo</option>
+                <option value="Hosting, dominio y administración">Hosting, dominio y administración</option>
+                <option value="Tienda virtual o catálogo">Tienda virtual o catálogo</option>
+                <option value="Sistema o herramienta digital">Sistema o herramienta digital</option>
+                <option value="Facturación y pagos">Facturación y pagos</option>
+                <option value="Atención y soporte">Atención y soporte</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div class="ams-pqr-field">
+              <label for="amsPqrName">Nombre completo <span>*</span></label>
+              <input class="ams-pqr-control" id="amsPqrName" name="fullName" type="text" autocomplete="name" maxlength="120" placeholder="Tu nombre y apellidos" required>
+            </div>
+            <div class="ams-pqr-field">
+              <label for="amsPqrCompany">Empresa (si aplica)</label>
+              <input class="ams-pqr-control" id="amsPqrCompany" name="company" type="text" autocomplete="organization" maxlength="140" placeholder="Nombre de tu empresa">
+            </div>
+            <div class="ams-pqr-field">
+              <label for="amsPqrEmail">Correo electrónico <span>*</span></label>
+              <input class="ams-pqr-control" id="amsPqrEmail" name="email" type="email" autocomplete="email" maxlength="160" placeholder="nombre@correo.com" required>
+            </div>
+            <div class="ams-pqr-field">
+              <label for="amsPqrPhone">Teléfono de contacto</label>
+              <input class="ams-pqr-control" id="amsPqrPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="35" placeholder="+57 300 000 0000">
+            </div>
+            <div class="ams-pqr-field ams-pqr-field--full">
+              <label for="amsPqrSubject">Asunto <span>*</span></label>
+              <input class="ams-pqr-control" id="amsPqrSubject" name="subject" type="text" maxlength="160" placeholder="Resume el motivo de tu solicitud" required>
+            </div>
+            <div class="ams-pqr-field">
+              <label for="amsPqrServiceReference">Servicio, factura o cotización relacionada</label>
+              <input class="ams-pqr-control" id="amsPqrServiceReference" name="serviceReference" type="text" maxlength="120" placeholder="Referencia, número o nombre del servicio">
+            </div>
+            <div class="ams-pqr-field">
+              <label for="amsPqrDomain">Dominio o página web (si aplica)</label>
+              <input class="ams-pqr-control" id="amsPqrDomain" name="domain" type="text" maxlength="180" placeholder="ejemplo.com">
+            </div>
+            <div class="ams-pqr-field">
+              <label for="amsPqrEventDate">Fecha del hecho (si aplica)</label>
+              <input class="ams-pqr-control" id="amsPqrEventDate" name="eventDate" type="date">
+            </div>
+            <div class="ams-pqr-field">
+              <label for="amsPqrPrevious">¿Ya habías reportado este caso?</label>
+              <select class="ams-pqr-control" id="amsPqrPrevious" name="previousRequest">
+                <option value="">Selecciona una opción</option>
+                <option value="Sí">Sí</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div class="ams-pqr-field ams-pqr-field--full">
+              <label for="amsPqrPreviousReference">Número de radicado o referencia anterior (si existe)</label>
+              <input class="ams-pqr-control" id="amsPqrPreviousReference" name="previousReference" type="text" maxlength="100" placeholder="Escribe el número si ya tienes uno">
+            </div>
+            <div class="ams-pqr-field ams-pqr-field--full">
+              <label for="amsPqrDescription">Descripción de los hechos <span>*</span></label>
+              <textarea class="ams-pqr-control" id="amsPqrDescription" name="description" minlength="20" maxlength="3000" rows="4" placeholder="Explica qué ocurrió, cuándo, qué servicio está relacionado y cualquier detalle que nos ayude a entender el caso." required></textarea>
+              <div class="ams-pqr-help"><span>Describe los hechos de forma clara y cronológica.</span><span class="ams-pqr-counter" id="amsPqrDescriptionCount">0/3000</span></div>
+            </div>
+            <div class="ams-pqr-field ams-pqr-field--full">
+              <label for="amsPqrSolution">¿Qué solución, respuesta o gestión solicitas? <span>*</span></label>
+              <textarea class="ams-pqr-control" id="amsPqrSolution" name="requestedSolution" minlength="10" maxlength="1500" rows="3" placeholder="Indica qué esperas que AMS revise, responda o solucione." required></textarea>
+            </div>
+            <div class="ams-pqr-field ams-pqr-field--full">
+              <label for="amsPqrEvidence">Soportes o evidencias (opcional)</label>
+              <textarea class="ams-pqr-control" id="amsPqrEvidence" name="evidence" maxlength="700" rows="2" placeholder="Puedes describir capturas, comprobantes o documentos que aportas. Los archivos podrás adjuntarlos directamente en WhatsApp."></textarea>
+            </div>
+          </div>
+
+          <label class="ams-pqr-consent" for="amsPqrPrivacyConsent">
+            <input id="amsPqrPrivacyConsent" name="privacyConsent" type="checkbox" value="Acepto" required>
+            <span>Declaro que la información suministrada es correcta y autorizo el tratamiento de mis datos personales para recibir, gestionar y responder esta solicitud, conforme a la <a href="https://avilamorasoluciones.com/legal/privacidad.html" target="_blank" rel="noopener noreferrer">Política de Privacidad de AMS</a>. <strong>Esta autorización no es para fines publicitarios.</strong></span>
+          </label>
+
+          <div class="ams-pqr-actions">
+            <button class="ams-pqr-submit" id="amsPqrSubmit" type="submit"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Continuar a WhatsApp</button>
+            <span class="ams-pqr-secondary">También puedes escribir a <a href="mailto:equipo@avilamorasoluciones.com?subject=PQR%20-%20Avila%20Mora%20Soluciones">equipo@avilamorasoluciones.com</a>.</span>
+          </div>
+          <p class="ams-pqr-send-note">Al continuar, WhatsApp se abrirá con el resumen de tu solicitud. Debes revisar el contenido y pulsar «Enviar». Si tienes archivos de soporte, adjúntalos en ese chat. La fecha de preparación del formulario no sustituye la fecha y hora de recepción de la PQR.</p>
+          <div class="ams-pqr-status" id="amsPqrStatus" role="status" aria-live="polite" hidden></div>
+          <a class="ams-pqr-fallback" id="amsPqrWhatsappFallback" href="#" target="_blank" rel="noopener noreferrer" hidden><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Abrir WhatsApp con el resumen</a>
+        </form>
+      </div>
+    </section>
+  </div>
 
   <div class="payment-modal" id="paymentModal" hidden aria-hidden="true">
     <div class="payment-modal-backdrop" data-payment-close></div>
@@ -1766,6 +1888,7 @@
   <script src="assets/js/planes.js?v=20261105-5" defer></script>
   <script src="assets/js/scripts.js?v=20261212-4" defer></script>
   <script src="assets/js/contacto.js?v=20261212-2" defer></script>
+  <script src="/assets/js/ams-pqr.js?v=20261215-1" defer></script>
   <script>
     document.getElementById("emailCta")?.addEventListener("click", () => {
       const panel = document.getElementById("emailQuick");
