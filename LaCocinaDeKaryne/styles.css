@@ -1162,3 +1162,40 @@ body.cart-open { overflow: hidden; }
   color: var(--pink-600);
   font-size: 14px;
 }
+
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+.password-input-wrap input { width: 100%; min-width: 0; padding-right: 48px; }
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 15px;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.password-toggle:hover { background: var(--pink-50); color: var(--pink-600); }
+.password-toggle:focus-visible { outline: 2px solid var(--pink-500); outline-offset: 2px; }
+.security-card { margin-top: 18px; }
+.security-card .card-sub { margin-bottom: 18px; }
+.security-card .password-input-wrap { margin-top: 6px; }
+.security-card .form-actions { justify-content: flex-start; }
+@media (max-width: 700px) {
+  .security-card { margin-top: 14px; }
+  .security-card .form-actions .btn-primary { width: 100%; }
+}
