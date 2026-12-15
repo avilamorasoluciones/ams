@@ -4505,3 +4505,33 @@ select {
     overflow-wrap: anywhere;
   }
 }
+
+/* Comfortable width and spacing for the short game explanations on every screen. */
+body:not(.game-tabu) main#mainContent > .game-seo-copy {
+  flex: 0 1 500px;
+  width: calc(100% - 48px);
+  max-width: 500px;
+  min-width: 0;
+  margin: 24px auto 32px;
+  padding: 20px;
+  overflow-wrap: break-word;
+}
+
+body:not(.game-tabu) .game-seo-copy h2 {
+  margin-bottom: 2px;
+  line-height: 1.25;
+}
+
+body:not(.game-tabu) .game-seo-copy p {
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  body:not(.game-tabu) main#mainContent > .game-seo-copy {
+    flex: 0 0 auto;
+    width: calc(100% - 40px);
+    max-width: 500px;
+    margin: 8px auto 28px;
+    padding: 18px;
+  }
+}
