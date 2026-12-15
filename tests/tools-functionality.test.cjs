@@ -87,10 +87,13 @@ test("Herramientas: la selección procesa archivos y libera el input para volver
   assert.match(html, /finally \{\s*this\.inp\.value = '';\s*\}/);
 });
 
-test("Herramientas: el minificador HTML elimina comentarios HTML con regex válida", () => {
+test("Herramientas: no quedan restos de las categorías eliminadas", () => {
   const html = read("herramientas/index.html");
-  assert.ok(html.includes("text.replace(/<!--[\\s\\S]*?-->/g, '')"));
-  assert.ok(!html.includes("text.replace(//g"));
+  assert.doesNotMatch(html, /tool-minify|tool-base64|tool-json|tool-regex|tool-meta|tool-favicon|tool-csv|tool-uuid|tool-timestamp|tool-units|tool-text|tool-color|tool-qr|tool-pass/);
+  assert.doesNotMatch(html, /btn-gen-pass|btn-format-json|btn-b64-encode|btn-ts-now|btn-csv|regex-pattern|meta-title|qrcodejs/i);
+  assert.doesNotMatch(html, /<script\\s+src=["']["']/i);
+  assert.match(html, /data-filter="pdf"/);
+  assert.match(html, /data-filter="images"/);
 });
 
 test("Herramientas: el nuevo caché de PWA evita servir la versión rota", () => {
