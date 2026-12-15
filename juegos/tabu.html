@@ -87,6 +87,92 @@
       body.tabu-live-round #mainContent > .wrap { padding-left:10px; padding-right:10px; }
       body.tabu-live-round #t-scr-game { gap:7px; }
     }
+    /* Tabú: la ronda debe aprovechar el espacio disponible, especialmente en tablet horizontal. */
+    body.tabu-live-round #mainContent > .wrap { max-width: 1180px; }
+    body.tabu-live-round .box.narrow.shell { max-width: none; }
+    body.tabu-live-round #t-scr-game { width:100%; align-items:stretch; }
+    body.tabu-live-round #t-scr-game > .box {
+      width:100%;
+      display:grid;
+      grid-template-columns:minmax(0,1fr);
+      grid-template-areas:
+        "live"
+        "context"
+        "word"
+        "forbidden"
+        "controls"
+        "timer"
+        "stats";
+      align-items:stretch;
+    }
+    body.tabu-live-round .tabu-live-turn { grid-area:live; }
+    body.tabu-live-round .tabu-game-context { grid-area:context; }
+    body.tabu-live-round .card-word { grid-area:word; }
+    body.tabu-live-round .forbidden-box { grid-area:forbidden; }
+    body.tabu-live-round .tabu-controls { grid-area:controls; }
+    body.tabu-live-round #t-uiTimer { grid-area:timer; align-self:center; }
+    body.tabu-live-round #t-scr-game .row-tight { grid-area:stats; }
+    body.tabu-live-round .tabu-live-turn p { min-width:0; }
+    body.tabu-live-round .tabu-controls { margin-top:0; }
+    @media (min-width:700px) and (orientation:landscape) {
+      body.tabu-live-round #mainContent > .wrap {
+        max-width:1280px;
+        padding:10px 22px calc(14px + var(--safe-bottom));
+      }
+      body.tabu-live-round #t-scr-game > .box {
+        grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);
+        grid-template-areas:
+          "live live"
+          "context context"
+          "word timer"
+          "forbidden timer"
+          "controls timer"
+          "stats stats";
+        gap:10px 16px;
+        padding:16px;
+      }
+      body.tabu-live-round .tabu-live-turn {
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:8px 14px;
+        padding:10px 14px;
+      }
+      body.tabu-live-round .tabu-live-turn p {
+        align-items:center;
+        justify-content:center;
+        text-align:center;
+      }
+      body.tabu-live-round .tabu-game-context { justify-content:center; gap:24px; }
+      body.tabu-live-round .card-word,
+      body.tabu-live-round .forbidden-box { min-width:0; }
+      body.tabu-live-round .tabu-main-word { font-size:clamp(2rem,3.5vw,3.25rem); }
+      body.tabu-live-round .forbidden-list { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 24px; }
+      body.tabu-live-round #t-uiTimer {
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        min-height:100%;
+        font-size:clamp(3.5rem,8vw,6rem);
+        border:1px solid var(--border-light);
+        border-radius:16px;
+        background:var(--player-bg);
+        margin:0;
+      }
+      body.tabu-live-round .tabu-controls { grid-template-columns:1fr 1fr; align-content:start; }
+      body.tabu-live-round .tabu-controls .btn-full { grid-column:1 / -1; }
+      body.tabu-live-round #t-scr-game .row-tight { margin:0 !important; }
+      body.tabu-live-round #t-scr-game .mini-stat { padding:8px 12px; }
+      body.tabu-live-round .tabu-game-cancel-btn { max-width:360px; align-self:center; }
+    }
+    @media (min-width:700px) and (orientation:portrait) {
+      body.tabu-live-round #mainContent > .wrap { max-width:900px; }
+      body.tabu-live-round .tabu-live-turn {
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:8px;
+      }
+      body.tabu-live-round .tabu-live-turn p { justify-content:center; text-align:center; }
+    }
     .tabu-confirm-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     @media (max-width: 520px) {
       .tabu-controls { gap: 8px; }
@@ -212,6 +298,11 @@
 
               <div id="t-scr-game" class="im-screen center">
                 <div class="box stack compact">
+                  <div class="tabu-live-turn" aria-live="polite" aria-label="Información del turno actual">
+                    <p><span class="tabu-live-label">Adivinando:</span> <strong id="t-liveSpeaker">-</strong></p>
+                    <p><span class="tabu-live-label">Equipo que juega:</span> <strong id="t-livePlayingTeam">-</strong></p>
+                    <p><span class="tabu-live-label">Equipo que vigila:</span> <strong id="t-liveWatchingTeam">-</strong></p>
+                  </div>
                   <div class="tabu-game-context">
                     <span class="tabu-turn-badge" id="t-liveTeam">Equipo 1</span>
                     <span class="label-muted" id="t-liveRound">Ronda 1 de 3</span>
@@ -229,11 +320,6 @@
                   <button type="button" class="btn danger" id="t-btnTaboo"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Tabú</span></button>
                   <button type="button" class="btn ghost btn-full" id="t-btnSkip"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#next"></use></svg><span>Saltar</span></button>
                 </div>
-                  <div class="tabu-live-turn" aria-live="polite" aria-label="Información del turno actual">
-                    <p><span class="tabu-live-label">Adivinando:</span> <strong id="t-liveSpeaker">-</strong></p>
-                    <p><span class="tabu-live-label">Equipo que juega:</span> <strong id="t-livePlayingTeam">-</strong></p>
-                    <p><span class="tabu-live-label">Equipo que vigila:</span> <strong id="t-liveWatchingTeam">-</strong></p>
-                  </div>
                   <div class="timer-text" id="t-uiTimer">01:00</div>
                   <div class="row row-tight" style="margin-bottom: 8px;">
                     <div class="mini-stat compact-surface"><span>Aciertos</span><strong class="color-green" id="t-liveCorrect">0</strong></div>
