@@ -37,7 +37,7 @@ const NosConocemosGame = (() => {
   function renderPlayers() {
     const list = $("nc-uiPlayerList");
     if (players.length === 0) {
-      list.innerHTML = '<div class="muted center full-width">Agrega mínimo 3 jugadores.</div>';
+      list.innerHTML = '<div class="muted center full-width">Añade al menos tres jugadores.</div>';
       return;
     }
     list.innerHTML = players.map((p, i) => `
