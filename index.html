@@ -730,7 +730,7 @@
     body.light-theme .ams-client-disabled{color:#64748b!important}
   </style>
   <script src="/assets/js/ams-analytics.js?v=20261214-2" defer></script>
-  <link rel="stylesheet" href="/assets/css/ams-pqr.css?v=20261215-1">
+  <link rel="stylesheet" href="/assets/css/ams-pqr.css?v=20261215-2">
 </head>
 
 <body>
@@ -1760,12 +1760,12 @@
       <div class="ams-pqr-body">
         <div class="ams-pqr-notice" role="note">
           <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-          <div><strong>¿Cómo funciona?</strong> Al continuar se generará automáticamente un código de referencia que viajará en el resumen de WhatsApp. Pulsa <strong>Enviar</strong> para presentar la solicitud. Cuando AMS reciba tu mensaje, confirmará la recepción, la fecha y hora efectiva y el mecanismo de seguimiento.</div>
+          <div><strong>¿Cómo funciona?</strong> Al continuar se generará automáticamente tu número de radicado PQR y viajará en el resumen de WhatsApp. Pulsa <strong>Enviar</strong> para presentar la solicitud. El radicado quedará asociado al caso cuando el mensaje llegue a AMS; la hora efectiva será la que registre WhatsApp.</div>
         </div>
         <div class="ams-pqr-generated-reference" id="amsPqrGeneratedReference" role="status" aria-live="polite" hidden>
-          <span>CÓDIGO DE REFERENCIA DE TU PQR</span>
+          <span>NÚMERO DE RADICADO PQR</span>
           <strong id="amsPqrGeneratedReferenceValue"></strong>
-          <small>Se incluirá automáticamente en el mensaje de WhatsApp. La radicación se confirma cuando AMS recibe el mensaje.</small>
+          <small>Guárdalo: se incluirá automáticamente en WhatsApp y quedará asociado a tu solicitud cuando AMS reciba el mensaje.</small>
         </div>
         <p class="ams-pqr-required-note"><span aria-hidden="true">*</span> Campos obligatorios. No incluyas contraseñas, códigos de acceso ni datos completos de tarjetas.</p>
 
@@ -1893,7 +1893,7 @@
   <script src="assets/js/planes.js?v=20261105-5" defer></script>
   <script src="assets/js/scripts.js?v=20261212-4" defer></script>
   <script src="assets/js/contacto.js?v=20261212-2" defer></script>
-  <script src="/assets/js/ams-pqr.js?v=20261215-1" defer></script>
+  <script src="/assets/js/ams-pqr.js?v=20261215-2" defer></script>
   <script>
     document.getElementById("emailCta")?.addEventListener("click", () => {
       const panel = document.getElementById("emailQuick");
