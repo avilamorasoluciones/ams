@@ -248,6 +248,12 @@ details p { margin: 10px 0 0; color: rgba(203,213,225,0.95); font-weight: 500; }
 
 footer { background: #050811; border-top: 1px solid rgba(255,255,255,0.10); padding: 28px 0 calc(28px + var(--safe-bottom)); color: #cbd5e1; text-align: center; font-weight: 700; font-size: 14px; }
 
+/* En móviles reserva una zona inferior para el control flotante de volver arriba. */
+@media (max-width: 520px) {
+  footer { padding-bottom: calc(104px + var(--safe-bottom)); }
+  .to-top { right: max(12px, var(--safe-right)); bottom: max(12px, var(--safe-bottom)); }
+}
+
 .to-top {
   position: fixed;
   right: max(14px, var(--safe-right));
