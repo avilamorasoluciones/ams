@@ -7,6 +7,7 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
 const api = read("LaCocinaDeKaryne/functions/karyneapi/index.mjs");
+const credentialMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261215_admin_credentials.sql");
 const admin = read("LaCocinaDeKaryne/admin/admin.js");
 const adminHtml = read("LaCocinaDeKaryne/admin/index.html");
 const cloud = read("LaCocinaDeKaryne/cloud.js");
@@ -144,4 +145,25 @@ test("Karyne login shows invalid credentials clearly and never exposes API diagn
   assert.doesNotMatch(cloud, /el endpoint de acceso aceptó las credenciales/i);
   assert.match(admin, /invalidCredentials[\s\S]{0,120}Usuario o contraseña incorrectos\./);
   assert.doesNotMatch(admin, /loginError'\)\.textContent = error\?\.message/);
+});
+
+test("Karyne admin credentials are editable, hashed, and revoke existing sessions", () => {
+  assert.match(credentialMigration, /CREATE TABLE IF NOT EXISTS public\.admin_credentials/);
+  assert.match(credentialMigration, /password_hash text NOT NULL/);
+  assert.doesNotMatch(credentialMigration, /password text/i);
+  assert.match(api, /SELECT username,password_hash,password_salt,password_iterations,session_version FROM admin_credentials/);
+  assert.match(api, /pbkdf2\(newPassword, Buffer\.from\(passwordSalt, 'hex'\), passwordIterations, 32, 'sha256'\)/);
+  assert.match(api, /session_version=EXCLUDED\.session_version/);
+  assert.match(api, /Number\(payload\.ver\) === credentials\.sessionVersion/);
+  assert.match(api, /status: 403/);
+  assert.match(api, /La contraseña actual no es correcta\./);
+  assert.match(cloud, /api\('\/api\/admin\/credentials'/);
+  assert.match(cloud, /DB\.getAdminUsername/);
+  assert.match(adminHtml, /id="loginPassword"/);
+  assert.match(adminHtml, /data-password-toggle="loginPassword"/);
+  assert.match(adminHtml, /id="credentialsForm"/);
+  assert.match(adminHtml, /data-password-toggle="currentAdminPassword"/);
+  assert.match(admin, /DB\.updateAdminCredentials/);
+  assert.match(admin, /bindPasswordVisibility/);
+  assert.match(admin, /confirmPassword\.value/);
 });
