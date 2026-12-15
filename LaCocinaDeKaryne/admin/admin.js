@@ -960,7 +960,6 @@
     form.elements.paymentMethods.value = (config.paymentMethods || ['Efectivo']).join(', ');
     const credentialsForm = $('#credentialsForm');
     credentialsForm.elements.adminUsername.value = DB.getAdminUsername() || '';
-    credentialsForm.resetPasswordFields?.();
 
     currentLogo = config.logo || '';
     currentLogoKey = config.logoKey || '';
