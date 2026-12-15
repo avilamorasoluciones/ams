@@ -4480,58 +4480,38 @@ select {
   }
 }
 
-/* Stack the game and its "how to play" information on phones.
-   Keep the existing side-by-side layout on larger screens; Tabú is excluded. */
-@media (max-width: 700px) {
-  body:not(.game-tabu) main#mainContent {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    min-width: 0;
-  }
-
-  body:not(.game-tabu) main#mainContent > .wrap {
-    flex: 0 0 auto;
-    width: 100%;
-    min-width: 0;
-  }
-
-  body:not(.game-tabu) main#mainContent > .game-seo-copy {
-    flex: 0 0 auto;
-    width: calc(100% - 24px);
-    max-width: 720px;
-    min-width: 0;
-    margin: 0 auto 24px;
-    overflow-wrap: anywhere;
-  }
+/* Keep each game's explanatory card aligned with the configuration column. */
+main#mainContent {
+  display: block;
 }
 
-/* Comfortable width and spacing for the short game explanations on every screen. */
-body:not(.game-tabu) main#mainContent > .game-seo-copy {
-  flex: 0 1 500px;
-  width: calc(100% - 48px);
+main#mainContent > .wrap {
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+}
+
+main#mainContent .game-seo-copy {
+  width: 100%;
   max-width: 500px;
   min-width: 0;
-  margin: 24px auto 32px;
-  padding: 20px;
+  margin: 0 auto 28px;
+  padding: 18px;
   overflow-wrap: break-word;
 }
 
-body:not(.game-tabu) .game-seo-copy h2 {
+main#mainContent .game-seo-copy h2 {
   margin-bottom: 2px;
   line-height: 1.25;
 }
 
-body:not(.game-tabu) .game-seo-copy p {
+main#mainContent .game-seo-copy p {
   line-height: 1.6;
 }
 
 @media (max-width: 700px) {
-  body:not(.game-tabu) main#mainContent > .game-seo-copy {
-    flex: 0 0 auto;
-    width: calc(100% - 40px);
-    max-width: 500px;
-    margin: 8px auto 28px;
+  main#mainContent .game-seo-copy {
+    margin-bottom: 24px;
     padding: 18px;
   }
 }
