@@ -927,7 +927,7 @@ const ImpostorGame = (() => {
     const minimum = getMinimumPlayers(impostors);
 
     if (players.length < minimum) {
-      alert(`Con ${impostors} impostor(es), necesitas al menos ${minimum} jugadores.`);
+      alert(`Con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}, necesitas al menos ${minimum} jugadores.`);
       return;
     }
 
