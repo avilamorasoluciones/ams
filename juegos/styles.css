@@ -4794,3 +4794,25 @@ main#mainContent .game-seo-copy p {
     min-width: 0;
   }
 }
+
+@media (min-width:760px) and (max-width:1366px) and (orientation:landscape) {
+  body.game-nosconocemos #nc-scr-guess > .box {
+    grid-column:1 / -1;
+  }
+  body.game-impostor #i-scr-pass.im-screen.active,
+  body.game-impostor #i-scr-reveal.im-screen.active {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) minmax(220px,.5fr);
+    align-items:center;
+    gap:18px;
+  }
+  body.game-impostor #i-scr-pass > .box,
+  body.game-impostor #i-scr-reveal > .box {
+    width:100%;
+    min-width:0;
+  }
+  body.game-impostor #i-scr-pass > button,
+  body.game-impostor #i-scr-reveal > button {
+    min-height:58px;
+  }
+}
