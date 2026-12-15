@@ -308,6 +308,16 @@ const TabuGame = (() => {
     }, 1000);
   }
 
+  function updateLiveTurnContext() {
+    const activeTeam = teams[activeTeamIndex];
+    const watcherTeam = teams[(activeTeamIndex + 1) % teams.length];
+    const speaker = activeTeam?.members?.[activeTeam.speakerIdx] || "-";
+
+    $("t-liveSpeaker").textContent = speaker;
+    $("t-livePlayingTeam").textContent = activeTeam?.name || "Equipo";
+    $("t-liveWatchingTeam").textContent = watcherTeam?.name || "Equipo";
+  }
+
   function startTimer(resume = false) {
     if (!resume) {
       if (!loadWord()) return;
@@ -321,6 +331,7 @@ const TabuGame = (() => {
     updateTimerUI();
     $("t-liveTeam").textContent = teams[activeTeamIndex]?.name || "Equipo";
     $("t-liveRound").textContent = "Ronda " + currentRound + " de " + maxRounds;
+    updateLiveTurnContext();
     changeScreen("t-scr-game");
 
     timerId = setInterval(() => {
