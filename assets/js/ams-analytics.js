@@ -183,30 +183,27 @@
     style.id = "ams-consent-styles";
     style.textContent = [
       "#ams-consent-root[hidden],#ams-consent-manager[hidden]{display:none!important}",
-      "#ams-consent-root{position:fixed;z-index:2147483000;left:16px;right:16px;bottom:16px;display:flex;justify-content:center;font-family:inherit}",
-      "#ams-consent-root .ams-consent-card{box-sizing:border-box;width:min(100%,760px);padding:18px 20px;border:1px solid rgba(148,163,184,.3);border-radius:18px;background:rgba(15,23,42,.97);color:#f8fafc;box-shadow:0 18px 60px rgba(0,0,0,.35);backdrop-filter:blur(18px)}",
-      "#ams-consent-root .ams-consent-title{display:block;margin:0 0 6px;font-size:1rem;font-weight:750}",
-      "#ams-consent-root p{margin:0;color:#cbd5e1;font-size:.88rem;line-height:1.55}",
-      "#ams-consent-root a{display:inline-block;margin-top:8px;color:#93c5fd;font-size:.82rem;text-decoration:underline}",
-      "#ams-consent-root .ams-consent-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}",
-      "#ams-consent-root button,#ams-consent-manager{min-height:42px;padding:9px 14px;border:1px solid rgba(148,163,184,.35);border-radius:11px;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer}",
+      "#ams-consent-root{position:fixed;z-index:2147483000;left:14px;right:14px;bottom:14px;display:flex;justify-content:center;font-family:inherit}",
+      "#ams-consent-root .ams-consent-card{box-sizing:border-box;width:min(100%,540px);padding:16px 18px;border:1px solid rgba(148,163,184,.24);border-radius:14px;background:#101827;color:#f8fafc;box-shadow:0 12px 38px rgba(0,0,0,.28)}",
+      "#ams-consent-root .ams-consent-title{display:block;margin:0 0 4px;font-size:.96rem;font-weight:750;letter-spacing:-.02em}",
+      "#ams-consent-root p{margin:0;color:#cbd5e1;font-size:.84rem;line-height:1.45}",
+      "#ams-consent-root a{display:inline-block;margin-top:6px;color:#93c5fd;font-size:.78rem;text-decoration:none}",
+      "#ams-consent-root a:hover{text-decoration:underline}",
+      "#ams-consent-root .ams-consent-actions{display:flex;gap:8px;margin-top:12px}",
+      "#ams-consent-root button{min-height:38px;flex:1;padding:8px 12px;border:1px solid #334155;border-radius:9px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}",
       "#ams-consent-root [data-ams-consent=reject]{background:transparent;color:#e2e8f0}",
       "#ams-consent-root [data-ams-consent=accept]{border-color:#2563eb;background:#2563eb;color:white}",
-      "#ams-consent-manager{position:fixed;z-index:2147482999;right:14px;bottom:14px;background:rgba(15,23,42,.94);color:#e2e8f0;box-shadow:0 5px 20px rgba(0,0,0,.22);backdrop-filter:blur(12px)}",
-      "@media(max-width:560px){#ams-consent-root{left:10px;right:10px;bottom:10px}#ams-consent-root .ams-consent-card{padding:15px;border-radius:15px}#ams-consent-root .ams-consent-actions{display:grid;grid-template-columns:1fr 1fr}#ams-consent-root button{padding:9px 8px;font-size:.78rem}#ams-consent-manager{right:10px;bottom:10px}}",
-      "@media(prefers-color-scheme:light){#ams-consent-root .ams-consent-card{background:rgba(255,255,255,.98);color:#0f172a}#ams-consent-root p{color:#475569}#ams-consent-root [data-ams-consent=reject]{color:#334155}#ams-consent-manager{background:rgba(255,255,255,.96);color:#0f172a}}"
+      "@media(max-width:560px){#ams-consent-root{left:10px;right:10px;bottom:10px}#ams-consent-root .ams-consent-card{padding:14px;border-radius:12px}}",
+      "@media(prefers-color-scheme:light){#ams-consent-root .ams-consent-card{background:#fff;color:#101827;border-color:#e2e8f0}#ams-consent-root p{color:#475569}#ams-consent-root [data-ams-consent=reject]{color:#334155}}"
     ].join("\n");
     document.head.appendChild(style);
   };
 
   let consentRoot;
-  let managerButton;
 
   const renderConsentState = () => {
-    if (!consentRoot || !managerButton) return;
-    const undecided = choice !== "accepted" && choice !== "rejected";
-    consentRoot.hidden = !undecided;
-    managerButton.hidden = undecided;
+    if (!consentRoot) return;
+    consentRoot.hidden = choice === "accepted" || choice === "rejected";
   };
 
   const createConsentUI = () => {
@@ -217,22 +214,16 @@
     consentRoot.id = "ams-consent-root";
     consentRoot.innerHTML =
       '<section class="ams-consent-card" role="dialog" aria-modal="false" aria-labelledby="ams-consent-title">' +
-        '<strong class="ams-consent-title" id="ams-consent-title">Tu privacidad importa</strong>' +
-        '<p>AMS utiliza Google Analytics 4 para conocer cómo se usa el sitio y mejorar sus servicios. La analítica solo se activa si la aceptas. No usamos estos datos para publicidad personalizada. Puedes rechazarla o cambiar tu elección cuando quieras.</p>' +
-        '<a href="/legal/cookies.html">Leer la política de cookies</a>' +
+        '<strong class="ams-consent-title" id="ams-consent-title">Cookies en AMS</strong>' +
+        '<p>Usamos analítica para entender cómo se utiliza el sitio y poder mejorarlo. Tú decides.</p>' +
+        '<a href="/legal/cookies.html">Política de cookies</a>' +
         '<div class="ams-consent-actions">' +
-          '<button type="button" data-ams-consent="reject">Rechazar analítica</button>' +
-          '<button type="button" data-ams-consent="accept">Aceptar analítica</button>' +
+          '<button type="button" data-ams-consent="reject">Rechazar</button>' +
+          '<button type="button" data-ams-consent="accept">Aceptar</button>' +
         '</div>' +
       '</section>';
 
-    managerButton = document.createElement("button");
-    managerButton.id = "ams-consent-manager";
-    managerButton.type = "button";
-    managerButton.textContent = "Preferencias de cookies";
-    managerButton.setAttribute("aria-label", "Cambiar preferencias de cookies y analítica");
-
-    document.body.append(consentRoot, managerButton);
+    document.body.append(consentRoot);
 
     consentRoot.addEventListener("click", (event) => {
       const button = event.target.closest("[data-ams-consent]");
@@ -240,9 +231,11 @@
       updateConsent(button.getAttribute("data-ams-consent") === "accept" ? "accepted" : "rejected");
     });
 
-    managerButton.addEventListener("click", () => {
+    document.addEventListener("click", (event) => {
+      const opener = event.target.closest("[data-ams-open-cookie-preferences]");
+      if (!opener) return;
+      event.preventDefault();
       consentRoot.hidden = false;
-      managerButton.hidden = true;
       const firstButton = consentRoot.querySelector('[data-ams-consent="reject"]');
       if (firstButton) firstButton.focus();
     });
