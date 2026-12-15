@@ -465,7 +465,7 @@ const ImpostorGame = (() => {
     "Caja de herramientas":"Recipiente donde se guardan organizadas herramientas para reparar o construir.",
     "Escuadra":"Instrumento con forma de ángulo que se usa para medir o dibujar líneas rectas y perpendiculares.",
     "Gancho":"Objeto curvo diseñado para sujetar, colgar o enganchar cosas.",
-    "Tubo de ensayo":"Recipiente cilíndrico de vidrio que se usa en laboratorios para contener pequeñas muestras.",
+    "Tubo":"Tubo de vidrio de forma cilíndrica que se usa en laboratorios para contener pequeñas muestras.",
     "Bolsa":"Recipiente flexible con asas o abertura que se usa para transportar objetos.",
     "Buzón":"Compartimento donde se reciben cartas y otros envíos postales.",
     "Vasija":"Recipiente generalmente de barro, cerámica u otro material, usado para contener líquidos u objetos.",
@@ -551,7 +551,7 @@ const ImpostorGame = (() => {
       ]
     },
     {
-      words: new Set("Fútbol Baloncesto Béisbol Sóftbol Tenis Voleibol Rugby Disco volador Hockey Boxeo Karate Pesca Buceo Golf Esquí Ciclismo Escalada Gimnasia Bolos Dardos Ajedrez Baile Natación".split(" ")),
+      words: new Set(["Fútbol", "Baloncesto", "Béisbol", "Sóftbol", "Tenis", "Voleibol", "Rugby", "Disco volador", "Hockey", "Boxeo", "Karate", "Pesca", "Buceo", "Golf", "Esquí", "Ciclismo", "Escalada", "Gimnasia", "Bolos", "Dardos", "Ajedrez", "Baile", "Natación"]),
       clues: [
         "Es una actividad que suele tener reglas y una forma específica de practicarla.",
         "Puede aparecer tanto en clases como en competencias.",
@@ -631,7 +631,7 @@ const ImpostorGame = (() => {
       ]
     },
     {
-      words: new Set(["Martillo", "Hacha", "Pico", "Tornillo", "Cadena", "Imán", "Pistola", "Bomba", "Dinamita", "Serrucho", "Llave inglesa", "Destornillador", "Escalera", "Caja de herramientas", "Escuadra", "Regla", "Gancho", "Tubo de ensayo"]),
+      words: new Set(["Martillo", "Hacha", "Pico", "Tornillo", "Cadena", "Imán", "Pistola", "Bomba", "Dinamita", "Serrucho", "Llave inglesa", "Destornillador", "Escalera", "Caja de herramientas", "Escuadra", "Regla", "Gancho", "Tubo"]),
       clues: [
         "Es algo que suele aparecer en trabajos manuales o de reparación.",
         "Normalmente tiene un uso práctico bastante concreto.",
