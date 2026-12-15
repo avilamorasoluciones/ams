@@ -51,6 +51,10 @@
     .tabu-watchers { margin: 0; font-weight: 800; }
     .tabu-game-context { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .tabu-turn-badge { font-weight: 900; color: var(--primary); }
+    .tabu-live-turn { display:grid; gap:7px; margin:2px 0 8px; padding:12px 14px; border:1px solid var(--border-light); border-radius:13px; background:var(--card2); text-align:left; }
+    .tabu-live-turn p { display:flex; flex-wrap:wrap; gap:5px; align-items:baseline; margin:0; line-height:1.4; }
+    .tabu-live-label { color:var(--muted); font-size:.88rem; font-weight:700; }
+    .tabu-live-turn strong { color:var(--text); overflow-wrap:anywhere; }
     .tabu-action-feedback { transform: scale(.97); filter: brightness(1.12); }
     .tabu-countdown { position: fixed; inset: 0; z-index: 9999; display:flex; align-items:center; justify-content:center; background: rgba(0,0,0,.78); backdrop-filter: blur(5px); }
     .tabu-countdown[hidden] { display:none; }
@@ -196,6 +200,11 @@
                     <span class="tabu-turn-badge" id="t-liveTeam">Equipo 1</span>
                     <span class="label-muted" id="t-liveRound">Ronda 1 de 3</span>
                   </div>
+                  <div class="tabu-live-turn" aria-live="polite" aria-label="Información del turno actual">
+                    <p><span class="tabu-live-label">Adivinando:</span> <strong id="t-liveSpeaker">-</strong></p>
+                    <p><span class="tabu-live-label">Equipo que juega:</span> <strong id="t-livePlayingTeam">-</strong></p>
+                    <p><span class="tabu-live-label">Equipo que vigila:</span> <strong id="t-liveWatchingTeam">-</strong></p>
+                  </div>
                   <div class="timer-text" id="t-uiTimer">01:00</div>
 
                   <div class="row row-tight" style="margin-bottom: 8px;">
@@ -267,7 +276,7 @@
   </main>
   <script src="datos.js?v=20261003-48" defer></script>
   <script src="scripts.js?v=20261006-55" defer></script>
-  <script src="tabu.js?v=20261010-01" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
+  <script src="tabu.js?v=20261215-02" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
 </body>
