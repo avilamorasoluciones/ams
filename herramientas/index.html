@@ -1913,7 +1913,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
                     let src=cache.get(key);
                     if(!src){src=await amsLoadEditablePdf(p.file);cache.set(key,src);}
                     const [page]=await out.copyPages(src,[p.page-1]);
-                    if(p.rotation) page.setRotation(PDFLib.degrees((page.getRotation().angle+p.rotation)%360));
+                    if(p.rotation) page.setRotation(degrees((page.getRotation().angle+p.rotation)%360));
                     out.addPage(page);
                 }
                 downloadFile(await out.save(), 'AMS_PDF_Organizado.pdf','application/pdf');
