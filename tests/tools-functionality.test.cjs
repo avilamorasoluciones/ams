@@ -28,7 +28,7 @@ test("Herramientas: solo conserva las categorías PDF e Imágenes", () => {
     .map(match => [match[1], Number(match[2])]);
   assert.deepEqual(filters, [["all", 13], ["pdf", 9], ["images", 4]]);
   assert.doesNotMatch(html, /WEB Y DESARROLLO|UTILIDADES Y CONVERSIÓN|#tool-(minify|base64|json|regex|meta|favicon|csv|uuid|timestamp|units|text|color|qr|pass)\b/i);
-  const menuLinks = [...html.matchAll(/class="menu-link"[^>]*href="#([^"]+)"/g)].map(match => match[1]);
+  const menuLinks = [...html.matchAll(/href="#([^"]+)"[^>]*class="menu-link"/g)].map(match => match[1]);
   assert.deepEqual(menuLinks, expected.map(id => id));
   assert.match(html, /Herramientas prácticas para documentos PDF e imágenes/);
 });
