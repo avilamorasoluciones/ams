@@ -80,7 +80,7 @@ test("Karyne image upload validates formats and size; admin endpoints require a 
   assert.ok(api.includes(String.raw`image\/(?:jpeg|png|webp)`));
   assert.match(api, /bytes\.length > 8 \* 1024 \* 1024/);
   assert.match(api, /const protectedPaths = path\.startsWith\('\/api\/admin\/'\)/);
-  assert.match(api, /if \(protectedPaths && !verifyToken\(request\)\)/);
+  assert.match(api, /if \(protectedPaths && !\(await verifyToken\(request\)\)\)/);
 });
 
 test("Karyne public product and cart markup escapes database text before inserting HTML", () => {
