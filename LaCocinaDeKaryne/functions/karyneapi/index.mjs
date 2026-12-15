@@ -365,12 +365,12 @@ async function verifyToken(request) {
   let actual;
   try { actual = Buffer.from(parts[2], 'base64url'); } catch { return false; }
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return false;
-  try {
-    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-    if (payload.role !== 'admin' || Number(payload.exp) <= Math.floor(Date.now() / 1000)) return false;
-    const credentials = await getAdminCredentials();
-    return payload.sub === credentials.username && Number(payload.ver) === credentials.sessionVersion;
-  } catch { return false; }
+  let payload;
+  try { payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')); }
+  catch { return false; }
+  if (payload.role !== 'admin' || Number(payload.exp) <= Math.floor(Date.now() / 1000)) return false;
+  const credentials = await getAdminCredentials();
+  return payload.sub === credentials.username && Number(payload.ver) === credentials.sessionVersion;
 }
 
 function validateProductPayload(body) {
@@ -1004,7 +1004,7 @@ async function route(request) {
        VALUES (1,$1,$2,$3,$4,$5,now())
        ON CONFLICT (id) DO UPDATE SET username=EXCLUDED.username,password_hash=EXCLUDED.password_hash,
          password_salt=EXCLUDED.password_salt,password_iterations=EXCLUDED.password_iterations,
-         session_version=EXCLUDED.session_version,updated_at=now()`,
+         session_version=admin_credentials.session_version+1,updated_at=now()`,
       [username,passwordHash,passwordSalt,passwordIterations,sessionVersion],
     );
     return json({ ok: true, username, sessionInvalidated: true });
