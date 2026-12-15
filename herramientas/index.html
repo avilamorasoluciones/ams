@@ -1407,7 +1407,7 @@ body.ams-shared[data-ams-app="herramientas"] .topbar .nav-pwa-shortcuts{gap:6px!
                 script.onload = () => test() ? resolve() : reject(new Error('La biblioteca solicitada no quedó disponible.'));
                 script.onerror = () => reject(new Error('No se pudo cargar una biblioteca. Comprueba tu conexión e inténtalo de nuevo.'));
                 document.head.appendChild(script);
-            });
+            }).catch(error => { amsScriptPromises.delete(src); throw error; });
             amsScriptPromises.set(src, promise); return promise;
         }
         async function requirePdfLibrary() {
