@@ -4411,3 +4411,71 @@ select {
   background-position: right 14px center;
   background-size: 16px 16px;
 }
+
+
+/* Mobile layout normalization for every game except Tabú. */
+@media (max-width: 600px) {
+  body:not(.game-tabu) .wrap {
+    width: 100%;
+    min-width: 0;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  body:not(.game-tabu) .box,
+  body:not(.game-tabu) .im-screen,
+  body:not(.game-tabu) .sub-screen {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Keep participant names in one readable column instead of narrow side-by-side columns. */
+  body:not(.game-tabu) .player-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    max-height: min(42dvh, 300px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  body:not(.game-tabu) .player-tag {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    justify-content: space-between;
+    overflow-wrap: anywhere;
+  }
+
+  body:not(.game-tabu) .player-tag .ui-icon {
+    flex: 0 0 auto;
+  }
+
+  /* Center the active player and secret-role content on narrow screens. */
+  body:not(.game-tabu) .reveal-player-name,
+  body:not(.game-tabu) .big-player-name,
+  body:not(.game-tabu) .pass-name {
+    width: 100%;
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  body:not(.game-tabu) .impostor-secret-card,
+  body:not(.game-tabu) #i-uiSecretArea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body:not(.game-tabu) .im-screen > *,
+  body:not(.game-tabu) .sub-screen > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
