@@ -34,6 +34,13 @@
     lastFocused = document.activeElement;
     modal.hidden = false;
     modal.setAttribute("aria-hidden", "false");
+    openers.forEach((trigger) => trigger.setAttribute("aria-expanded", "true"));
+    if (status) { status.hidden = true; status.textContent = ""; }
+    if (fallback) fallback.hidden = true;
+    if (submitButton) {
+      submitButton.innerHTML = '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Continuar a WhatsApp';
+      submitButton.setAttribute("aria-label", "Continuar a WhatsApp con el resumen de la PQR");
+    }
     document.body.classList.add("ams-pqr-open");
     window.setTimeout(() => {
       if (firstField) firstField.focus();
@@ -44,6 +51,7 @@
   const closeModal = () => {
     modal.hidden = true;
     modal.setAttribute("aria-hidden", "true");
+    openers.forEach((trigger) => trigger.setAttribute("aria-expanded", "false"));
     document.body.classList.remove("ams-pqr-open");
     if (lastFocused && typeof lastFocused.focus === "function") {
       window.setTimeout(() => lastFocused.focus(), 0);
@@ -146,7 +154,7 @@
     }
     if (status) {
       status.hidden = false;
-      status.textContent = "Tu resumen está preparado. Se abrirá WhatsApp para que revises la información y pulses «Enviar». La solicitud se recibe cuando AMS recibe ese mensaje; después, AMS debe registrar la recepción y facilitarte el radicado y el seguimiento.";
+      status.textContent = "Tu resumen está preparado. Se abrirá WhatsApp para que revises la información y pulses «Enviar». Cuando AMS reciba el mensaje, registrará la solicitud y te comunicará el número de radicado, la fecha y hora de recepción y el mecanismo de seguimiento.";
     }
     if (submitButton) {
       submitButton.innerHTML = '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Abrir WhatsApp nuevamente';
