@@ -99,6 +99,12 @@ test("Karyne COP rate is sourced automatically and snapshots the server-validate
   assert.match(admin, /input\.readOnly = true/);
 });
 
+test("Karyne background sync does not interrupt active form editing", () => {
+  assert.match(cloud, /const editingField = activeElement && \/\^\(INPUT\|TEXTAREA\|SELECT\)\$\//);
+  assert.match(cloud, /refreshInFlight \|\| editingField/);
+  assert.match(admin, /currentView === 'productos' && !\$\('#productForm'\)\?\.contains\(document\.activeElement\)/);
+});
+
 test("Karyne product edits replace image rows sequentially inside one transaction", () => {
   const start = api.indexOf("async function saveProduct");
   const end = api.indexOf("async function sigv4PutObject", start);
