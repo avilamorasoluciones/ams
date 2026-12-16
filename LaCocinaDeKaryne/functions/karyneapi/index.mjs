@@ -793,9 +793,7 @@ async function updatePendingOrder(id, body) {
 async function updateSale(id, body) {
   const customer=asObject(body.customer);
   const paymentCurrency=body.paymentCurrency===undefined?null:String(body.paymentCurrency||'').toUpperCase();
-  let exchangeRate=body.exchangeRate===undefined?null:Number(body.exchangeRate);
-  let copRateInfo=null;
-  if(paymentCurrency==='COP'){copRateInfo=await getCopSpotRate();exchangeRate=copRateInfo.rate;}
+  const exchangeRate=body.exchangeRate===undefined?null:Number(body.exchangeRate);
   if(paymentCurrency!==null&&!['USD','VES','COP'].includes(paymentCurrency))throw Object.assign(new Error('Selecciona una moneda de pago válida.'),{status:400});
   if(paymentCurrency!==null&&paymentCurrency!=='USD'&&(!Number.isFinite(exchangeRate)||exchangeRate<=0))throw Object.assign(new Error('Ingresa una tasa válida para calcular el importe.'),{status:400});
   if(paymentCurrency===null&&exchangeRate!==null&&(!Number.isFinite(exchangeRate)||exchangeRate<=0))throw Object.assign(new Error('Ingresa una tasa válida.'),{status:400});
@@ -901,7 +899,7 @@ async function updateSale(id, body) {
     if(row.stock_ok===false)throw Object.assign(new Error('No hay existencias suficientes para aumentar esa cantidad. Ajusta el stock o reduce las unidades.'),{status:409});
     throw Object.assign(new Error('No se pudo actualizar la venta.'),{status:409});
   }
-  return{id:row.id,updated:true,...(copRateInfo?{exchangeRate:copRateInfo.rate,rateSource:copRateInfo.source,rateUpdatedAt:copRateInfo.updatedAt,rateStale:copRateInfo.stale}:{})};
+  return{id:row.id,updated:true};
 }
 
 async function cancelSale(id) {
