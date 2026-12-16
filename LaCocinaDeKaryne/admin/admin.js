@@ -1143,11 +1143,12 @@
       const date = new Date(refund.completedAt || refund.createdAt).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
       const label = refund.status === 'completed' ? 'COMPLETADO' : refund.status === 'pending' ? 'PENDIENTE' : 'ANULADO';
       const color = refund.status === 'completed' ? 'var(--success)' : 'var(--warning)';
+      const rateLabel = refund.refundCurrency !== 'USD' ? ' · Tasa ' + Number(refund.exchangeRate || 0).toLocaleString(refund.refundCurrency === 'VES' ? 'es-VE' : 'es-CO') + ' ' + refund.refundCurrency + '/USD' : '';
       return `<div class="sale-row" style="align-items:flex-start;">
         <span>↩️</span><div style="min-width:0;flex:1;">
           <div class="sale-items">${esc(customer)} · #${String(refund.saleId).slice(-6).toUpperCase()}</div>
           <div class="sale-date">${date} · ${esc(refund.reason)}</div>
-          <div style="font-size:11px;color:var(--text-muted);">${esc(refund.paymentMethod)} · ${fmt(refund.refundAmountUsd)} USD equivalente · ${esc(refund.notes || '')}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${esc(refund.paymentMethod)}${esc(rateLabel)} · ${fmt(refund.refundAmountUsd)} USD equivalente · ${esc(refund.notes || '')}</div>
           <strong style="font-size:11px;color:${color};">${label}</strong>
         </div>
         <div style="text-align:right;white-space:nowrap;font-weight:800;">${esc(formatReceivedAmount(refund.refundCurrency,refund.refundAmount))}</div>
