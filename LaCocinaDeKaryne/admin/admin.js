@@ -1116,6 +1116,13 @@
     $('#refundRestoreInventory').checked = false;
     updateRefundPreview();
     $('#refundModal').classList.add('open');
+    if (currency === 'COP' && !rate) {
+      loadCopRateInto($('#refundExchangeRate'), null).then(info => {
+        if (!info || refundSaleId !== sale.id) return;
+        $('#refundAmount').value = (remaining * Number(info.rate)).toFixed(2);
+        updateRefundPreview();
+      });
+    }
   }
 
   function renderRefunds() {
@@ -1512,32 +1519,26 @@
       const sale = DB.getSales().find(item => item.id === refundSaleId);
       const currency = $('#refundCurrency').value;
       const config = DB.getConfig();
-      const saved = sale && currency === sale.paymentCurrency ? Number(sale.exchangeRate) : 0;
+      if (!sale) return;
+      const remaining = Math.max(0, Number(sale.total || 0) - Number(sale.refundedTotalUsd || 0) - Number(sale.reservedRefundUsd || 0));
+      const saved = currency === sale.paymentCurrency ? Number(sale.exchangeRate) : 0;
       const rate = saved || Number(currency === 'VES' ? config.vesRate : config.copRate) || 0;
       $('#refundExchangeRate').value = currency === 'USD' ? '' : (rate || '');
-      if (currency === 'COP' && !rate) {
-        try { await loadCopRateInto($('#refundExchangeRate'), null); } catch (_) {}
+      if (currency === 'USD') {
+        $('#refundAmount').value = remaining.toFixed(2);
+      } else if (rate > 0) {
+        $('#refundAmount').value = (remaining * rate).toFixed(2);
+      } else if (currency === 'COP') {
+        try {
+          const info = await loadCopRateInto($('#refundExchangeRate'), null);
+          if (info && refundSaleId === sale.id) $('#refundAmount').value = (remaining * Number(info.rate)).toFixed(2);
+        } catch (_) {}
+      } else {
+        $('#refundAmount').value = '';
       }
       updateRefundPreview();
     });
-    $('#refundForm').addEventListener('submit', handleRefundSubmit);
-    $('#closeRefundModal').addEventListener('click', closeRefundModal);
-    $('#refundModal').addEventListener('click', event => { if (event.target === $('#refundModal')) closeRefundModal(); });
-    $('#refundAmount').addEventListener('input', updateRefundPreview);
-    $('#refundExchangeRate').addEventListener('input', updateRefundPreview);
-    $('#refundStatus').addEventListener('change', updateRefundPreview);
-    $('#refundCurrency').addEventListener('change', async () => {
-      const sale = DB.getSales().find(item => item.id === refundSaleId);
-      const currency = $('#refundCurrency').value;
-      const config = DB.getConfig();
-      const saved = sale && currency === sale.paymentCurrency ? Number(sale.exchangeRate) : 0;
-      const rate = saved || Number(currency === 'VES' ? config.vesRate : config.copRate) || 0;
-      $('#refundExchangeRate').value = currency === 'USD' ? '' : (rate || '');
-      if (currency === 'COP' && !rate) {
-        try { await loadCopRateInto($('#refundExchangeRate'), null); } catch (_) {}
-      }
-      updateRefundPreview();
-    });
+
     $('#manualSaleForm').addEventListener('submit', handleManualSale);
     $('#manualSalePaymentCurrency').addEventListener('change', async () => {
       if ($('#manualSalePaymentCurrency').value === 'COP') await loadCopRateInto($('#manualSaleExchangeRate'), $('#manualSaleRateStatus'));
