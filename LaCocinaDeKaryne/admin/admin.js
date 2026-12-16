@@ -510,12 +510,11 @@
 
   async function performMergeCustomers() {
     const primaryId = document.querySelector('input[name="mergePrimary"]:checked')?.value;
-    if (!primaryId) return toast('Selecciona el cliente principal.', 'error');
+    if (!primaryId) return toast('Selecciona un cliente.', 'error');
     const secondaryIds = mergeSelectionIds.filter(id => id !== primaryId);
-    if (!secondaryIds.length) return toast('Selecciona al menos otra ficha para unir.', 'error');
+    if (!secondaryIds.length) return toast('Selecciona otro cliente.', 'error');
 
-    const clients = DB.getCustomers();
-    if (!confirm('¿Combinar los perfiles seleccionados?')) return;
+    if (!confirm('¿Combinar los clientes seleccionados?')) return;
 
     const button = $('#confirmMergeClients');
     button.disabled = true;
