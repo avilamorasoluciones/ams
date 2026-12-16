@@ -10,6 +10,7 @@
     heroSubtext: 'Comida casera preparada con amor, directo a tu mesa.',
     aboutText: '',
     deliveryDate: '',
+    vesRate: 0,
     paymentMethods: ['Efectivo', 'Transferencia'],
     logo: '',
     logoKey: ''
