@@ -952,6 +952,7 @@
       if (configStatus) configStatus.textContent = rateStatusText(info);
       return info;
     } catch (error) {
+      input.value = '';
       if (status) status.textContent = error?.message || 'No se pudo obtener una tasa COP válida.';
       return null;
     } finally {
@@ -1160,14 +1161,17 @@
     if (!confirm(`¿Registrar esta venta manual?\n\nProducto: ${p.name}\nCantidad: ${qty}\nTotal base: ${fmt(total)} USD\nPago recibido: ${paymentLabel}\nCliente: ${customerName}\nCelular: ${customerPhone || 'No indicado'}\n\n${stockMessage}`)) return;
 
     try {
-      await DB.addManualSale({
+      const savedSale = await DB.addManualSale({
         items: [{ productId: p.id, name: p.name, qty, price: p.price }],
         total: p.price * qty,
         paymentCurrency,
         exchangeRate: paymentCurrency !== 'USD' ? exchangeRate : null,
         customer: { name: customerName, phone: customerPhone },
       });
-      toast(`Venta registrada · ${paymentLabel} ✅`);
+      const finalPaidTotal = Number(savedSale?.paidTotal ?? paidTotal);
+      const finalRate = Number(savedSale?.exchangeRate ?? exchangeRate);
+      const finalPaymentLabel = paymentCurrency === 'USD' ? `${fmt(finalPaidTotal)} USD` : `${formatReceivedAmount(paymentCurrency, finalPaidTotal)} (tasa ${finalRate.toLocaleString(paymentCurrency === 'VES' ? 'es-VE' : 'es-CO')} ${paymentCurrency}/USD)`;
+      toast(`Venta registrada · ${finalPaymentLabel}${savedSale?.rateStale ? ' · tasa guardada anterior' : ''} ✅`);
       f.reset();
       const savedRate = paymentCurrency === 'COP' ? DB.getConfig().copRate : DB.getConfig().vesRate;
       $('#manualSaleExchangeRate').value = savedRate > 0 ? String(savedRate) : '';
@@ -1191,7 +1195,7 @@
     form.elements.deliveryDate.value = config.deliveryDate || '';
     form.elements.vesRate.value = config.vesRate > 0 ? String(config.vesRate) : '';
     form.elements.copRate.value = config.copRate > 0 ? String(config.copRate) : '';
-    if ($('#copRateStatus')) $('#copRateStatus').textContent = 'La tasa se consulta automáticamente al seleccionar COP.';
+    if ($('#copRateStatus')) loadCopRateInto(form.elements.copRate, $('#copRateStatus'));
     form.elements.paymentMethods.value = (config.paymentMethods || ['Efectivo']).join(', ');
     const credentialsForm = $('#credentialsForm');
     credentialsForm.elements.adminUsername.value = DB.getAdminUsername() || '';
