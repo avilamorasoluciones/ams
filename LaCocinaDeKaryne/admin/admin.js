@@ -65,6 +65,7 @@
   let selectedClients = new Set();
   let mergeSelectionIds = [];
   let panelAuthenticated = false;
+  let refundSaleId = null;
 
   let currentImages = [{ url: '', variantName: '' }];
 
@@ -272,10 +273,12 @@
   }
 
   function renderDashboard() {
+    renderRefunds();
+
     const products = DB.getProducts(false);
     const sales = DB.getSales().filter(sale => sale.status !== 'cancelled');
     const pending = DB.getPendingOrders();
-    const totalSales = sales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
+    const totalSales = sales.reduce((sum, sale) => sum + Math.max(0, (Number(sale.total) || 0) - (Number(sale.refundedTotalUsd) || 0)), 0);
     const activeCount = products.filter((p) => p.active).length;
     const lowStock = products.filter((p) => p.active && Number(p.stock) > 0 && Number(p.stock) <= 5).length;
 
@@ -1066,6 +1069,147 @@
     }
   }
 
+  function closeRefundModal() {
+    $('#refundModal').classList.remove('open');
+    $('#refundForm').reset();
+    refundSaleId = null;
+  }
+
+  function updateRefundPreview() {
+    const sale = DB.getSales().find(item => item.id === refundSaleId);
+    if (!sale) return;
+    const currency = $('#refundCurrency').value || 'USD';
+    const amount = Number($('#refundAmount').value);
+    const rate = currency === 'USD' ? 1 : Number($('#refundExchangeRate').value);
+    const valid = Number.isFinite(amount) && amount > 0 && (currency === 'USD' || (Number.isFinite(rate) && rate > 0));
+    const amountUsd = valid ? Number((currency === 'USD' ? amount : amount / rate).toFixed(2)) : 0;
+    const remaining = Math.max(0, Number(sale.total || 0) - Number(sale.refundedTotalUsd || 0) - Number(sale.reservedRefundUsd || 0));
+    $('#refundRateWrap').hidden = currency === 'USD';
+    $('#refundPreview').textContent = valid
+      ? 'Equivalente: ' + fmt(amountUsd) + ' USD · Saldo restante: ' + fmt(Math.max(0, remaining - amountUsd))
+      : 'Introduce un importe y una tasa válidos.';
+    const canRestock = $('#refundStatus').value === 'completed' && sale.status === 'confirmed'
+      && amountUsd > 0 && Number(sale.refundedTotalUsd || 0) + Number(sale.reservedRefundUsd || 0) + amountUsd >= Number(sale.total || 0) - 0.01;
+    $('#refundRestoreWrap').hidden = !canRestock;
+    if (!canRestock) $('#refundRestoreInventory').checked = false;
+  }
+
+  function openRefundModal(sale) {
+    if (!sale) return;
+    refundSaleId = sale.id;
+    const config = DB.getConfig();
+    const currency = sale.paymentCurrency || 'USD';
+    const rate = currency === 'VES' ? (Number(sale.exchangeRate) || Number(config.vesRate) || 0)
+      : currency === 'COP' ? (Number(sale.exchangeRate) || Number(config.copRate) || 0) : 1;
+    const remaining = Math.max(0, Number(sale.total || 0) - Number(sale.refundedTotalUsd || 0) - Number(sale.reservedRefundUsd || 0));
+    $('#refundSaleId').value = sale.id;
+    $('#refundSaleSummary').textContent = (sale.customer?.name || 'Cliente') + ' · Pedido #' + sale.id.slice(-6).toUpperCase() + ' · Saldo: ' + fmt(remaining) + ' USD';
+    $('#refundCurrency').value = currency;
+    $('#refundExchangeRate').value = currency === 'USD' ? '' : (rate || '');
+    $('#refundAmount').value = currency === 'USD' ? remaining.toFixed(2) : (rate > 0 ? (remaining * rate).toFixed(2) : '');
+    $('#refundPaymentMethod').value = '';
+    $('#refundReason').value = 'Cancelación de preventa solicitada por el cliente';
+    $('#refundStatus').value = 'pending';
+    $('#refundNotes').value = '';
+    $('#refundRestoreInventory').checked = false;
+    updateRefundPreview();
+    $('#refundModal').classList.add('open');
+  }
+
+  function renderRefunds() {
+    const refunds = DB.getRefunds().slice().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+    const completed = refunds.filter(item => item.status === 'completed');
+    const pending = refunds.filter(item => item.status === 'pending');
+    const totalUsd = completed.reduce((sum,item) => sum + (Number(item.refundAmountUsd) || 0),0);
+    $('#refundStats').innerHTML = `
+      <div class="stat-card"><div class="stat-label">Reembolsos completados</div><div class="stat-value">${completed.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Pendientes</div><div class="stat-value">${pending.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Dinero devuelto</div><div class="stat-value">${fmt(totalUsd)}</div></div>`;
+    if (!refunds.length) {
+      $('#refundsList').innerHTML = '<div class="admin-empty"><span>↩️</span>Aún no hay reembolsos registrados.</div>';
+      return;
+    }
+    $('#refundsList').innerHTML = refunds.map(refund => {
+      const sale = DB.getSales().find(item => item.id === refund.saleId);
+      const customer = sale?.customer?.name || 'Cliente';
+      const date = new Date(refund.completedAt || refund.createdAt).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
+      const label = refund.status === 'completed' ? 'COMPLETADO' : refund.status === 'pending' ? 'PENDIENTE' : 'ANULADO';
+      const color = refund.status === 'completed' ? 'var(--success)' : 'var(--warning)';
+      return `<div class="sale-row" style="align-items:flex-start;">
+        <span>↩️</span><div style="min-width:0;flex:1;">
+          <div class="sale-items">${esc(customer)} · #${String(refund.saleId).slice(-6).toUpperCase()}</div>
+          <div class="sale-date">${date} · ${esc(refund.reason)}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${esc(refund.paymentMethod)} · ${fmt(refund.refundAmountUsd)} USD equivalente · ${esc(refund.notes || '')}</div>
+          <strong style="font-size:11px;color:${color};">${label}</strong>
+        </div>
+        <div style="text-align:right;white-space:nowrap;font-weight:800;">${esc(formatReceivedAmount(refund.refundCurrency,refund.refundAmount))}</div>
+        ${refund.status === 'pending' ? `<div style="display:flex;flex-direction:column;gap:5px;"><button class="btn-primary small" data-complete-refund="${refund.id}">Marcar devuelto</button><button class="btn-secondary small" data-void-refund="${refund.id}">Anular registro</button></div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  async function handleRefundSubmit(event) {
+    event.preventDefault();
+    const sale = DB.getSales().find(item => item.id === refundSaleId);
+    if (!sale) return toast('No se encontró la venta. Actualiza el panel.','error');
+    const currency = $('#refundCurrency').value;
+    const status = $('#refundStatus').value;
+    const amount = Number($('#refundAmount').value);
+    const rate = currency === 'USD' ? null : Number($('#refundExchangeRate').value);
+    if (!Number.isFinite(amount) || amount <= 0 || (currency !== 'USD' && (!Number.isFinite(rate) || rate <= 0))) return toast('Revisa el importe y la tasa.','error');
+    const button = $('#saveRefundBtn');
+    button.disabled = true;
+    try {
+      await DB.createSaleRefund(sale.id,{
+        requestKey: crypto.randomUUID(),
+        refundCurrency: currency,
+        refundAmount: amount,
+        exchangeRate: rate,
+        paymentMethod: $('#refundPaymentMethod').value.trim(),
+        reason: $('#refundReason').value.trim(),
+        notes: $('#refundNotes').value.trim(),
+        status,
+        restoreInventory: $('#refundRestoreInventory').checked
+      });
+      closeRefundModal();
+      toast(status === 'completed' ? 'Reembolso registrado ✅' : 'Reembolso pendiente registrado.');
+      renderDashboard(); renderSales(); renderClients();
+    } catch(error) {
+      toast(error?.message || 'No se pudo registrar el reembolso.','error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function completePendingRefund(refundId) {
+    const refund = DB.getRefunds().find(item => item.id === refundId);
+    if (!refund || refund.status !== 'pending') return;
+    const sale = DB.getSales().find(item => item.id === refund.saleId);
+    let restoreInventory = false;
+    const full = sale && sale.status === 'confirmed'
+      && Number(sale.refundedTotalUsd || 0) + Number(refund.refundAmountUsd || 0) >= Number(sale.total || 0) - 0.01;
+    if (!confirm('¿Confirmas que el dinero de este reembolso ya fue entregado al cliente?')) return;
+    if (full) restoreInventory = confirm('¿También se cancela la venta y deben volver los productos al inventario?');
+    try {
+      await DB.updateSaleRefund(refundId,{status:'completed',restoreInventory});
+      toast('Reembolso actualizado ✅');
+      renderDashboard(); renderSales(); renderClients();
+    } catch(error) {
+      toast(error?.message || 'No se pudo actualizar el reembolso.','error');
+    }
+  }
+
+  async function voidPendingRefund(refundId) {
+    if (!confirm('¿Anular este registro pendiente? No se registrará como dinero devuelto.')) return;
+    try {
+      await DB.updateSaleRefund(refundId,{status:'voided'});
+      toast('Registro anulado.');
+      renderSales();
+    } catch(error) {
+      toast(error?.message || 'No se pudo anular el registro.','error');
+    }
+  }
+
   function renderSales() {
     const rateInput = $('#manualSaleExchangeRate');
     if (rateInput) {
@@ -1080,10 +1224,11 @@
     }
     const allSales = DB.getSales().slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     const sales = allSales.filter(sale => sale.status !== 'cancelled');
-    const total = sales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
+    const netSale = sale => Math.max(0,(Number(sale.total)||0)-(Number(sale.refundedTotalUsd)||0));
+    const total = sales.reduce((sum, sale) => sum + netSale(sale), 0);
     const todayKey = bogotaDateKey(new Date());
     const todaySales = sales.filter((sale) => bogotaDateKey(sale.createdAt) === todayKey);
-    const todayTotal = todaySales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
+    const todayTotal = todaySales.reduce((sum, sale) => sum + netSale(sale), 0);
 
     $('#salesStats').innerHTML = `
       <div class="stat-card"><div class="stat-label">Ingresos totales</div><div class="stat-value">${fmt(total)}</div></div>
@@ -1103,22 +1248,27 @@
         const paymentSummary = s.paymentCurrency === 'VES' || s.paymentCurrency === 'COP'
           ? `<div style="font-size:11px;color:var(--text-muted);">Cobrado: ${formatReceivedAmount(s.paymentCurrency, s.paidTotal)} · Tasa: ${Number(s.exchangeRate || 0).toLocaleString(s.paymentCurrency === 'VES' ? 'es-VE' : 'es-CO')} ${s.paymentCurrency === 'VES' ? 'Bs' : 'COP'}/USD</div>`
           : `<div style="font-size:11px;color:var(--text-muted);">Cobrado: ${fmt(s.paidTotal == null ? s.total : s.paidTotal)} USD</div>`;
+        const refunded = Number(s.refundedTotalUsd || 0), reserved = Number(s.reservedRefundUsd || 0);
+        const hasRefunds = (s.refunds || []).some(item => item.status === 'pending' || item.status === 'completed');
+        const balance = Math.max(0,Number(s.total || 0)-refunded-reserved);
         return `
-          <div class="sale-row ${cancelled ? 'sale-row-cancelled' : ''}" ${cancelled ? 'style="opacity:.65;background:#f9fafb;"' : ''}>
+          <div class="sale-row ${cancelled ? 'sale-row-cancelled' : ''}" ${cancelled ? 'style="opacity:.75;background:#f9fafb;"' : ''}>
             <span>${badge}</span>
-            <div>
+            <div style="min-width:0;">
               <div class="sale-items">${itemsText}</div>
               <div class="sale-date">${date} · ${esc(s.customer?.name || 'N/A')} ${s.customer?.phone ? `(${esc(s.customer.phone)})` : ''}</div>
               ${paymentSummary}
+              ${refunded > 0 ? `<div style="font-size:11px;color:var(--success);font-weight:800;">Devuelto: ${fmt(refunded)} USD</div>` : ''}
+              ${reserved > 0 ? `<div style="font-size:11px;color:var(--warning);font-weight:800;">Reembolso pendiente: ${fmt(reserved)} USD</div>` : ''}
               ${s.customer?.deliveryTime ? `<div style="font-size:11px; color:var(--pink-600);">⏰ ${esc(formatTimeLabel(s.customer.deliveryTime))}</div>` : ''}
-              ${cancelled ? '<div style="font-size:11px;font-weight:900;color:var(--text-muted);margin-top:3px;">VENTA ANULADA · INVENTARIO DEVUELTO</div>' : ''}
+              ${cancelled ? '<div style="font-size:11px;font-weight:900;color:var(--text-muted);margin-top:3px;">VENTA ANULADA</div>' : ''}
             </div>
             <span class="sale-total" ${cancelled ? 'style="text-decoration:line-through;color:var(--text-muted);"' : ''}>${fmt(s.total)}</span>
             <div style="display:flex; flex-direction:column; gap:4px;">
               <span style="font-size:11px;color:var(--text-muted);text-align:right;">#${s.id.slice(-4).toUpperCase()}</span>
-              ${cancelled
-                ? '<span style="font-size:11px;color:var(--text-muted);text-align:right;">Anulada</span>'
-                : `<button class="btn-secondary small" style="padding:4px 8px; font-size:10px;" data-edit-sale="${s.id}">✏️ Editar</button><button class="btn-danger small" style="padding:4px 8px; font-size:10px;" data-cancel-sale="${s.id}">🚫 Anular</button>`}
+              ${!cancelled && !hasRefunds ? `<button class="btn-secondary small" style="padding:4px 8px;font-size:10px;" data-edit-sale="${s.id}">✏️ Editar</button>` : ''}
+              ${!cancelled ? `<button class="btn-danger small" style="padding:4px 8px;font-size:10px;" data-cancel-sale="${s.id}">🚫 Anular</button>` : '<span style="font-size:11px;color:var(--text-muted);text-align:right;">Anulada</span>'}
+              ${balance > 0.01 ? `<button class="btn-primary small" style="padding:4px 8px;font-size:10px;" data-refund-sale="${s.id}">↩️ Reembolsar</button>` : ''}
             </div>
           </div>`;
       }).join('');
