@@ -591,10 +591,10 @@
       return sum + (item ? item.price * Math.max(0, Number.parseInt(input.value, 10) || 0) : 0);
     }, 0);
     const currency = $('#editSalePaymentCurrency').value || 'USD';
-    if (currency === 'VES') {
+    if (currency !== 'USD') {
       const rate = Number($('#editSaleExchangeRate').value);
       $('#editSalePaymentPreview').textContent = Number.isFinite(rate) && rate > 0
-        ? 'Total recibido: ' + formatBolivares(total * rate) + ' · Base: ' + fmt(total) + ' USD'
+        ? 'Total recibido: ' + formatReceivedAmount(currency, total * rate) + ' · Base: ' + fmt(total) + ' USD'
         : 'Ingresa una tasa válida para calcular el importe.';
     } else {
       $('#editSalePaymentPreview').textContent = 'Total recibido: ' + fmt(total) + ' USD';
@@ -620,8 +620,11 @@
     salePaymentSection.hidden = type !== 'sale';
     if (type === 'sale') {
       $('#editSalePaymentCurrency').value = data.paymentCurrency || 'USD';
-      $('#editSaleExchangeRate').value = data.exchangeRate || DB.getConfig().vesRate || '';
-      $('#editSaleRateWrap').hidden = $('#editSalePaymentCurrency').value !== 'VES';
+      const editCurrency = $('#editSalePaymentCurrency').value;
+      const currentRate = editCurrency === 'COP' ? DB.getConfig().copRate : DB.getConfig().vesRate;
+      $('#editSaleExchangeRate').value = data.exchangeRate || currentRate || '';
+      $('#editSaleRateWrap').hidden = editCurrency === 'USD';
+      $('#editSaleRateLabel').textContent = 'Tasa aplicada (' + (editCurrency === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
     }
 
     if (type === 'sale') {
@@ -721,8 +724,8 @@
 
       const paymentCurrency = $('#editSalePaymentCurrency').value || 'USD';
       const exchangeRate = Number($('#editSaleExchangeRate').value);
-      if (paymentCurrency === 'VES' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) {
-        toast('Ingresa una tasa válida para el pago en bolívares.', 'error');
+      if (paymentCurrency !== 'USD' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) {
+        toast('Ingresa una tasa válida para el pago.', 'error');
         $('#editSaleExchangeRate').focus();
         return;
       }
@@ -730,7 +733,7 @@
         items: saleItems,
         customerId: detectedCustomer.id,
         paymentCurrency,
-        exchangeRate: paymentCurrency === 'VES' ? exchangeRate : null,
+        exchangeRate: paymentCurrency !== 'USD' ? exchangeRate : null,
         customer: { ...oldCustomer, ...newCustomer, id: detectedCustomer.id }
       });
       toast('Venta y existencias actualizadas ✅');
@@ -918,6 +921,14 @@
     return 'Bs. ' + Number(value || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  function formatPesos(value) {
+    return '$' + Number(value || 0).toLocaleString('es-CO', { maximumFractionDigits: 0 }) + ' COP';
+  }
+
+  function formatReceivedAmount(currency, value) {
+    return currency === 'VES' ? formatBolivares(value) : currency === 'COP' ? formatPesos(value) : fmt(value) + ' USD';
+  }
+
   function updateManualSalePreview() {
     const form = $('#manualSaleForm');
     if (!form) return;
@@ -928,24 +939,28 @@
     const rateWrap = $('#manualSaleRateWrap');
     const rateInput = $('#manualSaleExchangeRate');
     const bsPreview = $('#manualSaleBsPreview');
-    rateWrap.hidden = currency !== 'VES';
-    bsPreview.hidden = currency !== 'VES';
+    rateWrap.hidden = currency === 'USD';
+    bsPreview.hidden = currency === 'USD';
+    $('#manualSaleRateLabel').textContent = currency === 'VES' ? 'Tasa del momento (Bs. por USD)' : 'Tasa del momento (COP por USD)';
     $('#manualSaleTotalPreview').textContent = fmt(total) + ' USD';
-    if (currency === 'VES') {
+    if (currency !== 'USD') {
       const rate = Number(rateInput.value);
+      const suffix = currency === 'VES' ? 'Bs/USD' : 'COP/USD';
       bsPreview.textContent = Number.isFinite(rate) && rate > 0
-        ? formatBolivares(total * rate) + ' · Tasa: ' + rate.toLocaleString('es-VE') + ' Bs/USD'
-        : 'Ingresa la tasa para calcular el total en bolívares.';
+        ? formatReceivedAmount(currency, total * rate) + ' · Tasa: ' + rate.toLocaleString(currency === 'VES' ? 'es-VE' : 'es-CO') + ' ' + suffix
+        : 'Ingresa la tasa para calcular el importe.';
     }
   }
 
   function renderSales() {
     const rateInput = $('#manualSaleExchangeRate');
     if (rateInput) {
-      const savedRate = Number(DB.getConfig().vesRate || 0);
-      const savedRateKey = savedRate > 0 ? String(savedRate) : '';
+      const currency = $('#manualSalePaymentCurrency').value || 'USD';
+      const config = DB.getConfig();
+      const savedRate = Number(currency === 'COP' ? config.copRate : config.vesRate) || 0;
+      const savedRateKey = currency + ':' + (savedRate > 0 ? String(savedRate) : '');
       if (rateInput.dataset.savedRate !== savedRateKey) {
-        rateInput.value = savedRateKey;
+        rateInput.value = savedRate > 0 ? String(savedRate) : '';
         rateInput.dataset.savedRate = savedRateKey;
       }
     }
@@ -971,8 +986,8 @@
         const itemsText = (s.items || []).map((it) => `${it.qty}x ${esc(it.name)}`).join(', ');
         const date = new Date(s.createdAt).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
         const badge = cancelled ? '🚫' : s.source === 'manual' ? '🔧' : '🌐';
-        const paymentSummary = s.paymentCurrency === 'VES'
-          ? `<div style="font-size:11px;color:var(--text-muted);">Cobrado: ${formatBolivares(s.paidTotal)} · Tasa: ${Number(s.exchangeRate || 0).toLocaleString('es-VE')} Bs/USD</div>`
+        const paymentSummary = s.paymentCurrency === 'VES' || s.paymentCurrency === 'COP'
+          ? `<div style="font-size:11px;color:var(--text-muted);">Cobrado: ${formatReceivedAmount(s.paymentCurrency, s.paidTotal)} · Tasa: ${Number(s.exchangeRate || 0).toLocaleString(s.paymentCurrency === 'VES' ? 'es-VE' : 'es-CO')} ${s.paymentCurrency}/USD</div>`
           : `<div style="font-size:11px;color:var(--text-muted);">Cobrado: ${fmt(s.paidTotal == null ? s.total : s.paidTotal)} USD</div>`;
         return `
           <div class="sale-row ${cancelled ? 'sale-row-cancelled' : ''}" ${cancelled ? 'style="opacity:.65;background:#f9fafb;"' : ''}>
@@ -1026,15 +1041,15 @@
     const total = Number(p.price) * qty;
     const paymentCurrency = f.elements.paymentCurrency.value || 'USD';
     const exchangeRate = Number(f.elements.exchangeRate.value);
-    if (paymentCurrency === 'VES' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) {
-      toast('Ingresa una tasa válida para calcular el pago en bolívares.', 'error');
+    if (paymentCurrency !== 'USD' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) {
+      toast('Ingresa una tasa válida para calcular el importe.', 'error');
       f.elements.exchangeRate.focus();
       return;
     }
-    const paidTotal = paymentCurrency === 'VES' ? total * exchangeRate : total;
-    const paymentLabel = paymentCurrency === 'VES'
-      ? `${formatBolivares(paidTotal)} (tasa ${exchangeRate.toLocaleString('es-VE')} Bs/USD)`
-      : `${fmt(total)} USD`;
+    const paidTotal = paymentCurrency === 'USD' ? total : total * exchangeRate;
+    const paymentLabel = paymentCurrency === 'USD'
+      ? `${fmt(total)} USD`
+      : `${formatReceivedAmount(paymentCurrency, paidTotal)} (tasa ${exchangeRate.toLocaleString(paymentCurrency === 'VES' ? 'es-VE' : 'es-CO')} ${paymentCurrency}/USD)`;
     const stockMessage = qty > Number(p.stock)
       ? `La cantidad supera las existencias actuales (${p.stock}); el stock quedará en cero.`
       : `Se descontarán ${qty} unidades del inventario.`;
@@ -1045,12 +1060,14 @@
         items: [{ productId: p.id, name: p.name, qty, price: p.price }],
         total: p.price * qty,
         paymentCurrency,
-        exchangeRate: paymentCurrency === 'VES' ? exchangeRate : null,
+        exchangeRate: paymentCurrency !== 'USD' ? exchangeRate : null,
         customer: { name: customerName, phone: customerPhone },
       });
       toast(`Venta registrada · ${paymentLabel} ✅`);
       f.reset();
-      $('#manualSaleExchangeRate').value = String(DB.getConfig().vesRate || '');
+      const savedRate = paymentCurrency === 'COP' ? DB.getConfig().copRate : DB.getConfig().vesRate;
+      $('#manualSaleExchangeRate').value = savedRate > 0 ? String(savedRate) : '';
+      $('#manualSaleExchangeRate').dataset.savedRate = paymentCurrency + ':' + (savedRate > 0 ? String(savedRate) : '');
       updateManualSalePreview();
       renderSales();
       renderDashboard();
@@ -1069,6 +1086,7 @@
     form.elements.aboutText.value = config.aboutText || '';
     form.elements.deliveryDate.value = config.deliveryDate || '';
     form.elements.vesRate.value = config.vesRate > 0 ? String(config.vesRate) : '';
+    form.elements.copRate.value = config.copRate > 0 ? String(config.copRate) : '';
     form.elements.paymentMethods.value = (config.paymentMethods || ['Efectivo']).join(', ');
     const credentialsForm = $('#credentialsForm');
     credentialsForm.elements.adminUsername.value = DB.getAdminUsername() || '';
@@ -1098,6 +1116,7 @@
       aboutText: form.elements.aboutText.value.trim(),
       deliveryDate: form.elements.deliveryDate.value || '',
       vesRate: Math.max(0, Number(form.elements.vesRate.value) || 0),
+      copRate: Math.max(0, Number(form.elements.copRate.value) || 0),
       paymentMethods: methods.length ? methods : ['Efectivo'],
       logo: currentLogo,
       logoKey: currentLogoKey
@@ -1219,10 +1238,12 @@
       if (!product || !qty) return toast('Selecciona un producto y una cantidad.', 'error');
       const total = Number(product.price || 0) * qty;
       let message = `Hola. El total de tu compra es ${fmt(total)} USD.`;
-      if (form.elements.paymentCurrency.value === 'VES') {
+      const currency = form.elements.paymentCurrency.value;
+      if (currency !== 'USD') {
         const rate = Number(form.elements.exchangeRate.value);
         if (!Number.isFinite(rate) || rate <= 0) return toast('Ingresa una tasa válida.', 'error');
-        message = `Hola. El total de tu compra es ${formatBolivares(total * rate)}. Tasa aplicada: ${rate.toLocaleString('es-VE')} Bs/USD. Referencia: ${fmt(total)} USD.`;
+        const label = currency === 'VES' ? 'Bs/USD' : 'COP/USD';
+        message = `Hola. El total de tu compra es ${formatReceivedAmount(currency, total * rate)}. Tasa aplicada: ${rate.toLocaleString(currency === 'VES' ? 'es-VE' : 'es-CO')} ${label}. Referencia: ${fmt(total)} USD.`;
       }
       try {
         await navigator.clipboard.writeText(message);
@@ -1235,6 +1256,16 @@
       if (['productId', 'qty', 'exchangeRate'].includes(event.target.name)) updateManualSalePreview();
     });
     $('#manualSaleForm').addEventListener('change', (event) => {
+      if (event.target.name === 'paymentCurrency') {
+        const config = DB.getConfig();
+        const savedRate = event.target.value === 'COP' ? config.copRate : config.vesRate;
+        const key = event.target.value + ':' + (savedRate > 0 ? String(savedRate) : '');
+        const rateInput = $('#manualSaleExchangeRate');
+        if (rateInput.dataset.savedRate !== key) {
+          rateInput.value = savedRate > 0 ? String(savedRate) : '';
+          rateInput.dataset.savedRate = key;
+        }
+      }
       if (['productId', 'qty', 'paymentCurrency'].includes(event.target.name)) updateManualSalePreview();
     });
     $('#configForm').addEventListener('submit', handleConfigSubmit);
@@ -1393,7 +1424,11 @@
 
       if (e.target.id === 'manualSalePaymentCurrency') updateManualSalePreview();
       if (e.target.id === 'editSalePaymentCurrency') {
-        $('#editSaleRateWrap').hidden = e.target.value !== 'VES';
+        $('#editSaleRateWrap').hidden = e.target.value === 'USD';
+        $('#editSaleRateLabel').textContent = e.target.value === 'USD' ? '' : 'Tasa aplicada (' + (e.target.value === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
+        const config = DB.getConfig();
+        const savedRate = e.target.value === 'COP' ? config.copRate : config.vesRate;
+        $('#editSaleExchangeRate').value = savedRate || '';
         updateEditedSalePaymentPreview();
       }
       const price = e.target.closest('[data-q-price]');
