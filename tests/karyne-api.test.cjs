@@ -52,6 +52,13 @@ test("Karyne admin VES rate and manual sale payment snapshots remain separate fr
   const manual = api.slice(api.indexOf("async function manualSale"), api.indexOf("async function updatePendingOrder"));
   assert.match(manual, /paymentCurrency !== 'USD'/);
   assert.match(manual, /rate_setting AS \([\s\S]*UPDATE business_settings SET ves_rate/);
+  const confirmation = api.slice(api.indexOf("async function confirmOrder"), api.indexOf("async function manualSale"));
+  assert.match(confirmation, /paymentCurrency !== 'USD'/);
+  assert.match(confirmation, /payment_currency,exchange_rate,paid_total/);
+  assert.match(confirmation, /UPDATE business_settings SET ves_rate=CASE WHEN \$2='VES'/);
+  assert.match(admin, /function openConfirmPaymentModal/);
+  assert.match(admin, /DB\.confirmPendingOrder\(order\.id, \{/);
+  assert.match(adminHtml, /id="confirmPaymentModal"/);
   assert.match(manual, /INSERT INTO sales \(customer_id,total,source,payment_currency,exchange_rate,paid_total\)/);
   assert.match(api, /paid_total=CASE WHEN COALESCE\(\$12,s\.payment_currency\) IN \('VES','COP'\)/);
   const saleUpdate = api.slice(api.indexOf("async function updateSale"), api.indexOf("async function cancelSale"));
