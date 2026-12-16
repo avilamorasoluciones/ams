@@ -1242,9 +1242,9 @@ async function route(request) {
   if (method === 'POST' && path === '/api/admin/sales/manual') return json(await manualSale(await request.json()),201);
   const cancelSaleMatch = path.match(/^\/api\/admin\/sales\/([0-9a-f-]{36})\/cancel$/i);
   if (cancelSaleMatch && method === 'POST') return json(await cancelSale(cancelSaleMatch[1]));
-  const refundCreateMatch=path.match(/^\\/api\\/admin\\/sales\\/([0-9a-f-]{36})\\/refunds$/i);
+  const refundCreateMatch=path.match(/^\/api\/admin\/sales\/([0-9a-f-]{36})\/refunds$/i);
   if(refundCreateMatch&&method==='POST') return json(await createSaleRefund(refundCreateMatch[1],await request.json()),201);
-  const refundMatch=path.match(/^\\/api\\/admin\\/refunds\\/([0-9a-f-]{36})$/i);
+  const refundMatch=path.match(/^\/api\/admin\/refunds\/([0-9a-f-]{36})$/i);
   if(refundMatch&&method==='PATCH') return json(await updateSaleRefund(refundMatch[1],await request.json()));
   const saleMatch = path.match(/^\/api\/admin\/sales\/([0-9a-f-]{36})$/i);
   if (saleMatch && method === 'PATCH') return json(await updateSale(saleMatch[1],await request.json()));
