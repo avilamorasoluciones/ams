@@ -903,7 +903,7 @@ async function updateSale(id, body) {
       RETURNING s.id,s.customer_id
     ), stats AS (
       UPDATE customers c SET
-       total_spent=COALESCE((SELECT SUM(s.total) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid),0)
+       total_spent=COALESCE((SELECT SUM(s.total-COALESCE((SELECT SUM(rf.refund_amount_usd) FROM sale_refunds rf WHERE rf.sale_id=s.id AND rf.status='completed'),0)) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid),0)
         + CASE WHEN c.id=(SELECT id FROM customer_row) THEN (SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas) ELSE 0 END,
        order_count=(SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid)
         + CASE WHEN c.id=(SELECT id FROM customer_row) THEN 1 ELSE 0 END
@@ -1116,7 +1116,7 @@ async function mergeCustomers(primaryId, secondaryIds) {
     },
     {
       query: `UPDATE customers c SET
-        total_spent=COALESCE((SELECT SUM(s.total) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),0),
+        total_spent=COALESCE((SELECT SUM(s.total-COALESCE((SELECT SUM(rf.refund_amount_usd) FROM sale_refunds rf WHERE rf.sale_id=s.id AND rf.status='completed'),0)) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),0),
         order_count=(SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed')
           +(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='pending'),
         last_order_at=(SELECT MAX(s.created_at) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),
