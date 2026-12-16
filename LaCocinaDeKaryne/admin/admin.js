@@ -602,7 +602,7 @@
     }
   }
 
-  function openEditModal(data, type) {
+  async function openEditModal(data, type) {
     editingOrderId = type === 'order' ? data.id : null;
     editingSaleId = type === 'sale' ? data.id : null;
 
@@ -624,8 +624,10 @@
       const editCurrency = $('#editSalePaymentCurrency').value;
       const currentRate = editCurrency === 'COP' ? DB.getConfig().copRate : DB.getConfig().vesRate;
       $('#editSaleExchangeRate').value = data.exchangeRate || currentRate || '';
+      $('#editSaleExchangeRate').readOnly = editCurrency === 'COP';
       $('#editSaleRateWrap').hidden = editCurrency === 'USD';
       $('#editSaleRateLabel').textContent = 'Tasa aplicada (' + (editCurrency === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
+      $('#editSaleRateStatus').textContent = editCurrency === 'COP' ? 'Consultando cotización automática…' : '';
     }
 
     if (type === 'sale') {
@@ -653,8 +655,11 @@
         }).join('');
     }
 
-    updateEditedSalePaymentPreview();
     $('#editOrderModal').classList.add('open');
+    if (type === 'sale' && $('#editSalePaymentCurrency').value === 'COP') {
+      await loadCopRateInto($('#editSaleExchangeRate'), $('#editSaleRateStatus'));
+    }
+    updateEditedSalePaymentPreview();
   }
 
   async function saveEditModal() {
@@ -730,14 +735,16 @@
         $('#editSaleExchangeRate').focus();
         return;
       }
-      await DB.updateSale(editingSaleId, {
+      const updatedSale = await DB.updateSale(editingSaleId, {
         items: saleItems,
         customerId: detectedCustomer.id,
         paymentCurrency,
         exchangeRate: paymentCurrency !== 'USD' ? exchangeRate : null,
         customer: { ...oldCustomer, ...newCustomer, id: detectedCustomer.id }
       });
-      toast('Venta y existencias actualizadas ✅');
+      toast(paymentCurrency === 'COP' && updatedSale?.exchangeRate
+        ? 'Venta actualizada · COP ' + Number(updatedSale.exchangeRate).toLocaleString('es-CO') + '/USD ✅'
+        : 'Venta y existencias actualizadas ✅');
     }
 
     $('#editOrderModal').classList.remove('open');
@@ -1472,7 +1479,12 @@
       const editSale = t.closest('[data-edit-sale]');
       if (editSale) {
         const s = DB.getSales().find(x => x.id === editSale.dataset.editSale);
-        if (s) openEditModal(s, 'sale');
+        if (!s) return toast('No se encontró la venta. Actualiza el panel e inténtalo de nuevo.', 'error');
+        try {
+          await openEditModal(s, 'sale');
+        } catch (error) {
+          toast(error?.message || 'No se pudo abrir el editor de la venta.', 'error');
+        }
         return;
       }
 
@@ -1553,11 +1565,19 @@
 
       if (e.target.id === 'manualSalePaymentCurrency') updateManualSalePreview();
       if (e.target.id === 'editSalePaymentCurrency') {
-        $('#editSaleRateWrap').hidden = e.target.value === 'USD';
-        $('#editSaleRateLabel').textContent = e.target.value === 'USD' ? '' : 'Tasa aplicada (' + (e.target.value === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
-        const config = DB.getConfig();
-        const savedRate = e.target.value === 'COP' ? config.copRate : config.vesRate;
-        $('#editSaleExchangeRate').value = savedRate || '';
+        const currency = e.target.value;
+        const rateInput = $('#editSaleExchangeRate');
+        $('#editSaleRateWrap').hidden = currency === 'USD';
+        $('#editSaleRateLabel').textContent = currency === 'USD' ? '' : 'Tasa aplicada (' + (currency === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
+        $('#editSaleRateStatus').textContent = '';
+        rateInput.readOnly = currency === 'COP';
+        if (currency === 'COP') {
+          await loadCopRateInto(rateInput, $('#editSaleRateStatus'));
+        } else if (currency === 'VES') {
+          rateInput.value = DB.getConfig().vesRate || '';
+        } else {
+          rateInput.value = '';
+        }
         updateEditedSalePaymentPreview();
       }
       const price = e.target.closest('[data-q-price]');
