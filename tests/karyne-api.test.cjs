@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, "..");
 const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
 const api = read("LaCocinaDeKaryne/functions/karyneapi/index.mjs");
 const credentialMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261215_admin_credentials.sql");
+const currencyMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261215_ves_sales_currency.sql");
 const admin = read("LaCocinaDeKaryne/admin/admin.js");
 const adminHtml = read("LaCocinaDeKaryne/admin/index.html");
 const cloud = read("LaCocinaDeKaryne/cloud.js");
@@ -40,6 +41,22 @@ test("Karyne payment methods stay JSON arrays in public, admin bootstrap, and co
   assert.match(bootstrap, /to_json\(payment_methods\) AS payment_methods_json/);
   assert.match(admin, /form\.elements\.paymentMethods\.value = \(DB\.getConfig\(\)\.paymentMethods/);
   assert.match(cloud, /state\.config = \{ \.\.\.DEFAULT_CONFIG, \.\.\.\(data\.config \|\| \{\}\) \}/);
+});
+
+test("Karyne admin VES rate and manual sale payment snapshots remain separate from USD totals", () => {
+  assert.match(api, /vesRate: safeNumber\(row\.ves_rate\)/);
+  assert.match(api, /payment_currency AS "paymentCurrency", s\.exchange_rate AS "exchangeRate", s\.paid_total AS "paidTotal"/);
+  const manual = api.slice(api.indexOf("async function manualSale"), api.indexOf("async function updatePendingOrder"));
+  assert.match(manual, /paymentCurrency === 'VES'/);
+  assert.match(manual, /rate_setting AS \([\s\S]*UPDATE business_settings SET ves_rate/);
+  assert.match(manual, /INSERT INTO sales \(customer_id,total,source,payment_currency,exchange_rate,paid_total\)/);
+  assert.match(api, /paid_total=CASE WHEN s\.payment_currency='VES'/);
+  assert.match(currencyMigration, /ADD COLUMN IF NOT EXISTS ves_rate/);
+  assert.match(currencyMigration, /ADD COLUMN IF NOT EXISTS payment_currency/);
+  assert.match(adminHtml, /id="manualSalePaymentCurrency"/);
+  assert.match(adminHtml, /name="vesRate"/);
+  assert.match(admin, /function updateManualSalePreview/);
+  assert.match(admin, /paymentCurrency,/);
 });
 
 test("Karyne product edits replace image rows sequentially inside one transaction", () => {
