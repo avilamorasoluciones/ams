@@ -949,7 +949,7 @@ async function cancelSale(id) {
       RETURNING o.id
      ), stats AS(
       UPDATE customers c SET
-       total_spent=COALESCE((SELECT SUM(s.total) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid),0),
+       total_spent=COALESCE((SELECT SUM(s.total-COALESCE((SELECT SUM(rf.refund_amount_usd) FROM sale_refunds rf WHERE rf.sale_id=s.id AND rf.status='completed'),0)) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid),0),
        order_count=(SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid)
         +(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='pending'),
        last_order_at=(SELECT MAX(s.created_at) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid),updated_at=now()
@@ -978,9 +978,9 @@ async function createSaleRefund(saleId, body) {
   if(!Number.isFinite(amountUsd)||amountUsd<=0) throw Object.assign(new Error('El importe del reembolso es demasiado pequeño.'),{status:400});
   const [row]=await query(
     `WITH sale AS MATERIALIZED(SELECT id,order_id,customer_id,status,total FROM sales WHERE id=$1::uuid FOR UPDATE),
-     prior AS MATERIALIZED(SELECT COALESCE(SUM(refund_amount_usd) FILTER(WHERE status IN('pending','completed')),0) AS reserved FROM sale_refunds WHERE sale_id=$1::uuid),
+     prior AS MATERIALIZED(SELECT COALESCE(SUM(refund_amount_usd) FILTER(WHERE status IN('pending','completed')),0) AS reserved,COALESCE(SUM(refund_amount_usd) FILTER(WHERE status='completed'),0) AS completed FROM sale_refunds WHERE sale_id=$1::uuid),
      valid AS MATERIALIZED(SELECT s.* FROM sale s,prior p WHERE s.status IN('confirmed','cancelled') AND p.reserved+$6<=s.total+0.01
-       AND (NOT $12::boolean OR(s.status='confirmed' AND $10='completed' AND p.reserved+$6>=s.total-0.01))),
+       AND (NOT $12::boolean OR(s.status='confirmed' AND $10='completed' AND p.completed+$6>=s.total-0.01))),
      added AS(INSERT INTO sale_refunds(sale_id,request_key,refund_currency,refund_amount,exchange_rate,refund_amount_usd,payment_method,reason,notes,status,restore_inventory,completed_at)
        SELECT id,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,$12,CASE WHEN $10='completed' THEN now() ELSE NULL END FROM valid
        ON CONFLICT(request_key) DO NOTHING RETURNING *),
