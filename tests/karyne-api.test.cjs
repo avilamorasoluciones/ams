@@ -67,6 +67,9 @@ test("Karyne admin VES rate and manual sale payment snapshots remain separate fr
   assert.match(adminHtml, /name="copRate"/);
   assert.match(admin, /function formatPesos/);
   assert.match(admin, /formatReceivedAmount\(currency, total \* rate\)/);
+  assert.match(admin, /Moneda recibida/);
+  assert.match(admin, /Importe recibido/);
+  assert.match(admin, /'Recibido', 'Tasa', 'Total USD'/);
   assert.match(adminHtml, /name="vesRate"/);
   assert.match(admin, /function updateManualSalePreview/);
   assert.match(admin, /paymentCurrency,/);
