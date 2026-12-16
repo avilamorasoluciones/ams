@@ -1609,7 +1609,7 @@
         renderDashboard();
         const currentView = document.querySelector('.admin-view.active')?.dataset.view;
         if (currentView === 'ventas') renderSales();
-        if (currentView === 'productos') renderProductsList();
+        if (currentView === 'productos' && !$('#productForm')?.contains(document.activeElement)) renderProductsList();
         if (currentView === 'clientes') renderClients();
       });
     });
