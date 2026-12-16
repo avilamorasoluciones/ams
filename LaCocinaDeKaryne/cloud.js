@@ -87,7 +87,14 @@
         ['La confirmación no coincide con la nueva contraseña.', 'La confirmación no coincide con la nueva contraseña.'],
         ['No se encontró el cliente.', 'No se encontró el cliente.'],
         ['Solo se pueden eliminar pedidos pendientes.', 'Solo se pueden eliminar pedidos pendientes.'],
-        ['El pedido no existe o ya fue procesado.', 'El pedido no existe o ya fue procesado.']
+        ['El pedido no existe o ya fue procesado.', 'El pedido no existe o ya fue procesado.'],
+        ['Revisa la moneda, el importe y la tasa del reembolso.', 'Revisa la moneda, el importe y la tasa del reembolso.'],
+        ['Indica el medio, el motivo y el estado del reembolso.', 'Completa el medio, el motivo y el estado del reembolso.'],
+        ['El reembolso debe estar completado para devolver productos al inventario.', 'Completa primero el reembolso para devolver productos al inventario.'],
+        ['El importe del reembolso es demasiado pequeño.', 'El importe es demasiado pequeño para registrarlo.'],
+        ['El importe supera el saldo pendiente o la cancelación no cumple las condiciones.', 'El importe supera el saldo que queda por devolver. Revisa los reembolsos anteriores.'],
+        ['Esta venta tiene reembolsos registrados. No se puede editar su importe o productos.', 'Esta venta ya tiene reembolsos. No se pueden editar sus productos o total.'],
+        ['El reembolso ya fue procesado o no existe.', 'Este reembolso ya fue procesado o no existe.']
       ]);
       const safeMessage = typeof data.error === 'string' ? safeMessages.get(data.error) : '';
       if (safeMessage) throw new Error(safeMessage);
