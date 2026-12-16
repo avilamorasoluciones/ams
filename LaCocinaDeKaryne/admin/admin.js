@@ -1680,7 +1680,7 @@
         const sale = DB.getSales().find(item => item.id === cancelSaleButton.dataset.cancelSale);
         if (!sale || sale.status === 'cancelled') return;
         const customerName = sale.customer?.name || 'el cliente';
-        if (!confirm(`¿Anular la venta de ${customerName}?\n\nSe conservará en el historial y se devolverá al inventario la cantidad que realmente se descontó. Esta acción NO registra una devolución de dinero; usa «Reembolsar» para dejar constancia del dinero devuelto. Esta acción NO registra una devolución de dinero; usa «Reembolsar» para dejar constancia del dinero devuelto.`)) return;
+        if (!confirm(`¿Anular la venta de ${customerName}?\n\nSe conservará en el historial y se devolverá al inventario la cantidad que realmente se descontó. Esta acción NO registra una devolución de dinero; usa «Reembolsar» para dejar constancia del dinero devuelto.`)) return;
         cancelSaleButton.disabled = true;
         try {
           await DB.cancelSale(sale.id);
@@ -1693,26 +1693,6 @@
         } finally {
           cancelSaleButton.disabled = false;
         }
-        return;
-      }
-
-      const refundButton = t.closest('[data-refund-sale]');
-      if (refundButton) {
-        const sale = DB.getSales().find(item => item.id === refundButton.dataset.refundSale);
-        if (!sale) return toast('No se encontró la venta. Actualiza el panel.','error');
-        openRefundModal(sale);
-        return;
-      }
-      const completeRefundButton = t.closest('[data-complete-refund]');
-      if (completeRefundButton) {
-        completeRefundButton.disabled = true;
-        await completePendingRefund(completeRefundButton.dataset.completeRefund);
-        return;
-      }
-      const voidRefundButton = t.closest('[data-void-refund]');
-      if (voidRefundButton) {
-        voidRefundButton.disabled = true;
-        await voidPendingRefund(voidRefundButton.dataset.voidRefund);
         return;
       }
 
