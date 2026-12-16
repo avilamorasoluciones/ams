@@ -904,9 +904,13 @@
 
   function renderSales() {
     const rateInput = $('#manualSaleExchangeRate');
-    if (rateInput && !rateInput.value) {
-      const currentRate = Number(DB.getConfig().vesRate || 0);
-      if (currentRate > 0) rateInput.value = String(currentRate);
+    if (rateInput) {
+      const savedRate = Number(DB.getConfig().vesRate || 0);
+      const savedRateKey = savedRate > 0 ? String(savedRate) : '';
+      if (rateInput.dataset.savedRate !== savedRateKey) {
+        rateInput.value = savedRateKey;
+        rateInput.dataset.savedRate = savedRateKey;
+      }
     }
     const allSales = DB.getSales().slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     const sales = allSales.filter(sale => sale.status !== 'cancelled');
@@ -1170,6 +1174,25 @@
     fillCountrySelect($('#manualCustomerCountry')); fillCountrySelect($('#editClientCountry')); fillCountrySelect($('#editCustCountry'));
     $('#cancelEdit').addEventListener('click', resetProductForm);
     $('#manualSaleForm').addEventListener('submit', handleManualSale);
+    $('#copyManualSaleAmount').addEventListener('click', async () => {
+      const form = $('#manualSaleForm');
+      const product = DB.getProduct(form.elements.productId.value);
+      const qty = Math.max(0, parseInt(form.elements.qty.value, 10) || 0);
+      if (!product || !qty) return toast('Selecciona un producto y una cantidad.', 'error');
+      const total = Number(product.price || 0) * qty;
+      let message = `Hola. El total de tu compra es ${fmt(total)} USD.`;
+      if (form.elements.paymentCurrency.value === 'VES') {
+        const rate = Number(form.elements.exchangeRate.value);
+        if (!Number.isFinite(rate) || rate <= 0) return toast('Ingresa una tasa válida.', 'error');
+        message = `Hola. El total de tu compra es ${formatBolivares(total * rate)}. Tasa aplicada: ${rate.toLocaleString('es-VE')} Bs/USD. Referencia: ${fmt(total)} USD.`;
+      }
+      try {
+        await navigator.clipboard.writeText(message);
+        toast('Importe copiado para el cliente ✅');
+      } catch {
+        toast('No se pudo copiar el importe.', 'error');
+      }
+    });
     $('#manualSaleForm').addEventListener('input', (event) => {
       if (['productId', 'qty', 'exchangeRate'].includes(event.target.name)) updateManualSalePreview();
     });
