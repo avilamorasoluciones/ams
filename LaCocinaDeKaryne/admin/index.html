@@ -182,6 +182,7 @@
               </label>
               <label id="manualSaleRateWrap" hidden><span id="manualSaleRateLabel">Tasa del momento (Bs. por USD)</span>
                 <input name="exchangeRate" id="manualSaleExchangeRate" type="number" min="0.000001" step="any" inputmode="decimal" />
+                <span class="field-help" id="manualSaleRateStatus"></span>
               </label>
             </div>
             <div class="admin-card" style="margin:14px 0 0;padding:14px;background:var(--surface-soft, #fff8fb);">
@@ -247,8 +248,9 @@
                 <span class="field-help">Se aplicará a las próximas ventas en bolívares.</span>
               </label>
               <label>Tasa actual (COP por USD)
-                <input type="number" name="copRate" min="0" step="any" inputmode="decimal" placeholder="Ej. 4.000" />
-                <span class="field-help">Se aplicará a las próximas ventas en pesos colombianos.</span>
+                <input type="number" name="copRate" min="0" step="any" inputmode="decimal" placeholder="Automática" readonly aria-readonly="true" />
+                <span class="field-help">Se consulta automáticamente al registrar pagos en COP. Fuente: <a href="https://dolarencolombia.co" target="_blank" rel="noopener">Dólar en Colombia</a>.</span>
+                <span class="field-help" id="copRateStatus">La tasa se actualizará al consultar COP.</span>
               </label>
               <label class="full">Métodos de pago (separados por coma)
                 <input name="paymentMethods" placeholder="Efectivo, Transferencia, Nequi" />
@@ -329,6 +331,7 @@
         <label id="confirmPaymentRateWrap" hidden>
           <span id="confirmPaymentRateLabel">Tasa del momento</span>
           <input type="number" id="confirmPaymentRate" min="0.000001" step="any" inputmode="decimal" />
+        <span class="field-help" id="confirmPaymentRateStatus"></span>
         </label>
       </div>
       <p id="confirmPaymentPreview" style="font-size:14px;font-weight:800;margin:10px 0;color:var(--text);"></p>
