@@ -11,6 +11,7 @@
     aboutText: '',
     deliveryDate: '',
     vesRate: 0,
+    copRate: 0,
     paymentMethods: ['Efectivo', 'Transferencia'],
     logo: '',
     logoKey: ''
