@@ -15,6 +15,17 @@ jobs:
   check-api:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Validate backend JavaScript syntax
+        run: node --check LaCocinaDeKaryne/functions/karyneapi/index.mjs
+
       - name: Comprobar API, base de datos y almacenamiento
         env:
           API_URL: https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech
