@@ -33,8 +33,9 @@ async function getCopSpotRate() {
     const rate = Number(payload.precio ?? payload.price ?? payload.rate ?? payload.valor ?? payload.usd_cop);
     if (!Number.isFinite(rate) || rate < 500 || rate > 10000) throw new Error('La cotización recibida no es válida.');
     const rawTimestamp = payload.ts ?? payload.timestamp ?? payload.obtenidoEn ?? payload.updatedAt ?? payload.fecha;
-    let updatedAt = rawTimestamp == null ? new Date().toISOString() : (typeof rawTimestamp === 'number'
-      ? new Date(rawTimestamp < 1000000000000 ? rawTimestamp * 1000 : rawTimestamp).toISOString()
+    const timestampNumber = typeof rawTimestamp === 'number' ? rawTimestamp : (/^\\d{10,13}$/.test(String(rawTimestamp || '')) ? Number(rawTimestamp) : null);
+    let updatedAt = rawTimestamp == null ? new Date().toISOString() : (timestampNumber !== null
+      ? new Date(timestampNumber < 1000000000000 ? timestampNumber * 1000 : timestampNumber).toISOString()
       : new Date(rawTimestamp).toISOString());
     if (!Number.isFinite(Date.parse(updatedAt))) updatedAt = new Date().toISOString();
     const source = String(payload.fuente || payload.source || 'Dólar en Colombia');
