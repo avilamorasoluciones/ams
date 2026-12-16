@@ -87,10 +87,10 @@ test("Karyne admin VES rate and manual sale payment snapshots remain separate fr
 });
 
 test("Karyne COP rate is sourced automatically and snapshots the server-validated value", () => {
-  assert.match(api, /api\.dolarencolombia\.co\/v1\/spot\/latest/);
+  assert.ok(api.includes("https://api.dolarencolombia.co/v1/spot/latest"));
   assert.match(api, /async function getCopSpotRate/);
   assert.match(api, /if \(paymentCurrency === 'COP'\) \{ copRateInfo = await getCopSpotRate\(\); exchangeRate = copRateInfo\.rate; \}/);
-  assert.match(api, /api\/admin\/exchange-rates\/cop/);
+  assert.ok(api.includes("path === '/api/admin/exchange-rates/cop'"));
   assert.match(cloud, /DB\.getCopSpotRate = async/);
   assert.match(adminHtml, /id="copRateStatus"/);
   assert.match(adminHtml, /readonly aria-readonly="true"/);
