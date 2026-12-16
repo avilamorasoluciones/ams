@@ -96,6 +96,7 @@ test("Karyne COP rate is sourced automatically and snapshots the server-validate
   assert.match(adminHtml, /readonly aria-readonly="true"/);
   assert.match(admin, /loadCopRateInto\(\$\('#manualSaleExchangeRate'\)/);
   assert.match(admin, /loadCopRateInto\(\$\('#confirmPaymentRate'\)/);
+  assert.match(admin, /input\.readOnly = true/);
 });
 
 test("Karyne product edits replace image rows sequentially inside one transaction", () => {
