@@ -50,7 +50,7 @@ async function getCopSpotRate() {
       return {
         rate: savedRate,
         source: 'Última cotización guardada · Dólar en Colombia',
-        updatedAt: row?.updated_at ? new Date(row.updated_at).toISOString() : null,
+        updatedAt: null,
         stale: true,
       };
     }
