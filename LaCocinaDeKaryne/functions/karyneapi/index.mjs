@@ -898,7 +898,7 @@ async function mergeCustomers(primaryId, secondaryIds) {
   const secondaryList = Array.isArray(secondaryIds) ? secondaryIds : [secondaryIds];
   const uniqueSecondaryIds = [...new Set(secondaryList.map((id) => String(id || '')).filter((id) => id && id !== primaryId))];
   if (!primaryId || !uniqueSecondaryIds.length) {
-    throw Object.assign(new Error('Selecciona el cliente que se conservará y al menos una ficha para unir.'), { status: 400 });
+    throw Object.assign(new Error('Selecciona al menos dos clientes.'), { status: 400 });
   }
 
   const [valid] = await query(
@@ -906,7 +906,7 @@ async function mergeCustomers(primaryId, secondaryIds) {
     [pgUuidArray([primaryId, ...uniqueSecondaryIds])],
   );
   if (safeNumber(valid?.count) !== uniqueSecondaryIds.length + 1) {
-    throw Object.assign(new Error('Una o más fichas de cliente ya no existen. Actualiza el panel e inténtalo de nuevo.'), { status: 404 });
+    throw Object.assign(new Error('No se pudieron combinar los clientes. Actualiza y vuelve a intentarlo.'), { status: 404 });
   }
 
   await transaction([
@@ -936,7 +936,7 @@ async function mergeCustomers(primaryId, secondaryIds) {
   ]);
 
   const [row] = await query('SELECT id FROM customers WHERE id=$1::uuid', [primaryId]);
-  if (!row) throw Object.assign(new Error('No se pudo completar la fusión de clientes.'), { status: 404 });
+  if (!row) throw Object.assign(new Error('No se pudo completar la operación.'), { status: 404 });
   return { id: row.id, mergedCount: uniqueSecondaryIds.length };
 }
 
