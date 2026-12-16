@@ -995,7 +995,7 @@ async function createSaleRefund(saleId, body) {
        ON CONFLICT(source_type,source_id,product_id) DO NOTHING RETURNING id),
      cancelled AS(UPDATE sales s SET status='cancelled',cancelled_at=now() FROM added r WHERE s.id=r.sale_id AND r.restore_inventory AND s.status='confirmed' RETURNING s.id,s.order_id,s.customer_id),
      order_cancelled AS(UPDATE orders o SET status='cancelled',cancelled_at=now(),updated_at=now() FROM cancelled x WHERE x.order_id=o.id AND o.status='confirmed' RETURNING o.id),
-     stats AS(UPDATE customers c SET total_spent=COALESCE((SELECT SUM(s.total-COALESCE((SELECT SUM(rf.refund_amount_usd) FROM sale_refunds rf WHERE rf.sale_id=s.id AND rf.status='completed'),0)) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),0),
+     stats AS(UPDATE customers c SET total_spent=COALESCE((SELECT SUM(s.total-COALESCE((SELECT SUM(rf.refund_amount_usd) FROM sale_refunds rf WHERE rf.sale_id=s.id AND rf.status='completed'),0)-CASE WHEN s.id=(SELECT sale_id FROM added) THEN (SELECT refund_amount_usd FROM added WHERE status='completed') ELSE 0 END) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id NOT IN (SELECT id FROM cancelled)),0),
        order_count=(SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed')+(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='pending'),
        last_order_at=(SELECT MAX(s.created_at) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),updated_at=now()
        WHERE c.id=(SELECT customer_id FROM sale) AND EXISTS(SELECT 1 FROM added r WHERE r.status='completed') RETURNING c.id)
@@ -1035,7 +1035,7 @@ async function updateSaleRefund(refundId, body) {
        ON CONFLICT(source_type,source_id,product_id) DO NOTHING RETURNING id),
      cancelled AS(UPDATE sales s SET status='cancelled',cancelled_at=now() FROM done r WHERE s.id=r.sale_id AND r.restore_inventory AND s.status='confirmed' RETURNING s.id,s.order_id,s.customer_id),
      order_cancelled AS(UPDATE orders o SET status='cancelled',cancelled_at=now(),updated_at=now() FROM cancelled x WHERE x.order_id=o.id AND o.status='confirmed' RETURNING o.id),
-     stats AS(UPDATE customers c SET total_spent=COALESCE((SELECT SUM(s.total-COALESCE((SELECT SUM(rf.refund_amount_usd) FROM sale_refunds rf WHERE rf.sale_id=s.id AND rf.status='completed'),0)) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),0),
+     stats AS(UPDATE customers c SET total_spent=COALESCE((SELECT SUM(s.total-COALESCE((SELECT SUM(rf.refund_amount_usd) FROM sale_refunds rf WHERE rf.sale_id=s.id AND rf.status='completed'),0)-CASE WHEN s.id=(SELECT sale_id FROM done) THEN (SELECT refund_amount_usd FROM done) ELSE 0 END) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id NOT IN (SELECT id FROM cancelled)),0),
        order_count=(SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed')+(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='pending'),
        last_order_at=(SELECT MAX(s.created_at) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),updated_at=now()
        WHERE c.id=(SELECT customer_id FROM valid) RETURNING c.id)
