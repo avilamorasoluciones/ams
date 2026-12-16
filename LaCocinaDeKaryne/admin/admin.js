@@ -1116,6 +1116,7 @@
     $('#refundModal').classList.add('open');
     if (currency === 'COP' && !rate) {
       loadCopRateInto($('#refundExchangeRate'), null).then(info => {
+        $('#refundExchangeRate').readOnly = false;
         if (!info || refundSaleId !== sale.id) return;
         $('#refundAmount').value = (remaining * Number(info.rate)).toFixed(2);
         updateRefundPreview();
@@ -1521,6 +1522,7 @@
       const remaining = Math.max(0, Number(sale.total || 0) - Number(sale.refundedTotalUsd || 0) - Number(sale.reservedRefundUsd || 0));
       const saved = currency === sale.paymentCurrency ? Number(sale.exchangeRate) : 0;
       const rate = saved || Number(currency === 'VES' ? config.vesRate : config.copRate) || 0;
+      $('#refundExchangeRate').readOnly = false;
       $('#refundExchangeRate').value = currency === 'USD' ? '' : (rate || '');
       if (currency === 'USD') {
         $('#refundAmount').value = remaining.toFixed(2);
@@ -1529,6 +1531,7 @@
       } else if (currency === 'COP') {
         try {
           const info = await loadCopRateInto($('#refundExchangeRate'), null);
+          $('#refundExchangeRate').readOnly = false;
           if (info && refundSaleId === sale.id) $('#refundAmount').value = (remaining * Number(info.rate)).toFixed(2);
         } catch (_) {}
       } else {
