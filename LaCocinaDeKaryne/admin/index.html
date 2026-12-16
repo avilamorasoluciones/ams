@@ -173,6 +173,21 @@
               </label>
               <label>País del celular<select name="customerCountry" id="manualCustomerCountry"><option value="57">Colombia (+57)</option><option value="58">Venezuela (+58)</option></select></label>
               <label>Celular cliente (opcional)<input name="customerPhone" type="tel" inputmode="tel" placeholder="Número sin indicativo" /></label>
+              <label>Moneda recibida
+                <select name="paymentCurrency" id="manualSalePaymentCurrency">
+                  <option value="USD">Dólares (USD)</option>
+                  <option value="VES">Bolívares (VES)</option>
+                </select>
+              </label>
+              <label id="manualSaleRateWrap" hidden>Tasa del momento (Bs. por USD)
+                <input name="exchangeRate" id="manualSaleExchangeRate" type="number" min="0.000001" step="any" inputmode="decimal" />
+              </label>
+            </div>
+            <div class="admin-card" style="margin:14px 0 0;padding:14px;background:var(--surface-soft, #fff8fb);">
+              <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <strong>Total de la venta</strong><strong id="manualSaleTotalPreview">$0.00 USD</strong>
+              </div>
+              <div id="manualSaleBsPreview" class="field-help" hidden style="font-size:14px;font-weight:800;margin-top:6px;color:var(--text);"></div>
             </div>
             <div class="form-actions">
               <button type="submit" class="btn-primary">Registrar venta</button>
@@ -224,6 +239,10 @@
               <label>Fecha prevista de cocina / entregas
                 <input type="date" name="deliveryDate" />
                 <span class="field-help">La fecha se mostrará como recordatorio junto al campo de hora del pedido.</span>
+              </label>
+              <label>Tasa actual (Bs. por USD)
+                <input type="number" name="vesRate" min="0" step="any" inputmode="decimal" placeholder="Ej. 950" />
+                <span class="field-help">Se aplicará a las próximas ventas en bolívares. Puedes cambiarla cuando lo necesites.</span>
               </label>
               <label class="full">Métodos de pago (separados por coma)
                 <input name="paymentMethods" placeholder="Efectivo, Transferencia, Nequi" />
@@ -391,7 +410,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="../db.js?v=20261214-9"></script>
-  <script src="../cloud.js?v=20261215-18"></script>
-  <script src="admin.js?v=20261215-28"></script>
+  <script src="../cloud.js?v=20261215-19"></script>
+  <script src="admin.js?v=20261215-29"></script>
 </body>
 </html>
