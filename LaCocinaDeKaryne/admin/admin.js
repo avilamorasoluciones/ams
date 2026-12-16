@@ -61,6 +61,7 @@
   let editingOrderId = null;
   let editingSaleId = null;
   let editingCustomerId = null;
+  let confirmingOrderId = null;
   let selectedClients = new Set();
   let mergeSelectionIds = [];
   let panelAuthenticated = false;
@@ -929,6 +930,79 @@
     return currency === 'VES' ? formatBolivares(value) : currency === 'COP' ? formatPesos(value) : fmt(value) + ' USD';
   }
 
+  function updateConfirmPaymentPreview() {
+    if (!confirmingOrderId) return;
+    const order = DB.getPendingOrders().find(item => item.id === confirmingOrderId);
+    if (!order) return;
+    const currency = $('#confirmPaymentCurrency').value || 'USD';
+    const total = Number(order.total) || 0;
+    $('#confirmPaymentRateWrap').hidden = currency === 'USD';
+    $('#confirmPaymentRateLabel').textContent = 'Tasa del momento (' + (currency === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
+    if (currency === 'USD') {
+      $('#confirmPaymentPreview').textContent = 'Total recibido: ' + fmt(total) + ' USD';
+      return;
+    }
+    const rate = Number($('#confirmPaymentRate').value);
+    $('#confirmPaymentPreview').textContent = Number.isFinite(rate) && rate > 0
+      ? 'Total recibido: ' + formatReceivedAmount(currency, total * rate) + ' · Tasa: ' + rate.toLocaleString(currency === 'VES' ? 'es-VE' : 'es-CO') + ' ' + (currency === 'VES' ? 'Bs/USD' : 'COP/USD')
+      : 'Ingresa la tasa para calcular el importe.';
+  }
+
+  function openConfirmPaymentModal(order) {
+    confirmingOrderId = order.id;
+    $('#confirmPaymentOrderTotal').textContent = 'Pedido de ' + (order.customer?.name || 'cliente') + ' · Total base: ' + fmt(order.total) + ' USD';
+    $('#confirmPaymentCurrency').value = 'USD';
+    $('#confirmPaymentRate').value = '';
+    $('#confirmPaymentModal').classList.add('open');
+    updateConfirmPaymentPreview();
+  }
+
+  function closeConfirmPaymentModal() {
+    $('#confirmPaymentModal').classList.remove('open');
+    confirmingOrderId = null;
+  }
+
+  async function handleConfirmPendingPayment() {
+    const order = DB.getPendingOrders().find(item => item.id === confirmingOrderId);
+    if (!order) {
+      closeConfirmPaymentModal();
+      return toast('Este pedido ya no está pendiente. Actualiza el panel.', 'error');
+    }
+    const paymentCurrency = $('#confirmPaymentCurrency').value || 'USD';
+    const exchangeRate = Number($('#confirmPaymentRate').value);
+    if (paymentCurrency !== 'USD' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) {
+      toast('Ingresa una tasa válida para calcular el importe.', 'error');
+      $('#confirmPaymentRate').focus();
+      return;
+    }
+    const button = $('#confirmPendingPayment');
+    button.disabled = true;
+    try {
+      const sale = await DB.confirmPendingOrder(order.id, {
+        paymentCurrency,
+        exchangeRate: paymentCurrency === 'USD' ? null : exchangeRate,
+      });
+      if (!sale) {
+        closeConfirmPaymentModal();
+        toast('Este pedido ya fue procesado. Actualiza el panel.', 'error');
+        renderDashboard();
+        return;
+      }
+      closeConfirmPaymentModal();
+      toast('Venta confirmada y stock descontado · ' + formatReceivedAmount(paymentCurrency, sale.paidTotal == null ? order.total * (paymentCurrency === 'USD' ? 1 : exchangeRate) : sale.paidTotal) + ' ✅');
+      renderDashboard();
+      renderClients();
+      const activeView = document.querySelector('.admin-view.active')?.dataset.view;
+      if (activeView === 'ventas') renderSales();
+    } catch (error) {
+      toast(error?.message || 'No se pudo confirmar el pedido.', 'error');
+      await DB.refreshAdmin();
+      renderDashboard();
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   function updateManualSalePreview() {
     const form = $('#manualSaleForm');
     if (!form) return;
@@ -1231,6 +1305,34 @@
     fillCountrySelect($('#manualCustomerCountry')); fillCountrySelect($('#editClientCountry')); fillCountrySelect($('#editCustCountry'));
     $('#cancelEdit').addEventListener('click', resetProductForm);
     $('#manualSaleForm').addEventListener('submit', handleManualSale);
+    $('#confirmPaymentCurrency').addEventListener('change', () => {
+      const currency = $('#confirmPaymentCurrency').value;
+      const config = DB.getConfig();
+      const rate = currency === 'COP' ? config.copRate : config.vesRate;
+      $('#confirmPaymentRate').value = currency === 'USD' ? '' : (rate || '');
+      updateConfirmPaymentPreview();
+    });
+    $('#confirmPaymentRate').addEventListener('input', updateConfirmPaymentPreview);
+    $('#cancelConfirmPayment').addEventListener('click', closeConfirmPaymentModal);
+    $('#confirmPendingPayment').addEventListener('click', handleConfirmPendingPayment);
+    $('#copyConfirmPaymentAmount').addEventListener('click', async () => {
+      const order = DB.getPendingOrders().find(item => item.id === confirmingOrderId);
+      if (!order) return;
+      const currency = $('#confirmPaymentCurrency').value || 'USD';
+      const rate = Number($('#confirmPaymentRate').value);
+      if (currency !== 'USD' && (!Number.isFinite(rate) || rate <= 0)) return toast('Ingresa una tasa válida.', 'error');
+      const total = Number(order.total) || 0;
+      const amount = currency === 'USD' ? fmt(total) + ' USD' : formatReceivedAmount(currency, total * rate);
+      const message = currency === 'USD'
+        ? 'Hola. El total de tu pedido es ' + amount + '.'
+        : 'Hola. El total de tu pedido es ' + amount + '. Tasa aplicada: ' + rate.toLocaleString(currency === 'VES' ? 'es-VE' : 'es-CO') + ' ' + (currency === 'VES' ? 'Bs/USD' : 'COP/USD') + '. Referencia: ' + fmt(total) + ' USD.';
+      try {
+        await navigator.clipboard.writeText(message);
+        toast('Importe copiado para el cliente ✅');
+      } catch {
+        toast('No se pudo copiar el importe.', 'error');
+      }
+    });
     $('#copyManualSaleAmount').addEventListener('click', async () => {
       const form = $('#manualSaleForm');
       const product = DB.getProduct(form.elements.productId.value);
@@ -1300,22 +1402,7 @@
       if (conf) {
         const order = DB.getPendingOrders().find(item => item.id === conf.dataset.confirm);
         if (!order) return toast('Este pedido ya no está pendiente. Actualiza el panel.', 'error');
-        const details = (order.items || []).map(item => item.qty + ' x ' + item.name).join(', ');
-        if (!confirm(`¿Confirmar el pedido de ${order.customer?.name || 'este cliente'}?\n\n${details}\nTotal: ${fmt(order.total)} USD\n\nEsta acción registrará la venta y descontará las existencias.`)) return;
-        conf.disabled = true;
-        let sale;
-        try { sale = await DB.confirmPendingOrder(conf.dataset.confirm); }
-        catch (error) { toast(error?.message || 'No se pudo confirmar el pedido.', 'error'); await DB.refreshAdmin(); if (conf.isConnected) conf.disabled = false; return; }
-        if (!sale) {
-          toast('No se pudo confirmar: el pedido ya no está pendiente. Actualiza el panel.', 'error');
-          renderDashboard();
-          return;
-        }
-        toast('Venta confirmada y stock descontado ✅');
-        renderDashboard();
-        renderClients();
-        const activeView = document.querySelector('.admin-view.active')?.dataset.view;
-        if (activeView === 'ventas') renderSales();
+        openConfirmPaymentModal(order);
         return;
       }
 
