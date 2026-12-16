@@ -2,6 +2,20 @@
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
   const fmt = (n) => '$' + Number(n || 0).toFixed(2);
+  const PHONE_COUNTRIES = [{ code: '57', label: 'Colombia (+57)' }, { code: '58', label: 'Venezuela (+58)' }];
+  function phoneDigits(value) { return String(value || '').replace(/\D/g, '').replace(/^00/, ''); }
+  function detectPhoneCountry(value) { const d = phoneDigits(value); return d.startsWith('58') || /^0?4(?:12|14|16|24|26)\d{7}$/.test(d) ? '58' : '57'; }
+  function splitPhoneForEditor(value) { let d=phoneDigits(value); const country=detectPhoneCountry(value); if(d.startsWith(country)) d=d.slice(country.length); else if(country==='58' && d.startsWith('0')) d=d.slice(1); return {country,local:d}; }
+  function buildInternationalPhone(value, code) { let d=phoneDigits(value); if(!d)return ''; if(d.startsWith('57')||d.startsWith('58')) return '+'+d; if(code==='58'&&d.startsWith('0')) d=d.slice(1); return '+'+code+d; }
+  function whatsappPhone(value) { const d=phoneDigits(value); if(!d)return ''; if(d.startsWith('57')||d.startsWith('58'))return d; const country=detectPhoneCountry(d); return country+(country==='58'&&d.startsWith('0')?d.slice(1):d); }
+  function fillCountrySelect(select, selected) { if(!select)return; select.innerHTML=PHONE_COUNTRIES.map(x=>'<option value="'+x.code+'">'+x.label+'</option>').join(''); select.value=selected||'57'; }
+  function syncCategoryOptions(selectedValue) {
+    const select=document.querySelector('#productForm select[name="category"]'); if(!select)return;
+    const current=String(selectedValue||select.value||'').trim(), categories=new Map();
+    DB.getProducts(false).forEach(p=>{const label=String(p.category||'').trim();const key=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').replace(/\s+/g,' ');if(label&&key&&!categories.has(key))categories.set(key,label);});
+    const key=current.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').replace(/\s+/g,' '); if(current&&key&&!categories.has(key))categories.set(key,current);
+    select.innerHTML='<option value="">Selecciona una categoría</option>'+Array.from(categories.values()).sort((x,y)=>x.localeCompare(y,'es')).map(label=>'<option value="'+esc(label)+'">'+esc(label)+'</option>').join(''); select.value=current?(categories.get(key)||''):'';
+  }
   function normalizeTimeInput(value) {
     const raw = String(value || '').trim().toLowerCase().replace(/\s+/g, '').replace(/\./g, '');
     if (!raw) return '';
@@ -258,7 +272,7 @@
     const products = DB.getProducts(false);
     const sales = DB.getSales().filter(sale => sale.status !== 'cancelled');
     const pending = DB.getPendingOrders();
-    const totalSales = sales.reduce((s, x) => s + (x.total || 0), 0);
+    const totalSales = sales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
     const activeCount = products.filter((p) => p.active).length;
     const lowStock = products.filter((p) => p.active && Number(p.stock) > 0 && Number(p.stock) <= 5).length;
 
@@ -357,10 +371,7 @@
 
       let waBtn = '';
       if (phone) {
-        let cleanPhone = String(phone).replace(/\D/g, '');
-        if (cleanPhone.startsWith('00')) cleanPhone = cleanPhone.slice(2);
-        if (cleanPhone.length === 10) cleanPhone = '57' + cleanPhone;
-        else if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = '57' + cleanPhone.slice(1);
+        const cleanPhone = whatsappPhone(phone);
 
         const first = firstName || fullName.split(/\s+/)[0] || 'hola';
         const message = delivery === 'Recoger'
@@ -426,7 +437,9 @@
     editingCustomerId = id;
     $('#editClientFirstName').value = customer.firstName || '';
     $('#editClientLastName').value = customer.lastName || '';
-    $('#editClientPhone').value = customer.phone || '';
+    const phoneParts = splitPhoneForEditor(customer.phone || '');
+    fillCountrySelect($('#editClientCountry'), phoneParts.country);
+    $('#editClientPhone').value = phoneParts.local;
     $('#editClientAddress').value = customer.address || '';
     $('#editClientDelivery').value = customer.delivery || '';
     $('#editClientTime').value = normalizeTimeInput(customer.deliveryTime || '');
@@ -438,9 +451,9 @@
     if (!editingCustomerId) return;
     const firstName = $('#editClientFirstName').value.trim();
     const lastName = $('#editClientLastName').value.trim();
-    const phone = $('#editClientPhone').value.trim();
+    const phone = buildInternationalPhone($('#editClientPhone').value, $('#editClientCountry').value);
     if (!firstName && !lastName) return toast('Ingresa al menos un nombre o apellido.', 'error');
-    if (phone.replace(/\D/g, '').length < 7) return toast('Ingresa un celular válido.', 'error');
+    if (phoneDigits(phone).length < 9) return toast('Ingresa un celular válido.', 'error');
 
     const button = $('#saveEditClient');
     button.disabled = true;
@@ -577,7 +590,9 @@
 
     const c = data.customer || {};
     $('#editCustName').value = c.name || '';
-    $('#editCustPhone').value = c.phone || '';
+    const editOrderPhone = splitPhoneForEditor(c.phone || '');
+    fillCountrySelect($('#editCustCountry'), editOrderPhone.country);
+    $('#editCustPhone').value = editOrderPhone.local;
     $('#editCustAddress').value = c.address || '';
     $('#editCustTime').value = normalizeTimeInput(c.deliveryTime);
     $('#editCustPayment').value = c.payment || '';
@@ -619,7 +634,7 @@
     try {
     const newCustomer = {
       name: $('#editCustName').value.trim(),
-      phone: $('#editCustPhone').value.trim(),
+      phone: buildInternationalPhone($('#editCustPhone').value, $('#editCustCountry').value),
       address: $('#editCustAddress').value.trim(),
       deliveryTime: $('#editCustTime').value.trim(),
       payment: $('#editCustPayment').value.trim(),
@@ -753,6 +768,7 @@
 
   function renderProductsList() {
     const products = DB.getProducts(false);
+    syncCategoryOptions($('#productForm select[name="category"]')?.value || '');
     const list = $('#productsList');
     if (products.length === 0) {
       list.innerHTML = `<div class="admin-empty"><span>🍽️</span>Aún no hay productos.</div>`;
@@ -792,6 +808,7 @@
     const form = $('#productForm');
     form.reset();
     form.elements.id.value = '';
+    syncCategoryOptions('');
     form.elements.active.checked = true;
     form.elements.hasVariants.checked = false;
     $('#productFormTitle').textContent = '➕ Nuevo producto';
@@ -811,6 +828,7 @@
     form.elements.name.value = p.name || '';
     form.elements.price.value = p.price ?? '';
     form.elements.stock.value = p.stock ?? '';
+    syncCategoryOptions(p.category || '');
     form.elements.category.value = p.category || '';
     form.elements.description.value = p.description || '';
     form.elements.active.checked = !!p.active;
@@ -862,10 +880,10 @@
   function renderSales() {
     const allSales = DB.getSales().slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     const sales = allSales.filter(sale => sale.status !== 'cancelled');
-    const total = sales.reduce((s, x) => s + (x.total || 0), 0);
+    const total = sales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
     const todayKey = bogotaDateKey(new Date());
     const todaySales = sales.filter((sale) => bogotaDateKey(sale.createdAt) === todayKey);
-    const todayTotal = todaySales.reduce((s, x) => s + (x.total || 0), 0);
+    const todayTotal = todaySales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
 
     $('#salesStats').innerHTML = `
       <div class="stat-card"><div class="stat-label">Ingresos totales</div><div class="stat-value">${fmt(total)}</div></div>
@@ -926,7 +944,8 @@
     if (!p) return toast('Producto no encontrado', 'error');
 
     const customerName = f.elements.customerName.value.trim() || 'Venta manual';
-    const customerPhone = f.elements.customerPhone.value.trim();
+    const customerPhoneRaw = f.elements.customerPhone.value.trim();
+    const customerPhone = customerPhoneRaw ? buildInternationalPhone(customerPhoneRaw, f.elements.customerCountry.value) : '';
     const total = Number(p.price) * qty;
     const stockMessage = qty > Number(p.stock)
       ? `La cantidad supera las existencias actuales (${p.stock}); el stock quedará en cero.`
@@ -1095,6 +1114,19 @@
     });
 
     $('#productForm').addEventListener('submit', handleProductSubmit);
+    $('#addCategoryBtn').addEventListener('click', () => {
+      const raw = window.prompt('Nombre de la nueva categoría:');
+      const label = String(raw || '').trim().replace(/\s+/g, ' ');
+      if (!label) return;
+      const key = label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+      const options = Array.from($('#productForm').elements.category.options);
+      const existing = options.find(option => option.value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es') === key);
+      syncCategoryOptions(existing ? existing.value : label);
+      $('#productForm').elements.category.value = existing ? existing.value : label;
+    });
+    fillCountrySelect($('#manualCustomerCountry'));
+    fillCountrySelect($('#editClientCountry'));
+    fillCountrySelect($('#editCustCountry'));
     $('#cancelEdit').addEventListener('click', resetProductForm);
     $('#manualSaleForm').addEventListener('submit', handleManualSale);
     $('#configForm').addEventListener('submit', handleConfigSubmit);
