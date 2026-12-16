@@ -314,6 +314,32 @@
     </main>
   </div>
 
+  <div class="edit-order-modal" id="confirmPaymentModal">
+    <div class="edit-order-content admin-form">
+      <h3>Confirmar pago del pedido</h3>
+      <p id="confirmPaymentOrderTotal" class="field-help" style="font-size:14px;font-weight:800;"></p>
+      <div class="form-grid">
+        <label>Moneda recibida
+          <select id="confirmPaymentCurrency">
+            <option value="USD">Dólares (USD)</option>
+            <option value="VES">Bolívares (VES)</option>
+            <option value="COP">Pesos colombianos (COP)</option>
+          </select>
+        </label>
+        <label id="confirmPaymentRateWrap" hidden>
+          <span id="confirmPaymentRateLabel">Tasa del momento</span>
+          <input type="number" id="confirmPaymentRate" min="0.000001" step="any" inputmode="decimal" />
+        </label>
+      </div>
+      <p id="confirmPaymentPreview" style="font-size:14px;font-weight:800;margin:10px 0;color:var(--text);"></p>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" id="cancelConfirmPayment">Cancelar</button>
+        <button type="button" class="btn-secondary" id="copyConfirmPaymentAmount">Copiar importe</button>
+        <button type="button" class="btn-primary" id="confirmPendingPayment">Confirmar venta</button>
+      </div>
+    </div>
+  </div>
+
   <div class="edit-order-modal" id="historyModal">
     <div class="edit-order-content">
       <h3 id="historyTitle">Historial del Cliente</h3>
@@ -434,7 +460,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="../db.js?v=20261214-9"></script>
-  <script src="../cloud.js?v=20261215-20"></script>
-  <script src="admin.js?v=20261215-34"></script>
+  <script src="../cloud.js?v=20261215-21"></script>
+  <script src="admin.js?v=20261215-35"></script>
 </body>
 </html>
