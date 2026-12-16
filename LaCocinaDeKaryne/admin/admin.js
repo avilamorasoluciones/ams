@@ -586,7 +586,7 @@
     if (!editingSaleId) return;
     const sale = DB.getSales().find(item => item.id === editingSaleId);
     if (!sale) return;
-    const items = $('#editOrderItems input[data-sale-item-id]');
+    const items = Array.from($('#editOrderItems input[data-sale-item-id]'));
     const total = items.reduce((sum, input) => {
       const item = (sale.items || []).find(entry => entry.itemId === input.dataset.saleItemId);
       return sum + (item ? item.price * Math.max(0, Number.parseInt(input.value, 10) || 0) : 0);
