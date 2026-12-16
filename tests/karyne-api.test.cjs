@@ -51,13 +51,13 @@ test("Karyne admin VES rate and manual sale payment snapshots remain separate fr
   assert.match(api, /payment_currency IN \('USD','VES','COP'\)/);
   assert.match(api, /payment_currency AS "paymentCurrency", s\.exchange_rate AS "exchangeRate", s\.paid_total AS "paidTotal"/);
   const manual = api.slice(api.indexOf("async function manualSale"), api.indexOf("async function updatePendingOrder"));
-  assert.match(manual, /paymentCurrency === 'VES'/);
+  assert.match(manual, /paymentCurrency !== 'USD'/);
   assert.match(manual, /rate_setting AS \([\s\S]*UPDATE business_settings SET ves_rate/);
   assert.match(manual, /INSERT INTO sales \(customer_id,total,source,payment_currency,exchange_rate,paid_total\)/);
-  assert.match(api, /paid_total=CASE WHEN COALESCE\(\$12,s\.payment_currency\)='VES'/);
+  assert.match(api, /paid_total=CASE WHEN COALESCE\(\$12,s\.payment_currency\) IN \('VES','COP'\)/);
   const saleUpdate = api.slice(api.indexOf("async function updateSale"), api.indexOf("async function cancelSale"));
   assert.match(saleUpdate, /payment_currency=COALESCE\(\$12,s\.payment_currency\)/);
-  assert.match(saleUpdate, /exchange_rate=CASE WHEN COALESCE\(\$12,s\.payment_currency\)='VES'/);
+  assert.match(saleUpdate, /exchange_rate=CASE WHEN COALESCE\(\$12,s\.payment_currency\) IN \('VES','COP'\)/);
   assert.match(currencyMigration, /ADD COLUMN IF NOT EXISTS ves_rate/);
   assert.match(currencyMigration, /ADD COLUMN IF NOT EXISTS payment_currency/);
   const copMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261215_cop_sales_currency.sql");
