@@ -45,6 +45,10 @@ test("Karyne payment methods stay JSON arrays in public, admin bootstrap, and co
 
 test("Karyne admin VES rate and manual sale payment snapshots remain separate from USD totals", () => {
   assert.match(api, /vesRate: safeNumber\(row\.ves_rate\)/);
+  assert.match(api, /copRate: safeNumber\(row\.cop_rate\)/);
+  assert.match(api, /!\['USD', 'VES', 'COP'\]\.includes\(paymentCurrency\)/);
+  assert.match(api, /cop_rate=CASE WHEN \$12='COP' THEN \$13::numeric ELSE cop_rate END/);
+  assert.match(api, /payment_currency IN \('USD','VES','COP'\)/);
   assert.match(api, /payment_currency AS "paymentCurrency", s\.exchange_rate AS "exchangeRate", s\.paid_total AS "paidTotal"/);
   const manual = api.slice(api.indexOf("async function manualSale"), api.indexOf("async function updatePendingOrder"));
   assert.match(manual, /paymentCurrency === 'VES'/);
@@ -56,7 +60,14 @@ test("Karyne admin VES rate and manual sale payment snapshots remain separate fr
   assert.match(saleUpdate, /exchange_rate=CASE WHEN COALESCE\(\$12,s\.payment_currency\)='VES'/);
   assert.match(currencyMigration, /ADD COLUMN IF NOT EXISTS ves_rate/);
   assert.match(currencyMigration, /ADD COLUMN IF NOT EXISTS payment_currency/);
+  const copMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261215_cop_sales_currency.sql");
+  assert.match(copMigration, /ADD COLUMN IF NOT EXISTS cop_rate/);
+  assert.match(copMigration, /'USD', 'VES', 'COP'/);
   assert.match(adminHtml, /id="manualSalePaymentCurrency"/);
+  assert.match(adminHtml, /<option value="COP">Pesos colombianos \(COP\)<\/option>/);
+  assert.match(adminHtml, /name="copRate"/);
+  assert.match(admin, /function formatPesos/);
+  assert.match(admin, /formatReceivedAmount\(currency, total \* rate\)/);
   assert.match(adminHtml, /name="vesRate"/);
   assert.match(admin, /function updateManualSalePreview/);
   assert.match(admin, /paymentCurrency,/);
