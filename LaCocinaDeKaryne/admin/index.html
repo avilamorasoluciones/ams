@@ -398,6 +398,22 @@
         </div>
       </div>
 
+      <div class="modal-section" id="editSalePaymentSection" hidden>
+        <h4 style="margin: 0 0 10px 0; font-size: 14px;">Pago registrado</h4>
+        <div class="form-grid">
+          <label>Moneda recibida
+            <select id="editSalePaymentCurrency">
+              <option value="USD">Dólares (USD)</option>
+              <option value="VES">Bolívares (VES)</option>
+            </select>
+          </label>
+          <label id="editSaleRateWrap" hidden>Tasa aplicada (Bs. por USD)
+            <input type="number" id="editSaleExchangeRate" min="0.000001" step="any" inputmode="decimal" />
+          </label>
+        </div>
+        <p class="field-help">Puedes corregir la moneda o la tasa. El importe recibido se recalculará y quedará guardado en esta venta.</p>
+      </div>
+
       <h4 style="margin: 16px 0 10px 0; font-size: 14px;">Productos</h4>
       <div id="editOrderItems"></div>
 
@@ -412,6 +428,6 @@
 
   <script src="../db.js?v=20261214-9"></script>
   <script src="../cloud.js?v=20261215-19"></script>
-  <script src="admin.js?v=20261215-30"></script>
+  <script src="admin.js?v=20261215-31"></script>
 </body>
 </html>
