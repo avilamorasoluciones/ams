@@ -654,6 +654,9 @@ async function manualSale(body) {
          phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,payment=EXCLUDED.payment,
          total_spent=COALESCE(customers.total_spent,0)+EXCLUDED.total_spent,order_count=COALESCE(customers.order_count,0)+1,last_order_at=now(),updated_at=now()
        RETURNING id
+     ), rate_setting AS (
+       UPDATE business_settings SET ves_rate=$13::numeric,updated_at=now()
+        WHERE id=1 AND $12='VES' AND (SELECT valid FROM validation) RETURNING id
      ), locked_products AS MATERIALIZED (
        SELECT p.id,p.name,p.stock FROM products p
         JOIN (SELECT DISTINCT product_id FROM catalog_items) ci ON ci.product_id=p.id
