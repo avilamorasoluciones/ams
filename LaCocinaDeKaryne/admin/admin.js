@@ -1563,7 +1563,7 @@
     if (type === 'sales') {
       data = DB.getSales().slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       if (data.length === 0) return toast('No hay ventas', 'error');
-      headers = ['Fecha', 'Estado', 'Cliente', 'Celular', 'Hora Entrega', 'Dirección', 'Pago', 'Productos', 'Total USD'];
+      headers = ['Fecha', 'Estado', 'Cliente', 'Celular', 'Hora Entrega', 'Dirección', 'Método', 'Moneda recibida', 'Importe recibido', 'Tasa aplicada', 'Total USD'];
       filename = `Ventas_${new Date().toISOString().slice(0,10)}`;
     } else if (type === 'clients') {
       data = DB.getCustomers().sort((a, b) => b.lastOrder - a.lastOrder);
@@ -1589,6 +1589,9 @@
             `"${c.deliveryTime || 'N/A'}"`,
             `"${c.address || 'N/A'}"`,
             `"${c.payment || 'N/A'}"`,
+            item.paymentCurrency || 'USD',
+            formatReceivedAmount(item.paymentCurrency || 'USD', item.paidTotal == null ? item.total : item.paidTotal),
+            item.exchangeRate || '',
             `"${items}"`,
             item.total
           ];
@@ -1623,7 +1626,7 @@
       }
 
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
+      const doc = new jsPDF(type === 'sales' ? 'landscape' : 'portrait');
 
       doc.setFontSize(16);
       doc.setTextColor(219, 39, 119);
@@ -1636,7 +1639,7 @@
         if (type === 'sales') {
           const c = item.customer || {};
           const items = (item.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
-          return [new Date(item.createdAt).toLocaleDateString('es-CO'), item.status === 'cancelled' ? 'ANULADA' : 'CONFIRMADA', c.name || 'N/A', c.phone || 'N/A', items, `${item.total.toFixed(2)}`];
+          return [new Date(item.createdAt).toLocaleDateString('es-CO'), item.status === 'cancelled' ? 'ANULADA' : 'CONFIRMADA', c.name || 'N/A', c.phone || 'N/A', items, item.paymentCurrency || 'USD', formatReceivedAmount(item.paymentCurrency || 'USD', item.paidTotal == null ? item.total : item.paidTotal), item.exchangeRate || '-', `${item.total.toFixed(2)} USD`];
         } else {
           return [item.name, item.phone || 'N/A', item.address || 'N/A', `${item.orderCount || 0}`, `$${item.totalSpent.toFixed(2)}`];
         }
@@ -1644,7 +1647,7 @@
 
       doc.autoTable({
         startY: 32,
-        head: [type === 'sales' ? ['Fecha', 'Estado', 'Cliente', 'Celular', 'Productos', 'Total'] : ['Nombre', 'Celular', 'Dirección', 'Pedidos', 'Total']],
+        head: [type === 'sales' ? ['Fecha', 'Estado', 'Cliente', 'Celular', 'Productos', 'Moneda', 'Recibido', 'Tasa', 'Total USD'] : ['Nombre', 'Celular', 'Dirección', 'Pedidos', 'Total']],
         body: tableBody,
         theme: 'grid',
         headStyles: { fillColor: [236, 72, 153], textColor: 255, fontStyle: 'bold' },
