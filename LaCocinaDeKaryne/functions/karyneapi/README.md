@@ -14,6 +14,7 @@ Función de backend `karyneapi`, desplegada en Neon.
 
 - `migrations/20261214_delivery_date_and_variants.sql` incorpora el campo `business_settings.delivery_date` y permite registrar variaciones de producto antes de asociarles una imagen.
 - `migrations/20261215_admin_credentials.sql` crea el almacenamiento seguro de las credenciales editables del administrador.
+- `migrations/20261215_ves_sales_currency.sql` agrega la tasa USD/VES configurable y conserva la moneda, tasa e importe recibido de cada venta manual.
 
 ## Paquete de despliegue
 
