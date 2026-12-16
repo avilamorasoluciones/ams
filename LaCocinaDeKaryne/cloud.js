@@ -367,7 +367,9 @@
   if (location.pathname.includes('/admin/')) {
     let refreshInFlight = false;
     setInterval(async () => {
-      if (!token || document.visibilityState !== 'visible' || refreshInFlight) return;
+      const activeElement = document.activeElement;
+      const editingField = activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(activeElement.tagName);
+      if (!token || document.visibilityState !== 'visible' || refreshInFlight || editingField) return;
       refreshInFlight = true;
       try { await refreshAdmin(); }
       catch (error) { console.warn('No se pudo sincronizar el panel:', error); }
