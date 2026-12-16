@@ -22,6 +22,7 @@ const DEFAULT_CONFIG = {
   heroSubtext: 'Comida casera preparada con amor, directo a tu mesa.',
   aboutText: '',
   deliveryDate: '',
+  vesRate: 0,
   paymentMethods: ['Efectivo', 'Transferencia'],
   logo: '',
   logoKey: '',
@@ -139,6 +140,7 @@ function configFromRow(row) {
     heroSubtext: row.hero_subtext || DEFAULT_CONFIG.heroSubtext,
     aboutText: row.about_text || '',
     deliveryDate: row.delivery_date ? String(row.delivery_date).slice(0, 10) : '',
+    vesRate: safeNumber(row.ves_rate),
     paymentMethods: Array.isArray(row.payment_methods_json) && row.payment_methods_json.length ? row.payment_methods_json : DEFAULT_CONFIG.paymentMethods,
     logo: publicObjectUrl(logoKey),
     logoKey,
@@ -242,7 +244,7 @@ async function getAdminBootstrap() {
     { query: `SELECT o.id, o.customer_id, o.status, o.total, o.source, o.payment, o.delivery, o.address, o.delivery_time AS "deliveryTime", o.customer_name_snapshot AS "customerName", o.customer_phone_snapshot AS "customerPhone", o.created_at AS "createdAt", o.confirmed_at AS "confirmedAt", c.first_name AS "firstName", c.last_name AS "lastName" FROM orders o LEFT JOIN customers c ON c.id=o.customer_id WHERE o.status='pending' ORDER BY o.created_at DESC` },
     { query: `SELECT id, order_id AS "orderId", product_id AS "productId", product_name_snapshot AS name, variant_name AS "variantName", quantity AS qty, unit_price AS price, line_total AS "lineTotal" FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE status='pending') ORDER BY id` },
     { query: `SELECT * FROM customers ORDER BY COALESCE(last_order_submitted_at,last_order_at,created_at) DESC` },
-    { query: `SELECT s.id, s.order_id AS "orderId", s.customer_id AS "customerId", s.total, s.source, s.status, s.cancelled_at AS "cancelledAt", s.created_at AS "createdAt", COALESCE(c.name,CASE WHEN s.source='manual' THEN 'Venta manual' ELSE '' END) AS "customerName", c.first_name AS "firstName", c.last_name AS "lastName", c.phone AS "customerPhone", c.address, c.delivery, c.delivery_time AS "deliveryTime", c.payment FROM sales s LEFT JOIN customers c ON c.id=s.customer_id ORDER BY s.created_at DESC` },
+    { query: `SELECT s.id, s.order_id AS "orderId", s.customer_id AS "customerId", s.total, s.source, s.status, s.payment_currency AS "paymentCurrency", s.exchange_rate AS "exchangeRate", s.paid_total AS "paidTotal", s.cancelled_at AS "cancelledAt", s.created_at AS "createdAt", COALESCE(c.name,CASE WHEN s.source='manual' THEN 'Venta manual' ELSE '' END) AS "customerName", c.first_name AS "firstName", c.last_name AS "lastName", c.phone AS "customerPhone", c.address, c.delivery, c.delivery_time AS "deliveryTime", c.payment FROM sales s LEFT JOIN customers c ON c.id=s.customer_id ORDER BY s.created_at DESC` },
     { query: `SELECT si.id AS "itemId", si.sale_id AS "saleId", si.product_id AS "productId", si.product_name_snapshot AS name, si.variant_name AS "variantName", si.quantity AS qty, si.unit_price AS price, si.line_total AS "lineTotal" FROM sale_items si ORDER BY si.id` },
   ],);
   const [settingsRows, productRows, imageRows, orderRows, orderItemRows, customerRows, saleRows, saleItemRows] = results;
@@ -291,6 +293,8 @@ async function getAdminBootstrap() {
     return {
       id: row.id, orderId: row.orderId || null, customerId: row.customerId || null,
       total: safeNumber(row.total), source: row.source, status: row.status || 'confirmed',
+      paymentCurrency: row.paymentCurrency || 'USD', exchangeRate: row.exchangeRate == null ? null : safeNumber(row.exchangeRate),
+      paidTotal: row.paidTotal == null ? safeNumber(row.total) : safeNumber(row.paidTotal),
       cancelledAt: row.cancelledAt || null, createdAt: row.createdAt,
       items: saleItems.get(row.id) || [],
       customer: customer ? { ...customer } : {
@@ -622,6 +626,10 @@ async function confirmOrder(id) {
 }
 
 async function manualSale(body) {
+  const paymentCurrency = String(body.paymentCurrency || 'USD').toUpperCase();
+  const exchangeRate = Number(body.exchangeRate);
+  if (!['USD', 'VES'].includes(paymentCurrency)) throw Object.assign(new Error('Selecciona una moneda de pago válida.'), { status: 400 });
+  if (paymentCurrency === 'VES' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) throw Object.assign(new Error('Ingresa una tasa válida para calcular el pago en bolívares.'), { status: 400 });
   const items = Array.isArray(body.items) ? body.items : [];
   if (!items.length) throw Object.assign(new Error('Agrega al menos un producto a la venta.'), { status: 400 });
   const payloadItems = items.map((item) => ({ product_id: String(item.productId || ''), qty: Math.floor(Number(item.qty) || 0), variant_name: String(item.variantName || '') }));
@@ -656,9 +664,12 @@ async function manualSale(body) {
          FROM catalog_items ci JOIN locked_products lp ON lp.id=ci.product_id
         GROUP BY ci.product_id
      ), new_sale AS (
-       INSERT INTO sales (customer_id,total,source)
-       SELECT (SELECT id FROM customer_row),(SELECT SUM(price*qty) FROM catalog_items),'manual'
-        WHERE (SELECT valid FROM validation) RETURNING id,total,customer_id
+       INSERT INTO sales (customer_id,total,source,payment_currency,exchange_rate,paid_total)
+       SELECT (SELECT id FROM customer_row),(SELECT SUM(price*qty) FROM catalog_items),'manual',$12,
+         CASE WHEN $12='VES' THEN $13::numeric ELSE NULL END,
+         CASE WHEN $12='VES' THEN ROUND((SELECT SUM(price*qty) FROM catalog_items)*$13::numeric,2)
+              ELSE (SELECT SUM(price*qty) FROM catalog_items) END
+        WHERE (SELECT valid FROM validation) RETURNING id,total,customer_id,payment_currency,exchange_rate,paid_total
      ), updated_products AS (
        UPDATE products p SET stock=GREATEST(0,p.stock-sl.qty),updated_at=now()
          FROM stock_lines sl,new_sale ns WHERE p.id=sl.product_id
@@ -676,10 +687,10 @@ async function manualSale(body) {
      )
      SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_sale) AS id,
             (SELECT total FROM new_sale) AS total,(SELECT id FROM customer_row) AS customer_id`,
-    [JSON.stringify(payloadItems),customerName,customerName || 'Venta manual',String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || '')],
+    [JSON.stringify(payloadItems),customerName,customerName || 'Venta manual',String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),paymentCurrency,paymentCurrency === 'VES' ? exchangeRate : null],
   );
   if (!row?.valid || !row.id) throw Object.assign(new Error('No se pudo registrar la venta. Comprueba los productos.'), { status: 409 });
-  return { id: row.id, total: safeNumber(row.total), source: 'manual' };
+  return { id: row.id, total: safeNumber(row.total), source: 'manual', paymentCurrency: row.payment_currency, exchangeRate: row.exchange_rate == null ? null : safeNumber(row.exchange_rate), paidTotal: safeNumber(row.paid_total) };
 }
 
 async function updatePendingOrder(id, body) {
@@ -786,7 +797,9 @@ async function updateSale(id, body) {
         WHERE im.source_type='sale_edit' AND im.source_id=$1::uuid AND im.product_id=up.id)
       ON CONFLICT(source_type,source_id,product_id) DO NOTHING RETURNING id
     ), changed_sale AS (
-      UPDATE sales s SET customer_id=(SELECT id FROM customer_row),total=(SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas)
+      UPDATE sales s SET customer_id=(SELECT id FROM customer_row),total=(SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas),
+        paid_total=CASE WHEN s.payment_currency='VES' THEN ROUND((SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas)*s.exchange_rate,2)
+                        ELSE (SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas) END
        WHERE s.id=$1::uuid AND s.status='confirmed' AND EXISTS(SELECT 1 FROM customer_row) AND (SELECT ok FROM validation)
       RETURNING s.id,s.customer_id
     ), stats AS (
@@ -1049,8 +1062,8 @@ async function route(request) {
     const body = asObject(await request.json());
     const methods = Array.isArray(body.paymentMethods) ? body.paymentMethods.map((v)=>String(v).trim()).filter(Boolean) : DEFAULT_CONFIG.paymentMethods;
     const [row] = await query(
-      `UPDATE business_settings SET business_name=$1,whatsapp=$2,hero_text=$3,hero_subtext=$4,about_text=$5,payment_methods=$6::text[],logo_key=$7,delivery_date=$8::date,updated_at=now() WHERE id=1 RETURNING *,to_json(payment_methods) AS payment_methods_json`,
-      [String(body.businessName || DEFAULT_CONFIG.businessName),String(body.whatsapp || '').replace(/\D/g,''),String(body.heroText || ''),String(body.heroSubtext || ''),String(body.aboutText || ''),pgTextArray(methods.length?methods:['Efectivo']),String(body.logoKey || '') || null,String(body.deliveryDate || '') || null],
+      `UPDATE business_settings SET business_name=$1,whatsapp=$2,hero_text=$3,hero_subtext=$4,about_text=$5,payment_methods=$6::text[],logo_key=$7,delivery_date=$8::date,ves_rate=$9,updated_at=now() WHERE id=1 RETURNING *,to_json(payment_methods) AS payment_methods_json`,
+      [String(body.businessName || DEFAULT_CONFIG.businessName),String(body.whatsapp || '').replace(/\D/g,''),String(body.heroText || ''),String(body.heroSubtext || ''),String(body.aboutText || ''),pgTextArray(methods.length?methods:['Efectivo']),String(body.logoKey || '') || null,String(body.deliveryDate || '') || null,Math.max(0,Number(body.vesRate)||0)],
     );
     return json({ config: configFromRow(row) });
   }
