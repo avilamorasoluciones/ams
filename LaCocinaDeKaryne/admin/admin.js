@@ -573,7 +573,7 @@
               <strong>Dirección:</strong> ${esc(address)}<br>
               <strong>Pago:</strong> ${esc(orderCustomer.payment || 'No especificado')}
               ${orderCustomer.deliveryTime ? `<br><strong>Hora solicitada:</strong> ${esc(orderCustomer.deliveryTime)}` : ''}
-              ${isRefund ? `<br><strong>Motivo:</strong> ${esc(order.refund?.reason || '')}<br><strong>Medio de devolución:</strong> ${esc(order.refund?.paymentMethod || '')}<br><strong>Estado:</strong> ${esc(order.refund?.status || '')}` : ''}
+              ${isRefund ? `<br><strong>Importe devuelto:</strong> ${esc(formatReceivedAmount(order.refund?.refundCurrency || 'USD', order.refund?.refundAmount || 0))} · ${fmt(order.refund?.refundAmountUsd || 0)} USD<br><strong>Motivo:</strong> ${esc(order.refund?.reason || '')}<br><strong>Medio de devolución:</strong> ${esc(order.refund?.paymentMethod || '')}<br><strong>Estado:</strong> ${esc(order.refund?.status || '')}` : ''}
             </div>
             <div style="font-size:13px;padding:9px;background:#fff;border-radius:8px;margin-bottom:8px;">
               ${itemsText || 'Sin detalle de productos'}
@@ -1231,7 +1231,8 @@
     const todayKey = bogotaDateKey(new Date());
     const todaySales = sales.filter((sale) => bogotaDateKey(sale.createdAt) === todayKey);
     const refundsToday = DB.getRefunds().filter(refund => refund.status === 'completed' && bogotaDateKey(refund.completedAt || refund.createdAt) === todayKey).reduce((sum, refund) => sum + (Number(refund.refundAmountUsd) || 0), 0);
-    const todayTotal = todaySales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0) - refundsToday;
+    const todayGross = allSales.filter(sale => bogotaDateKey(sale.createdAt) === todayKey).reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
+    const todayTotal = todayGross - refundsToday;
 
     $('#salesStats').innerHTML = `
       <div class="stat-card"><div class="stat-label">Ingresos totales</div><div class="stat-value">${fmt(total)}</div></div>
@@ -1709,13 +1710,15 @@
       const completeRefundButton = t.closest('[data-complete-refund]');
       if (completeRefundButton) {
         completeRefundButton.disabled = true;
-        await completePendingRefund(completeRefundButton.dataset.completeRefund);
+        try { await completePendingRefund(completeRefundButton.dataset.completeRefund); }
+        finally { completeRefundButton.disabled = false; }
         return;
       }
       const voidRefundButton = t.closest('[data-void-refund]');
       if (voidRefundButton) {
         voidRefundButton.disabled = true;
-        await voidPendingRefund(voidRefundButton.dataset.voidRefund);
+        try { await voidPendingRefund(voidRefundButton.dataset.voidRefund); }
+        finally { voidRefundButton.disabled = false; }
         return;
       }
 
@@ -1956,7 +1959,7 @@
             item.total,
             Number(item.refundedTotalUsd || 0).toFixed(2),
             Number(item.reservedRefundUsd || 0).toFixed(2),
-            Math.max(0,Number(item.total || 0)-Number(item.refundedTotalUsd || 0)).toFixed(2),
+            Math.max(0,(item.status === 'cancelled' ? 0 : Number(item.total || 0))-Number(item.refundedTotalUsd || 0)).toFixed(2),
             `"${(item.refunds || []).map(r => [r.status, r.refundCurrency, r.refundAmount, r.paymentMethod, r.reason].join(' · ')).join(' | ')}"`
           ];
         } else {
@@ -2003,7 +2006,7 @@
         if (type === 'sales') {
           const c = item.customer || {};
           const items = (item.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
-          return [new Date(item.createdAt).toLocaleDateString('es-CO'), item.status === 'cancelled' ? 'ANULADA' : 'CONFIRMADA', c.name || 'N/A', c.phone || 'N/A', items, item.paymentCurrency || 'USD', formatReceivedAmount(item.paymentCurrency || 'USD', item.paidTotal == null ? item.total : item.paidTotal), item.exchangeRate || '-', `${item.total.toFixed(2)} USD`, `${Number(item.refundedTotalUsd || 0).toFixed(2)} USD`, `${Math.max(0,Number(item.total || 0)-Number(item.refundedTotalUsd || 0)).toFixed(2)} USD`];
+          return [new Date(item.createdAt).toLocaleDateString('es-CO'), item.status === 'cancelled' ? 'ANULADA' : 'CONFIRMADA', c.name || 'N/A', c.phone || 'N/A', items, item.paymentCurrency || 'USD', formatReceivedAmount(item.paymentCurrency || 'USD', item.paidTotal == null ? item.total : item.paidTotal), item.exchangeRate || '-', `${item.total.toFixed(2)} USD`, `${Number(item.refundedTotalUsd || 0).toFixed(2)} USD`, `${Math.max(0,(item.status === 'cancelled' ? 0 : Number(item.total || 0))-Number(item.refundedTotalUsd || 0)).toFixed(2)} USD`];
         } else {
           return [item.name, item.phone || 'N/A', item.address || 'N/A', `${item.orderCount || 0}`, `$${item.totalSpent.toFixed(2)}`];
         }
