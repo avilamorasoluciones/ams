@@ -16,6 +16,7 @@ Función de backend `karyneapi`, desplegada en Neon.
 - `migrations/20261215_admin_credentials.sql` crea el almacenamiento seguro de las credenciales editables del administrador.
 - `migrations/20261215_ves_sales_currency.sql` agrega la tasa USD/VES configurable y conserva la moneda, tasa e importe recibido de cada venta manual.
 - `migrations/20261215_cop_sales_currency.sql` agrega la tasa USD/COP configurable y permite registrar ventas cobradas en pesos colombianos, conservando la moneda, tasa e importe recibido de cada venta.
+- `migrations/20261216_sale_refunds.sql` crea un libro de reembolsos auditable, con devoluciones parciales o totales, USD/VES/COP, estados pendiente/completado/anulado, control de saldo, idempotencia y reposición opcional de inventario.
 
 ## Paquete de despliegue
 
