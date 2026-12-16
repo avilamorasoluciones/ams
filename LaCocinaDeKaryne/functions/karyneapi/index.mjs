@@ -857,7 +857,7 @@ async function updateSale(id, body) {
       SELECT NOT EXISTS(SELECT 1 FROM stock_deltas sd LEFT JOIN locked_products lp ON lp.id=sd.product_id
         WHERE sd.product_id IS NULL OR lp.id IS NULL OR (sd.stock_delta<0 AND lp.stock < -sd.stock_delta)) AS ok
     ), validation AS (
-      SELECT EXISTS(SELECT 1 FROM target WHERE status='confirmed') AND (SELECT ok FROM item_check) AND (SELECT ok FROM stock_check) AS ok,
+      SELECT EXISTS(SELECT 1 FROM target WHERE status='confirmed') AND NOT EXISTS(SELECT 1 FROM sale_refunds WHERE sale_id=$1::uuid AND status IN('pending','completed')) AND (SELECT ok FROM item_check) AND (SELECT ok FROM stock_check) AS ok,
         (SELECT status FROM target LIMIT 1) AS sale_status,(SELECT ok FROM item_check) AS items_ok,(SELECT ok FROM stock_check) AS stock_ok
     ), customer_row AS (
       INSERT INTO customers(name,first_name,last_name,phone,phone_normalized,address,delivery,delivery_time,payment)
