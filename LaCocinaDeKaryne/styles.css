@@ -1199,3 +1199,14 @@ body.cart-open { overflow: hidden; }
   .security-card { margin-top: 14px; }
   .security-card .form-actions .btn-primary { width: 100%; }
 }
+
+
+/* Campos compactos para categorías y teléfonos internacionales. */
+.category-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.category-field > label { font-size: 12px; font-weight: 800; color: var(--text); }
+.category-control { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
+.category-control select { flex: 1 1 auto; min-width: 0; }
+.category-control button { flex: 0 0 auto; white-space: nowrap; }
+.checkout-phone-field { display: grid; grid-template-columns: minmax(125px, .8fr) minmax(0, 1.4fr); gap: 10px; }
+.checkout-phone-field label { min-width: 0; }
+@media (max-width: 380px) { .category-control { flex-wrap: wrap; } .category-control button { width: 100%; } .checkout-phone-field { grid-template-columns: 1fr; gap: 7px; } }
