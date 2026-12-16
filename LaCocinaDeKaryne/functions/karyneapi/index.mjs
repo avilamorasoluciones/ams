@@ -23,6 +23,7 @@ const DEFAULT_CONFIG = {
   aboutText: '',
   deliveryDate: '',
   vesRate: 0,
+  copRate: 0,
   paymentMethods: ['Efectivo', 'Transferencia'],
   logo: '',
   logoKey: '',
@@ -141,6 +142,7 @@ function configFromRow(row) {
     aboutText: row.about_text || '',
     deliveryDate: row.delivery_date ? String(row.delivery_date).slice(0, 10) : '',
     vesRate: safeNumber(row.ves_rate),
+    copRate: safeNumber(row.cop_rate),
     paymentMethods: Array.isArray(row.payment_methods_json) && row.payment_methods_json.length ? row.payment_methods_json : DEFAULT_CONFIG.paymentMethods,
     logo: publicObjectUrl(logoKey),
     logoKey,
@@ -628,8 +630,8 @@ async function confirmOrder(id) {
 async function manualSale(body) {
   const paymentCurrency = String(body.paymentCurrency || 'USD').toUpperCase();
   const exchangeRate = Number(body.exchangeRate);
-  if (!['USD', 'VES'].includes(paymentCurrency)) throw Object.assign(new Error('Selecciona una moneda de pago válida.'), { status: 400 });
-  if (paymentCurrency === 'VES' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) throw Object.assign(new Error('Ingresa una tasa válida para calcular el pago en bolívares.'), { status: 400 });
+  if (!['USD', 'VES', 'COP'].includes(paymentCurrency)) throw Object.assign(new Error('Selecciona una moneda de pago válida.'), { status: 400 });
+  if (paymentCurrency !== 'USD' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) throw Object.assign(new Error('Ingresa una tasa válida para calcular el importe.'), { status: 400 });
   const items = Array.isArray(body.items) ? body.items : [];
   if (!items.length) throw Object.assign(new Error('Agrega al menos un producto a la venta.'), { status: 400 });
   const payloadItems = items.map((item) => ({ product_id: String(item.productId || ''), qty: Math.floor(Number(item.qty) || 0), variant_name: String(item.variantName || '') }));
@@ -655,8 +657,9 @@ async function manualSale(body) {
          total_spent=COALESCE(customers.total_spent,0)+EXCLUDED.total_spent,order_count=COALESCE(customers.order_count,0)+1,last_order_at=now(),updated_at=now()
        RETURNING id
      ), rate_setting AS (
-       UPDATE business_settings SET ves_rate=$13::numeric,updated_at=now()
-        WHERE id=1 AND $12='VES' AND (SELECT valid FROM validation) RETURNING id
+       UPDATE business_settings SET ves_rate=CASE WHEN $12='VES' THEN $13::numeric ELSE ves_rate END,
+         cop_rate=CASE WHEN $12='COP' THEN $13::numeric ELSE cop_rate END,updated_at=now()
+        WHERE id=1 AND $12 IN ('VES','COP') AND (SELECT valid FROM validation) RETURNING id
      ), locked_products AS MATERIALIZED (
        SELECT p.id,p.name,p.stock FROM products p
         JOIN (SELECT DISTINCT product_id FROM catalog_items) ci ON ci.product_id=p.id
@@ -669,8 +672,8 @@ async function manualSale(body) {
      ), new_sale AS (
        INSERT INTO sales (customer_id,total,source,payment_currency,exchange_rate,paid_total)
        SELECT (SELECT id FROM customer_row),(SELECT SUM(price*qty) FROM catalog_items),'manual',$12,
-         CASE WHEN $12='VES' THEN $13::numeric ELSE NULL END,
-         CASE WHEN $12='VES' THEN ROUND((SELECT SUM(price*qty) FROM catalog_items)*$13::numeric,2)
+         CASE WHEN $12 IN ('VES','COP') THEN $13::numeric ELSE NULL END,
+         CASE WHEN $12 IN ('VES','COP') THEN ROUND((SELECT SUM(price*qty) FROM catalog_items)*$13::numeric,2)
               ELSE (SELECT SUM(price*qty) FROM catalog_items) END
         WHERE (SELECT valid FROM validation) RETURNING id,total,customer_id,payment_currency,exchange_rate,paid_total
      ), updated_products AS (
@@ -690,7 +693,7 @@ async function manualSale(body) {
      )
      SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_sale) AS id,
             (SELECT total FROM new_sale) AS total,(SELECT id FROM customer_row) AS customer_id`,
-    [JSON.stringify(payloadItems),customerName,customerName || 'Venta manual',String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),paymentCurrency,paymentCurrency === 'VES' ? exchangeRate : null],
+    [JSON.stringify(payloadItems),customerName,customerName || 'Venta manual',String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),paymentCurrency,paymentCurrency !== 'USD' ? exchangeRate : null],
   );
   if (!row?.valid || !row.id) throw Object.assign(new Error('No se pudo registrar la venta. Comprueba los productos.'), { status: 409 });
   return { id: row.id, total: safeNumber(row.total), source: 'manual', paymentCurrency: row.payment_currency, exchangeRate: row.exchange_rate == null ? null : safeNumber(row.exchange_rate), paidTotal: safeNumber(row.paid_total) };
@@ -733,8 +736,8 @@ async function updateSale(id, body) {
   const customer=asObject(body.customer);
   const paymentCurrency=body.paymentCurrency===undefined?null:String(body.paymentCurrency||'').toUpperCase();
   const exchangeRate=body.exchangeRate===undefined?null:Number(body.exchangeRate);
-  if(paymentCurrency!==null&&!['USD','VES'].includes(paymentCurrency))throw Object.assign(new Error('Selecciona una moneda de pago válida.'),{status:400});
-  if(paymentCurrency==='VES'&&(!Number.isFinite(exchangeRate)||exchangeRate<=0))throw Object.assign(new Error('Ingresa una tasa válida para calcular el pago en bolívares.'),{status:400});
+  if(paymentCurrency!==null&&!['USD','VES','COP'].includes(paymentCurrency))throw Object.assign(new Error('Selecciona una moneda de pago válida.'),{status:400});
+  if(paymentCurrency!==null&&paymentCurrency!=='USD'&&(!Number.isFinite(exchangeRate)||exchangeRate<=0))throw Object.assign(new Error('Ingresa una tasa válida para calcular el importe.'),{status:400});
   if(paymentCurrency===null&&exchangeRate!==null&&(!Number.isFinite(exchangeRate)||exchangeRate<=0))throw Object.assign(new Error('Ingresa una tasa válida.'),{status:400});
   const incomingItems=Array.isArray(body.items)?body.items:[];
   if(!incomingItems.length)throw Object.assign(new Error('La venta debe conservar al menos un producto.'),{status:400});
@@ -807,8 +810,8 @@ async function updateSale(id, body) {
     ), changed_sale AS (
       UPDATE sales s SET customer_id=(SELECT id FROM customer_row),total=(SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas),
         payment_currency=COALESCE($12,s.payment_currency),
-        exchange_rate=CASE WHEN COALESCE($12,s.payment_currency)='VES' THEN COALESCE($13,s.exchange_rate) ELSE NULL END,
-        paid_total=CASE WHEN COALESCE($12,s.payment_currency)='VES'
+        exchange_rate=CASE WHEN COALESCE($12,s.payment_currency) IN ('VES','COP') THEN COALESCE($13,s.exchange_rate) ELSE NULL END,
+        paid_total=CASE WHEN COALESCE($12,s.payment_currency) IN ('VES','COP')
           THEN ROUND((SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas)*COALESCE($13,s.exchange_rate),2)
           ELSE (SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas) END
        WHERE s.id=$1::uuid AND s.status='confirmed' AND EXISTS(SELECT 1 FROM customer_row) AND (SELECT ok FROM validation)
@@ -1073,8 +1076,8 @@ async function route(request) {
     const body = asObject(await request.json());
     const methods = Array.isArray(body.paymentMethods) ? body.paymentMethods.map((v)=>String(v).trim()).filter(Boolean) : DEFAULT_CONFIG.paymentMethods;
     const [row] = await query(
-      `UPDATE business_settings SET business_name=$1,whatsapp=$2,hero_text=$3,hero_subtext=$4,about_text=$5,payment_methods=$6::text[],logo_key=$7,delivery_date=$8::date,ves_rate=COALESCE($9::numeric,ves_rate),updated_at=now() WHERE id=1 RETURNING *,to_json(payment_methods) AS payment_methods_json`,
-      [String(body.businessName || DEFAULT_CONFIG.businessName),String(body.whatsapp || '').replace(/\D/g,''),String(body.heroText || ''),String(body.heroSubtext || ''),String(body.aboutText || ''),pgTextArray(methods.length?methods:['Efectivo']),String(body.logoKey || '') || null,String(body.deliveryDate || '') || null,body.vesRate === undefined ? null : Math.max(0,Number(body.vesRate)||0)],
+      `UPDATE business_settings SET business_name=$1,whatsapp=$2,hero_text=$3,hero_subtext=$4,about_text=$5,payment_methods=$6::text[],logo_key=$7,delivery_date=$8::date,ves_rate=COALESCE($9::numeric,ves_rate),cop_rate=COALESCE($10::numeric,cop_rate),updated_at=now() WHERE id=1 RETURNING *,to_json(payment_methods) AS payment_methods_json`,
+      [String(body.businessName || DEFAULT_CONFIG.businessName),String(body.whatsapp || '').replace(/\D/g,''),String(body.heroText || ''),String(body.heroSubtext || ''),String(body.aboutText || ''),pgTextArray(methods.length?methods:['Efectivo']),String(body.logoKey || '') || null,String(body.deliveryDate || '') || null,body.vesRate === undefined ? null : Math.max(0,Number(body.vesRate)||0),body.copRate === undefined ? null : Math.max(0,Number(body.copRate)||0)],
     );
     return json({ config: configFromRow(row) });
   }
