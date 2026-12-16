@@ -112,7 +112,7 @@ test("Karyne retries an unchanged checkout with the same idempotency key", () =>
   assert.match(checkout, /Precio por unidad:/);
   assert.match(checkout, /Subtotal del producto:/);
   assert.doesNotMatch(checkout, /c\.qty \+ ' x '/);
-  assert.match(publicHtml, /scripts\.js\?v=20261214-16/);
+  assert.match(publicHtml, /scripts\.js\?v=20261215-17/);
 });
 
 
