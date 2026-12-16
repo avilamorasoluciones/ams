@@ -593,8 +593,10 @@
     if (!sale) return;
     const items = Array.from($('#editOrderItems input[data-sale-item-id]'));
     const total = items.reduce((sum, input) => {
-      const item = (sale.items || []).find(entry => entry.itemId === input.dataset.saleItemId);
-      return sum + (item ? item.price * Math.max(0, Number.parseInt(input.value, 10) || 0) : 0);
+      const item = (sale.items || []).find(entry => String(entry.itemId) === String(input.dataset.saleItemId));
+      const unitPrice = Number(input.dataset.saleItemPrice ?? item?.price);
+      const quantity = Math.max(0, Number.parseInt(input.value, 10) || 0);
+      return sum + (Number.isFinite(unitPrice) && unitPrice > 0 ? unitPrice * quantity : 0);
     }, 0);
     const currency = $('#editSalePaymentCurrency').value || 'USD';
     if (currency !== 'USD') {
@@ -641,7 +643,7 @@
         <div class="edit-order-item">
           <span>${esc(item.name)} · ${fmt(item.price)} c/u</span>
           <input type="number" min="0" step="1" value="${Math.max(0, Number(item.qty) || 0)}"
-            data-sale-item-id="${esc(item.itemId || '')}" ${item.itemId ? '' : 'disabled'}
+            data-sale-item-id="${esc(item.itemId || '')}" data-sale-item-price="${Number(item.price) || 0}" ${item.itemId ? '' : 'disabled'}
             title="Cambiar la cantidad ajusta el inventario automáticamente." />
         </div>
       `).join('') + '<p class="field-help">Al reducir unidades, el stock se devuelve. Al aumentar, se descuenta del stock disponible. La venta debe conservar al menos un producto.</p>';
@@ -1637,6 +1639,28 @@
       editingSaleId = null;
     });
     $('#saveEditOrder').addEventListener('click', saveEditModal);
+    // Keep the sale payment preview synchronized with edited quantities, currency and rate.
+    $('#editOrderItems').addEventListener('input', updateEditedSalePaymentPreview);
+    $('#editSaleExchangeRate').addEventListener('input', updateEditedSalePaymentPreview);
+    $('#editSalePaymentCurrency').addEventListener('change', async () => {
+      const sale = DB.getSales().find(item => item.id === editingSaleId);
+      const currency = $('#editSalePaymentCurrency').value || 'USD';
+      const config = DB.getConfig();
+      const savedRate = sale && currency === sale.paymentCurrency ? Number(sale.exchangeRate) : 0;
+      const configuredRate = currency === 'VES' ? Number(config.vesRate) : Number(config.copRate);
+      const rateInput = $('#editSaleExchangeRate');
+      $('#editSaleRateWrap').hidden = currency === 'USD';
+      $('#editSaleRateLabel').textContent = 'Tasa aplicada (' + (currency === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
+      rateInput.readOnly = false;
+      rateInput.value = currency === 'USD' ? '' : (savedRate > 0 ? savedRate : (configuredRate > 0 ? configuredRate : ''));
+      if (currency === 'COP' && !(savedRate > 0)) {
+        try { await loadCopRateInto(rateInput, $('#editSaleRateStatus')); }
+        catch (_) { /* The user can still enter a valid rate manually. */ }
+      } else {
+        $('#editSaleRateStatus').textContent = '';
+      }
+      updateEditedSalePaymentPreview();
+    });
 
     $('#closeHistory').addEventListener('click', () => $('#historyModal').classList.remove('open'));
     $('#cancelEditClient').addEventListener('click', () => {
