@@ -987,7 +987,7 @@
         const date = new Date(s.createdAt).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
         const badge = cancelled ? '🚫' : s.source === 'manual' ? '🔧' : '🌐';
         const paymentSummary = s.paymentCurrency === 'VES' || s.paymentCurrency === 'COP'
-          ? `<div style="font-size:11px;color:var(--text-muted);">Cobrado: ${formatReceivedAmount(s.paymentCurrency, s.paidTotal)} · Tasa: ${Number(s.exchangeRate || 0).toLocaleString(s.paymentCurrency === 'VES' ? 'es-VE' : 'es-CO')} ${s.paymentCurrency}/USD</div>`
+          ? `<div style="font-size:11px;color:var(--text-muted);">Cobrado: ${formatReceivedAmount(s.paymentCurrency, s.paidTotal)} · Tasa: ${Number(s.exchangeRate || 0).toLocaleString(s.paymentCurrency === 'VES' ? 'es-VE' : 'es-CO')} ${s.paymentCurrency === 'VES' ? 'Bs' : 'COP'}/USD</div>`
           : `<div style="font-size:11px;color:var(--text-muted);">Cobrado: ${fmt(s.paidTotal == null ? s.total : s.paidTotal)} USD</div>`;
         return `
           <div class="sale-row ${cancelled ? 'sale-row-cancelled' : ''}" ${cancelled ? 'style="opacity:.65;background:#f9fafb;"' : ''}>
