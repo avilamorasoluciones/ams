@@ -1065,8 +1065,8 @@ async function route(request) {
     const body = asObject(await request.json());
     const methods = Array.isArray(body.paymentMethods) ? body.paymentMethods.map((v)=>String(v).trim()).filter(Boolean) : DEFAULT_CONFIG.paymentMethods;
     const [row] = await query(
-      `UPDATE business_settings SET business_name=$1,whatsapp=$2,hero_text=$3,hero_subtext=$4,about_text=$5,payment_methods=$6::text[],logo_key=$7,delivery_date=$8::date,ves_rate=$9,updated_at=now() WHERE id=1 RETURNING *,to_json(payment_methods) AS payment_methods_json`,
-      [String(body.businessName || DEFAULT_CONFIG.businessName),String(body.whatsapp || '').replace(/\D/g,''),String(body.heroText || ''),String(body.heroSubtext || ''),String(body.aboutText || ''),pgTextArray(methods.length?methods:['Efectivo']),String(body.logoKey || '') || null,String(body.deliveryDate || '') || null,Math.max(0,Number(body.vesRate)||0)],
+      `UPDATE business_settings SET business_name=$1,whatsapp=$2,hero_text=$3,hero_subtext=$4,about_text=$5,payment_methods=$6::text[],logo_key=$7,delivery_date=$8::date,ves_rate=COALESCE($9::numeric,ves_rate),updated_at=now() WHERE id=1 RETURNING *,to_json(payment_methods) AS payment_methods_json`,
+      [String(body.businessName || DEFAULT_CONFIG.businessName),String(body.whatsapp || '').replace(/\D/g,''),String(body.heroText || ''),String(body.heroSubtext || ''),String(body.aboutText || ''),pgTextArray(methods.length?methods:['Efectivo']),String(body.logoKey || '') || null,String(body.deliveryDate || '') || null,body.vesRate === undefined ? null : Math.max(0,Number(body.vesRate)||0)],
     );
     return json({ config: configFromRow(row) });
   }
