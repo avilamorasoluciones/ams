@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <link rel="icon" type="image/jpeg" href="../img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="../img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="../styles.css?v=20261215-14" />
+  <link rel="stylesheet" href="../styles.css?v=20261215-15" />
   <meta name="robots" content="noindex,nofollow" />
 </head>
 <body>
@@ -187,7 +187,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
             <div>
               <h2>👥 Directorio de Clientes</h2>
-              <p class="card-sub" style="margin-bottom:0;">Selecciona dos o más para unificar si están repetidos.</p>
+              
             </div>
             <div class="export-actions">
               <button type="button" class="btn-refresh" id="refreshClientsBtn">🔄 Actualizar</button>
@@ -302,7 +302,6 @@
   <div class="edit-order-modal" id="editClientModal">
     <div class="edit-order-content admin-form">
       <h3>✏️ Editar perfil del cliente</h3>
-      <p class="card-sub" style="margin: -8px 0 16px;">Este perfil conserva el historial y las ventas asociadas al celular.</p>
       <div class="modal-section">
         <div class="form-grid">
           <label>Nombre
@@ -331,7 +330,6 @@
           </label>
         </div>
       </div>
-      <p class="card-sub" style="margin-bottom: 14px;">El mismo celular, aunque se escriba con espacios o con el indicativo +57, identifica la misma ficha. Para unir dos fichas existentes, selecciónalas y usa «Unificar».</p>
       <div class="form-actions">
         <button class="btn-secondary" id="cancelEditClient">Cancelar</button>
         <button class="btn-primary" id="saveEditClient">Guardar perfil</button>
@@ -341,12 +339,11 @@
 
   <div class="edit-order-modal" id="mergeClientModal">
     <div class="edit-order-content admin-form">
-      <h3>🔗 Unificar perfiles de clientes</h3>
-      <p class="card-sub">Selecciona el cliente que se conservará. Su nombre, celular, dirección y datos de contacto serán los principales; los pedidos, ventas e historial de las demás fichas se trasladarán a este perfil.</p>
+      <h3>Combinar clientes</h3>
       <div id="mergePrimaryOptions" class="merge-primary-options"></div>
       <div class="form-actions">
         <button class="btn-secondary" id="cancelMergeClients">Cancelar</button>
-        <button class="btn-primary" id="confirmMergeClients">Unificar historiales</button>
+        <button class="btn-primary" id="confirmMergeClients">Combinar</button>
       </div>
     </div>
   </div>
@@ -395,6 +392,6 @@
 
   <script src="../db.js?v=20261214-9"></script>
   <script src="../cloud.js?v=20261215-18"></script>
-  <script src="admin.js?v=20261215-27"></script>
+  <script src="admin.js?v=20261215-28"></script>
 </body>
 </html>
