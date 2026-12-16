@@ -9,6 +9,7 @@ const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
 const api = read("LaCocinaDeKaryne/functions/karyneapi/index.mjs");
 const credentialMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261215_admin_credentials.sql");
 const currencyMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261215_ves_sales_currency.sql");
+const refundMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261216_sale_refunds.sql");
 const admin = read("LaCocinaDeKaryne/admin/admin.js");
 const adminHtml = read("LaCocinaDeKaryne/admin/index.html");
 const cloud = read("LaCocinaDeKaryne/cloud.js");
@@ -65,7 +66,7 @@ test("Karyne admin VES rate and manual sale payment snapshots remain separate fr
   assert.match(saleUpdate, /payment_currency=COALESCE\(\$12,s\.payment_currency\)/);
   assert.match(saleUpdate, /exchange_rate=CASE WHEN COALESCE\(\$12,s\.payment_currency\) IN \('VES','COP'\) THEN COALESCE\(\$13,s\.exchange_rate\) ELSE NULL END/);
   assert.match(admin, /await openEditModal\(s, 'sale'\)/);
-  assert.match(admin, /Puedes ajustar la tasa si conoces la aplicada en la fecha de esa venta/);
+  assert.doesNotMatch(admin, /Puedes ajustar la tasa si conoces la aplicada en la fecha de esa venta/);
   assert.match(admin, /editSaleRateStatus/);
   assert.match(admin, /await loadCopRateInto\(rateInput, \$\('#editSaleRateStatus'\)\)/);
   assert.match(saleUpdate, /exchange_rate=CASE WHEN COALESCE\(\$12,s\.payment_currency\) IN \('VES','COP'\)/);
@@ -89,6 +90,33 @@ test("Karyne admin VES rate and manual sale payment snapshots remain separate fr
   assert.match(admin, /function updateEditedSalePaymentPreview/);
   assert.match(adminHtml, /id="editSalePaymentSection"/);
   assert.match(adminHtml, /id="editSalePaymentPreview"/);
+});
+
+test("Karyne refunds are auditable, multi-currency, capped, and integrated with inventory", () => {
+  assert.match(refundMigration, /CREATE TABLE IF NOT EXISTS public\.sale_refunds/);
+  assert.match(refundMigration, /refund_amount_usd numeric/);
+  assert.match(refundMigration, /request_key uuid NOT NULL DEFAULT gen_random_uuid\(\) UNIQUE/);
+  assert.match(refundMigration, /status IN \('pending','completed','voided'\)/);
+  assert.match(api, /async function createSaleRefund/);
+  assert.match(api, /async function updateSaleRefund/);
+  assert.match(api, /p\.reserved\+\$6<=s\.total\+0\.01/);
+  assert.match(api, /p\.completed\+\$6>=s\.total-0\.01/);
+  assert.match(api, /source_type='sale_refund'/);
+  assert.match(api, /DB_DOES_NOT_EXIST/);
+  assert.match(api, /refundRows/);
+  assert.match(cloud, /DB\.createSaleRefund = async/);
+  assert.match(cloud, /DB\.updateSaleRefund = async/);
+  assert.match(cloud, /state\.refunds = Array\.isArray\(data\.refunds\)/);
+  assert.match(admin, /function renderRefunds/);
+  assert.match(admin, /function updateRefundPreview/);
+  assert.match(admin, /data-refund-sale/);
+  assert.match(admin, /data-complete-refund/);
+  assert.match(admin, /data-void-refund/);
+  assert.match(admin, /refundedTotalUsd/);
+  assert.match(adminHtml, /id="refundModal"/);
+  assert.match(adminHtml, /id="refundForm"/);
+  assert.match(adminHtml, /id="refundRestoreInventory"/);
+  assert.match(adminHtml, /id="refundsList"/);
 });
 
 test("Karyne COP rate is sourced automatically and snapshots the server-validated value", () => {
