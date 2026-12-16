@@ -291,8 +291,9 @@ async function getAdminBootstrap() {
     { query: `SELECT * FROM customers ORDER BY COALESCE(last_order_submitted_at,last_order_at,created_at) DESC` },
     { query: `SELECT s.id, s.order_id AS "orderId", s.customer_id AS "customerId", s.total, s.source, s.status, s.payment_currency AS "paymentCurrency", s.exchange_rate AS "exchangeRate", s.paid_total AS "paidTotal", s.cancelled_at AS "cancelledAt", s.created_at AS "createdAt", COALESCE(c.name,CASE WHEN s.source='manual' THEN 'Venta manual' ELSE '' END) AS "customerName", c.first_name AS "firstName", c.last_name AS "lastName", c.phone AS "customerPhone", c.address, c.delivery, c.delivery_time AS "deliveryTime", c.payment FROM sales s LEFT JOIN customers c ON c.id=s.customer_id ORDER BY s.created_at DESC` },
     { query: `SELECT si.id AS "itemId", si.sale_id AS "saleId", si.product_id AS "productId", si.product_name_snapshot AS name, si.variant_name AS "variantName", si.quantity AS qty, si.unit_price AS price, si.line_total AS "lineTotal" FROM sale_items si ORDER BY si.id` },
+    { query: `SELECT id, sale_id AS "saleId", refund_currency AS "refundCurrency", refund_amount AS "refundAmount", exchange_rate AS "exchangeRate", refund_amount_usd AS "refundAmountUsd", payment_method AS "paymentMethod", reason, notes, status, restore_inventory AS "restoreInventory", created_at AS "createdAt", completed_at AS "completedAt" FROM sale_refunds ORDER BY created_at DESC` },
   ],);
-  const [settingsRows, productRows, imageRows, orderRows, orderItemRows, customerRows, saleRows, saleItemRows] = results;
+  const [settingsRows, productRows, imageRows, orderRows, orderItemRows, customerRows, saleRows, saleItemRows, refundRows] = results;
   const productImages = new Map();
   for (const image of imageRows) {
     if (!productImages.has(image.productId)) productImages.set(image.productId, []);
@@ -333,13 +334,29 @@ async function getAdminBootstrap() {
       lastName: customerById.get(row.customer_id)?.lastName || row.lastName || '',
     },
   }));
+  const refunds = refundRows.map((row) => ({
+    id: row.id, saleId: row.saleId, refundCurrency: row.refundCurrency,
+    refundAmount: safeNumber(row.refundAmount), exchangeRate: row.exchangeRate == null ? null : safeNumber(row.exchangeRate),
+    refundAmountUsd: safeNumber(row.refundAmountUsd), paymentMethod: row.paymentMethod || '',
+    reason: row.reason || '', notes: row.notes || '', status: row.status,
+    restoreInventory: !!row.restoreInventory, createdAt: row.createdAt, completedAt: row.completedAt || null,
+  }));
+  const refundsBySale = new Map();
+  for (const refund of refunds) {
+    if (!refundsBySale.has(refund.saleId)) refundsBySale.set(refund.saleId, []);
+    refundsBySale.get(refund.saleId).push(refund);
+  }
   const sales = saleRows.map((row) => {
     const customer = row.customerId ? customerById.get(row.customerId) : null;
+    const saleRefunds = refundsBySale.get(row.id) || [];
+    const refundedTotalUsd = saleRefunds.filter((refund) => refund.status === 'completed').reduce((sum, refund) => sum + refund.refundAmountUsd, 0);
+    const reservedRefundUsd = saleRefunds.filter((refund) => refund.status === 'pending').reduce((sum, refund) => sum + refund.refundAmountUsd, 0);
     return {
       id: row.id, orderId: row.orderId || null, customerId: row.customerId || null,
       total: safeNumber(row.total), source: row.source, status: row.status || 'confirmed',
       paymentCurrency: row.paymentCurrency || 'USD', exchangeRate: row.exchangeRate == null ? null : safeNumber(row.exchangeRate),
       paidTotal: row.paidTotal == null ? safeNumber(row.total) : safeNumber(row.paidTotal),
+      refundedTotalUsd, reservedRefundUsd, refunds: saleRefunds,
       cancelledAt: row.cancelledAt || null, createdAt: row.createdAt,
       items: saleItems.get(row.id) || [],
       customer: customer ? { ...customer } : {
@@ -364,7 +381,7 @@ async function getAdminBootstrap() {
   }
   for (const rows of Object.values(histories)) rows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const credentials = await getAdminCredentials();
-  return { config: configFromRow(settingsRows[0]), products, customers, pendingOrders, sales, histories, credentials: { username: credentials.username } };
+  return { config: configFromRow(settingsRows[0]), products, customers, pendingOrders, sales, refunds, histories, credentials: { username: credentials.username } };
 }
 
 async function getAdminCredentials() {
@@ -791,6 +808,8 @@ async function updatePendingOrder(id, body) {
 }
 
 async function updateSale(id, body) {
+  const [refundLock]=await query("SELECT EXISTS(SELECT 1 FROM sale_refunds WHERE sale_id=$1::uuid AND status IN('pending','completed')) AS has_refunds",[id]);
+  if(refundLock?.has_refunds) throw Object.assign(new Error('Esta venta tiene reembolsos registrados. No se puede editar su importe o productos.'),{status:409});
   const customer=asObject(body.customer);
   const paymentCurrency=body.paymentCurrency===undefined?null:String(body.paymentCurrency||'').toUpperCase();
   const exchangeRate=body.exchangeRate===undefined?null:Number(body.exchangeRate);
@@ -944,6 +963,86 @@ async function cancelSale(id) {
     throw Object.assign(new Error('Esta venta ya está anulada o no se puede anular.'),{status:409});
   }
   return{id:row.id,cancelled:true,inventoryReturned:true};
+}
+
+async function createSaleRefund(saleId, body) {
+  const currency=String(body.refundCurrency||'USD').toUpperCase(), amount=Number(body.refundAmount);
+  const rate=currency==='USD'?null:Number(body.exchangeRate), status=String(body.status||'completed');
+  const method=String(body.paymentMethod||'').trim().slice(0,120), reason=String(body.reason||'').trim().slice(0,240);
+  const notes=String(body.notes||'').trim().slice(0,2000), restore=body.restoreInventory===true;
+  const requestKey=/^[0-9a-f-]{36}$/i.test(String(body.requestKey||''))?String(body.requestKey):randomUUID();
+  if(!['USD','VES','COP'].includes(currency)||!Number.isFinite(amount)||amount<=0||(currency!=='USD'&&(!Number.isFinite(rate)||rate<=0))) throw Object.assign(new Error('Revisa la moneda, el importe y la tasa del reembolso.'),{status:400});
+  if(!method||!reason||!['pending','completed'].includes(status)) throw Object.assign(new Error('Indica el medio, el motivo y el estado del reembolso.'),{status:400});
+  if(restore&&status!=='completed') throw Object.assign(new Error('El reembolso debe estar completado para devolver productos al inventario.'),{status:400});
+  const amountUsd=Number((currency==='USD'?amount:amount/rate).toFixed(2));
+  if(!Number.isFinite(amountUsd)||amountUsd<=0) throw Object.assign(new Error('El importe del reembolso es demasiado pequeño.'),{status:400});
+  const [row]=await query(
+    `WITH sale AS MATERIALIZED(SELECT id,order_id,customer_id,status,total FROM sales WHERE id=$1::uuid FOR UPDATE),
+     prior AS MATERIALIZED(SELECT COALESCE(SUM(refund_amount_usd) FILTER(WHERE status IN('pending','completed')),0) AS reserved FROM sale_refunds WHERE sale_id=$1::uuid),
+     valid AS MATERIALIZED(SELECT s.* FROM sale s,prior p WHERE s.status IN('confirmed','cancelled') AND p.reserved+$6<=s.total+0.01
+       AND (NOT $12::boolean OR(s.status='confirmed' AND $10='completed' AND p.reserved+$6>=s.total-0.01))),
+     added AS(INSERT INTO sale_refunds(sale_id,request_key,refund_currency,refund_amount,exchange_rate,refund_amount_usd,payment_method,reason,notes,status,restore_inventory,completed_at)
+       SELECT id,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,$12,CASE WHEN $10='completed' THEN now() ELSE NULL END FROM valid
+       ON CONFLICT(request_key) DO NOTHING RETURNING *),
+     movements AS MATERIALIZED(SELECT im.product_id,SUM(im.quantity_change)::int AS net_change,MAX(im.product_name_snapshot) AS product_name
+       FROM inventory_movements im JOIN valid s ON true JOIN added r ON r.restore_inventory
+       WHERE(s.order_id IS NOT NULL AND im.source_type='order' AND im.source_id=s.order_id) OR(im.source_type='sale' AND im.source_id=s.id) OR(im.source_type='sale_edit' AND im.source_id=s.id)
+       GROUP BY im.product_id HAVING SUM(im.quantity_change)<0),
+     locked AS MATERIALIZED(SELECT p.id,p.name,p.stock,m.net_change FROM products p JOIN movements m ON m.product_id=p.id ORDER BY p.id FOR UPDATE OF p),
+     returned AS(UPDATE products p SET stock=l.stock-l.net_change,updated_at=now() FROM locked l WHERE p.id=l.id RETURNING p.id,p.name,(-l.net_change)::int AS qty),
+     audit AS(INSERT INTO inventory_movements(product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
+       SELECT p.id,p.name,p.qty,'restock','sale_refund',r.id FROM returned p CROSS JOIN added r WHERE r.restore_inventory AND p.qty>0
+       ON CONFLICT(source_type,source_id,product_id) DO NOTHING RETURNING id),
+     cancelled AS(UPDATE sales s SET status='cancelled',cancelled_at=now() FROM added r WHERE s.id=r.sale_id AND r.restore_inventory AND s.status='confirmed' RETURNING s.id,s.order_id,s.customer_id),
+     order_cancelled AS(UPDATE orders o SET status='cancelled',cancelled_at=now(),updated_at=now() FROM cancelled x WHERE x.order_id=o.id AND o.status='confirmed' RETURNING o.id),
+     stats AS(UPDATE customers c SET total_spent=COALESCE((SELECT SUM(s.total-COALESCE((SELECT SUM(rf.refund_amount_usd) FROM sale_refunds rf WHERE rf.sale_id=s.id AND rf.status='completed'),0)) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),0),
+       order_count=(SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed')+(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='pending'),
+       last_order_at=(SELECT MAX(s.created_at) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),updated_at=now()
+       WHERE c.id=(SELECT customer_id FROM sale) AND EXISTS(SELECT 1 FROM added r WHERE r.status='completed') RETURNING c.id)
+     SELECT r.id,r.status,r.refund_amount AS "refundAmount",r.refund_amount_usd AS "refundAmountUsd",EXISTS(SELECT 1 FROM cancelled) AS "saleCancelled" FROM added r`,
+    [saleId,requestKey,currency,amount,rate,amountUsd,method,reason,notes,status,restore,restore]);
+  if(row?.id) return {...row,created:true};
+  const [duplicate]=await query('SELECT id,status FROM sale_refunds WHERE request_key=$1::uuid',[requestKey]);
+  if(duplicate) return {...duplicate,duplicate:true};
+  const [sale]=await query('SELECT id,status FROM sales WHERE id=$1::uuid',[saleId]);
+  if(!sale) throw Object.assign(new Error('No se encontró la venta.'),{status:404});
+  throw Object.assign(new Error('El importe supera el saldo pendiente o la cancelación no cumple las condiciones.'),{status:409});
+}
+
+async function updateSaleRefund(refundId, body) {
+  const status=String(body.status||'');
+  if(status==='voided'){
+    const [row]=await query("UPDATE sale_refunds SET status='voided',completed_at=NULL,restore_inventory=false WHERE id=$1::uuid AND status='pending' RETURNING id,status",[refundId]);
+    if(!row) throw Object.assign(new Error('El reembolso ya fue procesado o no existe.'),{status:409});
+    return row;
+  }
+  if(status!=='completed') throw Object.assign(new Error('Selecciona un estado válido.'),{status:400});
+  const restore=body.restoreInventory===true;
+  const [row]=await query(
+    `WITH refund AS MATERIALIZED(SELECT * FROM sale_refunds WHERE id=$1::uuid AND status='pending' FOR UPDATE),
+     sale AS MATERIALIZED(SELECT s.id,s.order_id,s.customer_id,s.status,s.total FROM sales s JOIN refund r ON r.sale_id=s.id FOR UPDATE OF s),
+     prior AS MATERIALIZED(SELECT COALESCE(SUM(rf.refund_amount_usd) FILTER(WHERE rf.status='completed'),0) AS completed FROM sale_refunds rf,refund r WHERE rf.sale_id=r.sale_id AND rf.id<>r.id),
+     valid AS MATERIALIZED(SELECT r.*,s.order_id,s.customer_id,s.status AS sale_status,s.total FROM refund r CROSS JOIN sale s CROSS JOIN prior p
+       WHERE p.completed+r.refund_amount_usd<=s.total+0.01 AND(NOT $2::boolean OR(s.status='confirmed' AND p.completed+r.refund_amount_usd>=s.total-0.01))),
+     done AS(UPDATE sale_refunds r SET status='completed',completed_at=now(),restore_inventory=$2 FROM valid v WHERE r.id=v.id RETURNING r.*),
+     movements AS MATERIALIZED(SELECT im.product_id,SUM(im.quantity_change)::int AS net_change FROM inventory_movements im JOIN valid s ON true
+       WHERE $2::boolean AND((s.order_id IS NOT NULL AND im.source_type='order' AND im.source_id=s.order_id) OR(im.source_type='sale' AND im.source_id=s.sale_id) OR(im.source_type='sale_edit' AND im.source_id=s.sale_id))
+       GROUP BY im.product_id HAVING SUM(im.quantity_change)<0),
+     locked AS MATERIALIZED(SELECT p.id,p.name,p.stock,m.net_change FROM products p JOIN movements m ON m.product_id=p.id ORDER BY p.id FOR UPDATE OF p),
+     returned AS(UPDATE products p SET stock=l.stock-l.net_change,updated_at=now() FROM locked l WHERE p.id=l.id RETURNING p.id,p.name,(-l.net_change)::int AS qty),
+     audit AS(INSERT INTO inventory_movements(product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
+       SELECT p.id,p.name,p.qty,'restock','sale_refund',r.id FROM returned p CROSS JOIN done r WHERE r.restore_inventory AND p.qty>0
+       ON CONFLICT(source_type,source_id,product_id) DO NOTHING RETURNING id),
+     cancelled AS(UPDATE sales s SET status='cancelled',cancelled_at=now() FROM done r WHERE s.id=r.sale_id AND r.restore_inventory AND s.status='confirmed' RETURNING s.id,s.order_id,s.customer_id),
+     order_cancelled AS(UPDATE orders o SET status='cancelled',cancelled_at=now(),updated_at=now() FROM cancelled x WHERE x.order_id=o.id AND o.status='confirmed' RETURNING o.id),
+     stats AS(UPDATE customers c SET total_spent=COALESCE((SELECT SUM(s.total-COALESCE((SELECT SUM(rf.refund_amount_usd) FROM sale_refunds rf WHERE rf.sale_id=s.id AND rf.status='completed'),0)) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),0),
+       order_count=(SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed')+(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='pending'),
+       last_order_at=(SELECT MAX(s.created_at) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed'),updated_at=now()
+       WHERE c.id=(SELECT customer_id FROM valid) RETURNING c.id)
+     SELECT r.id,r.status,r.refund_amount_usd AS "refundAmountUsd",EXISTS(SELECT 1 FROM cancelled) AS "saleCancelled" FROM done r`,
+    [refundId,restore]);
+  if(!row?.id) throw Object.assign(new Error('No se pudo completar el reembolso. Actualiza e inténtalo de nuevo.'),{status:409});
+  return row;
 }
 
 async function updateCustomer(id, body) {
@@ -1143,6 +1242,10 @@ async function route(request) {
   if (method === 'POST' && path === '/api/admin/sales/manual') return json(await manualSale(await request.json()),201);
   const cancelSaleMatch = path.match(/^\/api\/admin\/sales\/([0-9a-f-]{36})\/cancel$/i);
   if (cancelSaleMatch && method === 'POST') return json(await cancelSale(cancelSaleMatch[1]));
+  const refundCreateMatch=path.match(/^\\/api\\/admin\\/sales\\/([0-9a-f-]{36})\\/refunds$/i);
+  if(refundCreateMatch&&method==='POST') return json(await createSaleRefund(refundCreateMatch[1],await request.json()),201);
+  const refundMatch=path.match(/^\\/api\\/admin\\/refunds\\/([0-9a-f-]{36})$/i);
+  if(refundMatch&&method==='PATCH') return json(await updateSaleRefund(refundMatch[1],await request.json()));
   const saleMatch = path.match(/^\/api\/admin\/sales\/([0-9a-f-]{36})$/i);
   if (saleMatch && method === 'PATCH') return json(await updateSale(saleMatch[1],await request.json()));
   const customerMatch = path.match(/^\/api\/admin\/customers\/([0-9a-f-]{36})$/i);
