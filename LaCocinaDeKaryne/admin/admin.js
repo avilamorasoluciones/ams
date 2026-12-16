@@ -1228,7 +1228,8 @@
     const total = sales.reduce((sum, sale) => sum + netSale(sale), 0);
     const todayKey = bogotaDateKey(new Date());
     const todaySales = sales.filter((sale) => bogotaDateKey(sale.createdAt) === todayKey);
-    const todayTotal = todaySales.reduce((sum, sale) => sum + netSale(sale), 0);
+    const refundsToday = DB.getRefunds().filter(refund => refund.status === 'completed' && bogotaDateKey(refund.completedAt || refund.createdAt) === todayKey).reduce((sum, refund) => sum + (Number(refund.refundAmountUsd) || 0), 0);
+    const todayTotal = todaySales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0) - refundsToday;
 
     $('#salesStats').innerHTML = `
       <div class="stat-card"><div class="stat-label">Ingresos totales</div><div class="stat-value">${fmt(total)}</div></div>
@@ -1920,7 +1921,7 @@
     if (type === 'sales') {
       data = DB.getSales().slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       if (data.length === 0) return toast('No hay ventas', 'error');
-      headers = ['Fecha', 'Estado', 'Cliente', 'Celular', 'Hora Entrega', 'Dirección', 'Método', 'Moneda recibida', 'Importe recibido', 'Tasa aplicada', 'Productos', 'Total USD'];
+      headers = ['Fecha', 'Estado', 'Cliente', 'Celular', 'Hora Entrega', 'Dirección', 'Método', 'Moneda recibida', 'Importe recibido', 'Tasa aplicada', 'Productos', 'Total USD', 'Reembolsado USD', 'Pendiente USD', 'Neto USD', 'Historial de reembolsos'];
       filename = `Ventas_${new Date().toISOString().slice(0,10)}`;
     } else if (type === 'clients') {
       data = DB.getCustomers().sort((a, b) => b.lastOrder - a.lastOrder);
@@ -1950,7 +1951,11 @@
             `"${formatReceivedAmount(item.paymentCurrency || 'USD', item.paidTotal == null ? item.total : item.paidTotal)}"`,
             item.exchangeRate || '',
             `"${items}"`,
-            item.total
+            item.total,
+            Number(item.refundedTotalUsd || 0).toFixed(2),
+            Number(item.reservedRefundUsd || 0).toFixed(2),
+            Math.max(0,Number(item.total || 0)-Number(item.refundedTotalUsd || 0)).toFixed(2),
+            `"${(item.refunds || []).map(r => [r.status, r.refundCurrency, r.refundAmount, r.paymentMethod, r.reason].join(' · ')).join(' | ')}"`
           ];
         } else {
           row = [
@@ -1996,7 +2001,7 @@
         if (type === 'sales') {
           const c = item.customer || {};
           const items = (item.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
-          return [new Date(item.createdAt).toLocaleDateString('es-CO'), item.status === 'cancelled' ? 'ANULADA' : 'CONFIRMADA', c.name || 'N/A', c.phone || 'N/A', items, item.paymentCurrency || 'USD', formatReceivedAmount(item.paymentCurrency || 'USD', item.paidTotal == null ? item.total : item.paidTotal), item.exchangeRate || '-', `${item.total.toFixed(2)} USD`];
+          return [new Date(item.createdAt).toLocaleDateString('es-CO'), item.status === 'cancelled' ? 'ANULADA' : 'CONFIRMADA', c.name || 'N/A', c.phone || 'N/A', items, item.paymentCurrency || 'USD', formatReceivedAmount(item.paymentCurrency || 'USD', item.paidTotal == null ? item.total : item.paidTotal), item.exchangeRate || '-', `${item.total.toFixed(2)} USD`, `${Number(item.refundedTotalUsd || 0).toFixed(2)} USD`, `${Math.max(0,Number(item.total || 0)-Number(item.refundedTotalUsd || 0)).toFixed(2)} USD`];
         } else {
           return [item.name, item.phone || 'N/A', item.address || 'N/A', `${item.orderCount || 0}`, `$${item.totalSpent.toFixed(2)}`];
         }
@@ -2004,7 +2009,7 @@
 
       doc.autoTable({
         startY: 32,
-        head: [type === 'sales' ? ['Fecha', 'Estado', 'Cliente', 'Celular', 'Productos', 'Moneda', 'Recibido', 'Tasa', 'Total USD'] : ['Nombre', 'Celular', 'Dirección', 'Pedidos', 'Total']],
+        head: [type === 'sales' ? ['Fecha', 'Estado', 'Cliente', 'Celular', 'Productos', 'Moneda', 'Recibido', 'Tasa', 'Total USD', 'Devuelto USD', 'Neto USD'] : ['Nombre', 'Celular', 'Dirección', 'Pedidos', 'Total']],
         body: tableBody,
         theme: 'grid',
         headStyles: { fillColor: [236, 72, 153], textColor: 255, fontStyle: 'bold' },
