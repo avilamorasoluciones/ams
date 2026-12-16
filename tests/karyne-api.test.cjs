@@ -63,8 +63,9 @@ test("Karyne admin VES rate and manual sale payment snapshots remain separate fr
   assert.match(api, /paid_total=CASE WHEN COALESCE\(\$12,s\.payment_currency\) IN \('VES','COP'\)/);
   const saleUpdate = api.slice(api.indexOf("async function updateSale"), api.indexOf("async function cancelSale"));
   assert.match(saleUpdate, /payment_currency=COALESCE\(\$12,s\.payment_currency\)/);
-  assert.match(saleUpdate, /copRateInfo=await getCopSpotRate\(\);exchangeRate=copRateInfo\.rate/);
+  assert.match(saleUpdate, /exchange_rate=CASE WHEN COALESCE\(\$12,s\.payment_currency\) IN \('VES','COP'\) THEN COALESCE\(\$13,s\.exchange_rate\) ELSE NULL END/);
   assert.match(admin, /await openEditModal\(s, 'sale'\)/);
+  assert.match(admin, /Puedes ajustar la tasa si conoces la aplicada en la fecha de esa venta/);
   assert.match(admin, /editSaleRateStatus/);
   assert.match(admin, /await loadCopRateInto\(rateInput, \$\('#editSaleRateStatus'\)\)/);
   assert.match(saleUpdate, /exchange_rate=CASE WHEN COALESCE\(\$12,s\.payment_currency\) IN \('VES','COP'\)/);
