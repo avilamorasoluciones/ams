@@ -51,12 +51,17 @@ test("Karyne admin VES rate and manual sale payment snapshots remain separate fr
   assert.match(manual, /rate_setting AS \([\s\S]*UPDATE business_settings SET ves_rate/);
   assert.match(manual, /INSERT INTO sales \(customer_id,total,source,payment_currency,exchange_rate,paid_total\)/);
   assert.match(api, /paid_total=CASE WHEN s\.payment_currency='VES'/);
+  const saleUpdate = api.slice(api.indexOf("async function updateSale"), api.indexOf("async function cancelSale"));
+  assert.match(saleUpdate, /payment_currency=COALESCE\(\$12,s\.payment_currency\)/);
+  assert.match(saleUpdate, /exchange_rate=CASE WHEN COALESCE\(\$12,s\.payment_currency\)='VES'/);
   assert.match(currencyMigration, /ADD COLUMN IF NOT EXISTS ves_rate/);
   assert.match(currencyMigration, /ADD COLUMN IF NOT EXISTS payment_currency/);
   assert.match(adminHtml, /id="manualSalePaymentCurrency"/);
   assert.match(adminHtml, /name="vesRate"/);
   assert.match(admin, /function updateManualSalePreview/);
   assert.match(admin, /paymentCurrency,/);
+  assert.match(admin, /editSalePaymentCurrency/);
+  assert.match(adminHtml, /id="editSalePaymentSection"/);
 });
 
 test("Karyne product edits replace image rows sequentially inside one transaction", () => {
