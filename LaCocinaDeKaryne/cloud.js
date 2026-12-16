@@ -286,7 +286,7 @@
     const current = DB.getProduct(id) || {};
     const result = await api('/api/admin/products/' + encodeURIComponent(id), {
       method: 'PUT',
-      body: JSON.stringify({ ...current, ...patch })
+      body: JSON.stringify(Object.fromEntries(Object.entries({ ...current, ...patch }).filter(([key]) => key !== 'copRate')))
     }, true);
     await refreshAdmin();
     return result;
