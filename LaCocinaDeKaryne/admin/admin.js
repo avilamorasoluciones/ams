@@ -589,12 +589,13 @@
 
   function updateEditedSalePaymentPreview() {
     if (!editingSaleId) return;
-    const sale = DB.getSales().find(item => item.id === editingSaleId);
-    if (!sale) return;
-    const items = Array.from($('#editOrderItems input[data-sale-item-id]'));
-    const total = items.reduce((sum, input) => {
-      const item = (sale.items || []).find(entry => String(entry.itemId) === String(input.dataset.saleItemId));
-      const unitPrice = Number(input.dataset.saleItemPrice ?? item?.price);
+    const sale = DB.getSales().find(item => String(item.id) === String(editingSaleId));
+    const saleItems = Array.isArray(sale?.items) ? sale.items : [];
+    const inputs = Array.from($('#editOrderItems').querySelectorAll('input[type="number"]'));
+    const total = inputs.reduce((sum, input, index) => {
+      const item = saleItems[index];
+      const rawPrice = input.getAttribute('data-sale-item-price');
+      const unitPrice = rawPrice !== null && rawPrice !== '' ? Number(rawPrice) : Number(item?.price);
       const quantity = Math.max(0, Number.parseInt(input.value, 10) || 0);
       return sum + (Number.isFinite(unitPrice) && unitPrice > 0 ? unitPrice * quantity : 0);
     }, 0);
@@ -1641,6 +1642,7 @@
     $('#saveEditOrder').addEventListener('click', saveEditModal);
     // Keep the sale payment preview synchronized with edited quantities, currency and rate.
     $('#editOrderItems').addEventListener('input', updateEditedSalePaymentPreview);
+    $('#editOrderItems').addEventListener('change', updateEditedSalePaymentPreview);
     $('#editSaleExchangeRate').addEventListener('input', updateEditedSalePaymentPreview);
     $('#editSalePaymentCurrency').addEventListener('change', async () => {
       const sale = DB.getSales().find(item => item.id === editingSaleId);
