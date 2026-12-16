@@ -36,8 +36,14 @@ const trimSlash = (value) => String(value || '').replace(/\/+$/, '');
 const digits = (value) => {
   let out = String(value || '').replace(/\D/g, '');
   if (out.startsWith('00')) out = out.slice(2);
-  if (out.length === 12 && out.startsWith('57')) out = out.slice(2);
-  if (out.length === 11 && out.startsWith('0')) out = out.slice(1);
+  if (out.length === 12 && (out.startsWith('57') || out.startsWith('58'))) return out;
+  if (out.length === 11 && out.startsWith('0')) {
+    const national = out.slice(1);
+    if (/^4(?:12|14|16|24|26)\d{7}$/.test(national)) return '58' + national;
+    out = national;
+  }
+  if (out.length === 10 && /^3\d{9}$/.test(out)) return '57' + out;
+  if (out.length === 10 && /^4(?:12|14|16|24|26)\d{7}$/.test(out)) return '58' + out;
   return out;
 };
 const toIso = (value) => value ? new Date(value).toISOString() : null;

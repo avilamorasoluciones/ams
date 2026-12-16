@@ -32,8 +32,14 @@
   const normalizePhone = (value) => {
     let digits = String(value || '').replace(/\D/g, '');
     if (digits.startsWith('00')) digits = digits.slice(2);
-    if (digits.length === 12 && digits.startsWith('57')) digits = digits.slice(2);
-    if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+    if (digits.length === 12 && (digits.startsWith('57') || digits.startsWith('58'))) return digits;
+    if (digits.length === 11 && digits.startsWith('0')) {
+      const national = digits.slice(1);
+      if (/^4(?:12|14|16|24|26)\d{7}$/.test(national)) return '58' + national;
+      digits = national;
+    }
+    if (digits.length === 10 && /^3\d{9}$/.test(digits)) return '57' + digits;
+    if (digits.length === 10 && /^4(?:12|14|16|24|26)\d{7}$/.test(digits)) return '58' + digits;
     return digits;
   };
   const normalizeName = (value) => String(value || '')
