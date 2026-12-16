@@ -15,6 +15,48 @@ const ALLOWED_ORIGINS = new Set([
   'https://avilamorasoluciones.com',
   'https://www.avilamorasoluciones.com',
 ]);
+
+let copSpotCache = null;
+const COP_SPOT_URL = 'https://api.dolarencolombia.co/v1/spot/latest';
+const COP_SPOT_CACHE_MS = 30000;
+
+async function getCopSpotRate() {
+  const now = Date.now();
+  if (copSpotCache && now - copSpotCache.cachedAt < COP_SPOT_CACHE_MS) return { ...copSpotCache, stale: false };
+  try {
+    const response = await fetch(COP_SPOT_URL, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!response.ok) throw new Error('La fuente de cotización no respondió correctamente.');
+    const payload = await response.json();
+    const rate = Number(payload.precio ?? payload.price ?? payload.rate ?? payload.valor ?? payload.usd_cop);
+    if (!Number.isFinite(rate) || rate < 500 || rate > 10000) throw new Error('La cotización recibida no es válida.');
+    const rawTimestamp = payload.ts ?? payload.timestamp ?? payload.obtenidoEn ?? payload.updatedAt ?? payload.fecha;
+    let updatedAt = rawTimestamp == null ? new Date().toISOString() : (typeof rawTimestamp === 'number'
+      ? new Date(rawTimestamp < 1000000000000 ? rawTimestamp * 1000 : rawTimestamp).toISOString()
+      : new Date(rawTimestamp).toISOString());
+    if (!Number.isFinite(Date.parse(updatedAt))) updatedAt = new Date().toISOString();
+    const source = String(payload.fuente || payload.source || 'Dólar en Colombia');
+    await query('UPDATE business_settings SET cop_rate=$1::numeric WHERE id=1', [rate]);
+    copSpotCache = { rate, source, updatedAt, cachedAt: now };
+    return { rate, source, updatedAt, stale: false };
+  } catch (error) {
+    if (copSpotCache?.rate > 0) return { rate: copSpotCache.rate, source: copSpotCache.source, updatedAt: copSpotCache.updatedAt, stale: true };
+    const [row] = await query('SELECT cop_rate,updated_at FROM business_settings WHERE id=1 LIMIT 1');
+    const savedRate = safeNumber(row?.cop_rate);
+    if (savedRate > 0) {
+      return {
+        rate: savedRate,
+        source: 'Última cotización guardada · Dólar en Colombia',
+        updatedAt: row?.updated_at ? new Date(row.updated_at).toISOString() : null,
+        stale: true,
+      };
+    }
+    throw Object.assign(new Error('No se pudo consultar la tasa COP y todavía no hay una tasa válida guardada.'), { status: 503 });
+  }
+}
+
 const DEFAULT_CONFIG = {
   businessName: 'La Cocina de Karyne',
   whatsapp: '',
@@ -572,7 +614,9 @@ async function createOrder(body) {
 
 async function confirmOrder(id, payment = {}) {
   const paymentCurrency = String(payment.paymentCurrency || 'USD').toUpperCase();
-  const exchangeRate = Number(payment.exchangeRate);
+  let exchangeRate = Number(payment.exchangeRate);
+  let copRateInfo = null;
+  if (paymentCurrency === 'COP') { copRateInfo = await getCopSpotRate(); exchangeRate = copRateInfo.rate; }
   if (!['USD', 'VES', 'COP'].includes(paymentCurrency)) throw Object.assign(new Error('Selecciona una moneda de pago válida.'), { status: 400 });
   if (paymentCurrency !== 'USD' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) throw Object.assign(new Error('Ingresa una tasa válida para calcular el importe.'), { status: 400 });
   const [result] = await query(
@@ -640,7 +684,9 @@ async function confirmOrder(id, payment = {}) {
 
 async function manualSale(body) {
   const paymentCurrency = String(body.paymentCurrency || 'USD').toUpperCase();
-  const exchangeRate = Number(body.exchangeRate);
+  let exchangeRate = Number(body.exchangeRate);
+  let copRateInfo = null;
+  if (paymentCurrency === 'COP') { copRateInfo = await getCopSpotRate(); exchangeRate = copRateInfo.rate; }
   if (!['USD', 'VES', 'COP'].includes(paymentCurrency)) throw Object.assign(new Error('Selecciona una moneda de pago válida.'), { status: 400 });
   if (paymentCurrency !== 'USD' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) throw Object.assign(new Error('Ingresa una tasa válida para calcular el importe.'), { status: 400 });
   const items = Array.isArray(body.items) ? body.items : [];
@@ -707,7 +753,7 @@ async function manualSale(body) {
     [JSON.stringify(payloadItems),customerName,customerName || 'Venta manual',String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),paymentCurrency,paymentCurrency !== 'USD' ? exchangeRate : null],
   );
   if (!row?.valid || !row.id) throw Object.assign(new Error('No se pudo registrar la venta. Comprueba los productos.'), { status: 409 });
-  return { id: row.id, total: safeNumber(row.total), source: 'manual', paymentCurrency: row.payment_currency, exchangeRate: row.exchange_rate == null ? null : safeNumber(row.exchange_rate), paidTotal: safeNumber(row.paid_total) };
+  return { id: row.id, total: safeNumber(row.total), source: 'manual', paymentCurrency: row.payment_currency, exchangeRate: row.exchange_rate == null ? null : safeNumber(row.exchange_rate), paidTotal: safeNumber(row.paid_total), ...(copRateInfo ? { rateSource: copRateInfo.source, rateUpdatedAt: copRateInfo.updatedAt, rateStale: copRateInfo.stale } : {}) };
 }
 
 async function updatePendingOrder(id, body) {
@@ -1009,6 +1055,7 @@ async function route(request) {
   const protectedPaths = path.startsWith('/api/admin/');
   if (protectedPaths && !(await verifyToken(request))) return json({ error: 'Tu sesión no es válida o ha expirado. Ingresa nuevamente.' }, 401);
 
+  if (method === 'GET' && path === '/api/admin/exchange-rates/cop') return json(await getCopSpotRate());
   if (method === 'GET' && path === '/api/admin/bootstrap') return json(await getAdminBootstrap());
   if (method === 'POST' && path === '/api/admin/credentials') {
     const body = asObject(await request.json());
