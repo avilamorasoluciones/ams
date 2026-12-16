@@ -731,6 +731,11 @@ async function updatePendingOrder(id, body) {
 
 async function updateSale(id, body) {
   const customer=asObject(body.customer);
+  const paymentCurrency=body.paymentCurrency===undefined?null:String(body.paymentCurrency||'').toUpperCase();
+  const exchangeRate=body.exchangeRate===undefined?null:Number(body.exchangeRate);
+  if(paymentCurrency!==null&&!['USD','VES'].includes(paymentCurrency))throw Object.assign(new Error('Selecciona una moneda de pago válida.'),{status:400});
+  if(paymentCurrency==='VES'&&(!Number.isFinite(exchangeRate)||exchangeRate<=0))throw Object.assign(new Error('Ingresa una tasa válida para calcular el pago en bolívares.'),{status:400});
+  if(paymentCurrency===null&&exchangeRate!==null&&(!Number.isFinite(exchangeRate)||exchangeRate<=0))throw Object.assign(new Error('Ingresa una tasa válida.'),{status:400});
   const incomingItems=Array.isArray(body.items)?body.items:[];
   if(!incomingItems.length)throw Object.assign(new Error('La venta debe conservar al menos un producto.'),{status:400});
   const items=incomingItems.map(item=>({item_id:String(item.itemId||''),qty:Number(item.qty)}));
@@ -801,8 +806,11 @@ async function updateSale(id, body) {
       ON CONFLICT(source_type,source_id,product_id) DO NOTHING RETURNING id
     ), changed_sale AS (
       UPDATE sales s SET customer_id=(SELECT id FROM customer_row),total=(SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas),
-        paid_total=CASE WHEN s.payment_currency='VES' THEN ROUND((SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas)*s.exchange_rate,2)
-                        ELSE (SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas) END
+        payment_currency=COALESCE($12,s.payment_currency),
+        exchange_rate=CASE WHEN COALESCE($12,s.payment_currency)='VES' THEN COALESCE($13,s.exchange_rate) ELSE NULL END,
+        paid_total=CASE WHEN COALESCE($12,s.payment_currency)='VES'
+          THEN ROUND((SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas)*COALESCE($13,s.exchange_rate),2)
+          ELSE (SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas) END
        WHERE s.id=$1::uuid AND s.status='confirmed' AND EXISTS(SELECT 1 FROM customer_row) AND (SELECT ok FROM validation)
       RETURNING s.id,s.customer_id
     ), stats AS (
@@ -821,7 +829,7 @@ async function updateSale(id, body) {
     SELECT (SELECT id FROM changed_sale) AS id,(SELECT ok FROM validation) AS valid,
       (SELECT items_ok FROM validation) AS items_ok,(SELECT stock_ok FROM validation) AS stock_ok,
       (SELECT sale_status FROM validation) AS sale_status`,
-    [id,JSON.stringify(items),name,String(customer.firstName||''),String(customer.lastName||''),phone,normalized,String(customer.address||''),String(customer.delivery||''),String(customer.deliveryTime||''),String(customer.payment||'')],
+    [id,JSON.stringify(items),name,String(customer.firstName||''),String(customer.lastName||''),phone,normalized,String(customer.address||''),String(customer.delivery||''),String(customer.deliveryTime||''),String(customer.payment||''),paymentCurrency,exchangeRate],
   );
   if(!row?.id){
     if(!row?.sale_status)throw Object.assign(new Error('No se encontró la venta.'),{status:404});
