@@ -515,9 +515,7 @@
     if (!secondaryIds.length) return toast('Selecciona al menos otra ficha para unir.', 'error');
 
     const clients = DB.getCustomers();
-    const primary = clients.find(client => client.id === primaryId);
-    const secondaryNames = secondaryIds.map(id => clients.find(client => client.id === id)?.name || 'Cliente');
-    if (!confirm(`¿Unificar ${secondaryIds.length + 1} fichas en "${primary?.name || 'este cliente'}"?\n\nSe conservarán los datos de la ficha elegida y se trasladarán a ella todos los pedidos, ventas e historial de: ${secondaryNames.join(', ')}.`)) return;
+    if (!confirm('¿Combinar los perfiles seleccionados?')) return;
 
     const button = $('#confirmMergeClients');
     button.disabled = true;
@@ -526,10 +524,10 @@
       $('#mergeClientModal').classList.remove('open');
       selectedClients.clear();
       mergeSelectionIds = [];
-      toast('Fichas unificadas. Todo el historial quedó en el cliente seleccionado.');
+      toast('Clientes combinados.');
       renderClients();
     } catch (error) {
-      toast(error?.message || 'No se pudieron unificar los clientes.', 'error');
+      toast(error?.message || 'No se pudo completar la operación.', 'error');
     } finally {
       button.disabled = false;
     }
