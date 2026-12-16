@@ -238,10 +238,10 @@
     })
   });
 
-  DB.confirmPendingOrder = async (id) => {
+  DB.confirmPendingOrder = async (id, payment = {}) => {
     const result = await api('/api/admin/orders/confirm', {
       method: 'POST',
-      body: JSON.stringify({ id })
+      body: JSON.stringify({ id, ...payment })
     }, true);
     await refreshAdmin();
     return result;
