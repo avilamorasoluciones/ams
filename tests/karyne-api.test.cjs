@@ -174,5 +174,5 @@ test("Karyne user-facing errors never expose infrastructure or raw server diagno
   assert.match(cloud, /No pudimos completar la operación en este momento/);
   assert.doesNotMatch(cloud, /throw new Error\(data\.error/);
   assert.doesNotMatch(api, /database:\s*row\?\.database\s*\|\|\s*'Neon'/);
-  assert.match(api, /return json\(\{ ok: true, storageReady,/);
+  assert.match(api, /return json\(\{ ok: true, database: row\?\.database \|\| null, storageReady,/);
 });
