@@ -627,9 +627,7 @@
       $('#editSaleExchangeRate').readOnly = editCurrency === 'COP';
       $('#editSaleRateWrap').hidden = editCurrency === 'USD';
       $('#editSaleRateLabel').textContent = 'Tasa aplicada (' + (editCurrency === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
-      $('#editSaleRateStatus').textContent = editCurrency === 'COP'
-        ? (Number(data.exchangeRate) > 0 ? 'Tasa guardada en esta venta. Puedes corregirla si tienes el dato histórico.' : 'Se consultará una cotización actual como referencia; puedes corregirla con la tasa histórica.')
-        : '';
+      $('#editSaleRateStatus').textContent = '';
     }
 
     if (type === 'sale') {
@@ -661,7 +659,6 @@
     if (type === 'sale' && $('#editSalePaymentCurrency').value === 'COP' && !(Number(data.exchangeRate) > 0)) {
       await loadCopRateInto($('#editSaleExchangeRate'), $('#editSaleRateStatus'));
       $('#editSaleExchangeRate').readOnly = false;
-      $('#editSaleRateStatus').textContent += ' Puedes ajustar la tasa si conoces la aplicada en la fecha de esa venta.';
     } else if (type === 'sale' && $('#editSalePaymentCurrency').value === 'COP') {
       $('#editSaleExchangeRate').readOnly = false;
     }
@@ -1578,7 +1575,6 @@
         if (currency === 'COP') {
           await loadCopRateInto(rateInput, $('#editSaleRateStatus'));
           rateInput.readOnly = false;
-          $('#editSaleRateStatus').textContent += ' Puedes ajustar la tasa si conoces la aplicada en la fecha de esa venta.';
         } else if (currency === 'VES') {
           rateInput.value = DB.getConfig().vesRate || '';
         } else {
