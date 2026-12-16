@@ -970,6 +970,7 @@
         })
         .join('');
     }
+    updateManualSalePreview();
   }
 
   async function handleManualSale(e) {
