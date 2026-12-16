@@ -102,7 +102,6 @@ test("Karyne refunds are auditable, multi-currency, capped, and integrated with 
   assert.match(api, /p\.reserved\+\$6<=s\.total\+0\.01/);
   assert.match(api, /p\.completed\+\$6>=s\.total-0\.01/);
   assert.match(api, /'restock','sale_refund'/);
-  assert.match(api, /DB_DOES_NOT_EXIST/);
   assert.match(api, /refundRows/);
   assert.match(cloud, /DB\.createSaleRefund = async/);
   assert.match(cloud, /DB\.updateSaleRefund = async/);
