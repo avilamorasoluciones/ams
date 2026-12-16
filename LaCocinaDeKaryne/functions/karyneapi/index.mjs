@@ -633,11 +633,12 @@ async function manualSale(body) {
      ), validation AS (
        SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS valid FROM catalog_items
      ), customer_row AS (
-       INSERT INTO customers (name,first_name,last_name,phone,phone_normalized,address,delivery,delivery_time,payment,last_order_submitted_at)
-       SELECT COALESCE(NULLIF($2,''),$3),$4,$5,$6,NULLIF($7,''),$8,$9,$10,$11,now()
+       INSERT INTO customers (name,first_name,last_name,phone,phone_normalized,address,delivery,delivery_time,payment,total_spent,order_count,last_order_at,last_order_submitted_at)
+       SELECT COALESCE(NULLIF($2,''),$3),$4,$5,$6,NULLIF($7,''),$8,$9,$10,$11,(SELECT COALESCE(SUM(price*qty),0) FROM catalog_items),1,now(),now()
         WHERE (SELECT valid FROM validation) AND (NULLIF($7,'') IS NOT NULL OR NULLIF($2,'') IS NOT NULL AND $2<>'Venta manual')
        ON CONFLICT (phone_normalized) DO UPDATE SET name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,
-         phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,payment=EXCLUDED.payment,updated_at=now()
+         phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,payment=EXCLUDED.payment,
+         total_spent=COALESCE(customers.total_spent,0)+EXCLUDED.total_spent,order_count=COALESCE(customers.order_count,0)+1,last_order_at=now(),updated_at=now()
        RETURNING id
      ), locked_products AS MATERIALIZED (
        SELECT p.id,p.name,p.stock FROM products p
@@ -666,16 +667,9 @@ async function manualSale(body) {
          FROM stock_lines sl JOIN products p ON p.id=sl.product_id CROSS JOIN new_sale ns
         WHERE sl.applied>0
        ON CONFLICT (source_type,source_id,product_id) DO NOTHING RETURNING id
-     ), customer_updated AS (
-       UPDATE customers c SET
-         total_spent=c.total_spent+ns.total,
-         order_count=c.order_count+1,
-         last_order_at=now(),
-         updated_at=now()
-         FROM new_sale ns WHERE c.id=ns.customer_id RETURNING c.id
      )
      SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_sale) AS id,
-            (SELECT total FROM new_sale) AS total,(SELECT id FROM customer_updated) AS customer_id`,
+            (SELECT total FROM new_sale) AS total,(SELECT id FROM customer_row) AS customer_id`,
     [JSON.stringify(payloadItems),customerName,customerName || 'Venta manual',String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || '')],
   );
   if (!row?.valid || !row.id) throw Object.assign(new Error('No se pudo registrar la venta. Comprueba los productos.'), { status: 409 });

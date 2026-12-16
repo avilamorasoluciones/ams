@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <link rel="icon" type="image/jpeg" href="../img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="../img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="../styles.css?v=20261215-13" />
+  <link rel="stylesheet" href="../styles.css?v=20261215-14" />
   <meta name="robots" content="noindex,nofollow" />
 </head>
 <body>
@@ -92,9 +92,10 @@
               <label>Stock / cantidad
                 <input name="stock" type="number" min="0" step="1" required placeholder="40" />
               </label>
-              <label>Categoría
-                <input name="category" placeholder="Sopas, Platos fuertes, etc." />
-              </label>
+              <div class="category-field">
+                <label for="productCategory">Categoría</label>
+                <div class="category-control"><select name="category" id="productCategory"><option value="">Selecciona una categoría</option></select><button type="button" class="btn-secondary small" id="addCategoryBtn">+ Agregar categoría</button></div>
+              </div>
               <label class="full">Descripción
                 <textarea name="description" rows="2" placeholder="Descripción breve del plato"></textarea>
               </label>
@@ -170,9 +171,8 @@
               <label>Nombre cliente (opcional)
                 <input name="customerName" placeholder="Opcional" />
               </label>
-              <label>Celular cliente (opcional)
-                <input name="customerPhone" placeholder="Opcional" />
-              </label>
+              <label>País del celular<select name="customerCountry" id="manualCustomerCountry"><option value="57">Colombia (+57)</option><option value="58">Venezuela (+58)</option></select></label>
+              <label>Celular cliente (opcional)<input name="customerPhone" type="tel" inputmode="tel" placeholder="Número sin indicativo" /></label>
             </div>
             <div class="form-actions">
               <button type="submit" class="btn-primary">Registrar venta</button>
@@ -311,9 +311,8 @@
           <label>Apellido
             <input type="text" id="editClientLastName" autocomplete="family-name" />
           </label>
-          <label class="full">Celular
-            <input type="tel" id="editClientPhone" autocomplete="tel" required />
-          </label>
+          <label>País<select id="editClientCountry"><option value="57">Colombia (+57)</option><option value="58">Venezuela (+58)</option></select></label>
+          <label>Celular<input type="tel" id="editClientPhone" autocomplete="tel-national" inputmode="tel" required /></label>
           <label class="full">Dirección
             <input type="text" id="editClientAddress" autocomplete="street-address" />
           </label>
@@ -362,9 +361,8 @@
           <label class="full">Nombre
             <input type="text" id="editCustName" />
           </label>
-          <label class="full">Celular
-            <input type="tel" id="editCustPhone" />
-          </label>
+          <label>País<select id="editCustCountry"><option value="57">Colombia (+57)</option><option value="58">Venezuela (+58)</option></select></label>
+          <label>Celular<input type="tel" id="editCustPhone" inputmode="tel" /></label>
           <label class="full">Dirección
             <input type="text" id="editCustAddress" />
           </label>
@@ -397,6 +395,6 @@
 
   <script src="../db.js?v=20261214-9"></script>
   <script src="../cloud.js?v=20261215-17"></script>
-  <script src="admin.js?v=20261215-26"></script>
+  <script src="admin.js?v=20261215-27"></script>
 </body>
 </html>

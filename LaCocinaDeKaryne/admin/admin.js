@@ -2,6 +2,22 @@
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
   const fmt = (n) => '$' + Number(n || 0).toFixed(2);
+  const PHONE_COUNTRIES = [{ code: '57', label: 'Colombia (+57)' }, { code: '58', label: 'Venezuela (+58)' }];
+  function phoneDigits(value) { return String(value || '').replace(/\D/g, '').replace(/^00/, ''); }
+  function detectPhoneCountry(value) { const digits = phoneDigits(value); if (digits.startsWith('58') || /^0?4(?:12|14|16|24|26)\d{7}$/.test(digits)) return '58'; return '57'; }
+  function splitPhoneForEditor(value) { let digits = phoneDigits(value); const country = detectPhoneCountry(value); if (digits.startsWith(country)) digits = digits.slice(country.length); else if (country === '58' && digits.startsWith('0')) digits = digits.slice(1); return { country, local: digits }; }
+  function buildInternationalPhone(value, countryCode) { let local = phoneDigits(value); if (local.startsWith('57') || local.startsWith('58')) return '+' + local; if (countryCode === '58' && local.startsWith('0')) local = local.slice(1); return '+' + countryCode + local; }
+  function whatsappPhone(value) { const raw = phoneDigits(value); if (!raw) return ''; if (raw.startsWith('57') || raw.startsWith('58')) return raw; const country = detectPhoneCountry(raw); return country + (country === '58' && raw.startsWith('0') ? raw.slice(1) : raw); }
+  function fillCountrySelect(select, selected) { if (select) select.value = selected || '57'; }
+  function categoryKey(value) { return String(value || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').replace(/\s+/g, ' '); }
+  function syncCategoryOptions(selectedValue) {
+    const select = $('#productForm select[name="category"]'); if (!select) return;
+    const current = String(selectedValue || select.value || '').trim().replace(/\s+/g, ' '), categories = new Map();
+    DB.getProducts(false).forEach(product => { const label = String(product.category || '').trim().replace(/\s+/g, ' '), key = categoryKey(label); if (label && key && !categories.has(key)) categories.set(key, label); });
+    const currentKey = categoryKey(current); if (current && currentKey && !categories.has(currentKey)) categories.set(currentKey, current);
+    select.innerHTML = '<option value="">Selecciona una categoría</option>' + Array.from(categories.values()).sort((x,y) => x.localeCompare(y,'es')).map(label => '<option value="' + esc(label) + '">' + esc(label) + '</option>').join('');
+    select.value = current ? (categories.get(currentKey) || '') : '';
+  }
   function normalizeTimeInput(value) {
     const raw = String(value || '').trim().toLowerCase().replace(/\s+/g, '').replace(/\./g, '');
     if (!raw) return '';
@@ -258,7 +274,7 @@
     const products = DB.getProducts(false);
     const sales = DB.getSales().filter(sale => sale.status !== 'cancelled');
     const pending = DB.getPendingOrders();
-    const totalSales = sales.reduce((s, x) => s + (x.total || 0), 0);
+    const totalSales = sales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
     const activeCount = products.filter((p) => p.active).length;
     const lowStock = products.filter((p) => p.active && Number(p.stock) > 0 && Number(p.stock) <= 5).length;
 
@@ -357,10 +373,7 @@
 
       let waBtn = '';
       if (phone) {
-        let cleanPhone = String(phone).replace(/\D/g, '');
-        if (cleanPhone.startsWith('00')) cleanPhone = cleanPhone.slice(2);
-        if (cleanPhone.length === 10) cleanPhone = '57' + cleanPhone;
-        else if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = '57' + cleanPhone.slice(1);
+        const cleanPhone = whatsappPhone(phone);
 
         const first = firstName || fullName.split(/\s+/)[0] || 'hola';
         const message = delivery === 'Recoger'
@@ -426,7 +439,9 @@
     editingCustomerId = id;
     $('#editClientFirstName').value = customer.firstName || '';
     $('#editClientLastName').value = customer.lastName || '';
-    $('#editClientPhone').value = customer.phone || '';
+    const phoneParts = splitPhoneForEditor(customer.phone || '');
+    fillCountrySelect($('#editClientCountry'), phoneParts.country);
+    $('#editClientPhone').value = phoneParts.local;
     $('#editClientAddress').value = customer.address || '';
     $('#editClientDelivery').value = customer.delivery || '';
     $('#editClientTime').value = normalizeTimeInput(customer.deliveryTime || '');
@@ -438,9 +453,9 @@
     if (!editingCustomerId) return;
     const firstName = $('#editClientFirstName').value.trim();
     const lastName = $('#editClientLastName').value.trim();
-    const phone = $('#editClientPhone').value.trim();
+    const phone = buildInternationalPhone($('#editClientPhone').value, $('#editClientCountry').value);
     if (!firstName && !lastName) return toast('Ingresa al menos un nombre o apellido.', 'error');
-    if (phone.replace(/\D/g, '').length < 7) return toast('Ingresa un celular válido.', 'error');
+    if (phoneDigits(phone).length < 9) return toast('Ingresa un celular válido.', 'error');
 
     const button = $('#saveEditClient');
     button.disabled = true;
@@ -577,7 +592,9 @@
 
     const c = data.customer || {};
     $('#editCustName').value = c.name || '';
-    $('#editCustPhone').value = c.phone || '';
+    const editOrderPhone = splitPhoneForEditor(c.phone || '');
+    fillCountrySelect($('#editCustCountry'), editOrderPhone.country);
+    $('#editCustPhone').value = editOrderPhone.local;
     $('#editCustAddress').value = c.address || '';
     $('#editCustTime').value = normalizeTimeInput(c.deliveryTime);
     $('#editCustPayment').value = c.payment || '';
@@ -619,7 +636,7 @@
     try {
     const newCustomer = {
       name: $('#editCustName').value.trim(),
-      phone: $('#editCustPhone').value.trim(),
+      phone: buildInternationalPhone($('#editCustPhone').value, $('#editCustCountry').value),
       address: $('#editCustAddress').value.trim(),
       deliveryTime: $('#editCustTime').value.trim(),
       payment: $('#editCustPayment').value.trim(),
@@ -753,6 +770,7 @@
 
   function renderProductsList() {
     const products = DB.getProducts(false);
+    syncCategoryOptions($('#productForm select[name="category"]')?.value || '');
     const list = $('#productsList');
     if (products.length === 0) {
       list.innerHTML = `<div class="admin-empty"><span>🍽️</span>Aún no hay productos.</div>`;
@@ -792,6 +810,7 @@
     const form = $('#productForm');
     form.reset();
     form.elements.id.value = '';
+    syncCategoryOptions('');
     form.elements.active.checked = true;
     form.elements.hasVariants.checked = false;
     $('#productFormTitle').textContent = '➕ Nuevo producto';
@@ -811,7 +830,9 @@
     form.elements.name.value = p.name || '';
     form.elements.price.value = p.price ?? '';
     form.elements.stock.value = p.stock ?? '';
-    form.elements.category.value = p.category || '';
+    syncCategoryOptions(p.category || '');
+    const matchingCategory = Array.from(form.elements.category.options).find(option => categoryKey(option.value) === categoryKey(p.category));
+    form.elements.category.value = matchingCategory?.value || '';
     form.elements.description.value = p.description || '';
     form.elements.active.checked = !!p.active;
     form.elements.hasVariants.checked = !!p.hasVariants;
@@ -862,10 +883,10 @@
   function renderSales() {
     const allSales = DB.getSales().slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     const sales = allSales.filter(sale => sale.status !== 'cancelled');
-    const total = sales.reduce((s, x) => s + (x.total || 0), 0);
+    const total = sales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
     const todayKey = bogotaDateKey(new Date());
     const todaySales = sales.filter((sale) => bogotaDateKey(sale.createdAt) === todayKey);
-    const todayTotal = todaySales.reduce((s, x) => s + (x.total || 0), 0);
+    const todayTotal = todaySales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
 
     $('#salesStats').innerHTML = `
       <div class="stat-card"><div class="stat-label">Ingresos totales</div><div class="stat-value">${fmt(total)}</div></div>
@@ -926,7 +947,9 @@
     if (!p) return toast('Producto no encontrado', 'error');
 
     const customerName = f.elements.customerName.value.trim() || 'Venta manual';
-    const customerPhone = f.elements.customerPhone.value.trim();
+    const customerPhoneRaw = f.elements.customerPhone.value.trim();
+    const customerPhone = customerPhoneRaw ? buildInternationalPhone(customerPhoneRaw, f.elements.customerCountry.value) : '';
+    if (customerPhoneRaw && phoneDigits(customerPhone).length < 9) return toast('Ingresa un celular válido.', 'error');
     const total = Number(p.price) * qty;
     const stockMessage = qty > Number(p.stock)
       ? `La cantidad supera las existencias actuales (${p.stock}); el stock quedará en cero.`
@@ -1095,6 +1118,8 @@
     });
 
     $('#productForm').addEventListener('submit', handleProductSubmit);
+    $('#addCategoryBtn').addEventListener('click', () => { const raw = window.prompt('Nombre de la nueva categoría:'); const label = String(raw || '').trim().replace(/\s+/g, ' '); if (!label) return; const key = categoryKey(label); const options = Array.from($('#productForm').elements.category.options); const existing = options.find(option => categoryKey(option.value) === key); syncCategoryOptions(existing ? existing.value : label); $('#productForm').elements.category.value = existing ? existing.value : label; });
+    fillCountrySelect($('#manualCustomerCountry')); fillCountrySelect($('#editClientCountry')); fillCountrySelect($('#editCustCountry'));
     $('#cancelEdit').addEventListener('click', resetProductForm);
     $('#manualSaleForm').addEventListener('submit', handleManualSale);
     $('#configForm').addEventListener('submit', handleConfigSubmit);

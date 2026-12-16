@@ -1199,3 +1199,28 @@ body.cart-open { overflow: hidden; }
   .security-card { margin-top: 14px; }
   .security-card .form-actions .btn-primary { width: 100%; }
 }
+
+
+/* Admin forms: keep grid tracks and native controls inside their containers. */
+.admin-view, .admin-card, .admin-form, .form-grid, .form-grid > label { min-width: 0; max-width: 100%; }
+.admin-form { width: 100%; }
+.admin-form input, .admin-form textarea, .admin-form select { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form-grid > label { overflow-wrap: anywhere; }
+#manualSaleForm .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.category-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.category-field > label { font-size: 12px; font-weight: 800; color: var(--text); }
+.category-control { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
+.category-control select { flex: 1 1 auto; min-width: 0; }
+.category-control button { flex: 0 0 auto; white-space: nowrap; }
+.checkout-phone-field { display: grid; grid-template-columns: minmax(125px, .8fr) minmax(0, 1.4fr); gap: 10px; min-width: 0; }
+.checkout-phone-field label { min-width: 0; }
+@media (max-width: 600px) {
+  .form-grid, #manualSaleForm .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .form-grid .full { grid-column: 1; }
+  .category-control { flex-wrap: wrap; }
+  .category-control button { width: 100%; }
+  .checkout-phone-field { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .admin-card { padding: 16px; }
+  .admin-form .form-actions { flex-wrap: wrap; }
+}
