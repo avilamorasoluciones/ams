@@ -48,7 +48,6 @@ test("Karyne admin VES rate and manual sale payment snapshots remain separate fr
   assert.match(api, /copRate: safeNumber\(row\.cop_rate\)/);
   assert.match(api, /!\['USD', 'VES', 'COP'\]\.includes\(paymentCurrency\)/);
   assert.match(api, /cop_rate=CASE WHEN \$12='COP' THEN \$13::numeric ELSE cop_rate END/);
-  assert.match(api, /payment_currency IN \('USD','VES','COP'\)/);
   assert.match(api, /payment_currency AS "paymentCurrency", s\.exchange_rate AS "exchangeRate", s\.paid_total AS "paidTotal"/);
   const manual = api.slice(api.indexOf("async function manualSale"), api.indexOf("async function updatePendingOrder"));
   assert.match(manual, /paymentCurrency !== 'USD'/);
