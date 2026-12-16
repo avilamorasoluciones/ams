@@ -555,8 +555,9 @@
           .join(', ');
         const isPending = order.type === 'pending';
         const isCancelled = order.type === 'cancelled';
-        const badge = isPending ? '⏳ Pedido pendiente de confirmar' : isCancelled ? '🚫 Venta anulada' : '✅ Pedido confirmado';
-        const color = isPending ? 'var(--warning)' : isCancelled ? 'var(--text-muted)' : 'var(--success)';
+        const isRefund = order.type === 'refund';
+        const badge = isRefund ? (order.refund?.status === 'pending' ? '⏳ Reembolso pendiente' : '↩️ Reembolso completado') : isPending ? '⏳ Pedido pendiente de confirmar' : isCancelled ? '🚫 Venta anulada' : '✅ Pedido confirmado';
+        const color = isPending || (isRefund && order.refund?.status === 'pending') ? 'var(--warning)' : isCancelled ? 'var(--text-muted)' : isRefund ? 'var(--danger)' : 'var(--success)';
         const address = orderCustomer.address || (orderCustomer.delivery === 'Recoger' ? 'Recoge en el local' : 'No registrada');
 
         return `
@@ -572,11 +573,12 @@
               <strong>Dirección:</strong> ${esc(address)}<br>
               <strong>Pago:</strong> ${esc(orderCustomer.payment || 'No especificado')}
               ${orderCustomer.deliveryTime ? `<br><strong>Hora solicitada:</strong> ${esc(orderCustomer.deliveryTime)}` : ''}
+              ${isRefund ? `<br><strong>Motivo:</strong> ${esc(order.refund?.reason || '')}<br><strong>Medio de devolución:</strong> ${esc(order.refund?.paymentMethod || '')}<br><strong>Estado:</strong> ${esc(order.refund?.status || '')}` : ''}
             </div>
             <div style="font-size:13px;padding:9px;background:#fff;border-radius:8px;margin-bottom:8px;">
               ${itemsText || 'Sin detalle de productos'}
             </div>
-            <div style="font-weight:900;color:var(--pink-600);font-size:15px;text-align:right;">${fmt(order.total)}</div>
+            <div style="font-weight:900;color:var(--pink-600);font-size:15px;text-align:right;">${isRefund ? '−' + fmt(order.total) : fmt(order.total)}</div>
           </div>
         `;
       }).join('');
