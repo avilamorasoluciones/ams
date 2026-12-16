@@ -66,6 +66,8 @@
   let mergeSelectionIds = [];
   let panelAuthenticated = false;
   let refundSaleId = null;
+  let refundRequestKey = null;
+  let refundRequestSignature = '';
 
   let currentImages = [{ url: '', variantName: '' }];
 
@@ -1073,6 +1075,8 @@
     $('#refundModal').classList.remove('open');
     $('#refundForm').reset();
     refundSaleId = null;
+    refundRequestKey = null;
+    refundRequestSignature = '';
   }
 
   function updateRefundPreview() {
@@ -1097,6 +1101,8 @@
   function openRefundModal(sale) {
     if (!sale) return;
     refundSaleId = sale.id;
+    refundRequestKey = null;
+    refundRequestSignature = '';
     const config = DB.getConfig();
     const currency = sale.paymentCurrency || 'USD';
     const rate = currency === 'VES' ? (Number(sale.exchangeRate) || Number(config.vesRate) || 0)
@@ -1166,11 +1172,16 @@
     const amount = Number($('#refundAmount').value);
     const rate = currency === 'USD' ? null : Number($('#refundExchangeRate').value);
     if (!Number.isFinite(amount) || amount <= 0 || (currency !== 'USD' && (!Number.isFinite(rate) || rate <= 0))) return toast('Revisa el importe y la tasa.','error');
+    const signature = JSON.stringify([currency,amount,rate,$('#refundPaymentMethod').value.trim(),$('#refundReason').value.trim(),$('#refundNotes').value.trim(),status,$('#refundRestoreInventory').checked]);
+    if (!refundRequestKey || signature !== refundRequestSignature) {
+      refundRequestKey = crypto.randomUUID();
+      refundRequestSignature = signature;
+    }
     const button = $('#saveRefundBtn');
     button.disabled = true;
     try {
       await DB.createSaleRefund(sale.id,{
-        requestKey: crypto.randomUUID(),
+        requestKey: refundRequestKey,
         refundCurrency: currency,
         refundAmount: amount,
         exchangeRate: rate,
