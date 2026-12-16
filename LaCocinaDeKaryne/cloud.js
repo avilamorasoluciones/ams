@@ -226,6 +226,7 @@
     state.customers = [];
     state.pendingOrders = [];
     state.sales = [];
+    state.refunds = [];
     state.histories = {};
     state.adminUsername = '';
     emitUpdate();
