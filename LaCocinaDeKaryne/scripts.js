@@ -18,6 +18,8 @@
   }
 
   const fmt = (n) => '$' + Number(n || 0).toFixed(2);
+  function phoneDigits(value) { return String(value || '').replace(/\D/g, '').replace(/^00/, ''); }
+  function internationalPhone(value, countryCode) { let local=phoneDigits(value); if(local.startsWith('57')||local.startsWith('58'))return '+'+local; if(countryCode==='58'&&local.startsWith('0'))local=local.slice(1); return local ? '+'+countryCode+local : ''; }
   function formatDeliveryDate(value) {
     const raw = String(value || '').slice(0, 10);
     const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -495,14 +497,14 @@
 
     const name = f.elements.customerName.value.trim();
     const lastName = f.elements.customerLastName.value.trim();
-    const phone = f.elements.customerPhone.value.trim();
+    const phone = internationalPhone(f.elements.customerPhone.value, f.elements.customerCountry.value);
     const payment = f.elements.paymentMethod.value;
     const delivery = f.elements.deliveryType.value;
     const address = f.elements.customerAddress.value.trim();
     const deliveryTime = f.elements.deliveryTime.value.trim();
 
     if (!name || !lastName) return toast('Por favor completa tu nombre');
-    if (!phone) return toast('Por favor ingresa tu celular');
+    if (phoneDigits(phone).length < 9) return toast('Por favor ingresa un celular válido');
     if (delivery === 'Domicilio' && !address) return toast('Por favor completa la dirección de entrega');
 
     const customer = {
