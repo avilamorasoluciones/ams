@@ -570,7 +570,11 @@ async function createOrder(body) {
   throw new Error('No se pudo registrar el pedido. Inténtalo nuevamente.');
 }
 
-async function confirmOrder(id) {
+async function confirmOrder(id, payment = {}) {
+  const paymentCurrency = String(payment.paymentCurrency || 'USD').toUpperCase();
+  const exchangeRate = Number(payment.exchangeRate);
+  if (!['USD', 'VES', 'COP'].includes(paymentCurrency)) throw Object.assign(new Error('Selecciona una moneda de pago válida.'), { status: 400 });
+  if (paymentCurrency !== 'USD' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) throw Object.assign(new Error('Ingresa una tasa válida para calcular el importe.'), { status: 400 });
   const [result] = await query(
     `WITH target AS (
        SELECT id,customer_id,status,total FROM orders WHERE id=$1::uuid FOR UPDATE
@@ -586,11 +590,18 @@ async function confirmOrder(id) {
        SELECT COUNT(*)>0 AND COALESCE(BOOL_AND(lp.id IS NOT NULL AND lp.stock>=sl.quantity),false) AS enough
          FROM stock_lines sl LEFT JOIN locked_products lp ON lp.id=sl.product_id
      ), new_sale AS (
-       INSERT INTO sales (order_id,customer_id,total,source)
-       SELECT t.id,t.customer_id,t.total,'web' FROM target t,stock_check sc
+       INSERT INTO sales (order_id,customer_id,total,source,payment_currency,exchange_rate,paid_total)
+       SELECT t.id,t.customer_id,t.total,'web',$2,
+         CASE WHEN $2 IN ('VES','COP') THEN $3::numeric ELSE NULL END,
+         CASE WHEN $2 IN ('VES','COP') THEN ROUND(t.total*$3::numeric,2) ELSE t.total END
+         FROM target t,stock_check sc
         WHERE t.status='pending' AND sc.enough
        ON CONFLICT (order_id) DO NOTHING
        RETURNING id,order_id,customer_id,total
+     ), rate_setting AS (
+       UPDATE business_settings SET ves_rate=CASE WHEN $2='VES' THEN $3::numeric ELSE ves_rate END,
+         cop_rate=CASE WHEN $2='COP' THEN $3::numeric ELSE cop_rate END,updated_at=now()
+        WHERE id=1 AND $2 IN ('VES','COP') AND EXISTS(SELECT 1 FROM new_sale) RETURNING id
      ), updated_products AS (
        UPDATE products p SET stock=p.stock-sl.quantity,updated_at=now()
          FROM stock_lines sl,new_sale ns WHERE p.id=sl.product_id
@@ -614,7 +625,7 @@ async function confirmOrder(id) {
      SELECT (SELECT id FROM new_sale) AS sale_id,
             COALESCE((SELECT enough FROM stock_check),false) AS enough,
             (SELECT status FROM target) AS status`,
-    [id],
+    [id,paymentCurrency,paymentCurrency === 'USD' ? null : exchangeRate],
   );
   if (!result?.sale_id) {
     if (result?.status === 'confirmed') return null;
@@ -623,7 +634,7 @@ async function confirmOrder(id) {
     }
     throw Object.assign(new Error('El pedido no existe o ya no está pendiente.'), { status: 404 });
   }
-  const [sale] = await query('SELECT id,total,source,created_at AS "createdAt" FROM sales WHERE id=$1::uuid', [result.sale_id]);
+  const [sale] = await query('SELECT id,total,source,payment_currency AS "paymentCurrency",exchange_rate AS "exchangeRate",paid_total AS "paidTotal",created_at AS "createdAt" FROM sales WHERE id=$1::uuid', [result.sale_id]);
   return sale ? { ...sale, total: safeNumber(sale.total) } : null;
 }
 
@@ -1039,7 +1050,7 @@ async function route(request) {
   if (method === 'POST' && path === '/api/orders') return json(await createOrder(await request.json()), 201);
   if (method === 'POST' && path === '/api/admin/orders/confirm') {
     const body = await request.json();
-    return json(await confirmOrder(String(body.id || '')));
+    return json(await confirmOrder(String(body.id || ''), body));
   }
   const orderMatch = path.match(/^\/api\/admin\/orders\/([0-9a-f-]{36})$/i);
   if (orderMatch && method === 'DELETE') {
