@@ -23,6 +23,7 @@
     customers: [],
     pendingOrders: [],
     sales: [],
+    refunds: [],
     histories: {},
     adminUsername: '',
     initialized: false
@@ -113,6 +114,7 @@
     state.customers = Array.isArray(data.customers) ? data.customers : [];
     state.pendingOrders = Array.isArray(data.pendingOrders) ? data.pendingOrders : [];
     state.sales = Array.isArray(data.sales) ? data.sales : [];
+    state.refunds = Array.isArray(data.refunds) ? data.refunds : [];
     state.histories = data.histories && typeof data.histories === 'object' ? data.histories : {};
     state.adminUsername = String(data.credentials?.username || '');
     state.initialized = true;
@@ -147,6 +149,7 @@
   DB.getProduct = (id) => state.products.find(item => String(item.id) === String(id)) || null;
   DB.getPendingOrders = () => state.pendingOrders.filter(order => order.status === 'pending');
   DB.getSales = () => state.sales.slice();
+  DB.getRefunds = () => state.refunds.slice();
   DB.getCustomers = () => state.customers.slice();
   DB.getCustomerHistory = (id) => (state.histories[id] || []).slice();
   DB.reconcileCustomers = () => state.customers;
@@ -332,6 +335,22 @@
     const result = await api('/api/admin/sales/' + encodeURIComponent(id), {
       method: 'PATCH',
       body: JSON.stringify(patch)
+    }, true);
+    await refreshAdmin();
+    return result;
+  };
+
+  DB.createSaleRefund = async (saleId, refund) => {
+    const result = await api('/api/admin/sales/' + encodeURIComponent(saleId) + '/refunds', {
+      method: 'POST', body: JSON.stringify(refund)
+    }, true);
+    await refreshAdmin();
+    return result;
+  };
+
+  DB.updateSaleRefund = async (refundId, patch) => {
+    const result = await api('/api/admin/refunds/' + encodeURIComponent(refundId), {
+      method: 'PATCH', body: JSON.stringify(patch)
     }, true);
     await refreshAdmin();
     return result;
