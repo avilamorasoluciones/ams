@@ -575,9 +575,7 @@
               ${orderCustomer.deliveryTime ? `<br><strong>Hora solicitada:</strong> ${esc(orderCustomer.deliveryTime)}` : ''}
               ${isRefund ? `<br><strong>Importe devuelto:</strong> ${esc(formatReceivedAmount(order.refund?.refundCurrency || 'USD', order.refund?.refundAmount || 0))} · ${fmt(order.refund?.refundAmountUsd || 0)} USD<br><strong>Motivo:</strong> ${esc(order.refund?.reason || '')}<br><strong>Medio de devolución:</strong> ${esc(order.refund?.paymentMethod || '')}<br><strong>Estado:</strong> ${esc(order.refund?.status || '')}` : ''}
             </div>
-            <div style="font-size:13px;padding:9px;background:#fff;border-radius:8px;margin-bottom:8px;">
-              ${itemsText || 'Sin detalle de productos'}
-            </div>
+              ${isRefund ? '' : `<div style="font-size:13px;padding:9px;background:#fff;border-radius:8px;margin-bottom:8px;">${itemsText || 'Sin detalle de productos'}</div>`}
             <div style="font-weight:900;color:var(--pink-600);font-size:15px;text-align:right;">${isRefund ? '−' + fmt(order.total) : fmt(order.total)}</div>
           </div>
         `;
