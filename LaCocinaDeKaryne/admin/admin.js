@@ -941,6 +941,7 @@
 
   async function loadCopRateInto(input, status) {
     if (!input) return null;
+    input.readOnly = true;
     if (status) status.textContent = 'Consultando tasa COP…';
     input.disabled = true;
     try {
@@ -1342,7 +1343,7 @@
     $('#manualSaleForm').addEventListener('submit', handleManualSale);
     $('#manualSalePaymentCurrency').addEventListener('change', async () => {
       if ($('#manualSalePaymentCurrency').value === 'COP') await loadCopRateInto($('#manualSaleExchangeRate'), $('#manualSaleRateStatus'));
-      else $('#manualSaleRateStatus').textContent = '';
+      else { $('#manualSaleExchangeRate').readOnly = false; $('#manualSaleRateStatus').textContent = ''; }
       updateManualSalePreview();
     });
     $('#confirmPaymentCurrency').addEventListener('change', () => {
@@ -1351,7 +1352,7 @@
       const rate = currency === 'COP' ? config.copRate : config.vesRate;
       $('#confirmPaymentRate').value = currency === 'USD' ? '' : (rate || '');
       if (currency === 'COP') loadCopRateInto($('#confirmPaymentRate'), $('#confirmPaymentRateStatus')).then(updateConfirmPaymentPreview);
-      else { $('#confirmPaymentRateStatus').textContent = ''; updateConfirmPaymentPreview(); }
+      else { $('#confirmPaymentRate').readOnly = false; $('#confirmPaymentRateStatus').textContent = ''; updateConfirmPaymentPreview(); }
     });
     $('#confirmPaymentRate').addEventListener('input', updateConfirmPaymentPreview);
     $('#cancelConfirmPayment').addEventListener('click', closeConfirmPaymentModal);
