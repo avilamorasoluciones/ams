@@ -1516,6 +1516,24 @@
       }
       updateRefundPreview();
     });
+    $('#refundForm').addEventListener('submit', handleRefundSubmit);
+    $('#closeRefundModal').addEventListener('click', closeRefundModal);
+    $('#refundModal').addEventListener('click', event => { if (event.target === $('#refundModal')) closeRefundModal(); });
+    $('#refundAmount').addEventListener('input', updateRefundPreview);
+    $('#refundExchangeRate').addEventListener('input', updateRefundPreview);
+    $('#refundStatus').addEventListener('change', updateRefundPreview);
+    $('#refundCurrency').addEventListener('change', async () => {
+      const sale = DB.getSales().find(item => item.id === refundSaleId);
+      const currency = $('#refundCurrency').value;
+      const config = DB.getConfig();
+      const saved = sale && currency === sale.paymentCurrency ? Number(sale.exchangeRate) : 0;
+      const rate = saved || Number(currency === 'VES' ? config.vesRate : config.copRate) || 0;
+      $('#refundExchangeRate').value = currency === 'USD' ? '' : (rate || '');
+      if (currency === 'COP' && !rate) {
+        try { await loadCopRateInto($('#refundExchangeRate'), null); } catch (_) {}
+      }
+      updateRefundPreview();
+    });
     $('#manualSaleForm').addEventListener('submit', handleManualSale);
     $('#manualSalePaymentCurrency').addEventListener('change', async () => {
       if ($('#manualSalePaymentCurrency').value === 'COP') await loadCopRateInto($('#manualSaleExchangeRate'), $('#manualSaleRateStatus'));
@@ -1662,7 +1680,7 @@
         const sale = DB.getSales().find(item => item.id === cancelSaleButton.dataset.cancelSale);
         if (!sale || sale.status === 'cancelled') return;
         const customerName = sale.customer?.name || 'el cliente';
-        if (!confirm(`¿Anular la venta de ${customerName}?\n\nSe conservará en el historial y se devolverá al inventario la cantidad que realmente se descontó. Esta acción NO registra una devolución de dinero; usa «Reembolsar» para dejar constancia del dinero devuelto.`)) return;
+        if (!confirm(`¿Anular la venta de ${customerName}?\n\nSe conservará en el historial y se devolverá al inventario la cantidad que realmente se descontó. Esta acción NO registra una devolución de dinero; usa «Reembolsar» para dejar constancia del dinero devuelto. Esta acción NO registra una devolución de dinero; usa «Reembolsar» para dejar constancia del dinero devuelto.`)) return;
         cancelSaleButton.disabled = true;
         try {
           await DB.cancelSale(sale.id);
@@ -1675,6 +1693,26 @@
         } finally {
           cancelSaleButton.disabled = false;
         }
+        return;
+      }
+
+      const refundButton = t.closest('[data-refund-sale]');
+      if (refundButton) {
+        const sale = DB.getSales().find(item => item.id === refundButton.dataset.refundSale);
+        if (!sale) return toast('No se encontró la venta. Actualiza el panel.','error');
+        openRefundModal(sale);
+        return;
+      }
+      const completeRefundButton = t.closest('[data-complete-refund]');
+      if (completeRefundButton) {
+        completeRefundButton.disabled = true;
+        await completePendingRefund(completeRefundButton.dataset.completeRefund);
+        return;
+      }
+      const voidRefundButton = t.closest('[data-void-refund]');
+      if (voidRefundButton) {
+        voidRefundButton.disabled = true;
+        await voidPendingRefund(voidRefundButton.dataset.voidRefund);
         return;
       }
 
