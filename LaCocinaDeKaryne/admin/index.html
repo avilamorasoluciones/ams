@@ -177,9 +177,10 @@
                 <select name="paymentCurrency" id="manualSalePaymentCurrency">
                   <option value="USD">Dólares (USD)</option>
                   <option value="VES">Bolívares (VES)</option>
+                  <option value="COP">Pesos colombianos (COP)</option>
                 </select>
               </label>
-              <label id="manualSaleRateWrap" hidden>Tasa del momento (Bs. por USD)
+              <label id="manualSaleRateWrap" hidden><span id="manualSaleRateLabel">Tasa del momento (Bs. por USD)</span>
                 <input name="exchangeRate" id="manualSaleExchangeRate" type="number" min="0.000001" step="any" inputmode="decimal" />
               </label>
             </div>
@@ -243,7 +244,11 @@
               </label>
               <label>Tasa actual (Bs. por USD)
                 <input type="number" name="vesRate" min="0" step="any" inputmode="decimal" placeholder="Ej. 950" />
-                <span class="field-help">Se aplicará a las próximas ventas en bolívares. Puedes cambiarla cuando lo necesites.</span>
+                <span class="field-help">Se aplicará a las próximas ventas en bolívares.</span>
+              </label>
+              <label>Tasa actual (COP por USD)
+                <input type="number" name="copRate" min="0" step="any" inputmode="decimal" placeholder="Ej. 4.000" />
+                <span class="field-help">Se aplicará a las próximas ventas en pesos colombianos.</span>
               </label>
               <label class="full">Métodos de pago (separados por coma)
                 <input name="paymentMethods" placeholder="Efectivo, Transferencia, Nequi" />
@@ -405,9 +410,10 @@
             <select id="editSalePaymentCurrency">
               <option value="USD">Dólares (USD)</option>
               <option value="VES">Bolívares (VES)</option>
+              <option value="COP">Pesos colombianos (COP)</option>
             </select>
           </label>
-          <label id="editSaleRateWrap" hidden>Tasa aplicada (Bs. por USD)
+          <label id="editSaleRateWrap" hidden><span id="editSaleRateLabel">Tasa aplicada (Bs. por USD)</span>
             <input type="number" id="editSaleExchangeRate" min="0.000001" step="any" inputmode="decimal" />
           </label>
         </div>
@@ -429,6 +435,6 @@
 
   <script src="../db.js?v=20261214-9"></script>
   <script src="../cloud.js?v=20261215-19"></script>
-  <script src="admin.js?v=20261215-32"></script>
+  <script src="admin.js?v=20261215-33"></script>
 </body>
 </html>
