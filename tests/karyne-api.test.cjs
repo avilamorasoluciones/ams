@@ -107,7 +107,11 @@ test("Karyne refunds are auditable, multi-currency, capped, and integrated with 
   assert.match(cloud, /DB\.updateSaleRefund = async/);
   assert.match(cloud, /state\.refunds = Array\.isArray\(data\.refunds\)/);
   assert.match(admin, /function renderRefunds/);
+  assert.match(admin, /function openRefundModal/);
   assert.match(admin, /function updateRefundPreview/);
+  assert.match(admin, /requestKey: refundRequestKey/);
+  assert.match(admin, /Reembolsado USD/);
+  assert.match(api, /type: 'refund'/);
   assert.match(admin, /data-refund-sale/);
   assert.match(admin, /data-complete-refund/);
   assert.match(admin, /data-void-refund/);
