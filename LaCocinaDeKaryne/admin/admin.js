@@ -1006,10 +1006,10 @@
         exchangeRate: paymentCurrency === 'VES' ? exchangeRate : null,
         customer: { name: customerName, phone: customerPhone },
       });
-      if (paymentCurrency === 'VES') await DB.updateConfig({ vesRate: exchangeRate });
       toast(`Venta registrada · ${paymentLabel} ✅`);
       f.reset();
       $('#manualSaleExchangeRate').value = String(DB.getConfig().vesRate || '');
+      updateManualSalePreview();
       renderSales();
       renderDashboard();
     } catch (error) {
