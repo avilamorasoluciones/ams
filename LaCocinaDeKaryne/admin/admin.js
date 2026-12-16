@@ -581,6 +581,26 @@
     $('#historyModal').classList.add('open');
   }
 
+  function updateEditedSalePaymentPreview() {
+    if (!editingSaleId) return;
+    const sale = DB.getSales().find(item => item.id === editingSaleId);
+    if (!sale) return;
+    const items = $('#editOrderItems input[data-sale-item-id]');
+    const total = items.reduce((sum, input) => {
+      const item = (sale.items || []).find(entry => entry.itemId === input.dataset.saleItemId);
+      return sum + (item ? item.price * Math.max(0, Number.parseInt(input.value, 10) || 0) : 0);
+    }, 0);
+    const currency = $('#editSalePaymentCurrency').value || 'USD';
+    if (currency === 'VES') {
+      const rate = Number($('#editSaleExchangeRate').value);
+      $('#editSalePaymentPreview').textContent = Number.isFinite(rate) && rate > 0
+        ? 'Total recibido: ' + formatBolivares(total * rate) + ' · Base: ' + fmt(total) + ' USD'
+        : 'Ingresa una tasa válida para calcular el importe.';
+    } else {
+      $('#editSalePaymentPreview').textContent = 'Total recibido: ' + fmt(total) + ' USD';
+    }
+  }
+
   function openEditModal(data, type) {
     editingOrderId = type === 'order' ? data.id : null;
     editingSaleId = type === 'sale' ? data.id : null;
@@ -629,6 +649,7 @@
         }).join('');
     }
 
+    updateEditedSalePaymentPreview();
     $('#editOrderModal').classList.add('open');
   }
 
@@ -1355,6 +1376,10 @@
       }
     });
 
+    document.body.addEventListener('input', (e) => {
+      if (e.target.id === 'editSaleExchangeRate' || e.target.matches('[data-sale-item-id]')) updateEditedSalePaymentPreview();
+    });
+
     document.body.addEventListener('change', async (e) => {
       if (e.target.classList.contains('client-checkbox')) {
         const id = e.target.dataset.clientId;
@@ -1369,6 +1394,7 @@
       if (e.target.id === 'manualSalePaymentCurrency') updateManualSalePreview();
       if (e.target.id === 'editSalePaymentCurrency') {
         $('#editSaleRateWrap').hidden = e.target.value !== 'VES';
+        updateEditedSalePaymentPreview();
       }
       const price = e.target.closest('[data-q-price]');
       if (price) {
