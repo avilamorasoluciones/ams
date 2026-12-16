@@ -596,6 +596,13 @@
     $('#editCustTime').value = normalizeTimeInput(c.deliveryTime);
     $('#editCustPayment').value = c.payment || '';
     $('#editCustDelivery').value = c.delivery || 'Domicilio';
+    const salePaymentSection = $('#editSalePaymentSection');
+    salePaymentSection.hidden = type !== 'sale';
+    if (type === 'sale') {
+      $('#editSalePaymentCurrency').value = data.paymentCurrency || 'USD';
+      $('#editSaleExchangeRate').value = data.exchangeRate || DB.getConfig().vesRate || '';
+      $('#editSaleRateWrap').hidden = $('#editSalePaymentCurrency').value !== 'VES';
+    }
 
     if (type === 'sale') {
       const items = Array.isArray(data.items) ? data.items : [];
@@ -691,9 +698,18 @@
 
       const detectedCustomer = DB.getOrCreateCustomer(newCustomer.name, newCustomer.phone, newCustomer);
 
+      const paymentCurrency = $('#editSalePaymentCurrency').value || 'USD';
+      const exchangeRate = Number($('#editSaleExchangeRate').value);
+      if (paymentCurrency === 'VES' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) {
+        toast('Ingresa una tasa válida para el pago en bolívares.', 'error');
+        $('#editSaleExchangeRate').focus();
+        return;
+      }
       await DB.updateSale(editingSaleId, {
         items: saleItems,
         customerId: detectedCustomer.id,
+        paymentCurrency,
+        exchangeRate: paymentCurrency === 'VES' ? exchangeRate : null,
         customer: { ...oldCustomer, ...newCustomer, id: detectedCustomer.id }
       });
       toast('Venta y existencias actualizadas ✅');
@@ -1351,6 +1367,9 @@
       }
 
       if (e.target.id === 'manualSalePaymentCurrency') updateManualSalePreview();
+      if (e.target.id === 'editSalePaymentCurrency') {
+        $('#editSaleRateWrap').hidden = e.target.value !== 'VES';
+      }
       const price = e.target.closest('[data-q-price]');
       if (price) {
         const product = DB.getProduct(price.dataset.qPrice);
