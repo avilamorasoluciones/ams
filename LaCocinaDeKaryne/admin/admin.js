@@ -930,6 +930,35 @@
     return currency === 'VES' ? formatBolivares(value) : currency === 'COP' ? formatPesos(value) : fmt(value) + ' USD';
   }
 
+
+  function rateStatusText(info) {
+    const date = info?.updatedAt && Number.isFinite(Date.parse(info.updatedAt))
+      ? new Date(info.updatedAt).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' })
+      : 'hora no disponible';
+    return (info?.stale ? '⚠️ Sin actualización; usando última tasa válida. ' : 'Actualizada automáticamente. ')
+      + 'Fuente: ' + (info?.source || 'Dólar en Colombia') + ' · ' + date;
+  }
+
+  async function loadCopRateInto(input, status) {
+    if (!input) return null;
+    if (status) status.textContent = 'Consultando tasa COP…';
+    input.disabled = true;
+    try {
+      const info = await DB.getCopSpotRate();
+      input.value = String(info.rate);
+      input.dataset.savedRate = 'COP:' + String(info.rate);
+      if (status) status.textContent = rateStatusText(info);
+      const configStatus = $('#copRateStatus');
+      if (configStatus) configStatus.textContent = rateStatusText(info);
+      return info;
+    } catch (error) {
+      if (status) status.textContent = error?.message || 'No se pudo obtener una tasa COP válida.';
+      return null;
+    } finally {
+      input.disabled = false;
+    }
+  }
+
   function updateConfirmPaymentPreview() {
     if (!confirmingOrderId) return;
     const order = DB.getPendingOrders().find(item => item.id === confirmingOrderId);
@@ -953,6 +982,7 @@
     $('#confirmPaymentOrderTotal').textContent = 'Pedido de ' + (order.customer?.name || 'cliente') + ' · Total base: ' + fmt(order.total) + ' USD';
     $('#confirmPaymentCurrency').value = 'USD';
     $('#confirmPaymentRate').value = '';
+    $('#confirmPaymentRateStatus').textContent = '';
     $('#confirmPaymentModal').classList.add('open');
     updateConfirmPaymentPreview();
   }
@@ -1161,6 +1191,7 @@
     form.elements.deliveryDate.value = config.deliveryDate || '';
     form.elements.vesRate.value = config.vesRate > 0 ? String(config.vesRate) : '';
     form.elements.copRate.value = config.copRate > 0 ? String(config.copRate) : '';
+    if ($('#copRateStatus')) $('#copRateStatus').textContent = 'La tasa se consulta automáticamente al seleccionar COP.';
     form.elements.paymentMethods.value = (config.paymentMethods || ['Efectivo']).join(', ');
     const credentialsForm = $('#credentialsForm');
     credentialsForm.elements.adminUsername.value = DB.getAdminUsername() || '';
@@ -1190,7 +1221,7 @@
       aboutText: form.elements.aboutText.value.trim(),
       deliveryDate: form.elements.deliveryDate.value || '',
       vesRate: Math.max(0, Number(form.elements.vesRate.value) || 0),
-      copRate: Math.max(0, Number(form.elements.copRate.value) || 0),
+      // La tasa COP se administra desde la fuente automática; no se sobrescribe desde este formulario.
       paymentMethods: methods.length ? methods : ['Efectivo'],
       logo: currentLogo,
       logoKey: currentLogoKey
@@ -1305,12 +1336,18 @@
     fillCountrySelect($('#manualCustomerCountry')); fillCountrySelect($('#editClientCountry')); fillCountrySelect($('#editCustCountry'));
     $('#cancelEdit').addEventListener('click', resetProductForm);
     $('#manualSaleForm').addEventListener('submit', handleManualSale);
+    $('#manualSalePaymentCurrency').addEventListener('change', async () => {
+      if ($('#manualSalePaymentCurrency').value === 'COP') await loadCopRateInto($('#manualSaleExchangeRate'), $('#manualSaleRateStatus'));
+      else $('#manualSaleRateStatus').textContent = '';
+      updateManualSalePreview();
+    });
     $('#confirmPaymentCurrency').addEventListener('change', () => {
       const currency = $('#confirmPaymentCurrency').value;
       const config = DB.getConfig();
       const rate = currency === 'COP' ? config.copRate : config.vesRate;
       $('#confirmPaymentRate').value = currency === 'USD' ? '' : (rate || '');
-      updateConfirmPaymentPreview();
+      if (currency === 'COP') loadCopRateInto($('#confirmPaymentRate'), $('#confirmPaymentRateStatus')).then(updateConfirmPaymentPreview);
+      else { $('#confirmPaymentRateStatus').textContent = ''; updateConfirmPaymentPreview(); }
     });
     $('#confirmPaymentRate').addEventListener('input', updateConfirmPaymentPreview);
     $('#cancelConfirmPayment').addEventListener('click', closeConfirmPaymentModal);
