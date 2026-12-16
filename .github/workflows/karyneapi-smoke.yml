@@ -34,7 +34,7 @@ jobs:
           curl --fail-with-body --silent --show-error \
             -H "Origin: https://avilamorasoluciones.com" \
             "$API_URL/api/catalog" -o /tmp/catalog.json
-          node -e 'const x=require("/tmp/catalog.json"); if(!x.config || !Array.isArray(x.config.paymentMethods) || !x.config.paymentMethods.length || !Array.isArray(x.products)) process.exit(1); console.log(JSON.stringify({catalog:"ok",products:x.products.length,paymentMethods:x.config.paymentMethods.length,business:x.config.businessName}));'
+          node -e 'const x=require("/tmp/catalog.json"); if(!x.config || !Array.isArray(x.config.paymentMethods) || !x.config.paymentMethods.length || !Number.isFinite(Number(x.config.vesRate)) || !Array.isArray(x.products)) process.exit(1); console.log(JSON.stringify({catalog:"ok",products:x.products.length,paymentMethods:x.config.paymentMethods.length,vesRate:x.config.vesRate,business:x.config.businessName}));'
 
       - name: Comprobar que el administrador está protegido
         env:
