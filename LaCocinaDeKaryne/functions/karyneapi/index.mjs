@@ -377,7 +377,15 @@ async function getAdminBootstrap() {
     const id = sale.customerId;
     if (!id) continue;
     if (!histories[id]) histories[id] = [];
-    histories[id].push({ type: 'sale', id: sale.id, createdAt: sale.createdAt, total: sale.total, items: sale.items, customer: sale.customer });
+    histories[id].push({ type: sale.status === 'cancelled' ? 'cancelled' : 'sale', id: sale.id, createdAt: sale.createdAt, total: sale.total, items: sale.items, customer: sale.customer });
+  }
+  for (const refund of refunds) {
+    if (refund.status === 'voided') continue;
+    const sale = sales.find(item => item.id === refund.saleId);
+    const id = sale?.customerId;
+    if (!id) continue;
+    if (!histories[id]) histories[id] = [];
+    histories[id].push({ type: 'refund', id: refund.id, createdAt: refund.completedAt || refund.createdAt, total: refund.refundAmountUsd, refund, customer: sale.customer, items: [] });
   }
   for (const rows of Object.values(histories)) rows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const credentials = await getAdminCredentials();
