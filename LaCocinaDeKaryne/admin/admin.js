@@ -1563,7 +1563,7 @@
     if (type === 'sales') {
       data = DB.getSales().slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       if (data.length === 0) return toast('No hay ventas', 'error');
-      headers = ['Fecha', 'Estado', 'Cliente', 'Celular', 'Hora Entrega', 'Dirección', 'Método', 'Moneda recibida', 'Importe recibido', 'Tasa aplicada', 'Total USD'];
+      headers = ['Fecha', 'Estado', 'Cliente', 'Celular', 'Hora Entrega', 'Dirección', 'Método', 'Moneda recibida', 'Importe recibido', 'Tasa aplicada', 'Productos', 'Total USD'];
       filename = `Ventas_${new Date().toISOString().slice(0,10)}`;
     } else if (type === 'clients') {
       data = DB.getCustomers().sort((a, b) => b.lastOrder - a.lastOrder);
@@ -1590,7 +1590,7 @@
             `"${c.address || 'N/A'}"`,
             `"${c.payment || 'N/A'}"`,
             item.paymentCurrency || 'USD',
-            formatReceivedAmount(item.paymentCurrency || 'USD', item.paidTotal == null ? item.total : item.paidTotal),
+            `"${formatReceivedAmount(item.paymentCurrency || 'USD', item.paidTotal == null ? item.total : item.paidTotal)}"`,
             item.exchangeRate || '',
             `"${items}"`,
             item.total
