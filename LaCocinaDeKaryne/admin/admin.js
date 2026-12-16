@@ -877,7 +877,37 @@
     }
   }
 
+  function formatBolivares(value) {
+    return 'Bs. ' + Number(value || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function updateManualSalePreview() {
+    const form = $('#manualSaleForm');
+    if (!form) return;
+    const product = DB.getProduct(form.elements.productId.value);
+    const qty = Math.max(0, parseInt(form.elements.qty.value, 10) || 0);
+    const total = product ? Number(product.price || 0) * qty : 0;
+    const currency = form.elements.paymentCurrency.value || 'USD';
+    const rateWrap = $('#manualSaleRateWrap');
+    const rateInput = $('#manualSaleExchangeRate');
+    const bsPreview = $('#manualSaleBsPreview');
+    rateWrap.hidden = currency !== 'VES';
+    bsPreview.hidden = currency !== 'VES';
+    $('#manualSaleTotalPreview').textContent = fmt(total) + ' USD';
+    if (currency === 'VES') {
+      const rate = Number(rateInput.value);
+      bsPreview.textContent = Number.isFinite(rate) && rate > 0
+        ? formatBolivares(total * rate) + ' · Tasa: ' + rate.toLocaleString('es-VE') + ' Bs/USD'
+        : 'Ingresa la tasa para calcular el total en bolívares.';
+    }
+  }
+
   function renderSales() {
+    const rateInput = $('#manualSaleExchangeRate');
+    if (rateInput && !rateInput.value) {
+      const currentRate = Number(DB.getConfig().vesRate || 0);
+      if (currentRate > 0) rateInput.value = String(currentRate);
+    }
     const allSales = DB.getSales().slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     const sales = allSales.filter(sale => sale.status !== 'cancelled');
     const total = sales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
@@ -900,12 +930,16 @@
         const itemsText = (s.items || []).map((it) => `${it.qty}x ${esc(it.name)}`).join(', ');
         const date = new Date(s.createdAt).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
         const badge = cancelled ? '🚫' : s.source === 'manual' ? '🔧' : '🌐';
+        const paymentSummary = s.paymentCurrency === 'VES'
+          ? `<div style="font-size:11px;color:var(--text-muted);">Cobrado: ${formatBolivares(s.paidTotal)} · Tasa: ${Number(s.exchangeRate || 0).toLocaleString('es-VE')} Bs/USD</div>`
+          : `<div style="font-size:11px;color:var(--text-muted);">Cobrado: ${fmt(s.paidTotal == null ? s.total : s.paidTotal)} USD</div>`;
         return `
           <div class="sale-row ${cancelled ? 'sale-row-cancelled' : ''}" ${cancelled ? 'style="opacity:.65;background:#f9fafb;"' : ''}>
             <span>${badge}</span>
             <div>
               <div class="sale-items">${itemsText}</div>
               <div class="sale-date">${date} · ${esc(s.customer?.name || 'N/A')} ${s.customer?.phone ? `(${esc(s.customer.phone)})` : ''}</div>
+              ${paymentSummary}
               ${s.customer?.deliveryTime ? `<div style="font-size:11px; color:var(--pink-600);">⏰ ${esc(formatTimeLabel(s.customer.deliveryTime))}</div>` : ''}
               ${cancelled ? '<div style="font-size:11px;font-weight:900;color:var(--text-muted);margin-top:3px;">VENTA ANULADA · INVENTARIO DEVUELTO</div>' : ''}
             </div>
@@ -948,19 +982,34 @@
     const customerPhone = customerPhoneRaw ? buildInternationalPhone(customerPhoneRaw, f.elements.customerCountry.value) : '';
     if (customerPhoneRaw && phoneDigits(customerPhone).length < 9) return toast('Ingresa un celular válido.', 'error');
     const total = Number(p.price) * qty;
+    const paymentCurrency = f.elements.paymentCurrency.value || 'USD';
+    const exchangeRate = Number(f.elements.exchangeRate.value);
+    if (paymentCurrency === 'VES' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) {
+      toast('Ingresa una tasa válida para calcular el pago en bolívares.', 'error');
+      f.elements.exchangeRate.focus();
+      return;
+    }
+    const paidTotal = paymentCurrency === 'VES' ? total * exchangeRate : total;
+    const paymentLabel = paymentCurrency === 'VES'
+      ? `${formatBolivares(paidTotal)} (tasa ${exchangeRate.toLocaleString('es-VE')} Bs/USD)`
+      : `${fmt(total)} USD`;
     const stockMessage = qty > Number(p.stock)
       ? `La cantidad supera las existencias actuales (${p.stock}); el stock quedará en cero.`
       : `Se descontarán ${qty} unidades del inventario.`;
-    if (!confirm(`¿Registrar esta venta manual?\n\nProducto: ${p.name}\nCantidad: ${qty}\nTotal: ${fmt(total)} USD\nCliente: ${customerName}\nCelular: ${customerPhone || 'No indicado'}\n\n${stockMessage}`)) return;
+    if (!confirm(`¿Registrar esta venta manual?\n\nProducto: ${p.name}\nCantidad: ${qty}\nTotal base: ${fmt(total)} USD\nPago recibido: ${paymentLabel}\nCliente: ${customerName}\nCelular: ${customerPhone || 'No indicado'}\n\n${stockMessage}`)) return;
 
     try {
       await DB.addManualSale({
         items: [{ productId: p.id, name: p.name, qty, price: p.price }],
         total: p.price * qty,
+        paymentCurrency,
+        exchangeRate: paymentCurrency === 'VES' ? exchangeRate : null,
         customer: { name: customerName, phone: customerPhone },
       });
-      toast(`Venta registrada · ${fmt(p.price * qty)} ✅`);
+      if (paymentCurrency === 'VES') await DB.updateConfig({ vesRate: exchangeRate });
+      toast(`Venta registrada · ${paymentLabel} ✅`);
       f.reset();
+      $('#manualSaleExchangeRate').value = String(DB.getConfig().vesRate || '');
       renderSales();
       renderDashboard();
     } catch (error) {
@@ -977,6 +1026,7 @@
     form.elements.heroSubtext.value = config.heroSubtext || '';
     form.elements.aboutText.value = config.aboutText || '';
     form.elements.deliveryDate.value = config.deliveryDate || '';
+    form.elements.vesRate.value = config.vesRate > 0 ? String(config.vesRate) : '';
     form.elements.paymentMethods.value = (config.paymentMethods || ['Efectivo']).join(', ');
     const credentialsForm = $('#credentialsForm');
     credentialsForm.elements.adminUsername.value = DB.getAdminUsername() || '';
@@ -1005,6 +1055,7 @@
       heroSubtext: form.elements.heroSubtext.value.trim(),
       aboutText: form.elements.aboutText.value.trim(),
       deliveryDate: form.elements.deliveryDate.value || '',
+      vesRate: Math.max(0, Number(form.elements.vesRate.value) || 0),
       paymentMethods: methods.length ? methods : ['Efectivo'],
       logo: currentLogo,
       logoKey: currentLogoKey
@@ -1119,6 +1170,12 @@
     fillCountrySelect($('#manualCustomerCountry')); fillCountrySelect($('#editClientCountry')); fillCountrySelect($('#editCustCountry'));
     $('#cancelEdit').addEventListener('click', resetProductForm);
     $('#manualSaleForm').addEventListener('submit', handleManualSale);
+    $('#manualSaleForm').addEventListener('input', (event) => {
+      if (['productId', 'qty', 'exchangeRate'].includes(event.target.name)) updateManualSalePreview();
+    });
+    $('#manualSaleForm').addEventListener('change', (event) => {
+      if (['productId', 'qty', 'paymentCurrency'].includes(event.target.name)) updateManualSalePreview();
+    });
     $('#configForm').addEventListener('submit', handleConfigSubmit);
 
     ['refreshDashboardBtn','refreshProductsBtn','refreshSalesBtn','refreshClientsBtn'].forEach(id => {
@@ -1269,6 +1326,7 @@
         return;
       }
 
+      if (e.target.id === 'manualSalePaymentCurrency') updateManualSalePreview();
       const price = e.target.closest('[data-q-price]');
       if (price) {
         const product = DB.getProduct(price.dataset.qPrice);
