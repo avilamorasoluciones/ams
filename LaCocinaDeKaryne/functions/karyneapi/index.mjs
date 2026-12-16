@@ -884,7 +884,7 @@ async function updateCustomer(id, body) {
     [values.phone_normalized, id],
   );
   if (duplicate) {
-    throw Object.assign(new Error('Este celular ya está asociado a otra ficha. Selecciona ambas fichas en Clientes y pulsa Unificar para conservar todo el historial en un solo perfil.'), { status: 409 });
+    throw Object.assign(new Error('No se pudo actualizar el perfil. Verifica los datos e inténtalo nuevamente.'), { status: 409 });
   }
   const [row] = await query(
     `UPDATE customers SET name=$2,first_name=$3,last_name=$4,phone=$5,phone_normalized=$6,address=$7,delivery=$8,delivery_time=$9,payment=$10,updated_at=now()
