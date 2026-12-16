@@ -627,7 +627,9 @@
       $('#editSaleExchangeRate').readOnly = editCurrency === 'COP';
       $('#editSaleRateWrap').hidden = editCurrency === 'USD';
       $('#editSaleRateLabel').textContent = 'Tasa aplicada (' + (editCurrency === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
-      $('#editSaleRateStatus').textContent = editCurrency === 'COP' ? 'Consultando cotización automática…' : '';
+      $('#editSaleRateStatus').textContent = editCurrency === 'COP'
+        ? (Number(data.exchangeRate) > 0 ? 'Tasa guardada en esta venta. Puedes corregirla si tienes el dato histórico.' : 'Se consultará una cotización actual como referencia; puedes corregirla con la tasa histórica.')
+        : '';
     }
 
     if (type === 'sale') {
@@ -656,8 +658,12 @@
     }
 
     $('#editOrderModal').classList.add('open');
-    if (type === 'sale' && $('#editSalePaymentCurrency').value === 'COP') {
+    if (type === 'sale' && $('#editSalePaymentCurrency').value === 'COP' && !(Number(data.exchangeRate) > 0)) {
       await loadCopRateInto($('#editSaleExchangeRate'), $('#editSaleRateStatus'));
+      $('#editSaleExchangeRate').readOnly = false;
+      $('#editSaleRateStatus').textContent += ' Puedes ajustar la tasa si conoces la aplicada en la fecha de esa venta.';
+    } else if (type === 'sale' && $('#editSalePaymentCurrency').value === 'COP') {
+      $('#editSaleExchangeRate').readOnly = false;
     }
     updateEditedSalePaymentPreview();
   }
@@ -735,16 +741,14 @@
         $('#editSaleExchangeRate').focus();
         return;
       }
-      const updatedSale = await DB.updateSale(editingSaleId, {
+      await DB.updateSale(editingSaleId, {
         items: saleItems,
         customerId: detectedCustomer.id,
         paymentCurrency,
         exchangeRate: paymentCurrency !== 'USD' ? exchangeRate : null,
         customer: { ...oldCustomer, ...newCustomer, id: detectedCustomer.id }
       });
-      toast(paymentCurrency === 'COP' && updatedSale?.exchangeRate
-        ? 'Venta actualizada · COP ' + Number(updatedSale.exchangeRate).toLocaleString('es-CO') + '/USD ✅'
-        : 'Venta y existencias actualizadas ✅');
+      toast('Venta y existencias actualizadas ✅');
     }
 
     $('#editOrderModal').classList.remove('open');
@@ -1573,6 +1577,8 @@
         rateInput.readOnly = currency === 'COP';
         if (currency === 'COP') {
           await loadCopRateInto(rateInput, $('#editSaleRateStatus'));
+          rateInput.readOnly = false;
+          $('#editSaleRateStatus').textContent += ' Puedes ajustar la tasa si conoces la aplicada en la fecha de esa venta.';
         } else if (currency === 'VES') {
           rateInput.value = DB.getConfig().vesRate || '';
         } else {
