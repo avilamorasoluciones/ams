@@ -86,6 +86,18 @@ test("Karyne admin VES rate and manual sale payment snapshots remain separate fr
   assert.match(adminHtml, /id="editSalePaymentPreview"/);
 });
 
+test("Karyne COP rate is sourced automatically and snapshots the server-validated value", () => {
+  assert.match(api, /api\\.dolarencolombia\\.co\\/v1\\/spot\\/latest/);
+  assert.match(api, /async function getCopSpotRate/);
+  assert.match(api, /if \(paymentCurrency === 'COP'\) \{ copRateInfo = await getCopSpotRate\(\); exchangeRate = copRateInfo\.rate; \}/);
+  assert.match(api, /api\\/admin\\/exchange-rates\\/cop/);
+  assert.match(cloud, /DB\.getCopSpotRate = async/);
+  assert.match(adminHtml, /id="copRateStatus"/);
+  assert.match(adminHtml, /readonly aria-readonly="true"/);
+  assert.match(admin, /loadCopRateInto\(\$\('#manualSaleExchangeRate'\)/);
+  assert.match(admin, /loadCopRateInto\(\$\('#confirmPaymentRate'\)/);
+});
+
 test("Karyne product edits replace image rows sequentially inside one transaction", () => {
   const start = api.indexOf("async function saveProduct");
   const end = api.indexOf("async function sigv4PutObject", start);
