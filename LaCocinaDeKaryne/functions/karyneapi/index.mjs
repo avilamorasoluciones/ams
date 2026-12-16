@@ -679,7 +679,7 @@ async function confirmOrder(id, payment = {}) {
     throw Object.assign(new Error('El pedido no existe o ya no está pendiente.'), { status: 404 });
   }
   const [sale] = await query('SELECT id,total,source,payment_currency AS "paymentCurrency",exchange_rate AS "exchangeRate",paid_total AS "paidTotal",created_at AS "createdAt" FROM sales WHERE id=$1::uuid', [result.sale_id]);
-  return sale ? { ...sale, total: safeNumber(sale.total) } : null;
+  return sale ? { ...sale, total: safeNumber(sale.total), ...(copRateInfo ? { rateSource: copRateInfo.source, rateUpdatedAt: copRateInfo.updatedAt, rateStale: copRateInfo.stale } : {}) } : null;
 }
 
 async function manualSale(body) {
