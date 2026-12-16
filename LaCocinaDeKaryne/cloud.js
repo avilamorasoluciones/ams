@@ -308,6 +308,8 @@
     body: JSON.stringify({ currentPassword, username, newPassword: newPassword || '' })
   }, true);
 
+  DB.getCopSpotRate = async () => api('/api/admin/exchange-rates/cop', {}, true);
+
   DB.updateConfig = async (patch) => {
     const current = DB.getConfig();
     const result = await api('/api/admin/config', {
