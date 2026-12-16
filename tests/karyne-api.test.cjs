@@ -61,7 +61,9 @@ test("Karyne admin VES rate and manual sale payment snapshots remain separate fr
   assert.match(admin, /function updateManualSalePreview/);
   assert.match(admin, /paymentCurrency,/);
   assert.match(admin, /editSalePaymentCurrency/);
+  assert.match(admin, /function updateEditedSalePaymentPreview/);
   assert.match(adminHtml, /id="editSalePaymentSection"/);
+  assert.match(adminHtml, /id="editSalePaymentPreview"/);
 });
 
 test("Karyne product edits replace image rows sequentially inside one transaction", () => {
