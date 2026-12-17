@@ -308,3 +308,20 @@ test("Karyne customer contacts support CO, VE, US and EC, multiple phones, and d
   assert.match(publicCss, /\.products-grid\.layout-list/);
   assert.match(publicCss, /\.pos-modal\.open/);
 });
+
+
+test("Karyne admin provides POS customer-first workflow, responsive 3-4 column grids, and sortable sales/client directories", () => {
+  assert.match(adminHtml, /id="posCustomerSelect"/);
+  assert.match(adminHtml, /id="posNewCustomerFields"[^>]*hidden/);
+  assert.match(adminHtml, /id="salesSearch"/);
+  assert.match(adminHtml, /id="salesSort"/);
+  assert.match(adminHtml, /id="clientsSearch"/);
+  assert.match(adminHtml, /id="clientsSort"/);
+  assert.match(admin, /function submitPosSale[\s\S]*customerId: selectedId \|\| undefined/);
+  assert.match(admin, /spent-high/);
+  assert.match(admin, /units-high/);
+  assert.match(admin, /orders-high/);
+  assert.match(admin, /filteredSales\.map/);
+  assert.match(publicCss, /\.products-grid \{ grid-template-columns: repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(publicCss, /\.pos-products-grid \{ grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+});
