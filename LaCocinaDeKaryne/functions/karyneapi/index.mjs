@@ -764,19 +764,45 @@ async function createOrder(body) {
   throw new Error('No se pudo registrar el pedido. Inténtalo nuevamente.');
 }
 
-async function confirmOrder(id, payment = {}) {
-  const paymentCurrency = String(payment.paymentCurrency || 'USD').toUpperCase();
-  let exchangeRate = Number(payment.exchangeRate);
-  let copRateInfo = null;
-  if (paymentCurrency === 'COP') { copRateInfo = await getCopSpotRate(); exchangeRate = copRateInfo.rate; }
-  if (!['USD', 'VES', 'COP'].includes(paymentCurrency)) throw Object.assign(new Error('Selecciona una moneda de pago válida.'), { status: 400 });
-  if (paymentCurrency !== 'USD' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) throw Object.assign(new Error('Ingresa una tasa válida para calcular el importe.'), { status: 400 });
-  const [result] = await query(
+async function confirmOrder(id,payment={}) {
+  const [targetOrder]=await query(
+    `SELECT id,customer_id,status,total,payment FROM orders WHERE id=$1::uuid LIMIT 1`,
+    [id],
+  );
+  if(!targetOrder||targetOrder.status!=='pending') {
+    if(targetOrder?.status==='confirmed') return null;
+    throw Object.assign(new Error('El pedido no existe o ya no está pendiente.'),{status:404});
+  }
+  const totalUsd=safeNumber(targetOrder.total);
+  let payments;
+  if(Array.isArray(payment.payments)&&payment.payments.length) {
+    payments=await normalizePaymentSplits(payment.payments,totalUsd);
+  } else {
+    const stored=await query(
+      `SELECT currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod"
+         FROM order_payments WHERE order_id=$1::uuid ORDER BY created_at,id`,
+      [id],
+    );
+    payments=stored.length
+      ? stored.map(row=>({
+          currency:row.currency,amount:safeNumber(row.amount),
+          exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
+          amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'No especificado',
+        }))
+      : [{currency:'USD',amount:totalUsd,exchangeRate:null,amountUsd:totalUsd,paymentMethod:targetOrder.payment||'No especificado'}];
+    const storedTotal=roundMoney(payments.reduce((sum,row)=>sum+row.amountUsd,0));
+    if(Math.abs(storedTotal-roundMoney(totalUsd))>0.02) {
+      throw Object.assign(new Error('El desglose de pago del pedido no coincide con su total. Revisa los importes antes de confirmar.'),{status:409});
+    }
+  }
+  const snapshot=paymentSnapshot(payments,totalUsd);
+  const [result]=await query(
     `WITH target AS (
        SELECT id,customer_id,status,total FROM orders WHERE id=$1::uuid FOR UPDATE
      ), source_items AS (
-       SELECT oi.product_id,oi.product_name_snapshot,oi.variant_name,oi.quantity,oi.unit_price,oi.line_total
+       SELECT oi.product_id,oi.product_name_snapshot,oi.variant_name,oi.quantity,oi.unit_price,oi.line_total,p.average_cost_usd
          FROM order_items oi JOIN target t ON t.id=oi.order_id
+         LEFT JOIN products p ON p.id=oi.product_id
      ), stock_lines AS (
        SELECT product_id,SUM(quantity)::int AS quantity FROM source_items GROUP BY product_id
      ), locked_products AS MATERIALIZED (
@@ -785,26 +811,27 @@ async function confirmOrder(id, payment = {}) {
      ), stock_check AS (
        SELECT COUNT(*)>0 AND COALESCE(BOOL_AND(lp.id IS NOT NULL AND lp.stock>=sl.quantity),false) AS enough
          FROM stock_lines sl LEFT JOIN locked_products lp ON lp.id=sl.product_id
+     ), payment_input AS (
+       SELECT * FROM jsonb_to_recordset($5::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
      ), new_sale AS (
        INSERT INTO sales (order_id,customer_id,total,source,payment_currency,exchange_rate,paid_total)
-       SELECT t.id,t.customer_id,t.total,'web',$2,
-         CASE WHEN $2 IN ('VES','COP') THEN $3::numeric ELSE NULL END,
-         CASE WHEN $2 IN ('VES','COP') THEN ROUND(t.total*$3::numeric,2) ELSE t.total END
+       SELECT t.id,t.customer_id,t.total,'web',$2,$3,$4
          FROM target t,stock_check sc
         WHERE t.status='pending' AND sc.enough
        ON CONFLICT (order_id) DO NOTHING
        RETURNING id,order_id,customer_id,total
-     ), rate_setting AS (
-       UPDATE business_settings SET ves_rate=CASE WHEN $2='VES' THEN $3::numeric ELSE ves_rate END,
-         cop_rate=CASE WHEN $2='COP' THEN $3::numeric ELSE cop_rate END,updated_at=now()
-        WHERE id=1 AND $2 IN ('VES','COP') AND EXISTS(SELECT 1 FROM new_sale) RETURNING id
+     ), new_payments AS (
+       INSERT INTO sale_payments (sale_id,currency,amount,exchange_rate,amount_usd,payment_method)
+       SELECT ns.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+         FROM new_sale ns CROSS JOIN payment_input p
+       RETURNING id
      ), updated_products AS (
        UPDATE products p SET stock=p.stock-sl.quantity,updated_at=now()
          FROM stock_lines sl,new_sale ns WHERE p.id=sl.product_id
        RETURNING p.id,p.name,sl.quantity
      ), new_sale_items AS (
-       INSERT INTO sale_items (sale_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total)
-       SELECT ns.id,si.product_id,si.product_name_snapshot,si.variant_name,si.quantity,si.unit_price,si.line_total
+       INSERT INTO sale_items (sale_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total,unit_cost_usd)
+       SELECT ns.id,si.product_id,si.product_name_snapshot,si.variant_name,si.quantity,si.unit_price,si.line_total,si.average_cost_usd
          FROM new_sale ns CROSS JOIN source_items si RETURNING id
      ), movements AS (
        INSERT INTO inventory_movements (product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
@@ -821,17 +848,22 @@ async function confirmOrder(id, payment = {}) {
      SELECT (SELECT id FROM new_sale) AS sale_id,
             COALESCE((SELECT enough FROM stock_check),false) AS enough,
             (SELECT status FROM target) AS status`,
-    [id,paymentCurrency,paymentCurrency === 'USD' ? null : exchangeRate],
+    [id,snapshot.currency,snapshot.exchangeRate,snapshot.paidTotal,paymentRowsJson(payments)],
   );
-  if (!result?.sale_id) {
-    if (result?.status === 'confirmed') return null;
-    if (result && result.enough === false && result.status === 'pending') {
-      throw Object.assign(new Error('No hay stock suficiente para confirmar este pedido. Ajusta el inventario y vuelve a intentarlo.'), { status: 409 });
+  if(!result?.sale_id) {
+    if(result?.status==='confirmed') return null;
+    if(result&&result.enough===false&&result.status==='pending') {
+      throw Object.assign(new Error('No hay stock suficiente para confirmar este pedido. Ajusta el inventario y vuelve a intentarlo.'),{status:409});
     }
-    throw Object.assign(new Error('El pedido no existe o ya no está pendiente.'), { status: 404 });
+    throw Object.assign(new Error('El pedido no existe o ya no está pendiente.'),{status:404});
   }
-  const [sale] = await query('SELECT id,total,source,payment_currency AS "paymentCurrency",exchange_rate AS "exchangeRate",paid_total AS "paidTotal",created_at AS "createdAt" FROM sales WHERE id=$1::uuid', [result.sale_id]);
-  return sale ? { ...sale, total: safeNumber(sale.total), ...(copRateInfo ? { rateSource: copRateInfo.source, rateUpdatedAt: copRateInfo.updatedAt, rateStale: copRateInfo.stale } : {}) } : null;
+  const [sale]=await query(
+    'SELECT id,total,source,payment_currency AS "paymentCurrency",exchange_rate AS "exchangeRate",paid_total AS "paidTotal",created_at AS "createdAt" FROM sales WHERE id=$1::uuid',
+    [result.sale_id],
+  );
+  return sale?{
+    ...sale,total:safeNumber(sale.total),paidTotal:safeNumber(sale.paidTotal),payments,
+  }:null;
 }
 
 async function manualSale(body) {
