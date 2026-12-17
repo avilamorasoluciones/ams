@@ -781,7 +781,7 @@
       const warning=$('#financeCostWarning');
       if(warning) {
         warning.hidden=report.profitIsComplete;
-        warning.innerHTML=report.profitIsComplete?'':'**Faltan costos históricos para '+report.unknownCostLines+' línea(s) de venta.** La utilidad mostrada resta solo los costos conocidos; no es el resultado definitivo. Registra el costo actual de los productos o las próximas compras para completar el costo promedio desde ahora. Las compras de inventario son salidas de caja, pero no se tratan como gasto operativo hasta que el producto se vende.';
+        warning.innerHTML=report.profitIsComplete?'':'<strong>Faltan costos históricos para '+report.unknownCostLines+' línea(s) de venta.</strong> La utilidad mostrada resta solo los costos conocidos; no es el resultado definitivo. Registra el costo actual de los productos o las próximas compras para completar el costo promedio desde ahora. Las compras de inventario son salidas de caja, pero no se tratan como gasto operativo hasta que el producto se vende.';
       }
       $('#financeBreakdown').innerHTML=`
         <div class="finance-breakdown-card"><h3>Entradas y salidas de caja</h3>
@@ -1090,7 +1090,8 @@
     }
 
     $('#editOrderModal').classList.add('open');
-    updateEditedSalePaymentPreview();
+    if(type==='order')updateAdminPaymentSummary('editOrderPaymentRows','editOrderPaymentPreview',getEditingOrderTotal());
+    else updateEditedSalePaymentPreview();
   }
 
   async function saveEditModal() {
@@ -1249,8 +1250,7 @@
 
   function paymentMethodOptions(selected='') {
     const methods=Array.isArray(DB.getConfig().paymentMethods)?DB.getConfig().paymentMethods:[];
-    const values=[...new Set(methods.map(value=>String(value||'').trim()).filter(Boolean))];
-    if(!values.length)values.push('Efectivo','Transferencia','Zelle');
+    const values=[...new Set([...methods,'Efectivo','Transferencia','Zelle'].map(value=>String(value||'').trim()).filter(Boolean))];
     if(selected&&!values.includes(selected))values.unshift(selected);
     return values.map(method=>'<option value="'+esc(method)+'" '+(method===selected?'selected':'')+'>'+esc(method)+'</option>').join('');
   }
