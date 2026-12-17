@@ -1733,7 +1733,7 @@
     }
   }
 
-old confirm preview removal  function openConfirmPaymentModal(order) {
+function openConfirmPaymentModal(order) {
     confirmingOrderId = order.id;
     $('#confirmPaymentOrderTotal').textContent = 'Pedido de ' + (order.customer?.name || 'cliente') + ' · Total base: ' + fmt(order.total) + ' USD';
     const stored=Array.isArray(order.payments)&&order.payments.length?order.payments:[{
