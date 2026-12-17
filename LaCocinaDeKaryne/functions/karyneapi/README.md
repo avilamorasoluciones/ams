@@ -17,13 +17,14 @@ Función de backend `karyneapi`, desplegada en Neon.
 - `migrations/20261215_ves_sales_currency.sql` agrega la tasa USD/VES configurable y conserva la moneda, tasa e importe recibido de cada venta manual.
 - `migrations/20261215_cop_sales_currency.sql` agrega la tasa USD/COP configurable y permite registrar ventas cobradas en pesos colombianos, conservando la moneda, tasa e importe recibido de cada venta.
 - `migrations/20261216_sale_refunds.sql` crea un libro de reembolsos auditable, con devoluciones parciales o totales, USD/VES/COP, estados pendiente/completado/anulado, control de saldo, idempotencia y reposición opcional de inventario.
+- `migrations/20261217_customer_contacts.sql` incorpora varios teléfonos por cliente, conserva el contacto principal y habilita la búsqueda por números secundarios.
 
 ## Paquete de despliegue
 
-Los archivos `build-source.part1.b64` a `build-source.part6.b64` contienen el paquete de despliegue. Deben concatenarse en orden antes de decodificarlos:
+Los archivos `build-source.part*.b64` contienen el paquete de despliegue. Deben concatenarse en orden antes de decodificarlos:
 
 ```bash
-cat build-source.part1.b64 build-source.part2.b64 build-source.part3.b64 build-source.part4.b64 build-source.part5.b64 build-source.part6.b64 | base64 -d > karyneapi-source.zip
+cat build-source.part*.b64 | base64 -d > karyneapi-source.zip
 ```
 
 El archivo ZIP generado se puede utilizar para desplegar la función en Neon.

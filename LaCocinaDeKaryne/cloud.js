@@ -35,10 +35,14 @@
   const normalizePhone = (value) => {
     let digits = String(value || '').replace(/\D/g, '');
     if (digits.startsWith('00')) digits = digits.slice(2);
-    if (digits.length === 12 && (digits.startsWith('57') || digits.startsWith('58'))) return digits;
+    if (digits.startsWith('593') && digits.length >= 11) return digits;
+    if (digits.startsWith('57') && digits.length === 12) return digits;
+    if (digits.startsWith('58') && digits.length === 12) return digits;
+    if (digits.startsWith('1') && digits.length === 11) return digits;
     if (digits.length === 11 && digits.startsWith('0')) {
       const national = digits.slice(1);
       if (/^4(?:12|14|16|24|26)\d{7}$/.test(national)) return '58' + national;
+      if (/^9\d{8}$/.test(national)) return '593' + national;
       digits = national;
     }
     if (digits.length === 10 && /^3\d{9}$/.test(digits)) return '57' + digits;
@@ -164,7 +168,10 @@
   DB.findCustomer = (name, phone) => {
     const normalizedPhone = normalizePhone(phone);
     if (normalizedPhone.length >= 7) {
-      const match = state.customers.find(item => normalizePhone(item.phone) === normalizedPhone);
+      const match = state.customers.find(item =>
+        normalizePhone(item.phone) === normalizedPhone ||
+        (Array.isArray(item.phones) && item.phones.some(contact => normalizePhone(contact.phone) === normalizedPhone))
+      );
       if (match) return match;
     }
     const normalized = normalizeName(name);
@@ -178,6 +185,7 @@
       id: profile.id || (crypto.randomUUID ? crypto.randomUUID() : ('local-' + Date.now())),
       name: String(name || '').trim(),
       phone: String(phone || '').trim(),
+      phones: Array.isArray(profile.phones) ? profile.phones.slice() : (phone ? [{ phone: String(phone).trim(), label: 'Principal', isPrimary: true }] : []),
       firstName: profile.firstName || '',
       lastName: profile.lastName || '',
       address: profile.address || '',

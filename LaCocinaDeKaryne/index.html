@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <link rel="icon" type="image/jpeg" href="img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="styles.css?v=20261215-14" />
+  <link rel="stylesheet" href="styles.css?v=20261217-catalog1" />
   <meta name="author" content="Avila Mora Soluciones" />
   <script src="/assets/js/ams-analytics.js?v=20261214-2" defer></script>
 </head>
@@ -90,7 +90,31 @@
       <p>Preparados el día, con ingredientes frescos.</p>
       <button type="button" class="btn-refresh" id="refreshCatalogBtn">🔄 Actualizar catálogo</button>
     </div>
-    <div class="products-grid" id="productsGrid"></div>
+    <div class="catalog-toolbar" id="catalogToolbar">
+      <label class="catalog-search">
+        <span>⌕</span>
+        <input type="search" id="catalogSearch" placeholder="Buscar comida, producto o categoría..." autocomplete="off" aria-label="Buscar productos" />
+      </label>
+      <label class="catalog-filter-label">Categoría
+        <select id="catalogCategory"><option value="">Todas las categorías</option></select>
+      </label>
+      <label class="catalog-filter-label">Ordenar
+        <select id="catalogSort">
+          <option value="default">Orden original</option>
+          <option value="name-asc">Nombre A–Z</option>
+          <option value="name-desc">Nombre Z–A</option>
+          <option value="price-asc">Precio: menor a mayor</option>
+          <option value="price-desc">Precio: mayor a menor</option>
+        </select>
+      </label>
+      <div class="catalog-view-controls" role="group" aria-label="Visualización del catálogo">
+        <button type="button" class="active" data-catalog-layout="grid" aria-label="Dos columnas" aria-pressed="true" title="Dos columnas">▦</button>
+        <button type="button" data-catalog-layout="one" aria-label="Una columna" aria-pressed="false" title="Una columna">▤</button>
+        <button type="button" data-catalog-layout="list" aria-label="Lista horizontal" aria-pressed="false" title="Vista en lista">☷</button>
+      </div>
+      <span id="catalogResultCount" class="catalog-result-count" aria-live="polite"></span>
+    </div>
+    <div class="products-grid layout-grid" id="productsGrid"></div>
     <div class="empty-state" id="emptyProducts" hidden>
       <span>🍳</span>
       <p>Aún no hay productos disponibles. Vuelve pronto.</p>
@@ -157,7 +181,7 @@
       <form id="checkoutForm">
         <label>Nombre <input type="text" name="customerName" required placeholder="Tu nombre" /></label>
         <label>Apellido <input type="text" name="customerLastName" required placeholder="Tu apellido" /></label>
-        <div class="checkout-phone-field"><label>País<select name="customerCountry" id="customerCountry" required><option value="57">Colombia (+57)</option><option value="58">Venezuela (+58)</option></select></label><label>Celular / WhatsApp<input type="tel" name="customerPhone" required inputmode="tel" autocomplete="tel-national" placeholder="Número sin indicativo" /></label></div>
+        <div class="checkout-phone-field"><label>País<select name="customerCountry" id="customerCountry" required><option value="57">🇨🇴 Colombia (+57)</option><option value="58">🇻🇪 Venezuela (+58)</option><option value="1">🇺🇸 Estados Unidos (+1)</option><option value="593">🇪🇨 Ecuador (+593)</option></select></label><label>Celular / WhatsApp<input type="tel" name="customerPhone" required inputmode="tel" autocomplete="tel-national" placeholder="Número sin indicativo" /></label></div>
         <label>Método de pago
           <select name="paymentMethod" id="paymentMethodSelect"></select>
         </label>
@@ -183,7 +207,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="db.js?v=20261214-7"></script>
-  <script src="cloud.js?v=20261215-9"></script>
-  <script src="scripts.js?v=20261215-17"></script>
+  <script src="cloud.js?v=20261217-contacts1"></script>
+  <script src="scripts.js?v=20261217-catalog1"></script>
 </body>
 </html>
