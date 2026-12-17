@@ -529,10 +529,13 @@
     const lastName = $('#editClientLastName').value.trim();
     const phone = buildInternationalPhone($('#editClientPhone').value, $('#editClientCountry').value);
     if (!firstName && !lastName) return toast('Ingresa al menos un nombre o apellido.', 'error');
-    if (phoneDigits(phone).length < 7 || phoneDigits(phone).length > 15) return toast('Ingresa un teléfono válido.', 'error');
+    if ($('#editClientPhone').value.trim() && (phoneDigits(phone).length < 7 || phoneDigits(phone).length > 15)) {
+      return toast('Ingresa un teléfono válido.', 'error');
+    }
 
-    const phones = [{ phone, label: 'Principal', isPrimary: true }];
-    for (const row of Array.from($$('#editClientExtraPhones [data-extra-phone-row]'))) {
+    const phones = [];
+    if ($('#editClientPhone').value.trim()) phones.push({ phone, label: 'Principal', isPrimary: true });
+    for (const row of Array.from($('#editClientExtraPhones [data-extra-phone-row]'))) {
       const local = row.querySelector('[data-extra-phone-number]').value.trim();
       if (!local) continue;
       const extraPhone = buildInternationalPhone(local, row.querySelector('[data-extra-phone-country]').value);
@@ -542,6 +545,10 @@
         label: row.querySelector('[data-extra-phone-label]').value.trim() || 'Alternativo',
         isPrimary: false,
       });
+    }
+    if (phones.length && !phones.some(contact => contact.isPrimary)) {
+      phones[0].isPrimary = true;
+      phones[0].label = 'Principal';
     }
     const uniquePhones = [];
     const seenPhones = new Set();
@@ -556,7 +563,7 @@
       name: [firstName, lastName].filter(Boolean).join(' '),
       firstName,
       lastName,
-      phone,
+      phone: uniquePhones.find(contact => contact.isPrimary)?.phone || '',
       phones: uniquePhones,
       address: $('#editClientAddress').value.trim(),
       delivery: $('#editClientDelivery').value,
