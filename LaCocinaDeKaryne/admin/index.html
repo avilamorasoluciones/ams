@@ -42,6 +42,7 @@
         <button data-view="dashboard" class="active"><span class="nav-icon">📊</span><span>Inicio</span></button>
         <button data-view="productos"><span class="nav-icon">🍲</span><span>Productos</span></button>
         <button data-view="ventas"><span class="nav-icon">💰</span><span>Ventas</span></button>
+        <button data-view="conciliacion"><span class="nav-icon">🧾</span><span>Conciliación de pagos</span></button>
         <button data-view="clientes"><span class="nav-icon">👥</span><span>Clientes</span></button>
         <button data-view="compras"><span class="nav-icon">🧺</span><span>Compras</span></button>
         <button data-view="reportes"><span class="nav-icon">📊</span><span>Reportes</span></button>
@@ -356,6 +357,60 @@
           </div>
           <div id="purchasesList"></div>
           <div class="admin-pagination" id="purchasesPagination"></div>
+        </div>
+      </section>
+
+      <section class="admin-view" data-view="conciliacion">
+        <div class="admin-card">
+          <div class="karyne-report-heading">
+            <div>
+              <h2>🧾 Conciliación de pagos</h2>
+              <p class="card-sub">Controla cada abono por separado. Un pago declarado no se considera recibido hasta que lo compruebes. Los estados actualizan ventas, compras, gastos y flujo de caja.</p>
+            </div>
+            <div class="export-actions">
+              <button type="button" class="btn-refresh" id="refreshPaymentReconciliationBtn">🔄 Actualizar</button>
+              <button type="button" class="btn-secondary small" id="exportPaymentReconciliationBtn">⬇ Exportar CSV</button>
+            </div>
+          </div>
+          <div class="stats-grid" id="paymentReconciliationStats"></div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-list-toolbar admin-report-toolbar">
+            <label>Buscar<input id="paymentReconciliationSearch" type="search" placeholder="Referencia, banco, cliente, proveedor…" /></label>
+            <label>Movimiento
+              <select id="paymentReconciliationKind">
+                <option value="all">Todos</option>
+                <option value="order">Pedidos web pendientes</option>
+                <option value="sale">Ventas confirmadas</option>
+                <option value="purchase">Compras</option>
+                <option value="expense">Gastos</option>
+              </select>
+            </label>
+            <label>Estado
+              <select id="paymentReconciliationStatus">
+                <option value="all">Todos</option>
+                <option value="pending">Por verificar / pendientes</option>
+                <option value="verified">Verificados / recibidos</option>
+                <option value="rejected">Rechazados</option>
+              </select>
+            </label>
+            <label>Moneda
+              <select id="paymentReconciliationCurrency">
+                <option value="all">Todas</option>
+                <option value="USD">USD</option>
+                <option value="VES">VES</option>
+                <option value="COP">COP</option>
+              </select>
+            </label>
+            <label>Medio de pago
+              <select id="paymentReconciliationMethod">
+                <option value="all">Todos</option>
+              </select>
+            </label>
+          </div>
+          <div class="payment-reconciliation-summary" id="paymentReconciliationSummary"></div>
+          <div id="paymentReconciliationList"></div>
+          <p class="field-help">Las tasas y equivalencias son una fotografía de la operación. Verifica las referencias directamente en el banco, billetera o comprobante; el sistema no consulta automáticamente saldos bancarios.</p>
         </div>
       </section>
 
@@ -885,7 +940,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="../db.js?v=20261214-9"></script>
-  <script src="../cloud.js?v=20261217-multipay3"></script>
-  <script src="admin.js?v=20261217-payment-control1"></script>
+  <script src="../cloud.js?v=20261217-payment-control2"></script>
+  <script src="admin.js?v=20261217-payment-control2"></script>
 </body>
 </html>
