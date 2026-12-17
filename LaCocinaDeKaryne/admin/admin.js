@@ -730,25 +730,7 @@
 
   function updateEditedSalePaymentPreview() {
     if (!editingSaleId) return;
-    const sale = DB.getSales().find(item => String(item.id) === String(editingSaleId));
-    const saleItems = Array.isArray(sale?.items) ? sale.items : [];
-    const inputs = Array.from($('#editOrderItems').querySelectorAll('input[type="number"]'));
-    const total = inputs.reduce((sum, input, index) => {
-      const item = saleItems[index];
-      const rawPrice = input.getAttribute('data-sale-item-price');
-      const unitPrice = rawPrice !== null && rawPrice !== '' ? Number(rawPrice) : Number(item?.price);
-      const quantity = Math.max(0, Number.parseInt(input.value, 10) || 0);
-      return sum + (Number.isFinite(unitPrice) && unitPrice > 0 ? unitPrice * quantity : 0);
-    }, 0);
-    const currency = $('#editSalePaymentCurrency').value || 'USD';
-    if (currency !== 'USD') {
-      const rate = Number($('#editSaleExchangeRate').value);
-      $('#editSalePaymentPreview').textContent = Number.isFinite(rate) && rate > 0
-        ? 'Total recibido: ' + formatReceivedAmount(currency, total * rate) + ' · Base: ' + fmt(total) + ' USD'
-        : 'Ingresa una tasa válida para calcular el importe.';
-    } else {
-      $('#editSalePaymentPreview').textContent = 'Total recibido: ' + fmt(total) + ' USD';
-    }
+    updateAdminPaymentSummary('editSalePaymentRows','editSalePaymentPreview',getEditingSaleTotal());
   }
 
   async function openEditModal(data, type) {
@@ -769,14 +751,11 @@
     const salePaymentSection = $('#editSalePaymentSection');
     salePaymentSection.hidden = type !== 'sale';
     if (type === 'sale') {
-      $('#editSalePaymentCurrency').value = data.paymentCurrency || 'USD';
-      const editCurrency = $('#editSalePaymentCurrency').value;
-      const currentRate = editCurrency === 'COP' ? DB.getConfig().copRate : DB.getConfig().vesRate;
-      $('#editSaleExchangeRate').value = data.exchangeRate || currentRate || '';
-      $('#editSaleExchangeRate').readOnly = editCurrency === 'COP';
-      $('#editSaleRateWrap').hidden = editCurrency === 'USD';
-      $('#editSaleRateLabel').textContent = 'Tasa aplicada (' + (editCurrency === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
-      $('#editSaleRateStatus').textContent = '';
+      const storedPayments=Array.isArray(data.payments)&&data.payments.length?data.payments:[{
+        currency:data.paymentCurrency||'USD',amount:data.paidTotal??data.total,
+        exchangeRate:data.exchangeRate,paymentMethod:c.payment||'No especificado'
+      }];
+      renderAdminPaymentRows('editSalePaymentRows',storedPayments);
     }
 
     if (type === 'sale') {
@@ -805,12 +784,6 @@
     }
 
     $('#editOrderModal').classList.add('open');
-    if (type === 'sale' && $('#editSalePaymentCurrency').value === 'COP' && !(Number(data.exchangeRate) > 0)) {
-      await loadCopRateInto($('#editSaleExchangeRate'), $('#editSaleRateStatus'));
-      $('#editSaleExchangeRate').readOnly = false;
-    } else if (type === 'sale' && $('#editSalePaymentCurrency').value === 'COP') {
-      $('#editSaleExchangeRate').readOnly = false;
-    }
     updateEditedSalePaymentPreview();
   }
 
@@ -880,18 +853,16 @@
 
       const detectedCustomer = DB.getOrCreateCustomer(newCustomer.name, newCustomer.phone, newCustomer);
 
-      const paymentCurrency = $('#editSalePaymentCurrency').value || 'USD';
-      const exchangeRate = Number($('#editSaleExchangeRate').value);
-      if (paymentCurrency !== 'USD' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) {
-        toast('Ingresa una tasa válida para el pago.', 'error');
-        $('#editSaleExchangeRate').focus();
-        return;
-      }
+      let paymentComponents;
+      const newTotal= getEditingSaleTotal();
+      try {
+        paymentComponents=getAdminPaymentComponents('editSalePaymentRows');
+        if(Math.abs(paymentComponents.totalUsd-newTotal)>0.02) throw new Error('Los pagos deben equivaler al nuevo total de la venta ('+fmt(newTotal)+' USD).');
+      } catch(error) { toast(error.message,'error');return; }
       await DB.updateSale(editingSaleId, {
         items: saleItems,
         customerId: detectedCustomer.id,
-        paymentCurrency,
-        exchangeRate: paymentCurrency !== 'USD' ? exchangeRate : null,
+        payments: paymentComponents.payments,
         customer: { ...oldCustomer, ...newCustomer, id: detectedCustomer.id }
       });
       toast('Venta y existencias actualizadas ✅');
