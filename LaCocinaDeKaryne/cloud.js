@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const API_BASE = 'https://br-red-sun-bdmsbgz5-karyneapi.compute.c-8.us-east-2.aws.neon.tech';
+  const API_BASE = 'https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech';
   const TOKEN_KEY = 'karyne_admin_token';
   const DEFAULT_CONFIG = {
     businessName: 'La Cocina de Karyne',
