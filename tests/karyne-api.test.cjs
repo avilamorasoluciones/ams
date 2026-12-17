@@ -10,6 +10,7 @@ const api = read("LaCocinaDeKaryne/functions/karyneapi/index.mjs");
 const credentialMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261215_admin_credentials.sql");
 const currencyMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261215_ves_sales_currency.sql");
 const refundMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261216_sale_refunds.sql");
+const customerContactsMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261217_customer_contacts.sql");
 const admin = read("LaCocinaDeKaryne/admin/admin.js");
 const adminHtml = read("LaCocinaDeKaryne/admin/index.html");
 const cloud = read("LaCocinaDeKaryne/cloud.js");
@@ -274,4 +275,36 @@ test("Karyne user-facing errors never expose infrastructure or raw server diagno
   assert.doesNotMatch(cloud, /throw new Error\(data\.error/);
   assert.doesNotMatch(api, /database:\s*row\?\.database\s*\|\|\s*'Neon'/);
   assert.match(api, /return json\(\{ ok: true, database: row\?\.database \|\| null, storageReady,/);
+});
+
+
+test("Karyne customer contacts support CO, VE, US and EC, multiple phones, and deduplicated manual/public orders", () => {
+  assert.match(customerContactsMigration, /ADD COLUMN IF NOT EXISTS phones jsonb NOT NULL DEFAULT '\[\]'::jsonb/);
+  assert.match(customerContactsMigration, /20261217_customer_contacts/);
+  assert.match(api, /out\.startsWith\('593'\)/);
+  assert.match(api, /out\.startsWith\('1'\) && out\.length === 11/);
+  assert.match(api, /jsonb_array_elements\(COALESCE\(c\.phones,'\[\]'::jsonb\)\)/);
+  assert.match(api, /async function manualSale\(body\)[\s\S]*body\.customerId \|\| customer\.id/);
+  assert.match(api, /async function createOrder\(body\)[\s\S]*const \[matchedCustomer\]/);
+  assert.match(api, /phones=CASE WHEN NOT EXISTS/);
+  assert.match(api, /phones: Array\.isArray\(row\.phones\)/);
+  assert.match(cloud, /item\.phones\.some\(contact => normalizePhone\(contact\.phone\)/);
+  assert.match(admin, /code: '1', label: '🇺🇸 Estados Unidos \(\+1\)'/);
+  assert.match(admin, /code: '593', label: '🇪🇨 Ecuador \(\+593\)'/);
+  assert.match(admin, /function renderExtraCustomerPhones/);
+  assert.match(admin, /DB\.addManualSale\(\{[\s\S]*customerId: selectedId/);
+  assert.match(admin, /data-pos-add/);
+  assert.match(adminHtml, /id="manualSaleModal"/);
+  assert.match(adminHtml, /id="posCustomerSelect"/);
+  assert.match(adminHtml, /id="posCartItems"/);
+  assert.match(adminHtml, /id="editClientExtraPhones"/);
+  assert.match(publicHtml, /id="catalogSearch"/);
+  assert.match(publicHtml, /id="catalogCategory"/);
+  assert.match(publicHtml, /data-catalog-layout="list"/);
+  assert.match(publicScripts, /catalogQuery/);
+  assert.match(publicScripts, /catalogSort/);
+  assert.match(publicScripts, /catalogLayout/);
+  assert.match(publicScripts, /normalizeCatalogText\(a\.name\)\.startsWith\(query\)/);
+  assert.match(publicCss, /\.products-grid\.layout-list/);
+  assert.match(publicCss, /\.pos-modal\.open/);
 });
