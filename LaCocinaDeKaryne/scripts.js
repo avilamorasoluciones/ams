@@ -10,7 +10,12 @@
   let catalogQuery = '';
   let catalogCategory = '';
   let catalogSort = 'default';
-  let catalogLayout = 'grid';
+  let catalogLayout = (() => {
+    try {
+      const saved = localStorage.getItem('karyne_catalog_layout');
+      return ['grid','one','list'].includes(saved) ? saved : 'grid';
+    } catch (_) { return 'grid'; }
+  })();
 
   function normalizeCatalogText(value) {
     return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
@@ -236,7 +241,8 @@
       const filtered = products.filter(product => {
         const matchesCategory = !catalogCategory || String(product.category || '') === catalogCategory;
         const name = normalizeCatalogText(product.name);
-        const searchable = normalizeCatalogText([product.name,product.category,product.description].join(' '));
+        const variants = Array.isArray(product.images) ? product.images.map(image => image.variantName || '').join(' ') : '';
+        const searchable = normalizeCatalogText([product.name,product.category,product.description,variants].join(' '));
         return matchesCategory && (!query || searchable.includes(query));
       });
       const sorted = filtered.slice().sort((a,b) => {
@@ -739,6 +745,7 @@
       const layoutButton = event.target.closest('[data-catalog-layout]');
       if (!layoutButton) return;
       catalogLayout = layoutButton.dataset.catalogLayout || 'grid';
+      try { localStorage.setItem('karyne_catalog_layout',catalogLayout); } catch (_) {}
       applyCatalogLayout();
     });
 
