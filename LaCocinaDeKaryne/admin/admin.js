@@ -835,7 +835,7 @@
         '<div class="stat-card"><div class="stat-label">Devoluciones completadas</div><div class="stat-value">'+reportUsd(report.refundsUsd)+' USD</div><div class="stat-help">'+reportCount(report.refundsCount)+' devoluciones en el período</div></div>'+
         '<div class="stat-card"><div class="stat-label">Venta neta del período</div><div class="stat-value">'+reportUsd(report.revenueUsd)+' USD</div><div class="stat-help">Venta bruta menos devoluciones completadas</div></div>'+
         '<div class="stat-card"><div class="stat-label">Ticket promedio</div><div class="stat-value">'+reportUsd(average)+' USD</div><div class="stat-help">Venta bruta ÷ ventas confirmadas</div></div>';
-      renderLineTrendChart('salesTrendChart',report.daily||[],[{key:'netSalesUsd',label:'Venta neta por día',color:'var(--pink-500)'}]);
+      renderLineTrendChart('salesTrendChart',report.daily||[],[{key:'grossSalesUsd',label:'Ventas brutas',color:'var(--pink-500)'},{key:'refundsUsd',label:'Devoluciones completadas',color:'var(--danger)'}]);
       renderHorizontalBars('salesTopProducts',(report.topProducts||[]).map(row=>({label:row.productName+(row.variantName?' · '+row.variantName:''),value:Number(row.quantitySold)||0,detail:(row.category?row.category+' · ':'')+reportUsd(row.grossSalesUsd)+' USD vendido'})),'label','value',value=>reportCount(value)+' unidades');
       renderCurrencyBreakdown(report,'salesReportCurrencies');renderSalesPaymentReport(report);
       const channelRows=(report.bySource||[]).map(row=>({label:reportSourceLabel(row.source),value:Number(row.grossSalesUsd)||0,detail:reportCount(row.salesCount)+' ventas'}));
@@ -882,7 +882,7 @@
       ],'label','value',value=>reportUsd(value));
       renderHorizontalBars('financeExpenseCategories',report.expensesByCategory||[],'category','amountUsd',value=>reportUsd(value));
       renderLineTrendChart('financeTrendChart',report.daily||[],[
-        {key:'netSalesUsd',label:'Ventas netas',color:'var(--pink-500)'},
+        {key:'grossSalesUsd',label:'Ventas brutas',color:'var(--pink-500)'},
         {key:'expensesUsd',label:'Gastos operativos',color:'var(--warning)'}
       ]);
       $('#financeBreakdown').innerHTML=
