@@ -321,13 +321,13 @@ test("Karyne admin provides POS customer-first workflow, responsive 3-4 column g
   assert.match(admin, /spent-high/);
   assert.match(admin, /units-high/);
   assert.match(admin, /orders-high/);
-  assert.match(admin, /filteredSales\.map/);
+  assert.match(admin, /pageSales\.map/);
   assert.match(publicCss, /\.products-grid \{ grid-template-columns: repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(publicCss, /\.pos-products-grid \{ grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
 
 test("Karyne keeps a selected POS customer selected while filtering and supports admin inventory filters", () => {
-  assert.match(admin, /selectedCustomer && String\(customer\.id\) === String\(selectedCustomer\.id\)/);
+  assert.match(admin, /const selectedId = posNewCustomerMode \? '' : \(posSelectedCustomerId \|\| ''\)/);
   assert.match(admin, /adminProductSearch/);
   assert.match(admin, /adminProductStatus/);
   assert.match(admin, /posProductSort/);
