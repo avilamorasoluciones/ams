@@ -506,12 +506,12 @@ async function getFinancialReport(fromDate,toDate) {
          SELECT customer_id,source,COUNT(*)::int AS sales_count,SUM(total) AS gross_sales_usd
            FROM period_sales GROUP BY customer_id,source
        ), payments_by_customer AS (
-         SELECT ps.customer_id,SUM(sp.amount_usd) AS collected_usd,
+         SELECT ps.customer_id,ps.source,SUM(sp.amount_usd) AS collected_usd,
                 SUM(sp.amount) FILTER(WHERE sp.currency='USD') AS received_usd,
                 SUM(sp.amount) FILTER(WHERE sp.currency='VES') AS received_ves,
                 SUM(sp.amount) FILTER(WHERE sp.currency='COP') AS received_cop
            FROM period_sales ps JOIN sale_payments sp ON sp.sale_id=ps.id
-          GROUP BY ps.customer_id
+          GROUP BY ps.customer_id,ps.source
        )
        SELECT COALESCE(c.id::text,'unassigned') AS customer_id,
               COALESCE(c.name,CASE WHEN sbc.source='manual' THEN 'Venta manual sin cliente' ELSE 'Cliente no identificado' END) AS customer_name,
@@ -521,7 +521,7 @@ async function getFinancialReport(fromDate,toDate) {
               COALESCE(pbc.received_ves,0) AS received_ves,
               COALESCE(pbc.received_cop,0) AS received_cop
          FROM sales_by_customer sbc LEFT JOIN customers c ON c.id=sbc.customer_id
-         LEFT JOIN payments_by_customer pbc ON pbc.customer_id=sbc.customer_id
+         LEFT JOIN payments_by_customer pbc ON pbc.customer_id=sbc.customer_id AND pbc.source=sbc.source
         ORDER BY collected_usd DESC`,params:range},
     {query:`SELECT COALESCE(SUM(amount_usd),0) AS sales_cash_in_usd FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
        WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')`,params:range},
@@ -530,7 +530,7 @@ async function getFinancialReport(fromDate,toDate) {
     {query:`SELECT COALESCE(SUM(amount_usd),0) AS expense_cash_out_usd FROM expense_payments ep JOIN expenses e ON e.id=ep.expense_id
        WHERE e.status='confirmed' AND e.spent_at >= $1::date AND e.spent_at < ($2::date + INTERVAL '1 day')`,params:range},
     {query:`SELECT COALESCE(SUM(refund_amount_usd),0) AS refund_cash_out_usd FROM sale_refunds r JOIN sales s ON s.id=r.sale_id
-       WHERE r.status='completed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')`,params:range},
+       WHERE r.status='completed' AND r.completed_at >= $1::date AND r.completed_at < ($2::date + INTERVAL '1 day')`,params:range},
   ]);
   const totals=results[0][0]||{},expenses=results[1][0]||{},purchases=results[2][0]||{};
   const salesCash=safeNumber(results[5][0]?.sales_cash_in_usd),purchaseCash=safeNumber(results[6][0]?.purchase_cash_out_usd);
@@ -1744,6 +1744,10 @@ async function route(request) {
   if (method === 'GET' && path === '/api/catalog') {
     const [config, products] = await Promise.all([getConfig(),getProducts({ activeOnly: false })]);
     return json({ config, products });
+  }
+  if (method === 'GET' && path === '/api/exchange-rates/cop') {
+    const rate = await getCopSpotRate();
+    return json({ currency:'COP',rate:rate.rate,source:rate.source,updatedAt:rate.updatedAt,stale:rate.stale });
   }
   if (method === 'POST' && path === '/api/auth/login') {
     const body = await request.json().catch(() => ({}));
