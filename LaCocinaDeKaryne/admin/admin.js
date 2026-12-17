@@ -368,6 +368,11 @@
       $('#pendingList').innerHTML = pagePending
         .map((o) => {
           const items = (o.items || []).map((it) => `<li>${it.qty}x ${esc(it.name)}</li>`).join('');
+          const paymentDetails=(o.payments||[]).map(payment=>{
+            const amount=formatReceivedAmount(payment.currency,payment.amount);
+            const metadata=[payment.bankName,payment.reference?'Ref. '+payment.reference:'',payment.payerName?'Titular '+payment.payerName:''].filter(Boolean).join(' · ');
+            return '<div class="pending-payment-detail"><strong>'+esc(amount)+'</strong> · '+esc(payment.paymentMethod||'Método no especificado')+(metadata?' · '+esc(metadata):'')+' <span class="payment-status-pill is-reported">DECLARADO · POR VERIFICAR</span></div>';
+          }).join('');
           return `
             <div class="pending-order">
               <div class="po-header">
@@ -377,7 +382,8 @@
               <ul>${items}</ul>
               ${o.customer?.name ? `<div style="font-size:12px;"><strong>Cliente:</strong> ${esc(o.customer.name)}</div>` : ''}
               ${o.customer?.phone ? `<div style="font-size:12px;"><strong>Cel:</strong> ${esc(o.customer.phone)}</div>` : ''}
-              ${o.customer?.payment ? `<div style="font-size:12px;"><strong>Pago:</strong> ${esc(o.customer.payment)}</div>` : ''}
+              ${o.customer?.payment ? `<div style="font-size:12px;"><strong>Pago declarado:</strong> ${esc(o.customer.payment)}</div>` : ''}
+              ${paymentDetails ? `<div class="pending-payment-details"><strong>Desglose comunicado por el cliente</strong>${paymentDetails}<small>No se considera dinero recibido hasta comprobar el abono.</small></div>` : ''}
               ${o.customer?.delivery ? `<div style="font-size:12px;"><strong>Entrega:</strong> ${esc(o.customer.delivery)}</div>` : ''}
               ${o.customer?.address ? `<div style="font-size:12px;"><strong>Dirección:</strong> ${esc(o.customer.address)}</div>` : ''}
               ${o.customer?.deliveryTime ? `<div style="font-size:12px;"><strong>Hora:</strong> ${esc(o.customer.deliveryTime)}</div>` : ''}
@@ -1899,7 +1905,7 @@
 
 function openConfirmPaymentModal(order) {
     confirmingOrderId = order.id;
-    $('#confirmPaymentOrderTotal').textContent = 'Pedido de ' + (order.customer?.name || 'cliente') + ' · Total base: ' + fmt(order.total) + ' USD';
+    $('#confirmPaymentOrderTotal').textContent = 'Pedido de ' + (order.customer?.name || 'cliente') + ' · Total base: ' + fmt(order.total) + ' USD. El desglose y las referencias fueron declarados por el cliente; verifica cada abono antes de marcarlo como recibido.';
     const stored=Array.isArray(order.payments)&&order.payments.length?order.payments:[{
       currency:'USD',amount:order.total,exchangeRate:null,paymentMethod:order.customer?.payment||'No especificado'
     }];
@@ -2201,11 +2207,16 @@ function openConfirmPaymentModal(order) {
         const paymentRows = Array.isArray(s.payments) && s.payments.length
           ? s.payments
           : [{currency:s.paymentCurrency||'USD',amount:s.paidTotal==null?s.total:s.paidTotal,exchangeRate:s.exchangeRate,paymentMethod:s.customer?.payment||'No especificado'}];
+        const paymentStatusLabel={verified:'VERIFICADO',pending:'PENDIENTE',rejected:'RECHAZADO',reported:'DECLARADO'};
+        const verifiedPaymentsUsd=paymentRows.filter(payment=>(payment.paymentStatus||'verified')==='verified').reduce((sum,payment)=>sum+Number(payment.amountUsd||0),0);
+        const pendingPaymentsUsd=paymentRows.filter(payment=>['pending','reported'].includes(payment.paymentStatus||'verified')).reduce((sum,payment)=>sum+Number(payment.amountUsd||0),0);
         const paymentSummary = `<div class="sale-payment-breakdown">${paymentRows.map(payment => {
           const amount=formatReceivedAmount(payment.currency,payment.amount);
           const rate=payment.currency==='USD'?'':(payment.exchangeRate?' · tasa '+Number(payment.exchangeRate).toLocaleString(payment.currency==='VES'?'es-VE':'es-CO')+' '+payment.currency+'/USD':'');
-          return '<span>'+esc(amount)+' · '+esc(payment.paymentMethod||'No especificado')+esc(rate)+'</span>';
-        }).join('')}</div><div style="font-size:11px;color:var(--text-muted);">Equivalente total: ${fmt(paymentRows.reduce((sum,payment)=>sum+Number(payment.amountUsd||0),0) || s.total)} USD</div>`;
+          const status=paymentStatusLabel[payment.paymentStatus||'verified']||'PENDIENTE';
+          const details=[payment.bankName,payment.reference?'Ref. '+payment.reference:'',payment.payerName?'Titular '+payment.payerName:''].filter(Boolean).join(' · ');
+          return '<span><strong>'+esc(status)+'</strong> · '+esc(amount)+' · '+esc(payment.paymentMethod||'No especificado')+esc(rate)+(details?' · '+esc(details):'')+'</span>';
+        }).join('')}</div><div style="font-size:11px;color:var(--text-muted);">Distribuido: ${fmt(paymentRows.reduce((sum,payment)=>sum+Number(payment.amountUsd||0),0) || s.total)} USD · Verificado: ${fmt(verifiedPaymentsUsd)} · Pendiente: ${fmt(pendingPaymentsUsd)}</div>`;
         const refunded = Number(s.refundedTotalUsd || 0), reserved = Number(s.reservedRefundUsd || 0);
         const hasRefunds = (s.refunds || []).some(item => item.status === 'pending' || item.status === 'completed');
         const balance = Math.max(0,Number(s.total || 0)-refunded-reserved);
@@ -2699,7 +2710,7 @@ function openConfirmPaymentModal(order) {
     const stockMessage = overStock.length
       ? '\n\nATENCIÓN: ' + overStock.map(item => DB.getProduct(item.productId).name).join(', ') + ' supera las existencias y el stock quedará en cero.'
       : '';
-    const paymentLabel = payments.map(payment=>payment.amount.toLocaleString('es-CO')+' '+payment.currency+' · '+payment.paymentMethod+(payment.exchangeRate?' · tasa '+payment.exchangeRate.toLocaleString('es-CO'):'')).join('\n');
+    const paymentLabel = payments.map(payment=>payment.amount.toLocaleString('es-CO')+' '+payment.currency+' · '+payment.paymentMethod+' · '+({verified:'VERIFICADO',pending:'PENDIENTE',rejected:'RECHAZADO'}[payment.paymentStatus]||'VERIFICADO')+(payment.exchangeRate?' · tasa '+payment.exchangeRate.toLocaleString('es-CO'):'')+(payment.reference?' · Ref. '+payment.reference:'')+(payment.bankName?' · '+payment.bankName:'')).join('\n');
     const itemSummary = items.map(item => {
       const product = DB.getProduct(item.productId);
       return item.qty + ' × ' + product.name + (item.variantName ? ' (' + item.variantName + ')' : '');
