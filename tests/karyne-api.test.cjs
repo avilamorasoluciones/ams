@@ -376,3 +376,70 @@ test("Karyne puts manual POS before the sales history and keeps all page sizes s
   assert.match(admin, /const adminPagination = \{[\s\S]*products:[\s\S]*sales:[\s\S]*clients:/);
   assert.doesNotMatch(admin, /localStorage\.(?:setItem|getItem).*page/i);
 });
+
+
+test("Karyne split payments are stored as separate currency, amount, rate and method rows", () => {
+  const paymentMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261217_multipay_purchases_finance.sql");
+  assert.match(paymentMigration, /CREATE TABLE IF NOT EXISTS public\.sale_payments/);
+  assert.match(paymentMigration, /CREATE TABLE IF NOT EXISTS public\.order_payments/);
+  assert.match(paymentMigration, /payment_method text NOT NULL/);
+  assert.match(paymentMigration, /amount_usd numeric/);
+  assert.match(api, /async function normalizePaymentSplits/);
+  assert.match(api, /paymentSnapshot\(payments,totalUsd\)/);
+  assert.match(api, /async function createOrder\(body\)[\s\S]*normalizePaymentSplits\(body\.payments,totalUsd/);
+  assert.match(api, /async function manualSale\(body\)[\s\S]*normalizePaymentSplits\(rawPayments,totalUsd/);
+  assert.match(api, /INSERT INTO sale_payments/);
+  assert.match(api, /INSERT INTO order_payments/);
+  assert.match(cloud, /DB\.createPendingOrder[\s\S]*payments: order\.payments \|\| \[\]/);
+  assert.match(publicHtml, /id="checkoutPaymentSplits"/);
+  assert.match(publicScripts, /async function collectCheckoutPayments/);
+  assert.match(publicScripts, /payments,/);
+  assert.match(adminHtml, /id="posPaymentRows"/);
+  assert.match(admin, /getAdminPaymentComponents\('posPaymentRows'\)/);
+  assert.match(adminHtml, /id="confirmPaymentRows"/);
+  assert.match(admin, /DB\.confirmPendingOrder\(order\.id, \{ payments \}\)/);
+});
+
+test("Karyne purchases preserve quoted currency, increase stock and update weighted average inventory cost", () => {
+  const purchaseMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261217_purchase_cost_original_currency.sql");
+  assert.match(purchaseMigration, /unit_cost_currency/);
+  assert.match(purchaseMigration, /unit_cost_amount/);
+  assert.match(purchaseMigration, /unit_cost_exchange_rate/);
+  assert.match(api, /async function createPurchase\(body\)/);
+  assert.match(api, /average_cost_usd=CASE[\s\S]*lp\.weighted_cost/);
+  assert.match(api, /stock=p\.stock\+lp\.qty/);
+  assert.match(api, /unit_cost_currency,unit_cost_amount,unit_cost_exchange_rate/);
+  assert.match(api, /movement_type.*'purchase'/);
+  assert.match(adminHtml, /id="purchaseCostCurrency"/);
+  assert.match(adminHtml, /id="purchaseProductSearch"/);
+  assert.match(admin, /DB\.createPurchase\(/);
+  assert.match(admin, /unitCostAmount/);
+});
+
+test("Karyne finance report separates net sales, cost of goods, expenses and inventory cash flow", () => {
+  const migration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261217_multipay_purchases_finance.sql");
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.expenses/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.expense_payments/);
+  assert.match(api, /async function getFinancialReport\(fromDate,toDate\)/);
+  assert.match(api, /costOfGoodsSoldUsd/);
+  assert.match(api, /profitIsComplete/);
+  assert.match(api, /cashFlowUsd/);
+  assert.match(api, /byCustomer:/);
+  assert.match(adminHtml, /data-view="reportes"/);
+  assert.match(adminHtml, /data-view="finanzas"/);
+  assert.match(adminHtml, /id="financeFrom"/);
+  assert.match(admin, /DB\.getFinanceReport/);
+  assert.match(admin, /Faltan costos históricos/);
+  assert.match(admin, /DB\.createExpense\(/);
+});
+
+test("Karyne admin supports searchable, sortable purchase and expense history lists", () => {
+  assert.match(adminHtml, /id="purchasesSearch"/);
+  assert.match(adminHtml, /id="purchasesSort"/);
+  assert.match(adminHtml, /id="expensesSearch"/);
+  assert.match(adminHtml, /id="purchasesPagination"/);
+  assert.match(adminHtml, /id="expensesPagination"/);
+  assert.match(admin, /function renderPurchases/);
+  assert.match(admin, /function renderExpenses/);
+  assert.match(admin, /pagnateAdminItemsForRender/);
+});
