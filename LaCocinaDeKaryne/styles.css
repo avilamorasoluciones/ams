@@ -1539,3 +1539,17 @@ body.pos-modal-open { overflow: hidden; }
   .extra-phone-row input[data-extra-phone-label] { grid-column:1 / 2; }
   .extra-phone-row [data-remove-extra-phone] { grid-column:2; grid-row:2; justify-self:end; }
 }
+
+
+/* Distinguish a single-column card view from the compact horizontal list. */
+.products-grid.layout-one .product-card {
+  display: flex;
+  flex-direction: column;
+  max-width: 720px;
+}
+.products-grid.layout-one .product-image-wrap {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+}
