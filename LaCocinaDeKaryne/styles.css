@@ -1757,3 +1757,7 @@ body.pos-modal-open { overflow: hidden; }
   .admin-report-toolbar button { grid-column:1 / -1;width:100%; }
   .finance-breakdown { grid-template-columns:minmax(0,1fr); }
 }
+
+
+.sale-payment-breakdown { display:flex;flex-direction:column;gap:3px;margin-top:4px;color:var(--text-muted);font-size:10px;line-height:1.35; }
+.sale-payment-breakdown span { display:block;overflow-wrap:anywhere; }
