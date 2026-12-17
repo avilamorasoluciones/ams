@@ -605,6 +605,18 @@ async function createOrder(body) {
   if (payloadItems.some((item) => !/^[0-9a-f-]{36}$/i.test(item.product_id) || item.qty <= 0)) {
     throw Object.assign(new Error('El pedido contiene un producto o una cantidad inválida.'), { status: 400 });
   }
+
+  const [matchedCustomer] = await query(
+    `SELECT c.id FROM customers c
+      WHERE c.phone_normalized=$1 OR EXISTS (
+        SELECT 1 FROM jsonb_array_elements(COALESCE(c.phones,'[]'::jsonb)) p
+        WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$1
+      )
+      ORDER BY c.last_order_at DESC NULLS LAST LIMIT 1`,
+    [normalized],
+  );
+  const existingCustomerId = matchedCustomer?.id || null;
+
   const [row] = await query(
     `WITH incoming AS (
        SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int,variant_name text,display_name text)
@@ -615,13 +627,44 @@ async function createOrder(body) {
         WHERE i.qty>0
      ), validation AS (
        SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS valid FROM catalog_items
-     ), customer_row AS (
-       INSERT INTO customers (name,first_name,last_name,phone,phone_normalized,address,delivery,delivery_time,payment,last_order_submitted_at)
-       SELECT $2,$3,$4,$5,$6,$7,$8,$9,$10,now() WHERE (SELECT valid FROM validation)
-       ON CONFLICT (phone_normalized) DO UPDATE SET name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,
-         phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,
+     ), updated_customer AS (
+       UPDATE customers c SET
+         name=$2,first_name=$3,last_name=$4,
+         phone=CASE WHEN COALESCE(c.phone_normalized,'')='' THEN $5 ELSE c.phone END,
+         phone_normalized=CASE WHEN COALESCE(c.phone_normalized,'')='' THEN $6 ELSE c.phone_normalized END,
+         phones=CASE WHEN NOT EXISTS (
+           SELECT 1 FROM jsonb_array_elements(COALESCE(c.phones,'[]'::jsonb)) p
+           WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$6
+         ) THEN COALESCE(c.phones,'[]'::jsonb) || jsonb_build_array(jsonb_build_object(
+           'phone',$5,'label',CASE WHEN COALESCE(c.phone_normalized,'')='' THEN 'Principal' ELSE 'Alternativo' END,
+           'isPrimary',COALESCE(c.phone_normalized,'')=''
+         )) ELSE COALESCE(c.phones,'[]'::jsonb) END,
+         address=$7,delivery=$8,delivery_time=$9,payment=$10,
+         last_order_submitted_at=now(),updated_at=now()
+        WHERE c.id=NULLIF($12,'')::uuid AND (SELECT valid FROM validation)
+       RETURNING id
+     ), inserted_customer AS (
+       INSERT INTO customers (name,first_name,last_name,phone,phone_normalized,phones,address,delivery,delivery_time,payment,last_order_submitted_at)
+       SELECT $2,$3,$4,$5,$6,
+         jsonb_build_array(jsonb_build_object('phone',$5,'label','Principal','isPrimary',true)),
+         $7,$8,$9,$10,now()
+        WHERE (SELECT valid FROM validation) AND NULLIF($12,'') IS NULL
+       ON CONFLICT (phone_normalized) DO UPDATE SET
+         name=EXCLUDED.name,first_name=EXCLUDED.first_name,last_name=EXCLUDED.last_name,
+         phone=CASE WHEN COALESCE(customers.phone_normalized,'')='' THEN EXCLUDED.phone ELSE customers.phone END,
+         phone_normalized=COALESCE(customers.phone_normalized,EXCLUDED.phone_normalized),
+         phones=CASE WHEN NOT EXISTS (
+           SELECT 1 FROM jsonb_array_elements(COALESCE(customers.phones,'[]'::jsonb)) p
+           WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$6
+         ) THEN COALESCE(customers.phones,'[]'::jsonb) || jsonb_build_array(jsonb_build_object(
+           'phone',$5,'label',CASE WHEN COALESCE(customers.phone_normalized,'')='' THEN 'Principal' ELSE 'Alternativo' END,
+           'isPrimary',COALESCE(customers.phone_normalized,'')=''
+         )) ELSE COALESCE(customers.phones,EXCLUDED.phones,'[]'::jsonb) END,
+         address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,
          payment=EXCLUDED.payment,last_order_submitted_at=now(),updated_at=now()
        RETURNING id
+     ), customer_row AS (
+       SELECT id FROM updated_customer UNION ALL SELECT id FROM inserted_customer
      ), new_order AS (
        INSERT INTO orders (customer_id,status,source,total,payment,delivery,address,delivery_time,customer_name_snapshot,customer_phone_snapshot,client_request_id)
        SELECT c.id,'pending','web',(SELECT SUM(price*qty) FROM catalog_items),$10,$8,$7,$9,$2,$5,$11
@@ -635,7 +678,7 @@ async function createOrder(body) {
        RETURNING id
      )
      SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_order) AS id,(SELECT total FROM new_order) AS total`,
-    [JSON.stringify(payloadItems),name,String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),requestId],
+    [JSON.stringify(payloadItems),name,String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),requestId,existingCustomerId || null],
   );
   if (!row?.valid) throw Object.assign(new Error('Uno o más productos ya no están disponibles. Actualiza el catálogo e inténtalo de nuevo.'), { status: 409 });
   if (row.id) return { id: row.id, total: safeNumber(row.total), status: 'pending' };
