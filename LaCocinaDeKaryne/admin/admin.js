@@ -109,7 +109,10 @@
   const adminPagination = {
     products: { page: 1, pageSize: 10, container: 'productsPagination' },
     sales: { page: 1, pageSize: 10, container: 'salesPagination' },
-    clients: { page: 1, pageSize: 10, container: 'clientsPagination' }
+    clients: { page: 1, pageSize: 10, container: 'clientsPagination' },
+    refunds: { page: 1, pageSize: 10, container: 'refundsPagination' },
+    pending: { page: 1, pageSize: 10, container: 'pendingPagination' },
+    quick: { page: 1, pageSize: 10, container: 'quickPagination' }
   };
   let panelAuthenticated = false;
   let refundSaleId = null;
@@ -327,6 +330,8 @@
     const products = DB.getProducts(false);
     const sales = DB.getSales().filter(sale => sale.status !== 'cancelled');
     const pending = DB.getPendingOrders();
+    const pagePending = paginateAdminItems(pending,'pending');
+    const pageQuickProducts = paginateAdminItems(products,'quick');
     const totalSales = sales.reduce((sum, sale) => sum + Math.max(0, (Number(sale.total) || 0) - (Number(sale.refundedTotalUsd) || 0)), 0);
     const activeCount = products.filter((p) => p.active).length;
     const lowStock = products.filter((p) => p.active && Number(p.stock) > 0 && Number(p.stock) <= 5).length;
@@ -340,7 +345,7 @@
 
     if (pending.length) {
       $('#pendingSection').hidden = false;
-      $('#pendingList').innerHTML = pending
+      $('#pendingList').innerHTML = pagePending
         .map((o) => {
           const items = (o.items || []).map((it) => `<li>${it.qty}x ${esc(it.name)}</li>`).join('');
           return `
@@ -371,7 +376,7 @@
     if (products.length === 0) {
       $('#quickList').innerHTML = `<div class="admin-empty"><span>🍽️</span>Sin productos. Ve a la pestaña Productos para crear el primero.</div>`;
     } else {
-      $('#quickList').innerHTML = products
+      $('#quickList').innerHTML = pageQuickProducts
         .map((p) => `
           <div class="quick-row">
             <div class="qr-name">${p.active ? '🟢' : '⚪'} ${esc(p.name)}</div>
@@ -994,6 +999,8 @@
     if (key === 'products') renderProductsList();
     else if (key === 'sales') renderSales();
     else if (key === 'clients') renderClients();
+    else if (key === 'refunds') renderRefunds();
+    else if (key === 'pending' || key === 'quick') renderDashboard();
   }
 
   function renderProductsList() {
@@ -1340,11 +1347,12 @@
       <div class="stat-card"><div class="stat-label">Reembolsos completados</div><div class="stat-value">${completed.length}</div></div>
       <div class="stat-card"><div class="stat-label">Pendientes</div><div class="stat-value">${pending.length}</div></div>
       <div class="stat-card"><div class="stat-label">Dinero devuelto</div><div class="stat-value">${fmt(totalUsd)}</div></div>`;
+    const pageRefunds = paginateAdminItems(refunds,'refunds');
     if (!refunds.length) {
       $('#refundsList').innerHTML = '<div class="admin-empty"><span>↩️</span>Aún no hay reembolsos registrados.</div>';
       return;
     }
-    $('#refundsList').innerHTML = refunds.map(refund => {
+    $('#refundsList').innerHTML = pageRefunds.map(refund => {
       const sale = DB.getSales().find(item => item.id === refund.saleId);
       const customer = sale?.customer?.name || 'Cliente';
       const date = new Date(refund.completedAt || refund.createdAt).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
@@ -1711,13 +1719,13 @@
       <button type="button" class="btn-secondary small" data-pos-change-customer>Cambiar cliente</button>`;
   }
 
-  function renderPosDuplicateCandidates(matches,message) {
+  function renderPosDuplicateCandidates(matches,message,matchedByPhone = false) {
     const notice = $('#posCustomerDuplicateNotice');
     if (!notice) return;
     notice.hidden = false;
     notice.innerHTML = `<strong>Revisa si este cliente ya existe</strong><span>${esc(message)}</span>` +
       matches.slice(0,8).map(customer => `
-        <button type="button" class="pos-customer-option" data-pos-use-customer="${esc(customer.id)}">
+        <button type="button" class="pos-customer-option" data-pos-use-customer="${esc(customer.id)}" data-pos-match-phone="${matchedByPhone ? 'true' : 'false'}">
           <strong>${esc(posCustomerDisplayName(customer))}</strong>
           <small>${esc(posCustomerPhones(customer).join(' · ') || 'Sin teléfono registrado')}</small>
         </button>`).join('');
@@ -1736,7 +1744,7 @@
         return;
       }
       if (phoneMatches.length > 1) {
-        renderPosDuplicateCandidates(phoneMatches,'Este teléfono aparece en varias fichas. Selecciona la correcta para no crear otro registro.');
+        renderPosDuplicateCandidates(phoneMatches,'Este teléfono aparece en varias fichas. Selecciona la correcta para no crear otro registro.',true);
         return;
       }
     }
@@ -2066,7 +2074,7 @@
     });
     $('#posCustomerDuplicateNotice')?.addEventListener('click',event => {
       const button = event.target.closest('[data-pos-use-customer]');
-      if (button) selectPosCustomer(button.dataset.posUseCustomer,true);
+      if (button) selectPosCustomer(button.dataset.posUseCustomer,button.dataset.posMatchPhone === 'true');
     });
     $('#posSelectedCustomerInfo')?.addEventListener('click',event => {
       if (!event.target.closest('[data-pos-change-customer]')) return;
