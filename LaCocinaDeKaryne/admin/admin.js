@@ -1645,9 +1645,14 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
         const itemsText = (s.items || []).map((it) => `${it.qty}x ${esc(it.name)}`).join(', ');
         const date = new Date(s.createdAt).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
         const badge = cancelled ? '🚫' : s.source === 'manual' ? '🔧' : '🌐';
-        const paymentSummary = s.paymentCurrency === 'VES' || s.paymentCurrency === 'COP'
-          ? `<div style="font-size:11px;color:var(--text-muted);">Cobrado: ${formatReceivedAmount(s.paymentCurrency, s.paidTotal)} · Tasa: ${Number(s.exchangeRate || 0).toLocaleString(s.paymentCurrency === 'VES' ? 'es-VE' : 'es-CO')} ${s.paymentCurrency === 'VES' ? 'Bs' : 'COP'}/USD</div>`
-          : `<div style="font-size:11px;color:var(--text-muted);">Cobrado: ${fmt(s.paidTotal == null ? s.total : s.paidTotal)} USD</div>`;
+        const paymentRows = Array.isArray(s.payments) && s.payments.length
+          ? s.payments
+          : [{currency:s.paymentCurrency||'USD',amount:s.paidTotal==null?s.total:s.paidTotal,exchangeRate:s.exchangeRate,paymentMethod:s.customer?.payment||'No especificado'}];
+        const paymentSummary = `<div class="sale-payment-breakdown">${paymentRows.map(payment => {
+          const amount=formatReceivedAmount(payment.currency,payment.amount);
+          const rate=payment.currency==='USD'?'':(payment.exchangeRate?' · tasa '+Number(payment.exchangeRate).toLocaleString(payment.currency==='VES'?'es-VE':'es-CO')+' '+payment.currency+'/USD':'');
+          return '<span>'+esc(amount)+' · '+esc(payment.paymentMethod||'No especificado')+esc(rate)+'</span>';
+        }).join('')}</div><div style="font-size:11px;color:var(--text-muted);">Equivalente total: ${fmt(paymentRows.reduce((sum,payment)=>sum+Number(payment.amountUsd||0),0) || s.total)} USD</div>`;
         const refunded = Number(s.refundedTotalUsd || 0), reserved = Number(s.reservedRefundUsd || 0);
         const hasRefunds = (s.refunds || []).some(item => item.status === 'pending' || item.status === 'completed');
         const balance = Math.max(0,Number(s.total || 0)-refunded-reserved);
