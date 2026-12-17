@@ -951,9 +951,20 @@
   function renderProductsList() {
     const products = DB.getProducts(false);
     const sort = $('#adminProductSort')?.value || 'az';
-    products.sort((a,b) => {
+    const query = posSearchKey($('#adminProductSearch')?.value || '');
+    const status = $('#adminProductStatus')?.value || 'all';
+    const filteredProducts = products.filter(product => {
+      const searchable = posSearchKey([product.name,product.category,product.description].join(' '));
+      if (query && !searchable.includes(query)) return false;
+      if (status === 'active' && !product.active) return false;
+      if (status === 'inactive' && product.active) return false;
+      if (status === 'low' && (Number(product.stock)||0) > 5) return false;
+      if (status === 'out' && (Number(product.stock)||0) > 0) return false;
+      return true;
+    });
+    filteredProducts.sort((a,b) => {
       if (sort === 'za') return String(b.name || '').localeCompare(String(a.name || ''),'es',{sensitivity:'base'});
-      if (sort === 'newest') return (Number(b.createdAt)||0)-(Number(a.createdAt)||0);
+      if (sort === 'newest') return (new Date(b.createdAt || 0).getTime()||0)-(new Date(a.createdAt || 0).getTime()||0);
       if (sort === 'price-low') return Number(a.price||0)-Number(b.price||0);
       if (sort === 'price-high') return Number(b.price||0)-Number(a.price||0);
       return String(a.name || '').localeCompare(String(b.name || ''),'es',{sensitivity:'base'});
@@ -964,7 +975,11 @@
       list.innerHTML = `<div class="admin-empty"><span>🍽️</span>Aún no hay productos.</div>`;
       return;
     }
-    list.innerHTML = products
+    if (!filteredProducts.length) {
+      list.innerHTML = `<div class="admin-empty"><span>🔎</span>No hay productos que coincidan con esos filtros.</div>`;
+      return;
+    }
+    list.innerHTML = filteredProducts
       .map((p) => {
         const stock = Number(p.stock) || 0;
         const stockClass = stock <= 0 ? 'out' : stock <= 5 ? 'low' : '';
@@ -1542,13 +1557,15 @@
     const select = $('#posCustomerSelect');
     if (!select) return;
     const query = posSearchKey(search);
-    const customers = DB.getCustomers().filter(customer => {
+    const allCustomers = DB.getCustomers();
+    const selectedCustomer = posSelectedCustomerId
+      ? allCustomers.find(customer => String(customer.id) === String(posSelectedCustomerId))
+      : null;
+    const customers = allCustomers.filter(customer => {
       const phones = [customer.phone, ...(Array.isArray(customer.phones) ? customer.phones.map(item => item.phone) : [])].join(' ');
       const haystack = posSearchKey(posCustomerDisplayName(customer) + ' ' + phones);
-      return !query || haystack.includes(query);
+      return !query || haystack.includes(query) || (selectedCustomer && String(customer.id) === String(selectedCustomer.id));
     }).sort((a,b) => posCustomerDisplayName(a).localeCompare(posCustomerDisplayName(b),'es',{sensitivity:'base'}));
-    const availableIds = new Set(customers.map(customer => String(customer.id)));
-    if (posSelectedCustomerId && !availableIds.has(String(posSelectedCustomerId))) posSelectedCustomerId = '';
     select.innerHTML = '<option value="">Venta sin cliente guardado</option>' + customers.map(customer => {
       const phone = customer.phone || (customer.phones?.[0]?.phone || '');
       return '<option value="' + esc(customer.id) + '">' + esc(posCustomerDisplayName(customer)) + (phone ? ' · ' + esc(phone) : '') + '</option>';
@@ -1596,12 +1613,18 @@
     if (!grid) return;
     const query = posSearchKey($('#posProductSearch')?.value || '');
     const category = $('#posCategoryFilter')?.value || '';
+    const sort = $('#posProductSort')?.value || 'az';
     const products = DB.getProducts(false).filter(product => {
       const matchesCategory = !category || String(product.category || '') === category;
       const searchable = posSearchKey([product.name, product.category, product.description].join(' '));
       return matchesCategory && (!query || searchable.includes(query));
     }).sort((a,b) => {
       if (!!a.active !== !!b.active) return a.active ? -1 : 1;
+      if (sort === 'za') return String(b.name || '').localeCompare(String(a.name || ''),'es',{sensitivity:'base'});
+      if (sort === 'price-low') return Number(a.price||0)-Number(b.price||0);
+      if (sort === 'price-high') return Number(b.price||0)-Number(a.price||0);
+      if (sort === 'stock-low') return Number(a.stock||0)-Number(b.stock||0);
+      if (sort === 'stock-high') return Number(b.stock||0)-Number(a.stock||0);
       return String(a.name || '').localeCompare(String(b.name || ''),'es',{sensitivity:'base'});
     });
     if (!products.length) {
@@ -1724,6 +1747,7 @@
     updatePosCustomerSelection();
     $('#posProductSearch').value = '';
     $('#posCategoryFilter').value = '';
+    $('#posProductSort').value = 'az';
     renderPosCategories();
     renderPosProducts();
     renderPosCart();
@@ -1864,6 +1888,7 @@
     });
     $('#posProductSearch')?.addEventListener('input',renderPosProducts);
     $('#posCategoryFilter')?.addEventListener('change',renderPosProducts);
+    $('#posProductSort')?.addEventListener('change',renderPosProducts);
     $('#posProductsGrid')?.addEventListener('click',event => {
       const button = event.target.closest('[data-pos-add]');
       if (!button) return;
@@ -1902,6 +1927,8 @@
     $('#posSubmitSaleBtn')?.addEventListener('click',submitPosSale);
     $('#posClearCartBtn')?.addEventListener('click',() => { posCart = []; renderPosCart(); });
     $('#adminProductSort')?.addEventListener('change',renderProductsList);
+    $('#adminProductStatus')?.addEventListener('change',renderProductsList);
+    $('#adminProductSearch')?.addEventListener('input',renderProductsList);
     ['salesStatusFilter','salesSourceFilter','salesSort'].forEach(id => document.getElementById(id)?.addEventListener('change',renderSales));
     $('#salesSearch')?.addEventListener('input',renderSales);
     $('#clientsSort')?.addEventListener('change',renderClients);
