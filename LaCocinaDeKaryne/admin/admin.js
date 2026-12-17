@@ -106,6 +106,11 @@
   let posCart = [];
   let posSelectedCustomerId = '';
   let posNewCustomerMode = false;
+  const adminPagination = {
+    products: { page: 1, pageSize: 10, container: 'productsPagination' },
+    sales: { page: 1, pageSize: 10, container: 'salesPagination' },
+    clients: { page: 1, pageSize: 10, container: 'clientsPagination' }
+  };
   let panelAuthenticated = false;
   let refundSaleId = null;
   let refundRequestKey = null;
@@ -417,6 +422,7 @@
       if (sort === 'last-low') return (am.lastPurchase||0)-(bm.lastPurchase||0);
       return Math.max(b.lastOrderSubmittedAt || 0, b.lastOrder || 0) - Math.max(a.lastOrderSubmittedAt || 0, a.lastOrder || 0);
     });
+    const pageClients = paginateAdminItems(clients,'clients');
     const resultCount = $('#clientsResultCount');
     if (resultCount) resultCount.textContent = clients.length + ' de ' + DB.getCustomers().length + ' clientes';
     const list = $('#clientsList');
@@ -433,7 +439,7 @@
     mergeBtn.style.display = selectedClients.size >= 2 ? 'block' : 'none';
     const businessName = 'Karyne';
 
-    list.innerHTML = clients.map((client) => {
+    list.innerHTML = pageClients.map((client) => {
       const history = metrics.get(String(client.id))?.history || DB.getCustomerHistory(client.id);
       const latestOrder = history[0] || null;
       const latestDetails = latestOrder?.customer || {};
@@ -948,6 +954,48 @@
     });
   }
 
+
+  function resetAdminPage(key) {
+    if (adminPagination[key]) adminPagination[key].page = 1;
+  }
+
+  function renderAdminPagination(key, total) {
+    const state = adminPagination[key];
+    if (!state) return;
+    const container = document.getElementById(state.container);
+    if (!container) return;
+    const pages = Math.max(1,Math.ceil(total / state.pageSize));
+    state.page = Math.min(Math.max(1,state.page),pages);
+    const start = total ? ((state.page - 1) * state.pageSize) + 1 : 0;
+    const end = Math.min(total,state.page * state.pageSize);
+    container.innerHTML = `
+      <div class="admin-pagination-summary">Mostrando <strong>${start}–${end}</strong> de <strong>${total}</strong></div>
+      <div class="admin-pagination-controls">
+        <label>Por página
+          <select data-admin-page-size="${key}" aria-label="Elementos por página">
+            ${[10,20,50,100].map(size => `<option value="${size}" ${state.pageSize===size?'selected':''}>${size}</option>`).join('')}
+          </select>
+        </label>
+        <button type="button" class="btn-secondary small" data-admin-page="${key}" data-page-action="prev" ${state.page<=1?'disabled':''}>Anterior</button>
+        <span class="admin-pagination-current">Página ${state.page} de ${pages}</span>
+        <button type="button" class="btn-secondary small" data-admin-page="${key}" data-page-action="next" ${state.page>=pages?'disabled':''}>Siguiente</button>
+      </div>`;
+  }
+
+  function paginateAdminItems(items, key) {
+    const state = adminPagination[key];
+    if (!state) return items;
+    renderAdminPagination(key,items.length);
+    const start = (state.page - 1) * state.pageSize;
+    return items.slice(start,start + state.pageSize);
+  }
+
+  function renderAdminPage(key) {
+    if (key === 'products') renderProductsList();
+    else if (key === 'sales') renderSales();
+    else if (key === 'clients') renderClients();
+  }
+
   function renderProductsList() {
     const products = DB.getProducts(false);
     const sort = $('#adminProductSort')?.value || 'az';
@@ -969,6 +1017,7 @@
       if (sort === 'price-high') return Number(b.price||0)-Number(a.price||0);
       return String(a.name || '').localeCompare(String(b.name || ''),'es',{sensitivity:'base'});
     });
+    const pageProducts = paginateAdminItems(filteredProducts,'products');
     syncCategoryOptions($('#productForm select[name="category"]')?.value || '');
     const list = $('#productsList');
     if (products.length === 0) {
@@ -979,7 +1028,7 @@
       list.innerHTML = `<div class="admin-empty"><span>🔎</span>No hay productos que coincidan con esos filtros.</div>`;
       return;
     }
-    list.innerHTML = filteredProducts
+    list.innerHTML = pageProducts
       .map((p) => {
         const stock = Number(p.stock) || 0;
         const stockClass = stock <= 0 ? 'out' : stock <= 5 ? 'low' : '';
@@ -1417,6 +1466,7 @@
       if (salesSort === 'customer-za') return String(b.customer?.name || '').localeCompare(String(a.customer?.name || ''),'es',{sensitivity:'base'});
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
+    const pageSales = paginateAdminItems(filteredSales,'sales');
     const sales = allSales.filter(sale => sale.status !== 'cancelled');
     const resultCount = $('#salesResultCount');
     if (resultCount) resultCount.textContent = filteredSales.length + ' de ' + allSales.length + ' ventas';
@@ -1441,7 +1491,7 @@
     } else if (!filteredSales.length) {
       $('#salesList').innerHTML = `<div class="admin-empty"><span>🔎</span>No hay ventas que coincidan con esos filtros.</div>`;
     } else {
-      $('#salesList').innerHTML = filteredSales.map((s) => {
+      $('#salesList').innerHTML = pageSales.map((s) => {
         const cancelled = s.status === 'cancelled';
         const itemsText = (s.items || []).map((it) => `${it.qty}x ${esc(it.name)}`).join(', ');
         const date = new Date(s.createdAt).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
@@ -1926,13 +1976,29 @@
     $('#posExchangeRate')?.addEventListener('input',updatePosPaymentPreview);
     $('#posSubmitSaleBtn')?.addEventListener('click',submitPosSale);
     $('#posClearCartBtn')?.addEventListener('click',() => { posCart = []; renderPosCart(); });
-    $('#adminProductSort')?.addEventListener('change',renderProductsList);
-    $('#adminProductStatus')?.addEventListener('change',renderProductsList);
-    $('#adminProductSearch')?.addEventListener('input',renderProductsList);
-    ['salesStatusFilter','salesSourceFilter','salesSort'].forEach(id => document.getElementById(id)?.addEventListener('change',renderSales));
-    $('#salesSearch')?.addEventListener('input',renderSales);
-    $('#clientsSort')?.addEventListener('change',renderClients);
-    $('#clientsSearch')?.addEventListener('input',renderClients);
+    ['adminProductSort','adminProductStatus'].forEach(id => document.getElementById(id)?.addEventListener('change',() => { resetAdminPage('products'); renderProductsList(); }));
+    $('#adminProductSearch')?.addEventListener('input',() => { resetAdminPage('products'); renderProductsList(); });
+    ['salesStatusFilter','salesSourceFilter','salesSort'].forEach(id => document.getElementById(id)?.addEventListener('change',() => { resetAdminPage('sales'); renderSales(); }));
+    $('#salesSearch')?.addEventListener('input',() => { resetAdminPage('sales'); renderSales(); });
+    $('#clientsSort')?.addEventListener('change',() => { resetAdminPage('clients'); renderClients(); });
+    $('#clientsSearch')?.addEventListener('input',() => { resetAdminPage('clients'); renderClients(); });
+    document.addEventListener('click',event => {
+      const button = event.target.closest('[data-admin-page][data-page-action]');
+      if (!button) return;
+      const state = adminPagination[button.dataset.adminPage];
+      if (!state) return;
+      state.page += button.dataset.pageAction === 'next' ? 1 : -1;
+      renderAdminPage(button.dataset.adminPage);
+    });
+    document.addEventListener('change',event => {
+      const select = event.target.closest('[data-admin-page-size]');
+      if (!select) return;
+      const state = adminPagination[select.dataset.adminPageSize];
+      if (!state) return;
+      state.pageSize = [10,20,50,100].includes(Number(select.value)) ? Number(select.value) : 10;
+      state.page = 1;
+      renderAdminPage(select.dataset.adminPageSize);
+    });
     $('#addClientPhoneBtn')?.addEventListener('click',() => {
       const rows = Array.from($('#editClientExtraPhones [data-extra-phone-row]')).map(row => ({
         phone: buildInternationalPhone(row.querySelector('[data-extra-phone-number]').value,row.querySelector('[data-extra-phone-country]').value),
