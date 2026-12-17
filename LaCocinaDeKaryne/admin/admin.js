@@ -2233,27 +2233,35 @@ function paymentStatusSelect(kind,payment) {
       const haystack=posSearchKey([row.record,row.counterparty,row.method,row.bankName,row.reference,row.payerName,row.note,row.parentId].join(' '));
       return !search||haystack.includes(search);
     });
-    const totalByStatus={verified:0,pending:0,rejected:0};
+    const flows={
+      in:{verified:0,pending:0,rejected:0},
+      out:{verified:0,pending:0,rejected:0}
+    };
     rows.forEach(row=>{
+      const direction=['sale','order'].includes(row.kind)?'in':'out';
       const status=['reported','pending'].includes(row.paymentStatus)?'pending':row.paymentStatus;
-      if(Object.prototype.hasOwnProperty.call(totalByStatus,status))totalByStatus[status]+=row.amountUsd;
+      if(Object.prototype.hasOwnProperty.call(flows[direction],status))flows[direction][status]+=row.amountUsd;
     });
     const pendingCount=rows.filter(row=>['reported','pending'].includes(row.paymentStatus)).length;
     stats.innerHTML=
       '<div class="stat-card"><div class="stat-label">Componentes registrados</div><div class="stat-value">'+reportCount(rows.length)+'</div><div class="stat-help">Pedidos, ventas, compras y gastos</div></div>'+
-      '<div class="stat-card"><div class="stat-label">Verificado / recibido</div><div class="stat-value">'+reportUsd(totalByStatus.verified)+' USD</div><div class="stat-help">Incluido en flujo de caja</div></div>'+
-      '<div class="stat-card"><div class="stat-label">Por verificar</div><div class="stat-value">'+reportUsd(totalByStatus.pending)+' USD</div><div class="stat-help">'+reportCount(pendingCount)+' componente(s) pendiente(s)</div></div>'+
-      '<div class="stat-card"><div class="stat-label">Rechazado</div><div class="stat-value">'+reportUsd(totalByStatus.rejected)+' USD</div><div class="stat-help">No se cuenta como dinero recibido</div></div>';
+      '<div class="stat-card"><div class="stat-label">Cobros verificados</div><div class="stat-value">'+reportUsd(flows.in.verified)+' USD</div><div class="stat-help">Dinero recibido por ventas</div></div>'+
+      '<div class="stat-card"><div class="stat-label">Cobros por verificar</div><div class="stat-value">'+reportUsd(flows.in.pending)+' USD</div><div class="stat-help">Incluye '+reportCount(pendingCount)+' movimientos pendientes en total</div></div>'+
+      '<div class="stat-card"><div class="stat-label">Desembolsos verificados</div><div class="stat-value">'+reportUsd(flows.out.verified)+' USD</div><div class="stat-help">Compras y gastos pagados</div></div>'+
+      '<div class="stat-card"><div class="stat-label">Desembolsos pendientes</div><div class="stat-value">'+reportUsd(flows.out.pending)+' USD</div><div class="stat-help">Compras y gastos por pagar</div></div>'+
+      '<div class="stat-card"><div class="stat-label">Movimientos rechazados</div><div class="stat-value">'+reportUsd(flows.in.rejected+flows.out.rejected)+' USD</div><div class="stat-help">No se cuentan como dinero recibido ni pagado</div></div>';
     const byCurrency=new Map();
     rows.forEach(row=>{
-      if(!byCurrency.has(row.currency))byCurrency.set(row.currency,{currency:row.currency,verified:0,pending:0,rejected:0});
+      if(!byCurrency.has(row.currency))byCurrency.set(row.currency,{currency:row.currency,inVerified:0,inPending:0,inRejected:0,outVerified:0,outPending:0,outRejected:0});
       const item=byCurrency.get(row.currency);
+      const direction=['sale','order'].includes(row.kind)?'in':'out';
       const status=['reported','pending'].includes(row.paymentStatus)?'pending':row.paymentStatus;
-      if(Object.prototype.hasOwnProperty.call(item,status))item[status]+=row.amount;
+      const key=direction+(status==='verified'?'Verified':status==='pending'?'Pending':'Rejected');
+      if(Object.prototype.hasOwnProperty.call(item,key))item[key]+=row.amount;
     });
     const fmtOriginal=(currency,amount)=>formatReceivedAmount(currency,amount);
-    summary.innerHTML='<div class="payment-currency-summary"><strong>Totales originales por moneda</strong><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Moneda</th><th>Verificado</th><th>Por verificar</th><th>Rechazado</th></tr></thead><tbody>'+
-      Array.from(byCurrency.values()).map(item=>'<tr><td>'+esc(item.currency)+'</td><td>'+esc(fmtOriginal(item.currency,item.verified))+'</td><td>'+esc(fmtOriginal(item.currency,item.pending))+'</td><td>'+esc(fmtOriginal(item.currency,item.rejected))+'</td></tr>').join('')+
+    summary.innerHTML='<div class="payment-currency-summary"><strong>Totales originales por moneda · entradas y salidas separadas</strong><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Moneda</th><th>Cobrado verificado</th><th>Cobro pendiente</th><th>Cobro rechazado</th><th>Pagado verificado</th><th>Pago pendiente</th><th>Pago rechazado</th></tr></thead><tbody>'+
+      Array.from(byCurrency.values()).map(item=>'<tr><td>'+esc(item.currency)+'</td><td>'+esc(fmtOriginal(item.currency,item.inVerified))+'</td><td>'+esc(fmtOriginal(item.currency,item.inPending))+'</td><td>'+esc(fmtOriginal(item.currency,item.inRejected))+'</td><td>'+esc(fmtOriginal(item.currency,item.outVerified))+'</td><td>'+esc(fmtOriginal(item.currency,item.outPending))+'</td><td>'+esc(fmtOriginal(item.currency,item.outRejected))+'</td></tr>').join('')+
       '</tbody></table></div></div>';
     if(!matches.length) {
       list.innerHTML='<div class="admin-empty">No hay componentes de pago para estos filtros.</div>';
