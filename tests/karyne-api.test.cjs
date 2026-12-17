@@ -338,3 +338,18 @@ test("Karyne inventory stock-low filter excludes zero-stock products from low-st
   assert.match(admin, /status === 'low' && \(\(Number\(product\.stock\)\|\|0\) <= 0 \|\| \(Number\(product\.stock\)\|\|0\) > 5\)/);
   assert.match(admin, /Sin cliente identificado/);
 });
+
+
+test("Karyne admin uses one searchable POS customer combobox and session-only pagination for large lists", () => {
+  assert.match(adminHtml, /id="posCustomerSelect" type="search" role="combobox"/);
+  assert.match(adminHtml, /id="posCustomerOptions"/);
+  assert.doesNotMatch(adminHtml, /id="posCustomerSearch"/);
+  assert.match(adminHtml, /id="posCustomerDuplicateNotice"/);
+  assert.match(adminHtml, /id="productsPagination"/);
+  assert.match(adminHtml, /id="salesPagination"/);
+  assert.match(adminHtml, /id="clientsPagination"/);
+  assert.match(admin, /pageSize: 10/);
+  assert.match(admin, /function paginateAdminItems/);
+  assert.match(admin, /data-admin-page-size/);
+  assert.match(admin, /state\.pageSize = \[10,20,50,100\]/);
+});
