@@ -103,6 +103,9 @@
   let confirmingOrderId = null;
   let selectedClients = new Set();
   let mergeSelectionIds = [];
+  let posCart = [];
+  let posSelectedCustomerId = '';
+  let posNewCustomerMode = false;
   let panelAuthenticated = false;
   let refundSaleId = null;
   let refundRequestKey = null;
@@ -1461,6 +1464,395 @@
     }
   }
 
+
+  function posSearchKey(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  function posCustomerDisplayName(customer) {
+    return [customer.firstName, customer.lastName].filter(Boolean).join(' ') || customer.name || 'Cliente sin nombre';
+  }
+
+  function renderPosCustomerSelect(search = '') {
+    const select = $('#posCustomerSelect');
+    if (!select) return;
+    const query = posSearchKey(search);
+    const customers = DB.getCustomers().filter(customer => {
+      const phones = [customer.phone, ...(Array.isArray(customer.phones) ? customer.phones.map(item => item.phone) : [])].join(' ');
+      const haystack = posSearchKey(posCustomerDisplayName(customer) + ' ' + phones);
+      return !query || haystack.includes(query);
+    }).sort((a,b) => posCustomerDisplayName(a).localeCompare(posCustomerDisplayName(b),'es',{sensitivity:'base'}));
+    const availableIds = new Set(customers.map(customer => String(customer.id)));
+    if (posSelectedCustomerId && !availableIds.has(String(posSelectedCustomerId))) posSelectedCustomerId = '';
+    select.innerHTML = '<option value="">Venta sin cliente guardado</option>' + customers.map(customer => {
+      const phone = customer.phone || (customer.phones?.[0]?.phone || '');
+      return '<option value="' + esc(customer.id) + '">' + esc(posCustomerDisplayName(customer)) + (phone ? ' · ' + esc(phone) : '') + '</option>';
+    }).join('');
+    select.value = posSelectedCustomerId || '';
+  }
+
+  function updatePosCustomerSelection() {
+    const info = $('#posSelectedCustomerInfo');
+    const fields = $('#posNewCustomerFields');
+    const select = $('#posCustomerSelect');
+    if (!info || !fields || !select) return;
+    const id = select.value;
+    posSelectedCustomerId = id || '';
+    posNewCustomerMode = !id && posNewCustomerMode;
+    fields.hidden = !posNewCustomerMode;
+    const customer = id ? DB.getCustomers().find(item => String(item.id) === String(id)) : null;
+    if (!customer) {
+      info.hidden = true;
+      info.textContent = '';
+      return;
+    }
+    const phones = Array.isArray(customer.phones) && customer.phones.length
+      ? customer.phones.map(item => item.phone).filter(Boolean)
+      : [customer.phone].filter(Boolean);
+    info.hidden = false;
+    info.innerHTML = '<strong>' + esc(posCustomerDisplayName(customer)) + '</strong><span>' +
+      esc(phones.join(' · ') || 'Sin teléfono registrado') + '</span>' +
+      (customer.address ? '<span>' + esc(customer.address) + '</span>' : '');
+  }
+
+  function renderPosCategories() {
+    const select = $('#posCategoryFilter');
+    if (!select) return;
+    const current = select.value;
+    const categories = [...new Set(DB.getProducts(false).map(item => String(item.category || '').trim()).filter(Boolean))]
+      .sort((a,b) => a.localeCompare(b,'es',{sensitivity:'base'}));
+    select.innerHTML = '<option value="">Todas las categorías</option>' +
+      categories.map(category => '<option value="' + esc(category) + '">' + esc(category) + '</option>').join('');
+    select.value = categories.includes(current) ? current : '';
+  }
+
+  function renderPosProducts() {
+    const grid = $('#posProductsGrid');
+    if (!grid) return;
+    const query = posSearchKey($('#posProductSearch')?.value || '');
+    const category = $('#posCategoryFilter')?.value || '';
+    const products = DB.getProducts(false).filter(product => {
+      const matchesCategory = !category || String(product.category || '') === category;
+      const searchable = posSearchKey([product.name, product.category, product.description].join(' '));
+      return matchesCategory && (!query || searchable.includes(query));
+    }).sort((a,b) => {
+      if (!!a.active !== !!b.active) return a.active ? -1 : 1;
+      return String(a.name || '').localeCompare(String(b.name || ''),'es',{sensitivity:'base'});
+    });
+    if (!products.length) {
+      grid.innerHTML = '<div class="pos-empty">No hay productos que coincidan con la búsqueda.</div>';
+      return;
+    }
+    grid.innerHTML = products.map(product => {
+      const image = product.images?.[0]?.url || '';
+      const variants = product.hasVariants && Array.isArray(product.images) && product.images.length
+        ? '<label class="pos-variant-label">Variante<select data-pos-variant="' + esc(product.id) + '">' +
+          product.images.map((item,index) => '<option value="' + index + '">' + esc(item.variantName || ('Opción ' + (index + 1))) + '</option>').join('') +
+          '</select></label>'
+        : '';
+      const stock = Math.max(0,Number(product.stock)||0);
+      const stockText = stock <= 0 ? 'Sin existencias' : stock <= 5 ? 'Quedan ' + stock : 'Stock: ' + stock;
+      return `<article class="pos-product-card">
+        <div class="pos-product-image">${image ? `<img src="${esc(image)}" alt="${esc(product.name)}" loading="lazy" />` : '<span>🍲</span>'}</div>
+        <div class="pos-product-info">
+          <strong>${esc(product.name)}</strong>
+          <span>${esc(product.category || 'Sin categoría')}</span>
+          <div class="pos-product-price">${fmt(product.price)} USD</div>
+          <small class="${stock <= 5 ? 'is-low' : ''}">${stockText}${!product.active ? ' · Inactivo' : ''}</small>
+          ${variants}
+          <button type="button" class="btn-primary small" data-pos-add="${esc(product.id)}">Agregar</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  function getPosTotal() {
+    return posCart.reduce((sum,item) => {
+      const product = DB.getProduct(item.productId);
+      return sum + (product ? Number(product.price || 0) * Math.max(0,Number(item.qty)||0) : 0);
+    },0);
+  }
+
+  function updatePosPaymentPreview() {
+    const total = getPosTotal();
+    const currency = $('#posPaymentCurrency')?.value || 'USD';
+    const rate = Number($('#posExchangeRate')?.value);
+    const rateWrap = $('#posRateWrap');
+    const preview = $('#posPaymentPreview');
+    const totalLabel = fmt(total) + ' USD';
+    if (rateWrap) rateWrap.hidden = currency === 'USD';
+    if (preview) {
+      if (currency === 'USD') preview.textContent = 'Total recibido: ' + totalLabel;
+      else if (Number.isFinite(rate) && rate > 0) {
+        const suffix = currency === 'VES' ? 'Bs/USD' : 'COP/USD';
+        preview.textContent = 'Total recibido: ' + formatReceivedAmount(currency,total*rate) + ' · Tasa: ' +
+          rate.toLocaleString(currency === 'VES' ? 'es-VE' : 'es-CO') + ' ' + suffix + ' · Base: ' + totalLabel;
+      } else preview.textContent = 'Ingresa una tasa válida para calcular el importe.';
+    }
+  }
+
+  function renderPosCart() {
+    const container = $('#posCartItems');
+    if (!container) return;
+    posCart = posCart.filter(item => DB.getProduct(item.productId) && Number(item.qty) > 0);
+    if (!posCart.length) {
+      container.innerHTML = '<div class="pos-empty">Aún no agregas productos.</div>';
+    } else {
+      container.innerHTML = posCart.map(item => {
+        const product = DB.getProduct(item.productId);
+        const lineTotal = Number(product.price || 0) * item.qty;
+        return `<div class="pos-cart-item">
+          <div class="pos-cart-item-main">
+            <strong>${esc(product.name)}</strong>
+            ${item.variantName ? '<small>' + esc(item.variantName) + '</small>' : ''}
+            <small>${fmt(product.price)} c/u</small>
+          </div>
+          <div class="pos-cart-item-controls">
+            <button type="button" data-pos-decrease="${esc(item.productId)}" data-pos-variant="${esc(item.variantName)}" aria-label="Quitar una unidad">−</button>
+            <strong>${item.qty}</strong>
+            <button type="button" data-pos-increase="${esc(item.productId)}" data-pos-variant="${esc(item.variantName)}" aria-label="Agregar una unidad">＋</button>
+            <button type="button" class="pos-remove-item" data-pos-remove="${esc(item.productId)}" data-pos-variant="${esc(item.variantName)}" aria-label="Quitar producto">×</button>
+          </div>
+          <strong class="pos-line-total">${fmt(lineTotal)}</strong>
+        </div>`;
+      }).join('');
+    }
+    const totalQty = posCart.reduce((sum,item) => sum + Number(item.qty||0),0);
+    const total = getPosTotal();
+    $('#posCartCount').textContent = totalQty + ' artículo' + (totalQty === 1 ? '' : 's');
+    $('#posSubtotal').textContent = fmt(total) + ' USD';
+    $('#posTotal').textContent = fmt(total) + ' USD';
+    $('#posFooterTotal').textContent = fmt(total) + ' USD';
+    const warnings = posCart.filter(item => {
+      const product = DB.getProduct(item.productId);
+      return product && item.qty > Number(product.stock || 0);
+    });
+    const warning = $('#posStockWarning');
+    if (warning) {
+      warning.hidden = !warnings.length;
+      warning.textContent = warnings.length
+        ? 'Atención: ' + warnings.map(item => DB.getProduct(item.productId).name).join(', ') +
+          ' supera las existencias. La venta se registrará y el stock de esos productos quedará en cero.'
+        : '';
+    }
+    updatePosPaymentPreview();
+  }
+
+  function addPosProduct(productId, variantName = '') {
+    const product = DB.getProduct(productId);
+    if (!product) return toast('No se encontró el producto.', 'error');
+    const item = posCart.find(entry => String(entry.productId) === String(productId) && String(entry.variantName || '') === String(variantName || ''));
+    if (item) item.qty += 1;
+    else posCart.push({ productId: product.id, variantName, qty: 1 });
+    renderPosCart();
+  }
+
+  function openManualSaleModal() {
+    posCart = [];
+    posNewCustomerMode = false;
+    renderPosCustomerSelect($('#posCustomerSearch')?.value || '');
+    $('#posCustomerSelect').value = posSelectedCustomerId || '';
+    $('#posCustomerSearch').value = '';
+    posNewCustomerMode = false;
+    $('#posNewCustomerFields').hidden = true;
+    updatePosCustomerSelection();
+    $('#posProductSearch').value = '';
+    $('#posCategoryFilter').value = '';
+    renderPosCategories();
+    renderPosProducts();
+    renderPosCart();
+    const config = DB.getConfig();
+    $('#posPaymentCurrency').value = 'USD';
+    $('#posExchangeRate').value = '';
+    $('#posRateStatus').textContent = '';
+    $('#posRateLabel').textContent = 'Tasa del momento (Bs. o COP por USD)';
+    $('#manualSaleModal').classList.add('open');
+    $('#manualSaleModal').setAttribute('aria-hidden','false');
+    document.body.classList.add('pos-modal-open');
+    updatePosPaymentPreview();
+    $('#posProductSearch').focus();
+  }
+
+  function closeManualSaleModal() {
+    const modal = $('#manualSaleModal');
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden','true');
+    document.body.classList.remove('pos-modal-open');
+  }
+
+  async function submitPosSale() {
+    if (!posCart.length) return toast('Agrega al menos un producto al carrito.', 'error');
+    const currency = $('#posPaymentCurrency').value || 'USD';
+    const rate = Number($('#posExchangeRate').value);
+    if (currency !== 'USD' && (!Number.isFinite(rate) || rate <= 0)) {
+      toast('Ingresa una tasa válida para calcular el importe.', 'error');
+      $('#posExchangeRate').focus();
+      return;
+    }
+
+    const selectedId = posNewCustomerMode ? '' : ($('#posCustomerSelect').value || '');
+    let customer = {};
+    if (selectedId) {
+      const selected = DB.getCustomers().find(item => String(item.id) === String(selectedId));
+      if (!selected) return toast('El cliente ya no está disponible. Actualiza la lista e inténtalo de nuevo.', 'error');
+      customer = {
+        id: selected.id,
+        name: selected.name || posCustomerDisplayName(selected),
+        firstName: selected.firstName || '',
+        lastName: selected.lastName || '',
+        phone: selected.phone || '',
+        address: selected.address || '',
+        delivery: selected.delivery || '',
+        deliveryTime: selected.deliveryTime || '',
+        payment: selected.payment || ''
+      };
+    } else if (posNewCustomerMode) {
+      const firstName = $('#posCustomerFirstName').value.trim();
+      const lastName = $('#posCustomerLastName').value.trim();
+      const phoneRaw = $('#posCustomerPhone').value.trim();
+      const phone = phoneRaw ? buildInternationalPhone(phoneRaw,$('#posCustomerCountry').value) : '';
+      if (!firstName && !lastName && !phone) return toast('Ingresa al menos un nombre o un teléfono para guardar al cliente.', 'error');
+      if (phone && (phoneDigits(phone).length < 7 || phoneDigits(phone).length > 15)) return toast('Ingresa un teléfono válido.', 'error');
+      customer = {
+        name: [firstName,lastName].filter(Boolean).join(' '),
+        firstName,
+        lastName,
+        phone,
+        address: $('#posCustomerAddress').value.trim()
+      };
+    }
+
+    const items = posCart.map(item => ({
+      productId: item.productId,
+      variantName: item.variantName || '',
+      qty: item.qty
+    }));
+    const total = getPosTotal();
+    const overStock = posCart.filter(item => {
+      const product = DB.getProduct(item.productId);
+      return product && item.qty > Number(product.stock || 0);
+    });
+    const customerLabel = customer.name || (selectedId ? 'Cliente seleccionado' : 'Venta sin cliente guardado');
+    const stockMessage = overStock.length
+      ? '\n\nATENCIÓN: ' + overStock.map(item => DB.getProduct(item.productId).name).join(', ') + ' supera las existencias y el stock quedará en cero.'
+      : '';
+    const paymentLabel = currency === 'USD'
+      ? fmt(total) + ' USD'
+      : formatReceivedAmount(currency,total*rate) + ' (tasa ' + rate.toLocaleString(currency === 'VES' ? 'es-VE' : 'es-CO') + ' ' + currency + '/USD)';
+    const itemSummary = items.map(item => {
+      const product = DB.getProduct(item.productId);
+      return item.qty + ' × ' + product.name + (item.variantName ? ' (' + item.variantName + ')' : '');
+    }).join('\n');
+    if (!confirm('¿Registrar esta venta?\n\n' + itemSummary + '\n\nTotal base: ' + fmt(total) + ' USD\nPago recibido: ' + paymentLabel + '\nCliente: ' + customerLabel + stockMessage)) return;
+
+    const button = $('#posSubmitSaleBtn');
+    button.disabled = true;
+    button.textContent = 'Registrando…';
+    try {
+      const saved = await DB.addManualSale({
+        customerId: selectedId || undefined,
+        customer,
+        items,
+        paymentCurrency: currency,
+        exchangeRate: currency === 'USD' ? null : rate
+      });
+      const paid = Number(saved?.paidTotal ?? (currency === 'USD' ? total : total * rate));
+      const finalLabel = currency === 'USD' ? fmt(paid) + ' USD' : formatReceivedAmount(currency,paid);
+      toast('Venta registrada · ' + finalLabel + ' ✅');
+      if (saved?.customerId) posSelectedCustomerId = saved.customerId;
+      closeManualSaleModal();
+      renderSales();
+      renderDashboard();
+      renderClients();
+    } catch (error) {
+      toast(error?.message || 'No se pudo registrar la venta.', 'error');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Registrar venta';
+    }
+  }
+
+  function initPosModule() {
+    $('#openManualSaleBtn')?.addEventListener('click',openManualSaleModal);
+    $('#closeManualSaleBtn')?.addEventListener('click',closeManualSaleModal);
+    $('#manualSaleModal')?.addEventListener('click',event => {
+      if (event.target === $('#manualSaleModal')) closeManualSaleModal();
+    });
+    $('#posCustomerSearch')?.addEventListener('input',event => renderPosCustomerSelect(event.target.value));
+    $('#posCustomerSelect')?.addEventListener('change',() => {
+      posNewCustomerMode = false;
+      updatePosCustomerSelection();
+    });
+    $('#posNewCustomerBtn')?.addEventListener('click',() => {
+      posSelectedCustomerId = '';
+      $('#posCustomerSelect').value = '';
+      posNewCustomerMode = true;
+      updatePosCustomerSelection();
+      $('#posCustomerFirstName').focus();
+    });
+    $('#posCancelNewCustomer')?.addEventListener('click',() => {
+      posNewCustomerMode = false;
+      $('#posNewCustomerFields').hidden = true;
+      updatePosCustomerSelection();
+    });
+    $('#posProductSearch')?.addEventListener('input',renderPosProducts);
+    $('#posCategoryFilter')?.addEventListener('change',renderPosProducts);
+    $('#posProductsGrid')?.addEventListener('click',event => {
+      const button = event.target.closest('[data-pos-add]');
+      if (!button) return;
+      const card = button.closest('.pos-product-card');
+      const variantSelect = card?.querySelector('[data-pos-variant]');
+      const variantName = variantSelect ? (DB.getProduct(button.dataset.posAdd)?.images?.[Number(variantSelect.value)]?.variantName || ('Opción ' + (Number(variantSelect.value)+1))) : '';
+      addPosProduct(button.dataset.posAdd,variantName);
+    });
+    $('#posCartItems')?.addEventListener('click',event => {
+      const button = event.target.closest('[data-pos-increase],[data-pos-decrease],[data-pos-remove]');
+      if (!button) return;
+      const productId = button.dataset.posIncrease || button.dataset.posDecrease || button.dataset.posRemove;
+      const variantName = button.dataset.posVariant || '';
+      const item = posCart.find(entry => String(entry.productId) === String(productId) && String(entry.variantName || '') === String(variantName));
+      if (!item) return;
+      if (button.hasAttribute('data-pos-remove')) posCart = posCart.filter(entry => entry !== item);
+      else if (button.hasAttribute('data-pos-increase')) item.qty += 1;
+      else { item.qty -= 1; if (item.qty <= 0) posCart = posCart.filter(entry => entry !== item); }
+      renderPosCart();
+    });
+    $('#posPaymentCurrency')?.addEventListener('change',async event => {
+      const currency = event.target.value;
+      const config = DB.getConfig();
+      const input = $('#posExchangeRate');
+      $('#posRateLabel').textContent = currency === 'VES' ? 'Tasa del momento (Bs. por USD)' : 'Tasa del momento (COP por USD)';
+      $('#posRateStatus').textContent = '';
+      if (currency === 'USD') input.value = '';
+      else if (currency === 'COP') {
+        input.value = '';
+        await loadCopRateInto(input,$('#posRateStatus'));
+        input.readOnly = false;
+      } else input.value = config.vesRate > 0 ? String(config.vesRate) : '';
+      updatePosPaymentPreview();
+    });
+    $('#posExchangeRate')?.addEventListener('input',updatePosPaymentPreview);
+    $('#posSubmitSaleBtn')?.addEventListener('click',submitPosSale);
+    $('#posClearCartBtn')?.addEventListener('click',() => { posCart = []; renderPosCart(); });
+    $('#adminProductSort')?.addEventListener('change',renderProductsList);
+    $('#addClientPhoneBtn')?.addEventListener('click',() => {
+      const rows = Array.from($('#editClientExtraPhones [data-extra-phone-row]')).map(row => ({
+        phone: buildInternationalPhone(row.querySelector('[data-extra-phone-number]').value,row.querySelector('[data-extra-phone-country]').value),
+        label: row.querySelector('[data-extra-phone-label]').value
+      })).filter(item => phoneDigits(item.phone).length > 0);
+      rows.push({phone:'',label:'Alternativo'});
+      renderExtraCustomerPhones(rows);
+    });
+    $('#editClientExtraPhones')?.addEventListener('click',event => {
+      const button = event.target.closest('[data-remove-extra-phone]');
+      if (button) button.closest('[data-extra-phone-row]')?.remove();
+    });
+    document.addEventListener('keydown',event => {
+      if (event.key === 'Escape' && $('#manualSaleModal')?.classList.contains('open')) closeManualSaleModal();
+    });
+  }
+
   function fillConfigForm() {
     const config = DB.getConfig();
     const form = $('#configForm');
@@ -2203,6 +2595,7 @@
   function init() {
     bindNav();
     bindEvents();
+    initPosModule();
     restoreSession();
   }
 
