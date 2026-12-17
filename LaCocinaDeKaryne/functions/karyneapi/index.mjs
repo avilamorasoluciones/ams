@@ -1331,36 +1331,97 @@ async function manualSale(body) {
 }
 
 async function updatePendingOrder(id, body) {
-  const customer = asObject(body.customer);
-  const items = Array.isArray(body.items) ? body.items : [];
-  if (!items.length) throw Object.assign(new Error('El pedido no puede quedar vacío.'), { status: 400 });
-  const name = String(customer.name || `${customer.firstName || ''} ${customer.lastName || ''}`).trim();
-  const phone = String(customer.phone || '').trim();
-  const normalized = digits(phone);
-  if (!name || normalized.length < 7) throw Object.assign(new Error('Completa el nombre y celular del cliente.'), { status: 400 });
-  const values = items.map((item) => ({ product_id: String(item.productId || ''), qty: Math.floor(Number(item.qty) || 0), variant_name: String(item.variantName || '') }));
-  if (values.some((item) => !/^[0-9a-f-]{36}$/i.test(item.product_id) || item.qty <= 0)) throw Object.assign(new Error('Hay productos o cantidades inválidas.'), { status: 400 });
-  const [row] = await query(
-    `WITH target AS (SELECT id FROM orders WHERE id=$1::uuid AND status='pending' FOR UPDATE),
-     incoming AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(product_id uuid,qty int,variant_name text)),
-     valid_items AS (SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,p.name,p.price FROM incoming i JOIN products p ON p.id=i.product_id AND p.active=true WHERE i.qty>0),
-     valid AS (SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS ok FROM valid_items),
-     customer_row AS (
+  const customer=asObject(body.customer);
+  const incomingItems=Array.isArray(body.items)?body.items:[];
+  if(!incomingItems.length)throw Object.assign(new Error('El pedido no puede quedar vacío.'),{status:400});
+  const name=String(customer.name||`${customer.firstName||''} ${customer.lastName||''}`).trim();
+  const phone=String(customer.phone||'').trim();
+  const normalized=digits(phone);
+  if(!name||normalized.length<7)throw Object.assign(new Error('Completa el nombre y celular del cliente.'),{status:400});
+  const values=incomingItems.map(item=>({
+    product_id:String(item.productId||''),
+    qty:Math.floor(Number(item.qty)||0),
+    variant_name:String(item.variantName||''),
+  }));
+  if(values.some(item=>!/^[0-9a-f-]{36}$/i.test(item.product_id)||item.qty<=0)) {
+    throw Object.assign(new Error('Hay productos o cantidades inválidas.'),{status:400});
+  }
+  const [priceCheck]=await query(
+    `SELECT COUNT(*)::int AS matched,ROUND(COALESCE(SUM(p.price*x.qty),0),2) AS total
+       FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int)
+       JOIN products p ON p.id=x.product_id AND p.active=true`,
+    [JSON.stringify(values)],
+  );
+  if(safeNumber(priceCheck?.matched)!==values.length||safeNumber(priceCheck?.total)<=0) {
+    throw Object.assign(new Error('Hay productos que ya no están disponibles. Actualiza el pedido.'),{status:409});
+  }
+  const totalUsd=safeNumber(priceCheck.total);
+  let rawPayments=Array.isArray(body.payments)?body.payments:null;
+  if(!rawPayments) {
+    const stored=await query(
+      `SELECT currency,amount,exchange_rate AS "exchangeRate",payment_method AS "paymentMethod"
+         FROM order_payments WHERE order_id=$1::uuid ORDER BY created_at,id`,
+      [id],
+    );
+    rawPayments=stored.length?stored:[{
+      currency:'USD',amount:totalUsd,paymentMethod:String(customer.payment||'No especificado')
+    }];
+  }
+  const payments=await normalizePaymentSplits(rawPayments,totalUsd);
+  const paymentSummary=[...new Set(payments.map(item=>item.paymentMethod))].join(' + ');
+  const [row]=await query(
+    `WITH target AS MATERIALIZED (
+       SELECT id FROM orders WHERE id=$1::uuid AND status='pending' FOR UPDATE
+     ), incoming AS (
+       SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(product_id uuid,qty int,variant_name text)
+     ), valid_items AS (
+       SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,p.name,p.price
+         FROM incoming i JOIN products p ON p.id=i.product_id AND p.active=true WHERE i.qty>0
+     ), validation AS (
+       SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS ok FROM valid_items
+     ), customer_row AS (
        INSERT INTO customers(name,first_name,last_name,phone,phone_normalized,address,delivery,delivery_time,payment,last_order_submitted_at)
-       SELECT $3,$4,$5,$6,$7,$8,$9,$10,$11,now() WHERE EXISTS(SELECT 1 FROM target) AND (SELECT ok FROM valid)
-       ON CONFLICT(phone_normalized) DO UPDATE SET name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,payment=EXCLUDED.payment,updated_at=now()
+       SELECT $3,$4,$5,$6,$7,$8,$9,$10,$11,now()
+        WHERE EXISTS(SELECT 1 FROM target) AND (SELECT ok FROM validation)
+       ON CONFLICT(phone_normalized) DO UPDATE SET
+         name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,
+         first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,
+         last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,
+         phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,
+         delivery_time=EXCLUDED.delivery_time,payment=EXCLUDED.payment,updated_at=now()
        RETURNING id
      ), changed AS (
-       UPDATE orders o SET customer_id=(SELECT id FROM customer_row),total=(SELECT SUM(price*qty) FROM valid_items),payment=$11,delivery=$9,address=$8,delivery_time=$10,customer_name_snapshot=$3,customer_phone_snapshot=$6,updated_at=now()
-        WHERE o.id=$1::uuid AND o.status='pending' AND EXISTS(SELECT 1 FROM customer_row) RETURNING o.id
-     ), removed AS (DELETE FROM order_items WHERE order_id IN (SELECT id FROM changed) RETURNING id), added AS (
+       UPDATE orders o SET customer_id=(SELECT id FROM customer_row),
+         total=$12,payment=$11,delivery=$9,address=$8,delivery_time=$10,
+         customer_name_snapshot=$3,customer_phone_snapshot=$6,updated_at=now()
+        WHERE o.id=$1::uuid AND o.status='pending' AND EXISTS(SELECT 1 FROM customer_row)
+       RETURNING o.id
+     ), removed_items AS (
+       DELETE FROM order_items WHERE order_id IN (SELECT id FROM changed) RETURNING id
+     ), added_items AS (
        INSERT INTO order_items(order_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total)
-       SELECT c.id,v.product_id,CASE WHEN v.variant_name<>'' THEN v.name || ' (' || v.variant_name || ')' ELSE v.name END,v.variant_name,v.qty,v.price,v.qty*v.price FROM changed c CROSS JOIN valid_items v RETURNING id
-     ) SELECT (SELECT id FROM changed) AS id,(SELECT ok FROM valid) AS valid`,
-    [id,JSON.stringify(values),name,String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || '')],
+       SELECT c.id,v.product_id,
+         CASE WHEN v.variant_name<>'' THEN v.name || ' (' || v.variant_name || ')' ELSE v.name END,
+         v.variant_name,v.qty,v.price,v.qty*v.price
+        FROM changed c CROSS JOIN valid_items v
+       RETURNING id
+     ), removed_payments AS (
+       DELETE FROM order_payments WHERE order_id IN (SELECT id FROM changed) RETURNING id
+     ), payment_input AS (
+       SELECT * FROM jsonb_to_recordset($13::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+     ), added_payments AS (
+       INSERT INTO order_payments(order_id,currency,amount,exchange_rate,amount_usd,payment_method)
+       SELECT c.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+        FROM changed c CROSS JOIN payment_input p
+       RETURNING id
+     )
+     SELECT (SELECT id FROM changed) AS id,(SELECT ok FROM validation) AS valid`,
+    [id,JSON.stringify(values),name,String(customer.firstName||''),String(customer.lastName||''),phone,normalized,
+      String(customer.address||''),String(customer.delivery||''),String(customer.deliveryTime||''),paymentSummary,
+      totalUsd,paymentRowsJson(payments)],
   );
-  if (!row?.id) throw Object.assign(new Error(row?.valid === false ? 'Hay productos que ya no están disponibles.' : 'El pedido no existe o ya no está pendiente.'), { status: 409 });
-  return { id: row.id };
+  if(!row?.id)throw Object.assign(new Error(row?.valid===false?'Hay productos que ya no están disponibles.':'El pedido no existe o ya no está pendiente.'),{status:409});
+  return {id:row.id,total:totalUsd,payments};
 }
 
 async function updateSale(id, body) {
