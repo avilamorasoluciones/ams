@@ -133,6 +133,12 @@
           <h2>📦 Inventario</h2>
           <p class="card-sub">Todos tus productos. Toca el switch para activar/desactivar.</p>
           <div class="admin-product-toolbar">
+            <label class="admin-product-search">Buscar producto
+              <input id="adminProductSearch" type="search" placeholder="Nombre o categoría…" />
+            </label>
+            <label>Disponibilidad
+              <select id="adminProductStatus"><option value="all">Todos</option><option value="active">Activos</option><option value="inactive">Inactivos</option><option value="low">Stock bajo (≤5)</option><option value="out">Agotados</option></select>
+            </label>
             <label>Ordenar
               <select id="adminProductSort">
                 <option value="az">Nombre A–Z</option>
@@ -432,6 +438,7 @@
             <div class="pos-catalog-controls">
               <label class="pos-search"><span>Buscar producto</span><input id="posProductSearch" type="search" placeholder="Buscar por nombre o categoría..." /></label>
               <label>Categoría<select id="posCategoryFilter"><option value="">Todas las categorías</option></select></label>
+              <label>Ordenar<select id="posProductSort"><option value="az">Nombre A–Z</option><option value="za">Nombre Z–A</option><option value="price-low">Precio menor</option><option value="price-high">Precio mayor</option><option value="stock-low">Menor stock</option><option value="stock-high">Mayor stock</option></select></label>
             </div>
             <div id="posProductsGrid" class="pos-products-grid"></div>
           </section>
