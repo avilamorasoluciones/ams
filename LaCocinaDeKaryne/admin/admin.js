@@ -1409,9 +1409,12 @@
     const rows=Array.isArray(entries)&&entries.length?entries:[{
       currency:'USD',amount:'',exchangeRate:null,paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'
     }];
+    const initialStatus=containerId==='confirmPaymentRows'||containerId==='editOrderPaymentRows'?'pending':'verified';
     container.innerHTML=rows.map(entry=>{
       const currency=String(entry.currency||'USD').toUpperCase();
       const rate=entry.exchangeRate==null?'':String(entry.exchangeRate);
+      const incomingStatus=String(entry.paymentStatus||entry.status||'').toLowerCase();
+      const paymentStatus=incomingStatus==='reported'?'pending':(['pending','verified','rejected'].includes(incomingStatus)?incomingStatus:initialStatus);
       return `
         <div class="admin-payment-row" data-admin-payment-row data-auto-amount="${entry.autoAmount?'true':'false'}">
           <label>Moneda
@@ -1429,6 +1432,25 @@
           </label>
           <label class="admin-payment-rate">Tasa / USD
             <input data-admin-payment-rate type="number" min="0.000001" step="any" inputmode="decimal" value="${esc(rate)}" ${currency==='USD'||currency==='COP'?'readonly':''} />
+          </label>
+          <label>Estado del pago
+            <select data-admin-payment-status>
+              <option value="pending" ${paymentStatus==='pending'?'selected':''}>Pendiente de verificar</option>
+              <option value="verified" ${paymentStatus==='verified'?'selected':''}>Verificado / recibido</option>
+              <option value="rejected" ${paymentStatus==='rejected'?'selected':''}>Rechazado / no recibido</option>
+            </select>
+          </label>
+          <label>Banco / plataforma
+            <input data-admin-payment-bank type="text" maxlength="120" value="${esc(entry.bankName||'')}" placeholder="Banesco, Mercantil, Zelle…" />
+          </label>
+          <label>Referencia / operación
+            <input data-admin-payment-reference type="text" maxlength="160" value="${esc(entry.reference||entry.paymentReference||'')}" placeholder="Número de referencia" />
+          </label>
+          <label>Pagador (opcional)
+            <input data-admin-payment-payer type="text" maxlength="120" value="${esc(entry.payerName||'')}" placeholder="Nombre del titular" />
+          </label>
+          <label class="full">Observación del pago
+            <input data-admin-payment-note type="text" maxlength="500" value="${esc(entry.note||'')}" placeholder="Detalle para conciliación interna (opcional)" />
           </label>
           <button type="button" class="btn-danger small" data-admin-payment-remove aria-label="Quitar pago" ${rows.length===1?'disabled':''}>×</button>
           <small class="admin-payment-rate-status" data-admin-payment-rate-status></small>
@@ -1472,10 +1494,16 @@
       currency:row.querySelector('[data-admin-payment-currency]').value,
       amount:row.querySelector('[data-admin-payment-amount]').value,
       exchangeRate:Number(row.querySelector('[data-admin-payment-rate]').value)||null,
-      paymentMethod:row.querySelector('[data-admin-payment-method]').value
+      paymentMethod:row.querySelector('[data-admin-payment-method]').value,
+      paymentStatus:row.querySelector('[data-admin-payment-status]')?.value||'verified',
+      bankName:row.querySelector('[data-admin-payment-bank]')?.value||'',
+      reference:row.querySelector('[data-admin-payment-reference]')?.value||'',
+      payerName:row.querySelector('[data-admin-payment-payer]')?.value||'',
+      note:row.querySelector('[data-admin-payment-note]')?.value||''
     }));
     if(rows.length>=6)return toast('Puedes combinar hasta seis componentes de pago.','error');
-    rows.push({currency:'USD',amount:'',paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'});
+    rows.push({currency:'USD',amount:'',paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo',
+      paymentStatus:containerId==='confirmPaymentRows'?'pending':'verified'});
     renderAdminPaymentRows(containerId,rows);
   }
 
@@ -1485,16 +1513,27 @@
       const amount=Number(row.querySelector('[data-admin-payment-amount]').value);
       const rate=currency==='USD'?null:Number(row.querySelector('[data-admin-payment-rate]').value);
       const paymentMethod=row.querySelector('[data-admin-payment-method]').value.trim();
-      return {currency,amount,exchangeRate:rate,paymentMethod};
+      const paymentStatus=row.querySelector('[data-admin-payment-status]')?.value||'verified';
+      return {
+        currency,amount,exchangeRate:rate,paymentMethod,paymentStatus,
+        bankName:row.querySelector('[data-admin-payment-bank]')?.value.trim()||'',
+        reference:row.querySelector('[data-admin-payment-reference]')?.value.trim()||'',
+        payerName:row.querySelector('[data-admin-payment-payer]')?.value.trim()||'',
+        note:row.querySelector('[data-admin-payment-note]')?.value.trim()||''
+      };
     });
     if(!components.length)throw new Error('Agrega al menos un componente de pago.');
     for(const payment of components) {
       if(!Number.isFinite(payment.amount)||payment.amount<=0)throw new Error('Completa el importe de cada componente de pago.');
       if(!payment.paymentMethod)throw new Error('Selecciona un medio de pago para cada componente.');
+      if(!['pending','verified','rejected'].includes(payment.paymentStatus))throw new Error('Selecciona un estado válido para cada pago.');
       if(payment.currency!=='USD'&&(!Number.isFinite(payment.exchangeRate)||payment.exchangeRate<=0))throw new Error('Ingresa una tasa válida para cada pago en moneda distinta de USD.');
     }
     const totalUsd=components.reduce((sum,payment)=>sum+(payment.currency==='USD'?payment.amount:payment.amount/payment.exchangeRate),0);
-    return {payments:components,totalUsd:Number(totalUsd.toFixed(2))};
+    const verifiedUsd=components.filter(payment=>payment.paymentStatus==='verified').reduce((sum,payment)=>sum+(payment.currency==='USD'?payment.amount:payment.amount/payment.exchangeRate),0);
+    const pendingUsd=components.filter(payment=>payment.paymentStatus==='pending').reduce((sum,payment)=>sum+(payment.currency==='USD'?payment.amount:payment.amount/payment.exchangeRate),0);
+    const rejectedUsd=components.filter(payment=>payment.paymentStatus==='rejected').reduce((sum,payment)=>sum+(payment.currency==='USD'?payment.amount:payment.amount/payment.exchangeRate),0);
+    return {payments:components,totalUsd:Number(totalUsd.toFixed(2)),verifiedUsd:Number(verifiedUsd.toFixed(2)),pendingUsd:Number(pendingUsd.toFixed(2)),rejectedUsd:Number(rejectedUsd.toFixed(2))};
   }
 
   function updateAdminPaymentSummary(containerId,summaryId,expectedUsd=null) {
@@ -1513,13 +1552,13 @@
     try { result=getAdminPaymentComponents(containerId); }
     catch(error) { summary.textContent=error.message;summary.classList.remove('is-valid');summary.classList.add('is-invalid');return; }
     if(expectedUsd==null) {
-      summary.textContent='Total del gasto: '+fmt(result.totalUsd)+' USD equivalente.';
+      summary.textContent='Total: '+fmt(result.totalUsd)+' USD eq. · Verificado: '+fmt(result.verifiedUsd)+' · Pendiente: '+fmt(result.pendingUsd)+' · Rechazado: '+fmt(result.rejectedUsd)+'.';
       summary.classList.add('is-valid');summary.classList.remove('is-invalid');
       return;
     }
     const delta=result.totalUsd-Number(expectedUsd||0);
     if(Math.abs(delta)<=0.02) {
-      summary.textContent='Pago distribuido correctamente · '+fmt(result.totalUsd)+' de '+fmt(expectedUsd)+' USD.';
+      summary.textContent='Distribuido: '+fmt(result.totalUsd)+' de '+fmt(expectedUsd)+' USD · Verificado: '+fmt(result.verifiedUsd)+' · Pendiente: '+fmt(result.pendingUsd)+' · Rechazado: '+fmt(result.rejectedUsd)+'.';
       summary.classList.add('is-valid');summary.classList.remove('is-invalid');
     } else {
       summary.textContent=delta<0?'Faltan '+fmt(Math.abs(delta))+' USD por distribuir.':'Hay un excedente de '+fmt(delta)+' USD.';
