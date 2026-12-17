@@ -655,11 +655,14 @@
   async function submitPurchase(event) {
     event.preventDefault();
     if(!purchaseDraftItems.length)return toast('Agrega al menos un producto a la compra.','error');
+    const costCurrency=getPurchaseCostCurrency();
+    const costExchangeRate=costCurrency==='USD'?null:getPurchaseCostRate();
     const items=purchaseDraftItems.map(item=>({
-      productId:item.productId,qty:Math.floor(Number(item.qty)||0),unitCostUsd:Number(item.unitCostUsd)
+      productId:item.productId,qty:Math.floor(Number(item.qty)||0),unitCostAmount:Number(item.unitCostAmount)
     }));
-    if(items.some(item=>item.qty<=0||!Number.isFinite(item.unitCostUsd)||item.unitCostUsd<0)) {
-      return toast('Revisa las cantidades y costos unitarios de la compra.','error');
+    if(items.some(item=>item.qty<=0||!Number.isFinite(item.unitCostAmount)||item.unitCostAmount<0) ||
+       (costCurrency!=='USD'&&(!Number.isFinite(costExchangeRate)||costExchangeRate<=0))) {
+      return toast('Revisa las cantidades, costos y tasa de la compra.','error');
     }
     const total=getPurchaseTotal();
     if(total<=0)return toast('El total de la compra debe ser mayor que cero.','error');
@@ -677,6 +680,7 @@
         reference:$('#purchaseReference').value.trim(),
         purchasedAt:$('#purchaseDate').value,
         notes:$('#purchaseNotes').value.trim(),
+        costCurrency,costExchangeRate,
         items,payments
       });
       purchaseDraftItems=[];
@@ -2698,7 +2702,7 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
       const item=purchaseDraftItems.find(entry=>String(entry.productId)===String(row.dataset.purchaseItem));
       if(!item)return;
       if(event.target.matches('[data-purchase-qty]'))item.qty=Math.max(1,Math.floor(Number(event.target.value)||1));
-      if(event.target.matches('[data-purchase-cost]'))item.unitCostUsd=Math.max(0,Number(event.target.value)||0);
+      if(event.target.matches('[data-purchase-cost]'))item.unitCostAmount=Math.max(0,Number(event.target.value)||0);
       $('#purchaseTotal').textContent=fmt(getPurchaseTotal())+' USD';
       updateAdminPaymentSummary('purchasePaymentRows','purchasePaymentSummary',getPurchaseTotal());
     });
