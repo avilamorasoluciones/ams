@@ -1334,30 +1334,13 @@
     }
   }
 
-  function updateConfirmPaymentPreview() {
-    if (!confirmingOrderId) return;
-    const order = DB.getPendingOrders().find(item => item.id === confirmingOrderId);
-    if (!order) return;
-    const currency = $('#confirmPaymentCurrency').value || 'USD';
-    const total = Number(order.total) || 0;
-    $('#confirmPaymentRateWrap').hidden = currency === 'USD';
-    $('#confirmPaymentRateLabel').textContent = 'Tasa del momento (' + (currency === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
-    if (currency === 'USD') {
-      $('#confirmPaymentPreview').textContent = 'Total recibido: ' + fmt(total) + ' USD';
-      return;
-    }
-    const rate = Number($('#confirmPaymentRate').value);
-    $('#confirmPaymentPreview').textContent = Number.isFinite(rate) && rate > 0
-      ? 'Total recibido: ' + formatReceivedAmount(currency, total * rate) + ' · Tasa: ' + rate.toLocaleString(currency === 'VES' ? 'es-VE' : 'es-CO') + ' ' + (currency === 'VES' ? 'Bs/USD' : 'COP/USD')
-      : 'Ingresa la tasa para calcular el importe.';
-  }
-
-  function openConfirmPaymentModal(order) {
+old confirm preview removal  function openConfirmPaymentModal(order) {
     confirmingOrderId = order.id;
     $('#confirmPaymentOrderTotal').textContent = 'Pedido de ' + (order.customer?.name || 'cliente') + ' · Total base: ' + fmt(order.total) + ' USD';
-    $('#confirmPaymentCurrency').value = 'USD';
-    $('#confirmPaymentRate').value = '';
-    $('#confirmPaymentRateStatus').textContent = '';
+    const stored=Array.isArray(order.payments)&&order.payments.length?order.payments:[{
+      currency:'USD',amount:order.total,exchangeRate:null,paymentMethod:order.customer?.payment||'No especificado'
+    }];
+    renderAdminPaymentRows('confirmPaymentRows',stored);
     $('#confirmPaymentModal').classList.add('open');
     updateConfirmPaymentPreview();
   }
@@ -1373,20 +1356,16 @@
       closeConfirmPaymentModal();
       return toast('Este pedido ya no está pendiente. Actualiza el panel.', 'error');
     }
-    const paymentCurrency = $('#confirmPaymentCurrency').value || 'USD';
-    const exchangeRate = Number($('#confirmPaymentRate').value);
-    if (paymentCurrency !== 'USD' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) {
-      toast('Ingresa una tasa válida para calcular el importe.', 'error');
-      $('#confirmPaymentRate').focus();
-      return;
-    }
+    let payments;
+    try {
+      const split=getAdminPaymentComponents('confirmPaymentRows');
+      if(Math.abs(split.totalUsd-Number(order.total))>0.02) throw new Error('El desglose debe equivaler exactamente al total del pedido ('+fmt(order.total)+' USD).');
+      payments=split.payments;
+    } catch(error) { toast(error.message,'error');return; }
     const button = $('#confirmPendingPayment');
     button.disabled = true;
     try {
-      const sale = await DB.confirmPendingOrder(order.id, {
-        paymentCurrency,
-        exchangeRate: paymentCurrency === 'USD' ? null : exchangeRate,
-      });
+      const sale = await DB.confirmPendingOrder(order.id, { payments });
       if (!sale) {
         closeConfirmPaymentModal();
         toast('Este pedido ya fue procesado. Actualiza el panel.', 'error');
@@ -1985,21 +1964,14 @@
   }
 
   function updatePosPaymentPreview() {
-    const total = getPosTotal();
-    const currency = $('#posPaymentCurrency')?.value || 'USD';
-    const rate = Number($('#posExchangeRate')?.value);
-    const rateWrap = $('#posRateWrap');
-    const preview = $('#posPaymentPreview');
-    const totalLabel = fmt(total) + ' USD';
-    if (rateWrap) rateWrap.hidden = currency === 'USD';
-    if (preview) {
-      if (currency === 'USD') preview.textContent = 'Total recibido: ' + totalLabel;
-      else if (Number.isFinite(rate) && rate > 0) {
-        const suffix = currency === 'VES' ? 'Bs/USD' : 'COP/USD';
-        preview.textContent = 'Total recibido: ' + formatReceivedAmount(currency,total*rate) + ' · Tasa: ' +
-          rate.toLocaleString(currency === 'VES' ? 'es-VE' : 'es-CO') + ' ' + suffix + ' · Base: ' + totalLabel;
-      } else preview.textContent = 'Ingresa una tasa válida para calcular el importe.';
-    }
+    updateAdminPaymentSummary('posPaymentRows','posPaymentPreview',getPosTotal());
+  }
+
+  function updateConfirmPaymentPreview() {
+    if (!confirmingOrderId) return;
+    const order = DB.getPendingOrders().find(item => item.id === confirmingOrderId);
+    if (!order) return;
+    updateAdminPaymentSummary('confirmPaymentRows','confirmPaymentPreview',Number(order.total)||0);
   }
 
   function renderPosCart() {
@@ -2079,10 +2051,7 @@
     renderPosProducts();
     renderPosCart();
     const config = DB.getConfig();
-    $('#posPaymentCurrency').value = 'USD';
-    $('#posExchangeRate').value = '';
-    $('#posRateStatus').textContent = '';
-    $('#posRateLabel').textContent = 'Tasa del momento (Bs. o COP por USD)';
+    renderAdminPaymentRows('posPaymentRows',[{currency:'USD',amount:getPosTotal().toFixed(2),paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'}]);
     $('#manualSaleModal').classList.add('open');
     $('#manualSaleModal').setAttribute('aria-hidden','false');
     document.body.classList.add('pos-modal-open');
@@ -2100,13 +2069,13 @@
 
   async function submitPosSale() {
     if (!posCart.length) return toast('Agrega al menos un producto al carrito.', 'error');
-    const currency = $('#posPaymentCurrency').value || 'USD';
-    const rate = Number($('#posExchangeRate').value);
-    if (currency !== 'USD' && (!Number.isFinite(rate) || rate <= 0)) {
-      toast('Ingresa una tasa válida para calcular el importe.', 'error');
-      $('#posExchangeRate').focus();
-      return;
-    }
+    const total = getPosTotal();
+    let payments;
+    try {
+      const split=getAdminPaymentComponents('posPaymentRows');
+      if(Math.abs(split.totalUsd-total)>0.02) throw new Error('Los pagos deben equivaler al total de la venta ('+fmt(total)+' USD).');
+      payments=split.payments;
+    } catch(error) { toast(error.message,'error');return; }
 
     const selectedId = posNewCustomerMode ? '' : (posSelectedCustomerId || '');
     let customer = {};
@@ -2153,18 +2122,16 @@
       variantName: item.variantName || '',
       qty: item.qty
     }));
-    const total = getPosTotal();
     const overStock = posCart.filter(item => {
       const product = DB.getProduct(item.productId);
       return product && item.qty > Number(product.stock || 0);
     });
+    customer.payment = payments.map(payment=>payment.paymentMethod+' ('+payment.currency+')').join(' + ');
     const customerLabel = customer.name || (selectedId ? 'Cliente seleccionado' : 'Venta sin cliente guardado');
     const stockMessage = overStock.length
       ? '\n\nATENCIÓN: ' + overStock.map(item => DB.getProduct(item.productId).name).join(', ') + ' supera las existencias y el stock quedará en cero.'
       : '';
-    const paymentLabel = currency === 'USD'
-      ? fmt(total) + ' USD'
-      : formatReceivedAmount(currency,total*rate) + ' (tasa ' + rate.toLocaleString(currency === 'VES' ? 'es-VE' : 'es-CO') + ' ' + currency + '/USD)';
+    const paymentLabel = payments.map(payment=>payment.amount.toLocaleString('es-CO')+' '+payment.currency+' · '+payment.paymentMethod+(payment.exchangeRate?' · tasa '+payment.exchangeRate.toLocaleString('es-CO'):'')).join('\n');
     const itemSummary = items.map(item => {
       const product = DB.getProduct(item.productId);
       return item.qty + ' × ' + product.name + (item.variantName ? ' (' + item.variantName + ')' : '');
@@ -2179,12 +2146,9 @@
         customerId: selectedId || undefined,
         customer,
         items,
-        paymentCurrency: currency,
-        exchangeRate: currency === 'USD' ? null : rate
+        payments
       });
-      const paid = Number(saved?.paidTotal ?? (currency === 'USD' ? total : total * rate));
-      const finalLabel = currency === 'USD' ? fmt(paid) + ' USD' : formatReceivedAmount(currency,paid);
-      toast('Venta registrada · ' + finalLabel + ' ✅');
+      toast('Venta registrada · '+fmt(total)+' USD base · '+payments.length+' componente(s) de pago ✅');
       if (saved?.customerId) posSelectedCustomerId = saved.customerId;
       closeManualSaleModal();
       renderSales();
