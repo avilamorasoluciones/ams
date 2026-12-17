@@ -47,8 +47,8 @@ test("Karyne payment methods stay JSON arrays in public, admin bootstrap, and co
 
 test("Karyne split payments validate currency, rates, methods and reconcile to USD", () => {
   const splitMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261217_multipay_purchases_finance.sql");
-  assert.match(splitMigration, /CREATE TABLE IF NOT EXISTS public\\.sale_payments/);
-  assert.match(splitMigration, /CREATE TABLE IF NOT EXISTS public\\.order_payments/);
+  assert.ok(splitMigration.includes('CREATE TABLE IF NOT EXISTS public.sale_payments'));
+  assert.ok(splitMigration.includes('CREATE TABLE IF NOT EXISTS public.order_payments'));
   assert.match(api, /async function normalizePaymentSplits/);
   assert.match(api, /!\\['USD','VES','COP'\\]\\.includes\\(currency\\)/);
   assert.match(api, /if\\(Math\\.abs\\(sum-roundMoney\\(totalUsd\\)\\)>0\\.02\\)/);
@@ -64,7 +64,7 @@ test("Karyne split payments validate currency, rates, methods and reconcile to U
   assert.match(adminHtml, /id="editOrderPaymentRows"/);
   assert.match(publicHtml, /id="checkoutPaymentSplits"/);
   assert.match(publicScripts, /async function collectCheckoutPayments/);
-  assert.match(cloud, /DB\\.getPublicCopSpotRate = async/);
+  assert.ok(cloud.includes('DB.getPublicCopSpotRate = async'));
 });
 
 test("Karyne refunds are auditable, multi-currency, capped, and integrated with inventory", () => {
@@ -101,9 +101,9 @@ test("Karyne COP spot rate endpoint is available to public and admin split payme
   assert.ok(api.includes("https://api.dolarencolombia.co/v1/spot/latest"));
   assert.match(api, /async function getCopSpotRate/);
   assert.ok(api.includes("path === '/api/exchange-rates/cop'"));
-  assert.match(cloud, /DB\\.getPublicCopSpotRate = async/);
-  assert.match(cloud, /DB\\.getCopSpotRate = async/);
-  assert.match(publicScripts, /DB\\.getPublicCopSpotRate\\(\\)/);
+  assert.ok(cloud.includes('DB.getPublicCopSpotRate = async'));
+  assert.ok(cloud.includes('DB.getCopSpotRate = async'));
+  assert.ok(publicScripts.includes('DB.getPublicCopSpotRate()'));
   assert.match(admin, /loadCopRateInto/);
 });
 
