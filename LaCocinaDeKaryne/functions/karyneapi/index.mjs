@@ -496,19 +496,21 @@ async function createExpense(body) {
   return {id:row.id,totalUsd:safeNumber(row.total_usd),payments:normalized};
 }
 
+
 async function getFinancialReport(fromDate,toDate) {
   const from=String(fromDate||'').trim(),to=String(toDate||'').trim();
   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to) {
     throw Object.assign(new Error('Selecciona un período de fechas válido.'),{status:400});
   }
+  // Los filtros se calculan con días calendario de Bogotá, no con la zona horaria del servidor.
   const range=[from,to];
+  const startAt="($1::date::timestamp AT TIME ZONE 'America/Bogota')";
+  const endAt="(($2::date + INTERVAL '1 day') AT TIME ZONE 'America/Bogota')";
+  const salePeriod="s.created_at >= "+startAt+" AND s.created_at < "+endAt;
   const results=await transaction([
     {query:`WITH period_sales AS (
-       SELECT s.id,s.customer_id,s.total FROM sales s
-        WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')
-     ), refunds AS (
-       SELECT sale_id,SUM(refund_amount_usd) AS refunded
-         FROM sale_refunds WHERE status='completed' GROUP BY sale_id
+       SELECT s.id,s.total FROM sales s
+        WHERE s.status='confirmed' AND ${salePeriod}
      ), cost AS (
        SELECT si.sale_id,
               SUM(si.quantity*si.unit_cost_usd) FILTER(WHERE si.unit_cost_usd IS NOT NULL AND si.unit_cost_status='known') AS known_cogs,
@@ -517,76 +519,204 @@ async function getFinancialReport(fromDate,toDate) {
               COUNT(*) FILTER(WHERE si.unit_cost_status='estimated') AS estimated_lines
          FROM sale_items si JOIN period_sales ps ON ps.id=si.sale_id GROUP BY si.sale_id
      )
-     SELECT COALESCE(SUM(GREATEST(0,ps.total-COALESCE(r.refunded,0))),0) AS net_sales_usd,
-            COALESCE(SUM(COALESCE(r.refunded,0)),0) AS refunds_usd,
+     SELECT COALESCE(SUM(ps.total),0) AS gross_sales_usd,
             COALESCE(SUM(COALESCE(c.known_cogs,0)),0) AS known_cogs_usd,
             COALESCE(SUM(COALESCE(c.estimated_cogs,0)),0) AS estimated_cogs_usd,
             COALESCE(SUM(COALESCE(c.unknown_lines,0)),0)::int AS unknown_cost_lines,
             COALESCE(SUM(COALESCE(c.estimated_lines,0)),0)::int AS estimated_cost_lines,
             COUNT(*)::int AS sales_count
-       FROM period_sales ps LEFT JOIN refunds r ON r.sale_id=ps.id LEFT JOIN cost c ON c.sale_id=ps.id`,params:range},
+       FROM period_sales ps LEFT JOIN cost c ON c.sale_id=ps.id`,params:range},
+    {query:`SELECT COALESCE(SUM(refund_amount_usd),0) AS refunds_usd,COUNT(*)::int AS refunds_count
+       FROM sale_refunds
+      WHERE status='completed'
+        AND completed_at >= ${startAt} AND completed_at < ${endAt}`,params:range},
     {query:`SELECT COALESCE(SUM(total_usd),0) AS expenses_usd,COUNT(*)::int AS expenses_count
-       FROM expenses WHERE status='confirmed' AND spent_at >= $1::date AND spent_at < ($2::date + INTERVAL '1 day')`,params:range},
+       FROM expenses
+      WHERE status='confirmed'
+        AND spent_at >= ${startAt} AND spent_at < ${endAt}`,params:range},
     {query:`SELECT COALESCE(SUM(total_usd),0) AS purchases_usd,COUNT(*)::int AS purchases_count
-       FROM purchases WHERE status='confirmed' AND purchased_at >= $1::date AND purchased_at < ($2::date + INTERVAL '1 day')`,params:range},
-    {query:`SELECT sp.currency,SUM(sp.amount) AS amount,SUM(sp.amount_usd) AS amount_usd,COUNT(DISTINCT sp.sale_id)::int AS sales_count
+       FROM purchases
+      WHERE status='confirmed'
+        AND purchased_at >= ${startAt} AND purchased_at < ${endAt}`,params:range},
+    {query:`SELECT sp.currency,SUM(sp.amount) AS amount,SUM(sp.amount_usd) AS amount_usd,
+                   COUNT(DISTINCT sp.sale_id)::int AS sales_count
        FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
-      WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')
+      WHERE s.status='confirmed' AND ${salePeriod}
       GROUP BY sp.currency ORDER BY sp.currency`,params:range},
     {query:`WITH period_sales AS (
-         SELECT id,customer_id,source,total FROM sales
-          WHERE status='confirmed' AND created_at >= $1::date AND created_at < ($2::date + INTERVAL '1 day')
-       ), sales_by_customer AS (
-         SELECT customer_id,source,COUNT(*)::int AS sales_count,SUM(total) AS gross_sales_usd
-           FROM period_sales GROUP BY customer_id,source
-       ), payments_by_customer AS (
-         SELECT ps.customer_id,ps.source,SUM(sp.amount_usd) AS collected_usd,
+         SELECT s.id,s.customer_id,s.source,s.total
+           FROM sales s
+          WHERE s.status='confirmed' AND ${salePeriod}
+       ), customer_sales AS (
+         SELECT COALESCE(ps.customer_id::text,'unassigned:'||ps.source) AS customer_key,
+                ps.customer_id,
+                COALESCE(c.name,CASE WHEN ps.source='manual' THEN 'Venta manual sin cliente' ELSE 'Cliente no identificado' END) AS customer_name,
+                COUNT(*)::int AS sales_count,SUM(ps.total) AS gross_sales_usd
+           FROM period_sales ps LEFT JOIN customers c ON c.id=ps.customer_id
+          GROUP BY COALESCE(ps.customer_id::text,'unassigned:'||ps.source),ps.customer_id,c.name,ps.source
+       ), customer_payments AS (
+         SELECT COALESCE(ps.customer_id::text,'unassigned:'||ps.source) AS customer_key,
+                SUM(sp.amount_usd) AS collected_usd,
                 SUM(sp.amount) FILTER(WHERE sp.currency='USD') AS received_usd,
                 SUM(sp.amount) FILTER(WHERE sp.currency='VES') AS received_ves,
                 SUM(sp.amount) FILTER(WHERE sp.currency='COP') AS received_cop
            FROM period_sales ps JOIN sale_payments sp ON sp.sale_id=ps.id
-          GROUP BY ps.customer_id,ps.source
+          GROUP BY COALESCE(ps.customer_id::text,'unassigned:'||ps.source)
+       ), customer_refunds AS (
+         SELECT COALESCE(s.customer_id::text,'unassigned:'||s.source) AS customer_key,
+                COALESCE(c.name,CASE WHEN s.source='manual' THEN 'Venta manual sin cliente' ELSE 'Cliente no identificado' END) AS customer_name,
+                SUM(r.refund_amount_usd) AS refunded_usd
+           FROM sale_refunds r JOIN sales s ON s.id=r.sale_id
+           LEFT JOIN customers c ON c.id=s.customer_id
+          WHERE r.status='completed' AND r.completed_at >= ${startAt} AND r.completed_at < ${endAt}
+          GROUP BY COALESCE(s.customer_id::text,'unassigned:'||s.source),c.name,s.source
+       ), customer_keys AS (
+         SELECT customer_key FROM customer_sales
+         UNION SELECT customer_key FROM customer_refunds
        )
-       SELECT COALESCE(c.id::text,'unassigned') AS customer_id,
-              COALESCE(c.name,CASE WHEN sbc.source='manual' THEN 'Venta manual sin cliente' ELSE 'Cliente no identificado' END) AS customer_name,
-              sbc.sales_count,sbc.gross_sales_usd,
-              COALESCE(pbc.collected_usd,0) AS collected_usd,
-              COALESCE(pbc.received_usd,0) AS received_usd,
-              COALESCE(pbc.received_ves,0) AS received_ves,
-              COALESCE(pbc.received_cop,0) AS received_cop
-         FROM sales_by_customer sbc LEFT JOIN customers c ON c.id=sbc.customer_id
-         LEFT JOIN payments_by_customer pbc ON pbc.customer_id=sbc.customer_id AND pbc.source=sbc.source
-        ORDER BY collected_usd DESC`,params:range},
-    {query:`SELECT COALESCE(SUM(amount_usd),0) AS sales_cash_in_usd FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
-       WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')`,params:range},
-    {query:`SELECT COALESCE(SUM(amount_usd),0) AS purchase_cash_out_usd FROM purchase_payments pp JOIN purchases p ON p.id=pp.purchase_id
-       WHERE p.status='confirmed' AND p.purchased_at >= $1::date AND p.purchased_at < ($2::date + INTERVAL '1 day')`,params:range},
-    {query:`SELECT COALESCE(SUM(amount_usd),0) AS expense_cash_out_usd FROM expense_payments ep JOIN expenses e ON e.id=ep.expense_id
-       WHERE e.status='confirmed' AND e.spent_at >= $1::date AND e.spent_at < ($2::date + INTERVAL '1 day')`,params:range},
-    {query:`SELECT COALESCE(SUM(refund_amount_usd),0) AS refund_cash_out_usd FROM sale_refunds r JOIN sales s ON s.id=r.sale_id
-       WHERE r.status='completed' AND r.completed_at >= $1::date AND r.completed_at < ($2::date + INTERVAL '1 day')`,params:range},
+       SELECT k.customer_key AS customer_id,
+              COALESCE(cs.customer_name,cr.customer_name,'Cliente no identificado') AS customer_name,
+              COALESCE(cs.sales_count,0)::int AS sales_count,
+              COALESCE(cs.gross_sales_usd,0) AS gross_sales_usd,
+              COALESCE(cr.refunded_usd,0) AS refunded_usd,
+              COALESCE(cp.collected_usd,0) AS collected_usd,
+              COALESCE(cp.received_usd,0) AS received_usd,
+              COALESCE(cp.received_ves,0) AS received_ves,
+              COALESCE(cp.received_cop,0) AS received_cop
+         FROM customer_keys k
+         LEFT JOIN customer_sales cs ON cs.customer_key=k.customer_key
+         LEFT JOIN customer_payments cp ON cp.customer_key=k.customer_key
+         LEFT JOIN customer_refunds cr ON cr.customer_key=k.customer_key
+        ORDER BY COALESCE(cp.collected_usd,0) DESC,COALESCE(cs.gross_sales_usd,0) DESC`,params:range},
+    {query:`SELECT COALESCE(SUM(sp.amount_usd),0) AS sales_cash_in_usd
+       FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
+      WHERE s.status='confirmed' AND ${salePeriod}`,params:range},
+    {query:`SELECT COALESCE(SUM(pp.amount_usd),0) AS purchase_cash_out_usd
+       FROM purchase_payments pp JOIN purchases p ON p.id=pp.purchase_id
+      WHERE p.status='confirmed'
+        AND p.purchased_at >= ${startAt} AND p.purchased_at < ${endAt}`,params:range},
+    {query:`SELECT COALESCE(SUM(ep.amount_usd),0) AS expense_cash_out_usd
+       FROM expense_payments ep JOIN expenses e ON e.id=ep.expense_id
+      WHERE e.status='confirmed'
+        AND e.spent_at >= ${startAt} AND e.spent_at < ${endAt}`,params:range},
+    {query:`WITH calendar AS (
+         SELECT generate_series($1::date,$2::date,INTERVAL '1 day')::date AS day
+       ), period_sales AS (
+         SELECT s.id,s.total,(s.created_at AT TIME ZONE 'America/Bogota')::date AS day
+           FROM sales s
+          WHERE s.status='confirmed' AND ${salePeriod}
+       ), cost_by_sale AS (
+         SELECT si.sale_id,
+                SUM(si.quantity*si.unit_cost_usd) FILTER(WHERE si.unit_cost_usd IS NOT NULL AND si.unit_cost_status IN ('known','estimated')) AS cogs
+           FROM sale_items si JOIN period_sales ps ON ps.id=si.sale_id GROUP BY si.sale_id
+       ), sales_by_day AS (
+         SELECT ps.day,SUM(ps.total) AS gross_sales_usd,COUNT(*)::int AS sales_count,
+                SUM(COALESCE(c.cogs,0)) AS cost_of_goods_sold_usd
+           FROM period_sales ps LEFT JOIN cost_by_sale c ON c.sale_id=ps.id
+          GROUP BY ps.day
+       ), refunds_by_day AS (
+         SELECT (r.completed_at AT TIME ZONE 'America/Bogota')::date AS day,
+                SUM(r.refund_amount_usd) AS refunds_usd
+           FROM sale_refunds r
+          WHERE r.status='completed' AND r.completed_at >= ${startAt} AND r.completed_at < ${endAt}
+          GROUP BY (r.completed_at AT TIME ZONE 'America/Bogota')::date
+       ), expenses_by_day AS (
+         SELECT (e.spent_at AT TIME ZONE 'America/Bogota')::date AS day,SUM(e.total_usd) AS expenses_usd
+           FROM expenses e
+          WHERE e.status='confirmed' AND e.spent_at >= ${startAt} AND e.spent_at < ${endAt}
+          GROUP BY (e.spent_at AT TIME ZONE 'America/Bogota')::date
+       ), purchases_by_day AS (
+         SELECT (p.purchased_at AT TIME ZONE 'America/Bogota')::date AS day,SUM(p.total_usd) AS purchases_usd
+           FROM purchases p
+          WHERE p.status='confirmed' AND p.purchased_at >= ${startAt} AND p.purchased_at < ${endAt}
+          GROUP BY (p.purchased_at AT TIME ZONE 'America/Bogota')::date
+       )
+       SELECT to_char(cal.day,'YYYY-MM-DD') AS day,
+              COALESCE(sd.gross_sales_usd,0) AS gross_sales_usd,
+              COALESCE(rd.refunds_usd,0) AS refunds_usd,
+              COALESCE(sd.gross_sales_usd,0)-COALESCE(rd.refunds_usd,0) AS net_sales_usd,
+              COALESCE(sd.cost_of_goods_sold_usd,0) AS cost_of_goods_sold_usd,
+              COALESCE(ed.expenses_usd,0) AS expenses_usd,
+              COALESCE(pd.purchases_usd,0) AS purchases_usd,
+              COALESCE(sd.sales_count,0)::int AS sales_count
+         FROM calendar cal
+         LEFT JOIN sales_by_day sd ON sd.day=cal.day
+         LEFT JOIN refunds_by_day rd ON rd.day=cal.day
+         LEFT JOIN expenses_by_day ed ON ed.day=cal.day
+         LEFT JOIN purchases_by_day pd ON pd.day=cal.day
+        ORDER BY cal.day`,params:range},
+    {query:`SELECT si.product_name_snapshot AS product_name,si.variant_name,
+                   COALESCE(p.category,'') AS category,
+                   SUM(si.quantity)::int AS quantity_sold,
+                   SUM(si.line_total) AS gross_sales_usd
+       FROM sale_items si JOIN sales s ON s.id=si.sale_id
+       LEFT JOIN products p ON p.id=si.product_id
+      WHERE s.status='confirmed' AND ${salePeriod}
+      GROUP BY si.product_name_snapshot,si.variant_name,COALESCE(p.category,'')
+      ORDER BY quantity_sold DESC,gross_sales_usd DESC
+      LIMIT 10`,params:range},
+    {query:`SELECT category,SUM(total_usd) AS amount_usd,COUNT(*)::int AS expenses_count
+       FROM expenses
+      WHERE status='confirmed' AND spent_at >= ${startAt} AND spent_at < ${endAt}
+      GROUP BY category ORDER BY amount_usd DESC`,params:range},
+    {query:`SELECT sp.payment_method,sp.currency,SUM(sp.amount) AS amount,
+                   SUM(sp.amount_usd) AS amount_usd,COUNT(DISTINCT sp.sale_id)::int AS sales_count
+       FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
+      WHERE s.status='confirmed' AND ${salePeriod}
+      GROUP BY sp.payment_method,sp.currency
+      ORDER BY amount_usd DESC,sp.payment_method,sp.currency`,params:range},
+    {query:`SELECT s.source,COUNT(*)::int AS sales_count,SUM(s.total) AS gross_sales_usd
+       FROM sales s
+      WHERE s.status='confirmed' AND ${salePeriod}
+      GROUP BY s.source ORDER BY gross_sales_usd DESC`,params:range},
   ]);
-  const totals=results[0][0]||{},expenses=results[1][0]||{},purchases=results[2][0]||{};
-  const salesCash=safeNumber(results[5][0]?.sales_cash_in_usd),purchaseCash=safeNumber(results[6][0]?.purchase_cash_out_usd);
-  const expenseCash=safeNumber(results[7][0]?.expense_cash_out_usd),refundCash=safeNumber(results[8][0]?.refund_cash_out_usd);
-  const revenue=safeNumber(totals.net_sales_usd),knownCogs=safeNumber(totals.known_cogs_usd),
-    estimatedCogs=safeNumber(totals.estimated_cogs_usd),cogs=knownCogs+estimatedCogs,expenseValue=safeNumber(expenses.expenses_usd);
+  const totals=results[0][0]||{},refunds=results[1][0]||{},expenses=results[2][0]||{},purchases=results[3][0]||{};
+  const salesCash=safeNumber(results[6][0]?.sales_cash_in_usd);
+  const purchaseCash=safeNumber(results[7][0]?.purchase_cash_out_usd);
+  const expenseCash=safeNumber(results[8][0]?.expense_cash_out_usd);
+  const refundCash=safeNumber(refunds.refunds_usd);
+  const grossSales=safeNumber(totals.gross_sales_usd),refundValue=safeNumber(refunds.refunds_usd);
+  const revenue=roundMoney(grossSales-refundValue);
+  const knownCogs=safeNumber(totals.known_cogs_usd),estimatedCogs=safeNumber(totals.estimated_cogs_usd);
+  const cogs=roundMoney(knownCogs+estimatedCogs),expenseValue=safeNumber(expenses.expenses_usd);
+  const unknownCostLines=safeNumber(totals.unknown_cost_lines),estimatedCostLines=safeNumber(totals.estimated_cost_lines);
   return {
-    from,to,
-    revenueUsd:revenue,refundsUsd:safeNumber(totals.refunds_usd),
+    from,to,timeZone:'America/Bogota',
+    grossSalesUsd:grossSales,revenueUsd:revenue,refundsUsd:refundValue,refundsCount:safeNumber(refunds.refunds_count),
     costOfGoodsSoldUsd:cogs,knownCostOfGoodsSoldUsd:knownCogs,estimatedCostOfGoodsSoldUsd:estimatedCogs,
-    unknownCostLines:safeNumber(totals.unknown_cost_lines),estimatedCostLines:safeNumber(totals.estimated_cost_lines),
+    unknownCostLines,estimatedCostLines,
     expensesUsd:expenseValue,profitUsd:roundMoney(revenue-cogs-expenseValue),
-    profitIsComplete:safeNumber(totals.unknown_cost_lines)===0&&safeNumber(totals.estimated_cost_lines)===0,
+    profitIsComplete:unknownCostLines===0&&estimatedCostLines===0&&safeNumber(refunds.refunds_count)===0,
     salesCount:safeNumber(totals.sales_count),expenseCount:safeNumber(expenses.expenses_count),
     purchasesUsd:safeNumber(purchases.purchases_usd),purchaseCount:safeNumber(purchases.purchases_count),
     cashInUsd:salesCash,cashOutPurchasesUsd:purchaseCash,cashOutExpensesUsd:expenseCash,cashOutRefundsUsd:refundCash,
     cashFlowUsd:roundMoney(salesCash-purchaseCash-expenseCash-refundCash),
-    byCurrency:results[3].map(row=>({currency:row.currency,amount:safeNumber(row.amount),amountUsd:safeNumber(row.amount_usd),salesCount:safeNumber(row.sales_count)})),
-    byCustomer:results[4].map(row=>({
+    byCurrency:results[4].map(row=>({currency:row.currency,amount:safeNumber(row.amount),amountUsd:safeNumber(row.amount_usd),salesCount:safeNumber(row.sales_count)})),
+    byCustomer:results[5].map(row=>({
       customerId:row.customer_id,customerName:row.customer_name,salesCount:safeNumber(row.sales_count),
-      grossSalesUsd:safeNumber(row.gross_sales_usd),collectedUsd:safeNumber(row.collected_usd),
-      receivedUsd:safeNumber(row.received_usd),receivedVes:safeNumber(row.received_ves),receivedCop:safeNumber(row.received_cop),
+      grossSalesUsd:safeNumber(row.gross_sales_usd),refundedUsd:safeNumber(row.refunded_usd),
+      netSalesUsd:roundMoney(safeNumber(row.gross_sales_usd)-safeNumber(row.refunded_usd)),
+      collectedUsd:safeNumber(row.collected_usd),receivedUsd:safeNumber(row.received_usd),
+      receivedVes:safeNumber(row.received_ves),receivedCop:safeNumber(row.received_cop),
+    })),
+    daily:results[9].map(row=>({
+      day:row.day,grossSalesUsd:safeNumber(row.gross_sales_usd),refundsUsd:safeNumber(row.refunds_usd),
+      netSalesUsd:safeNumber(row.net_sales_usd),costOfGoodsSoldUsd:safeNumber(row.cost_of_goods_sold_usd),
+      expensesUsd:safeNumber(row.expenses_usd),purchasesUsd:safeNumber(row.purchases_usd),salesCount:safeNumber(row.sales_count),
+    })),
+    topProducts:results[10].map(row=>({
+      productName:row.product_name,variantName:row.variant_name||'',category:row.category||'',
+      quantitySold:safeNumber(row.quantity_sold),grossSalesUsd:safeNumber(row.gross_sales_usd),
+    })),
+    expensesByCategory:results[11].map(row=>({
+      category:row.category,amountUsd:safeNumber(row.amount_usd),expensesCount:safeNumber(row.expenses_count),
+    })),
+    byPaymentMethod:results[12].map(row=>({
+      paymentMethod:row.payment_method,currency:row.currency,amount:safeNumber(row.amount),
+      amountUsd:safeNumber(row.amount_usd),salesCount:safeNumber(row.sales_count),
+    })),
+    bySource:results[13].map(row=>({
+      source:row.source,salesCount:safeNumber(row.sales_count),grossSalesUsd:safeNumber(row.gross_sales_usd),
     })),
   };
 }
