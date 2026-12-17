@@ -308,3 +308,33 @@ test("Karyne customer contacts support CO, VE, US and EC, multiple phones, and d
   assert.match(publicCss, /\.products-grid\.layout-list/);
   assert.match(publicCss, /\.pos-modal\.open/);
 });
+
+
+test("Karyne admin provides POS customer-first workflow, responsive 3-4 column grids, and sortable sales/client directories", () => {
+  assert.match(adminHtml, /id="posCustomerSelect"/);
+  assert.match(adminHtml, /id="posNewCustomerFields"[^>]*hidden/);
+  assert.match(adminHtml, /id="salesSearch"/);
+  assert.match(adminHtml, /id="salesSort"/);
+  assert.match(adminHtml, /id="clientsSearch"/);
+  assert.match(adminHtml, /id="clientsSort"/);
+  assert.match(admin, /function submitPosSale[\s\S]*customerId: selectedId \|\| undefined/);
+  assert.match(admin, /spent-high/);
+  assert.match(admin, /units-high/);
+  assert.match(admin, /orders-high/);
+  assert.match(admin, /filteredSales\.map/);
+  assert.match(publicCss, /\.products-grid \{ grid-template-columns: repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(publicCss, /\.pos-products-grid \{ grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+});
+
+test("Karyne keeps a selected POS customer selected while filtering and supports admin inventory filters", () => {
+  assert.match(admin, /selectedCustomer && String\(customer\.id\) === String\(selectedCustomer\.id\)/);
+  assert.match(admin, /adminProductSearch/);
+  assert.match(admin, /adminProductStatus/);
+  assert.match(admin, /posProductSort/);
+  assert.match(admin, /stock-low/);
+});
+
+test("Karyne inventory stock-low filter excludes zero-stock products from low-stock results", () => {
+  assert.match(admin, /status === 'low' && \(\(Number\(product\.stock\)\|\|0\) <= 0 \|\| \(Number\(product\.stock\)\|\|0\) > 5\)/);
+  assert.match(admin, /Sin cliente identificado/);
+});

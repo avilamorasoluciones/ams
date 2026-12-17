@@ -386,15 +386,46 @@
   }
 
   function renderClients() {
-    const clients = DB.getCustomers().sort((a, b) =>
-      Math.max(b.lastOrderSubmittedAt || 0, b.lastOrder || 0) -
-      Math.max(a.lastOrderSubmittedAt || 0, a.lastOrder || 0)
-    );
+    const search = posSearchKey($('#clientsSearch')?.value || '');
+    const sort = $('#clientsSort')?.value || 'recent';
+    const metrics = new Map(DB.getCustomers().map(client => {
+      const history = DB.getCustomerHistory(client.id);
+      const completed = history.filter(order => order.type === 'sale');
+      const units = completed.reduce((sum, order) => sum + (order.items || []).reduce((itemSum,item) => itemSum + Math.max(0,Number(item.qty)||0),0),0);
+      const lastPurchase = completed.reduce((latest,order) => Math.max(latest, new Date(order.createdAt || order.updatedAt || 0).getTime() || 0),0);
+      return [String(client.id), { history, orders: completed.length, units, spent: Number(client.totalSpent)||0, lastPurchase }];
+    }));
+    const clients = DB.getCustomers().filter(client => {
+      const phones = [client.phone,...(client.phones || []).map(contact => contact.phone)].join(' ');
+      const haystack = posSearchKey([client.name,client.firstName,client.lastName,phones,client.address].join(' '));
+      return !search || haystack.includes(search);
+    });
+    clients.sort((a,b) => {
+      const am = metrics.get(String(a.id)) || {};
+      const bm = metrics.get(String(b.id)) || {};
+      const an = [a.firstName,a.lastName].filter(Boolean).join(' ') || a.name || '';
+      const bn = [b.firstName,b.lastName].filter(Boolean).join(' ') || b.name || '';
+      if (sort === 'spent-high') return (bm.spent||0)-(am.spent||0);
+      if (sort === 'spent-low') return (am.spent||0)-(bm.spent||0);
+      if (sort === 'orders-high') return (bm.orders||0)-(am.orders||0);
+      if (sort === 'orders-low') return (am.orders||0)-(bm.orders||0);
+      if (sort === 'units-high') return (bm.units||0)-(am.units||0);
+      if (sort === 'units-low') return (am.units||0)-(bm.units||0);
+      if (sort === 'az') return an.localeCompare(bn,'es',{sensitivity:'base'});
+      if (sort === 'za') return bn.localeCompare(an,'es',{sensitivity:'base'});
+      if (sort === 'last-high') return (bm.lastPurchase||0)-(am.lastPurchase||0);
+      if (sort === 'last-low') return (am.lastPurchase||0)-(bm.lastPurchase||0);
+      return Math.max(b.lastOrderSubmittedAt || 0, b.lastOrder || 0) - Math.max(a.lastOrderSubmittedAt || 0, a.lastOrder || 0);
+    });
+    const resultCount = $('#clientsResultCount');
+    if (resultCount) resultCount.textContent = clients.length + ' de ' + DB.getCustomers().length + ' clientes';
     const list = $('#clientsList');
     const mergeBtn = $('#mergeClientsBtn');
 
     if (clients.length === 0) {
-      list.innerHTML = `<div class="admin-empty"><span>👥</span>Aún no hay clientes registrados.</div>`;
+      list.innerHTML = search
+        ? `<div class="admin-empty"><span>🔎</span>No hay clientes que coincidan con la búsqueda.</div>`
+        : `<div class="admin-empty"><span>👥</span>Aún no hay clientes registrados.</div>`;
       mergeBtn.style.display = 'none';
       return;
     }
@@ -403,7 +434,7 @@
     const businessName = 'Karyne';
 
     list.innerHTML = clients.map((client) => {
-      const history = DB.getCustomerHistory(client.id);
+      const history = metrics.get(String(client.id))?.history || DB.getCustomerHistory(client.id);
       const latestOrder = history[0] || null;
       const latestDetails = latestOrder?.customer || {};
       const nameParts = String(client.name || '').trim().split(/\s+/).filter(Boolean);
@@ -920,9 +951,20 @@
   function renderProductsList() {
     const products = DB.getProducts(false);
     const sort = $('#adminProductSort')?.value || 'az';
-    products.sort((a,b) => {
+    const query = posSearchKey($('#adminProductSearch')?.value || '');
+    const status = $('#adminProductStatus')?.value || 'all';
+    const filteredProducts = products.filter(product => {
+      const searchable = posSearchKey([product.name,product.category,product.description].join(' '));
+      if (query && !searchable.includes(query)) return false;
+      if (status === 'active' && !product.active) return false;
+      if (status === 'inactive' && product.active) return false;
+      if (status === 'low' && ((Number(product.stock)||0) <= 0 || (Number(product.stock)||0) > 5)) return false;
+      if (status === 'out' && (Number(product.stock)||0) > 0) return false;
+      return true;
+    });
+    filteredProducts.sort((a,b) => {
       if (sort === 'za') return String(b.name || '').localeCompare(String(a.name || ''),'es',{sensitivity:'base'});
-      if (sort === 'newest') return (Number(b.createdAt)||0)-(Number(a.createdAt)||0);
+      if (sort === 'newest') return (new Date(b.createdAt || 0).getTime()||0)-(new Date(a.createdAt || 0).getTime()||0);
       if (sort === 'price-low') return Number(a.price||0)-Number(b.price||0);
       if (sort === 'price-high') return Number(b.price||0)-Number(a.price||0);
       return String(a.name || '').localeCompare(String(b.name || ''),'es',{sensitivity:'base'});
@@ -933,7 +975,11 @@
       list.innerHTML = `<div class="admin-empty"><span>🍽️</span>Aún no hay productos.</div>`;
       return;
     }
-    list.innerHTML = products
+    if (!filteredProducts.length) {
+      list.innerHTML = `<div class="admin-empty"><span>🔎</span>No hay productos que coincidan con esos filtros.</div>`;
+      return;
+    }
+    list.innerHTML = filteredProducts
       .map((p) => {
         const stock = Number(p.stock) || 0;
         const stockClass = stock <= 0 ? 'out' : stock <= 5 ? 'low' : '';
@@ -1348,8 +1394,33 @@
         rateInput.dataset.savedRate = savedRateKey;
       }
     }
-    const allSales = DB.getSales().slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    const allSales = DB.getSales().slice();
+    const searchSales = posSearchKey($('#salesSearch')?.value || '');
+    const statusFilter = $('#salesStatusFilter')?.value || 'all';
+    const sourceFilter = $('#salesSourceFilter')?.value || 'all';
+    const salesSort = $('#salesSort')?.value || 'newest';
+    const filteredSales = allSales.filter(sale => {
+      if (statusFilter === 'completed' && sale.status === 'cancelled') return false;
+      if (statusFilter === 'cancelled' && sale.status !== 'cancelled') return false;
+      if (sourceFilter === 'manual' && sale.source !== 'manual') return false;
+      if (sourceFilter === 'web' && sale.source === 'manual') return false;
+      const customerName = sale.customer?.name || '';
+      const itemNames = (sale.items || []).map(item => item.name || '').join(' ');
+      const haystack = posSearchKey([customerName,itemNames,sale.id].join(' '));
+      return !searchSales || haystack.includes(searchSales);
+    });
+    filteredSales.sort((a,b) => {
+      if (salesSort === 'oldest') return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      if (salesSort === 'total-high') return Number(b.total || 0) - Number(a.total || 0);
+      if (salesSort === 'total-low') return Number(a.total || 0) - Number(b.total || 0);
+      if (salesSort === 'customer-az') return String(a.customer?.name || '').localeCompare(String(b.customer?.name || ''),'es',{sensitivity:'base'});
+      if (salesSort === 'customer-za') return String(b.customer?.name || '').localeCompare(String(a.customer?.name || ''),'es',{sensitivity:'base'});
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
     const sales = allSales.filter(sale => sale.status !== 'cancelled');
+    const resultCount = $('#salesResultCount');
+    if (resultCount) resultCount.textContent = filteredSales.length + ' de ' + allSales.length + ' ventas';
+
     const netSale = sale => Math.max(0,(Number(sale.total)||0)-(Number(sale.refundedTotalUsd)||0));
     const total = sales.reduce((sum, sale) => sum + netSale(sale), 0);
     const todayKey = bogotaDateKey(new Date());
@@ -1367,8 +1438,10 @@
 
     if (allSales.length === 0) {
       $('#salesList').innerHTML = `<div class="admin-empty"><span>💸</span>Aún no hay ventas registradas.</div>`;
+    } else if (!filteredSales.length) {
+      $('#salesList').innerHTML = `<div class="admin-empty"><span>🔎</span>No hay ventas que coincidan con esos filtros.</div>`;
     } else {
-      $('#salesList').innerHTML = allSales.map((s) => {
+      $('#salesList').innerHTML = filteredSales.map((s) => {
         const cancelled = s.status === 'cancelled';
         const itemsText = (s.items || []).map((it) => `${it.qty}x ${esc(it.name)}`).join(', ');
         const date = new Date(s.createdAt).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
@@ -1484,14 +1557,16 @@
     const select = $('#posCustomerSelect');
     if (!select) return;
     const query = posSearchKey(search);
-    const customers = DB.getCustomers().filter(customer => {
+    const allCustomers = DB.getCustomers();
+    const selectedCustomer = posSelectedCustomerId
+      ? allCustomers.find(customer => String(customer.id) === String(posSelectedCustomerId))
+      : null;
+    const customers = allCustomers.filter(customer => {
       const phones = [customer.phone, ...(Array.isArray(customer.phones) ? customer.phones.map(item => item.phone) : [])].join(' ');
       const haystack = posSearchKey(posCustomerDisplayName(customer) + ' ' + phones);
-      return !query || haystack.includes(query);
+      return !query || haystack.includes(query) || (selectedCustomer && String(customer.id) === String(selectedCustomer.id));
     }).sort((a,b) => posCustomerDisplayName(a).localeCompare(posCustomerDisplayName(b),'es',{sensitivity:'base'}));
-    const availableIds = new Set(customers.map(customer => String(customer.id)));
-    if (posSelectedCustomerId && !availableIds.has(String(posSelectedCustomerId))) posSelectedCustomerId = '';
-    select.innerHTML = '<option value="">Venta sin cliente guardado</option>' + customers.map(customer => {
+    select.innerHTML = '<option value="">Sin cliente identificado</option>' + customers.map(customer => {
       const phone = customer.phone || (customer.phones?.[0]?.phone || '');
       return '<option value="' + esc(customer.id) + '">' + esc(posCustomerDisplayName(customer)) + (phone ? ' · ' + esc(phone) : '') + '</option>';
     }).join('');
@@ -1538,12 +1613,18 @@
     if (!grid) return;
     const query = posSearchKey($('#posProductSearch')?.value || '');
     const category = $('#posCategoryFilter')?.value || '';
+    const sort = $('#posProductSort')?.value || 'az';
     const products = DB.getProducts(false).filter(product => {
       const matchesCategory = !category || String(product.category || '') === category;
       const searchable = posSearchKey([product.name, product.category, product.description].join(' '));
       return matchesCategory && (!query || searchable.includes(query));
     }).sort((a,b) => {
       if (!!a.active !== !!b.active) return a.active ? -1 : 1;
+      if (sort === 'za') return String(b.name || '').localeCompare(String(a.name || ''),'es',{sensitivity:'base'});
+      if (sort === 'price-low') return Number(a.price||0)-Number(b.price||0);
+      if (sort === 'price-high') return Number(b.price||0)-Number(a.price||0);
+      if (sort === 'stock-low') return Number(a.stock||0)-Number(b.stock||0);
+      if (sort === 'stock-high') return Number(b.stock||0)-Number(a.stock||0);
       return String(a.name || '').localeCompare(String(b.name || ''),'es',{sensitivity:'base'});
     });
     if (!products.length) {
@@ -1666,6 +1747,7 @@
     updatePosCustomerSelection();
     $('#posProductSearch').value = '';
     $('#posCategoryFilter').value = '';
+    $('#posProductSort').value = 'az';
     renderPosCategories();
     renderPosProducts();
     renderPosCart();
@@ -1806,6 +1888,7 @@
     });
     $('#posProductSearch')?.addEventListener('input',renderPosProducts);
     $('#posCategoryFilter')?.addEventListener('change',renderPosProducts);
+    $('#posProductSort')?.addEventListener('change',renderPosProducts);
     $('#posProductsGrid')?.addEventListener('click',event => {
       const button = event.target.closest('[data-pos-add]');
       if (!button) return;
@@ -1844,6 +1927,12 @@
     $('#posSubmitSaleBtn')?.addEventListener('click',submitPosSale);
     $('#posClearCartBtn')?.addEventListener('click',() => { posCart = []; renderPosCart(); });
     $('#adminProductSort')?.addEventListener('change',renderProductsList);
+    $('#adminProductStatus')?.addEventListener('change',renderProductsList);
+    $('#adminProductSearch')?.addEventListener('input',renderProductsList);
+    ['salesStatusFilter','salesSourceFilter','salesSort'].forEach(id => document.getElementById(id)?.addEventListener('change',renderSales));
+    $('#salesSearch')?.addEventListener('input',renderSales);
+    $('#clientsSort')?.addEventListener('change',renderClients);
+    $('#clientsSearch')?.addEventListener('input',renderClients);
     $('#addClientPhoneBtn')?.addEventListener('click',() => {
       const rows = Array.from($('#editClientExtraPhones [data-extra-phone-row]')).map(row => ({
         phone: buildInternationalPhone(row.querySelector('[data-extra-phone-number]').value,row.querySelector('[data-extra-phone-country]').value),

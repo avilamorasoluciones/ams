@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <link rel="icon" type="image/jpeg" href="../img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="../img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="../styles.css?v=20261217-pos2" />
+  <link rel="stylesheet" href="../styles.css?v=20261217-pos5" />
   <meta name="robots" content="noindex,nofollow" />
 </head>
 <body>
@@ -133,6 +133,12 @@
           <h2>📦 Inventario</h2>
           <p class="card-sub">Todos tus productos. Toca el switch para activar/desactivar.</p>
           <div class="admin-product-toolbar">
+            <label class="admin-product-search">Buscar producto
+              <input id="adminProductSearch" type="search" placeholder="Nombre o categoría…" />
+            </label>
+            <label>Disponibilidad
+              <select id="adminProductStatus"><option value="all">Todos</option><option value="active">Activos</option><option value="inactive">Inactivos</option><option value="low">Stock bajo (≤5)</option><option value="out">Agotados</option></select>
+            </label>
             <label>Ordenar
               <select id="adminProductSort">
                 <option value="az">Nombre A–Z</option>
@@ -171,6 +177,21 @@
               <button class="btn-primary small" id="exportSalesPdf" style="background: #ef4444;">📄 PDF</button>
             </div>
           </div>
+          <div class="admin-list-toolbar" aria-label="Filtros del historial de ventas">
+            <label class="admin-toolbar-search">Buscar venta
+              <input id="salesSearch" type="search" placeholder="Cliente, producto o número de venta…" />
+            </label>
+            <label>Estado
+              <select id="salesStatusFilter"><option value="all">Todos</option><option value="completed">Confirmadas</option><option value="cancelled">Anuladas</option></select>
+            </label>
+            <label>Origen
+              <select id="salesSourceFilter"><option value="all">Todos</option><option value="manual">Manual</option><option value="web">Tienda pública</option></select>
+            </label>
+            <label>Ordenar
+              <select id="salesSort"><option value="newest">Más recientes</option><option value="oldest">Más antiguas</option><option value="total-high">Mayor importe</option><option value="total-low">Menor importe</option><option value="customer-az">Cliente A–Z</option><option value="customer-za">Cliente Z–A</option></select>
+            </label>
+          </div>
+          <div id="salesResultCount" class="admin-result-count" aria-live="polite"></div>
           <div id="salesList"></div>
         </div>
 
@@ -234,6 +255,27 @@
               <button class="btn-primary small" id="exportClientsPdf" style="background: #ef4444;">📄 PDF</button>
             </div>
           </div>
+          <div class="admin-list-toolbar admin-client-toolbar" aria-label="Filtros del directorio de clientes">
+            <label class="admin-toolbar-search">Buscar cliente
+              <input id="clientsSearch" type="search" placeholder="Nombre, teléfono o dirección…" />
+            </label>
+            <label>Ordenar
+              <select id="clientsSort">
+                <option value="recent">Actividad reciente</option>
+                <option value="spent-high">Mayor gasto acumulado</option>
+                <option value="spent-low">Menor gasto acumulado</option>
+                <option value="orders-high">Más compras</option>
+                <option value="orders-low">Menos compras</option>
+                <option value="units-high">Más unidades compradas</option>
+                <option value="units-low">Menos unidades compradas</option>
+                <option value="az">Nombre A–Z</option>
+                <option value="za">Nombre Z–A</option>
+                <option value="last-high">Compra más reciente</option>
+                <option value="last-low">Compra más antigua</option>
+              </select>
+            </label>
+          </div>
+          <div id="clientsResultCount" class="admin-result-count" aria-live="polite"></div>
           <div id="clientsList"></div>
         </div>
       </section>
@@ -371,10 +413,10 @@
       </header>
       <main class="pos-content">
         <section class="pos-customer-panel">
-          <div class="pos-section-heading"><strong>1. Cliente</strong><span>Reutiliza una ficha existente o crea una nueva.</span></div>
+          <div class="pos-section-heading"><strong>1. Cliente</strong><span>Primero identifica al comprador; sus datos no se vuelven a pedir si ya existe.</span></div>
           <div class="pos-customer-controls">
             <label>Buscar cliente<input id="posCustomerSearch" type="search" placeholder="Nombre, apellido o teléfono..." autocomplete="off" /></label>
-            <label>Cliente guardado<select id="posCustomerSelect"><option value="">Venta sin cliente guardado</option></select></label>
+            <label>Cliente existente<select id="posCustomerSelect"><option value="">Sin cliente identificado</option></select></label>
             <button type="button" class="btn-secondary" id="posNewCustomerBtn">＋ Nuevo cliente</button>
           </div>
           <div id="posNewCustomerFields" class="pos-new-customer" hidden>
@@ -396,6 +438,7 @@
             <div class="pos-catalog-controls">
               <label class="pos-search"><span>Buscar producto</span><input id="posProductSearch" type="search" placeholder="Buscar por nombre o categoría..." /></label>
               <label>Categoría<select id="posCategoryFilter"><option value="">Todas las categorías</option></select></label>
+              <label>Ordenar<select id="posProductSort"><option value="az">Nombre A–Z</option><option value="za">Nombre Z–A</option><option value="price-low">Precio menor</option><option value="price-high">Precio mayor</option><option value="stock-low">Menor stock</option><option value="stock-high">Mayor stock</option></select></label>
             </div>
             <div id="posProductsGrid" class="pos-products-grid"></div>
           </section>
@@ -603,6 +646,6 @@
 
   <script src="../db.js?v=20261214-9"></script>
   <script src="../cloud.js?v=20261217-contacts2"></script>
-  <script src="admin.js?v=20261217-pos2"></script>
+  <script src="admin.js?v=20261217-pos5"></script>
 </body>
 </html>
