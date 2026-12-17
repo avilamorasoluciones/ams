@@ -1676,3 +1676,84 @@ body.pos-modal-open { overflow: hidden; }
   .admin-pagination { align-items:flex-start; flex-direction:column; }
   .admin-pagination-controls { justify-content:flex-start; width:100%; }
 }
+
+
+/* Multi-currency payments */
+.checkout-payment-section,.admin-payment-split-wrap {
+  border:1px solid var(--border);border-radius:13px;padding:12px;background:var(--surface-soft,#fff8fb);
+}
+.checkout-payment-heading { display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px; }
+.checkout-payment-heading div { display:flex;flex-direction:column;gap:3px; }
+.checkout-payment-heading strong,.admin-payment-split-wrap h3 { font-size:13px;font-weight:900;color:var(--text); }
+.checkout-payment-heading small { color:var(--text-muted);font-size:11px;line-height:1.35; }
+.checkout-payment-row {
+  display:grid;grid-template-columns:minmax(90px,.8fr) minmax(100px,1fr) minmax(120px,1fr);
+  gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--border);
+}
+.checkout-payment-row:last-child { border-bottom:0; }
+.checkout-payment-row label,.admin-payment-row label { display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11px;font-weight:800;color:var(--text-muted); }
+.checkout-payment-row input,.checkout-payment-row select,.admin-payment-row input,.admin-payment-row select {
+  width:100%;min-width:0;min-height:38px;padding:8px 9px;border:1px solid var(--border);
+  border-radius:8px;background:white;color:var(--text);font-size:12px;
+}
+.checkout-payment-rate,.checkout-payment-equivalent { grid-column:span 1;font-size:10px;color:var(--text-muted);line-height:1.35; }
+.checkout-payment-equivalent { text-align:right;font-weight:800;color:var(--text); }
+.checkout-payment-remove { grid-column:3;justify-self:end;min-width:30px; }
+.checkout-payment-summary,.pos-payment-preview {
+  margin-top:10px;padding:10px 12px;border-radius:9px;background:white;
+  font-size:12px;font-weight:800;color:var(--text);line-height:1.45;
+}
+.checkout-payment-summary.is-valid { color:var(--success); }
+.checkout-payment-summary.is-invalid { color:var(--danger); }
+.admin-payment-row {
+  display:grid;grid-template-columns:minmax(90px,.7fr) minmax(100px,1fr) minmax(130px,1fr) minmax(100px,.85fr) auto;
+  gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--border);
+}
+.admin-payment-row:last-child { border-bottom:0; }
+.admin-payment-row .admin-payment-rate { font-size:10px;color:var(--text-muted); }
+.admin-payment-row button { min-width:32px; }
+.admin-payment-split-wrap { margin-top:12px; }
+.admin-payment-split-wrap h3 { margin:0 0 8px; }
+.purchase-search-results { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px; }
+.purchase-product-choice {
+  display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;
+  padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:white;
+  text-align:left;color:var(--text);font-size:11px;
+}
+.purchase-product-choice strong { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.purchase-items { display:grid;gap:8px;margin-top:9px; }
+.purchase-item-row {
+  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(65px,.5fr) minmax(100px,.7fr) auto;
+  gap:8px;align-items:end;padding:10px;border:1px solid var(--border);border-radius:10px;background:white;
+}
+.purchase-item-row label { display:flex;flex-direction:column;gap:4px;min-width:0;font-size:10px;font-weight:800;color:var(--text-muted); }
+.purchase-item-row input { width:100%;min-width:0;min-height:35px;padding:7px 8px;border:1px solid var(--border);border-radius:7px;background:white; }
+.purchase-total-row { display:flex;justify-content:space-between;gap:12px;margin:12px 0;padding:12px;background:var(--pink-50);border-radius:10px;font-size:12px;font-weight:800; }
+.admin-report-toolbar { grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end; }
+.admin-report-toolbar label { display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:800;color:var(--text-muted); }
+.admin-report-toolbar input { width:100%;min-width:0;min-height:38px;padding:8px;border:1px solid var(--border);border-radius:8px;background:white;color:var(--text); }
+.finance-warning { margin:10px 0;padding:12px;border:1px solid #e6ad46;border-radius:10px;background:#fffbeb;color:#854d0e;font-size:12px;line-height:1.5; }
+.finance-breakdown { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px; }
+.finance-breakdown-card { padding:12px;border:1px solid var(--border);border-radius:10px;background:white; }
+.finance-breakdown-card h3 { margin:0 0 8px;font-size:12px; }
+.finance-breakdown-card div { display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px; }
+.finance-breakdown-card div:last-child { border-bottom:0; }
+.report-table-wrap { width:100%;overflow-x:auto; }
+.report-table { width:100%;border-collapse:collapse;min-width:620px;font-size:11px; }
+.report-table th,.report-table td { padding:9px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap; }
+.report-table th { background:var(--pink-50);font-weight:900; }
+@media (max-width:680px) {
+  .checkout-payment-heading { align-items:flex-start;flex-direction:column; }
+  .checkout-payment-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .checkout-payment-row label:nth-child(3) { grid-column:1 / -1; }
+  .checkout-payment-rate,.checkout-payment-equivalent { grid-column:span 1;text-align:left; }
+  .checkout-payment-remove { grid-column:2; }
+  .admin-payment-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .admin-payment-row .admin-payment-method { grid-column:span 2; }
+  .purchase-search-results { grid-template-columns:minmax(0,1fr); }
+  .purchase-item-row { grid-template-columns:minmax(0,1fr) minmax(80px,.5fr); }
+  .purchase-item-row button { justify-self:end; }
+  .admin-report-toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .admin-report-toolbar button { grid-column:1 / -1;width:100%; }
+  .finance-breakdown { grid-template-columns:minmax(0,1fr); }
+}
