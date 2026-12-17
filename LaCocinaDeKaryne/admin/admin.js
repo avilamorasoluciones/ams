@@ -1548,6 +1548,7 @@
     form.elements.id.value = p.id;
     form.elements.name.value = p.name || '';
     form.elements.price.value = p.price ?? '';
+    form.elements.averageCostUsd.value = p.averageCostUsd ?? '';
     form.elements.stock.value = p.stock ?? '';
     syncCategoryOptions(p.category || '');
     const matchingCategory = Array.from(form.elements.category.options).find(option => categoryKey(option.value) === categoryKey(p.category));
@@ -1569,6 +1570,7 @@
     const data = {
       name: form.elements.name.value.trim(),
       price: parseFloat(form.elements.price.value) || 0,
+      averageCostUsd: form.elements.averageCostUsd.value.trim()===''?null:Number(form.elements.averageCostUsd.value),
       stock: parseInt(form.elements.stock.value, 10) || 0,
       category: form.elements.category.value.trim(),
       description: form.elements.description.value.trim(),
@@ -3076,7 +3078,7 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
     });
 
     document.body.addEventListener('input', (e) => {
-      if (e.target.id === 'editSaleExchangeRate' || e.target.matches('[data-sale-item-id]')) updateEditedSalePaymentPreview();
+      if (e.target.matches('[data-sale-item-id]')) updateEditedSalePaymentPreview();
     });
 
     document.body.addEventListener('change', async (e) => {
@@ -3091,23 +3093,6 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
       }
 
       if (e.target.id === 'manualSalePaymentCurrency') updateManualSalePreview();
-      if (e.target.id === 'editSalePaymentCurrency') {
-        const currency = e.target.value;
-        const rateInput = $('#editSaleExchangeRate');
-        $('#editSaleRateWrap').hidden = currency === 'USD';
-        $('#editSaleRateLabel').textContent = currency === 'USD' ? '' : 'Tasa aplicada (' + (currency === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
-        $('#editSaleRateStatus').textContent = '';
-        rateInput.readOnly = currency === 'COP';
-        if (currency === 'COP') {
-          await loadCopRateInto(rateInput, $('#editSaleRateStatus'));
-          rateInput.readOnly = false;
-        } else if (currency === 'VES') {
-          rateInput.value = DB.getConfig().vesRate || '';
-        } else {
-          rateInput.value = '';
-        }
-        updateEditedSalePaymentPreview();
-      }
       const price = e.target.closest('[data-q-price]');
       if (price) {
         const product = DB.getProduct(price.dataset.qPrice);
