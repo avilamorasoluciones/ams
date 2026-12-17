@@ -1675,14 +1675,17 @@
     input.setAttribute('aria-expanded',String(open));
   }
 
-  function selectPosCustomer(customerId,matchedByPhone = false) {
+  function selectPosCustomer(customerId,matchedByPhone = false,returnFocus = true) {
     const customer = customerId
       ? DB.getCustomers().find(item => String(item.id) === String(customerId))
       : null;
     posSelectedCustomerId = customer ? customer.id : '';
     posNewCustomerMode = false;
     const input = $('#posCustomerSelect');
-    if (input) input.value = customer ? posCustomerLabel(customer) : '';
+    if (input) {
+      input.value = customer ? posCustomerLabel(customer) : '';
+      if (returnFocus) input.focus({preventScroll:true});
+    }
     const options = $('#posCustomerOptions');
     if (options) options.hidden = true;
     if (input) input.setAttribute('aria-expanded','false');
@@ -1739,7 +1742,7 @@
       const phoneMatches = findPosCustomersByPhone(rawPhone,country);
       if (phoneMatches.length === 1) {
         const match = phoneMatches[0];
-        selectPosCustomer(match.id,true);
+        selectPosCustomer(match.id,true,false);
         toast('Ese teléfono ya está registrado. Se seleccionó el cliente existente.');
         return;
       }
