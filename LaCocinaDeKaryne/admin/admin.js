@@ -2212,6 +2212,24 @@ function paymentStatusSelect(kind,payment) {
     return ({reported:'Declarado por cliente',pending:'Pendiente de verificar',verified:'Verificado / recibido',rejected:'Rechazado / no recibido'})[status]||'Sin estado';
   }
 
+  function filterPaymentReconciliationRows(rows) {
+    const search=posSearchKey($('#paymentReconciliationSearch')?.value||'');
+    const kindFilter=$('#paymentReconciliationKind')?.value||'all';
+    const statusFilter=$('#paymentReconciliationStatus')?.value||'all';
+    const currencyFilter=$('#paymentReconciliationCurrency')?.value||'all';
+    const methodFilter=$('#paymentReconciliationMethod')?.value||'all';
+    return rows.filter(row=>{
+      if(kindFilter!=='all'&&row.kind!==kindFilter)return false;
+      if(currencyFilter!=='all'&&row.currency!==currencyFilter)return false;
+      if(methodFilter!=='all'&&row.method!==methodFilter)return false;
+      if(statusFilter==='pending'&&!['reported','pending'].includes(row.paymentStatus))return false;
+      if(statusFilter==='verified'&&row.paymentStatus!=='verified')return false;
+      if(statusFilter==='rejected'&&row.paymentStatus!=='rejected')return false;
+      const haystack=posSearchKey([row.record,row.counterparty,row.method,row.bankName,row.reference,row.payerName,row.note,row.parentId].join(' '));
+      return !search||haystack.includes(search);
+    });
+  }
+
   function renderPaymentReconciliation() {
     const stats=$('#paymentReconciliationStats'),list=$('#paymentReconciliationList'),summary=$('#paymentReconciliationSummary');
     if(!stats||!list||!summary)return;
@@ -2223,21 +2241,7 @@ function paymentStatusSelect(kind,payment) {
       methodSelect.innerHTML='<option value="all">Todos</option>'+methods.map(method=>'<option value="'+esc(method)+'">'+esc(method)+'</option>').join('');
       methodSelect.value=methods.includes(chosenMethod)?chosenMethod:'all';
     }
-    const search=posSearchKey($('#paymentReconciliationSearch')?.value||'');
-    const kindFilter=$('#paymentReconciliationKind')?.value||'all';
-    const statusFilter=$('#paymentReconciliationStatus')?.value||'all';
-    const currencyFilter=$('#paymentReconciliationCurrency')?.value||'all';
-    const methodFilter=methodSelect?.value||'all';
-    const matches=rows.filter(row=>{
-      if(kindFilter!=='all'&&row.kind!==kindFilter)return false;
-      if(currencyFilter!=='all'&&row.currency!==currencyFilter)return false;
-      if(methodFilter!=='all'&&row.method!==methodFilter)return false;
-      if(statusFilter==='pending'&&!['reported','pending'].includes(row.paymentStatus))return false;
-      if(statusFilter==='verified'&&row.paymentStatus!=='verified')return false;
-      if(statusFilter==='rejected'&&row.paymentStatus!=='rejected')return false;
-      const haystack=posSearchKey([row.record,row.counterparty,row.method,row.bankName,row.reference,row.payerName,row.note,row.parentId].join(' '));
-      return !search||haystack.includes(search);
-    });
+    const matches=filterPaymentReconciliationRows(rows);
     const flows={
       in:{verified:0,pending:0,rejected:0},
       out:{verified:0,pending:0,rejected:0}
@@ -2287,12 +2291,12 @@ function paymentStatusSelect(kind,payment) {
   }
 
   function exportPaymentReconciliation() {
-    const rows=paymentReconciliationRows();
+    const rows=filterPaymentReconciliationRows(paymentReconciliationRows());
     const headers=['Fecha','Tipo','Registro','Contraparte','Medio','Moneda','Importe original','Equivalente USD','Estado','Banco/plataforma','Referencia','Pagador','Observación','ID movimiento'];
     const csvCell=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
     const lines=[headers.map(csvCell).join(';'),...rows.map(row=>[
-      row.date||'',row.kind,row.record,row.counterparty,row.method,row.currency,
-      row.amount,row.amountUsd,reconciliationStatusLabel(row.paymentStatus),row.bankName,row.reference,row.payerName,row.note,row.paymentId
+      row.date||'',row.isCancelled?'Venta anulada / histórico':row.kind,row.record,row.counterparty,row.method,row.currency,
+      row.amount,row.amountUsd,row.isCancelled?'Venta anulada · excluida de totales':reconciliationStatusLabel(row.paymentStatus),row.bankName,row.reference,row.payerName,row.note,row.paymentId
     ].map(csvCell).join(';'))];
     const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
     const url=URL.createObjectURL(blob);
