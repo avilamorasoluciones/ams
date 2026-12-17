@@ -357,7 +357,8 @@ test("Karyne split payments are stored as separate currency, amount, rate and me
   assert.match(paymentMigration, /amount_usd numeric/);
   assert.match(api, /async function normalizePaymentSplits/);
   assert.match(api, /paymentSnapshot\(payments,totalUsd\)/);
-  assert.match(api, /async function createOrder\(body\)[\s\S]*normalizePaymentSplits\(body\.payments,totalUsd/);
+  assert.match(api, /async function createOrder\(body\)[\s\S]*normalizePaymentSplits\(rawPayments,totalUsd/);
+  assert.match(api, /Array\.isArray\(body\.payments\)&&body\.payments\.length/);
   assert.match(api, /async function manualSale\(body\)[\s\S]*normalizePaymentSplits\(rawPayments,totalUsd/);
   assert.match(api, /INSERT INTO sale_payments/);
   assert.match(api, /INSERT INTO order_payments/);
