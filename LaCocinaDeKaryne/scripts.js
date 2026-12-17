@@ -5,6 +5,8 @@
   let cart = loadCart();
   let products = [];
   let config = {};
+  let checkoutPaymentMethods = ['Efectivo'];
+  let checkoutCopRate = null;
   const selectedVariants = new Map();
   let carouselTimer = null;
   let catalogQuery = '';
@@ -149,6 +151,143 @@
     }, 4200);
   }
 
+
+  function checkoutCartTotalUsd() {
+    return cart.reduce((sum,item) => {
+      const product=DB.getProduct(item.productId);
+      return sum+(product?Number(product.price||0)*Number(item.qty||0):0);
+    },0);
+  }
+
+  function checkoutCurrencyLabel(currency) {
+    return currency==='VES'?'Bs.':currency==='COP'?'COP':'USD';
+  }
+
+  function checkoutFormatAmount(currency,amount) {
+    const locale=currency==='VES'?'es-VE':currency==='COP'?'es-CO':'en-US';
+    const value=Number(amount)||0;
+    return new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(value)+' '+checkoutCurrencyLabel(currency);
+  }
+
+  async function checkoutRate(currency) {
+    if(currency==='USD') return 1;
+    if(currency==='VES') return Number(config.vesRate)||0;
+    if(currency==='COP') {
+      if(!checkoutCopRate||Date.now()-checkoutCopRate.loadedAt>30000) {
+        const result=await DB.getPublicCopSpotRate();
+        checkoutCopRate={rate:Number(result.rate)||0,source:result.source||'Dólar en Colombia',updatedAt:result.updatedAt||null,loadedAt:Date.now()};
+      }
+      return checkoutCopRate.rate;
+    }
+    return 0;
+  }
+
+  function currentCheckoutRows() {
+    return Array.from($('#checkoutPaymentSplits')?.querySelectorAll('[data-checkout-payment-row]')||[]).map(row=>({
+      currency:row.querySelector('[data-checkout-currency]')?.value||'USD',
+      amount:row.querySelector('[data-checkout-amount]')?.value||'',
+      paymentMethod:row.querySelector('[data-checkout-method]')?.value||checkoutPaymentMethods[0]||'Efectivo',
+      auto:row.dataset.autoAmount==='true',
+    }));
+  }
+
+  function renderCheckoutPaymentRows(rows) {
+    const container=$('#checkoutPaymentSplits');
+    if(!container) return;
+    const source=Array.isArray(rows)&&rows.length?rows:[{currency:'USD',amount:'',paymentMethod:checkoutPaymentMethods[0]||'Efectivo',auto:true}];
+    container.innerHTML=source.map((row,index)=>`
+      <div class="checkout-payment-row" data-checkout-payment-row data-auto-amount="${row.auto?'true':'false'}">
+        <label>Moneda
+          <select data-checkout-currency aria-label="Moneda del pago">
+            <option value="USD" ${row.currency==='USD'?'selected':''}>USD · Dólares</option>
+            <option value="VES" ${row.currency==='VES'?'selected':''}>VES · Bolívares</option>
+            <option value="COP" ${row.currency==='COP'?'selected':''}>COP · Pesos</option>
+          </select>
+        </label>
+        <label>Importe
+          <input data-checkout-amount type="number" min="0.01" step="0.01" inputmode="decimal" value="${esc(row.amount)}" placeholder="0.00" aria-label="Importe del pago" />
+        </label>
+        <label>Medio de pago
+          <select data-checkout-method aria-label="Medio de pago">
+            ${checkoutPaymentMethods.map(method=>'<option value="'+esc(method)+'" '+(method===row.paymentMethod?'selected':'')+'>'+esc(method)+'</option>').join('')}
+          </select>
+        </label>
+        <div class="checkout-payment-rate" data-checkout-rate-display></div>
+        <div class="checkout-payment-equivalent" data-checkout-equivalent></div>
+        <button type="button" class="btn-danger small checkout-payment-remove" data-remove-checkout-payment aria-label="Quitar componente de pago" ${source.length===1?'disabled':''}>×</button>
+      </div>`).join('');
+    container.querySelectorAll('[data-checkout-payment-row]').forEach(row=>refreshCheckoutPaymentRow(row));
+    updateCheckoutPaymentSummary();
+  }
+
+  async function refreshCheckoutPaymentRow(row) {
+    const currency=row.querySelector('[data-checkout-currency]')?.value||'USD';
+    const rateDisplay=row.querySelector('[data-checkout-rate-display]');
+    const amountInput=row.querySelector('[data-checkout-amount]');
+    const rate=await checkoutRate(currency).catch(()=>0);
+    row.dataset.rate=String(rate||0);
+    if(rateDisplay) {
+      rateDisplay.textContent=currency==='USD'?'Sin conversión':rate>0
+        ? '1 USD = '+Number(rate).toLocaleString(currency==='VES'?'es-VE':'es-CO')+' '+checkoutCurrencyLabel(currency)
+        : 'No se pudo obtener una tasa. Inténtalo nuevamente.';
+    }
+    if(row.dataset.autoAmount==='true'&&amountInput) {
+      const total=checkoutCartTotalUsd();
+      amountInput.value=total>0&&rate>0?(total*rate).toFixed(2):'';
+    }
+    updateCheckoutPaymentSummary();
+  }
+
+  function updateCheckoutPaymentSummary() {
+    const summary=$('#checkoutPaymentSummary');
+    const container=$('#checkoutPaymentSplits');
+    if(!summary||!container)return;
+    const total=checkoutCartTotalUsd();
+    let receivedUsd=0;
+    let valid=true;
+    container.querySelectorAll('[data-checkout-payment-row]').forEach(row=>{
+      const currency=row.querySelector('[data-checkout-currency]')?.value||'USD';
+      const amount=Number(row.querySelector('[data-checkout-amount]')?.value);
+      const rate=Number(row.dataset.rate)||0;
+      const equivalent=currency==='USD'?amount:rate>0?amount/rate:0;
+      const display=row.querySelector('[data-checkout-equivalent]');
+      if(display) display.textContent=Number.isFinite(equivalent)&&equivalent>0?'Equivale a '+fmt(equivalent)+' USD':'';
+      if(!Number.isFinite(amount)||amount<=0||!Number.isFinite(equivalent)||equivalent<=0) valid=false;
+      else receivedUsd+=equivalent;
+    });
+    const delta=receivedUsd-total;
+    const remaining=total-receivedUsd;
+    if(!total) summary.textContent='Agrega productos para calcular el pago.';
+    else if(!valid) summary.textContent='Completa los importes y verifica las tasas de cada componente.';
+    else if(Math.abs(delta)<=0.02) summary.textContent='Pago distribuido correctamente · '+fmt(receivedUsd)+' de '+fmt(total)+' USD.';
+    else if(remaining>0) summary.textContent='Faltan '+fmt(remaining)+' USD por distribuir.';
+    else summary.textContent='Hay un excedente de '+fmt(Math.abs(remaining))+' USD. Ajusta los importes.';
+    summary.classList.toggle('is-valid',valid&&Math.abs(delta)<=0.02&&total>0);
+    summary.classList.toggle('is-invalid',total>0&&(!valid||Math.abs(delta)>0.02));
+  }
+
+  async function collectCheckoutPayments(totalUsd) {
+    const rows=Array.from($('#checkoutPaymentSplits')?.querySelectorAll('[data-checkout-payment-row]')||[]);
+    if(!rows.length) throw new Error('Agrega al menos un componente de pago.');
+    const payments=[];
+    for(const row of rows) {
+      const currency=row.querySelector('[data-checkout-currency]').value||'USD';
+      const amount=Number(row.querySelector('[data-checkout-amount]').value);
+      const paymentMethod=row.querySelector('[data-checkout-method]').value||'';
+      const rate=currency==='USD'?null:await checkoutRate(currency);
+      if(!Number.isFinite(amount)||amount<=0||!paymentMethod) throw new Error('Completa el importe y el medio de cada pago.');
+      if(currency!=='USD'&&(!Number.isFinite(rate)||rate<=0)) throw new Error('No hay una tasa válida para '+currency+'.');
+      payments.push({currency,amount,paymentMethod,exchangeRate:rate});
+    }
+    const equivalent=payments.reduce((sum,payment)=>sum+(payment.currency==='USD'?payment.amount:payment.amount/payment.exchangeRate),0);
+    if(Math.abs(equivalent-totalUsd)>0.02) throw new Error('Los pagos equivalen a '+fmt(equivalent)+' USD y el pedido suma '+fmt(totalUsd)+' USD. Ajusta los componentes.');
+    return payments;
+  }
+
+  function checkoutPaymentDescription(payments) {
+    return payments.map(payment=>payment.paymentMethod+' · '+payment.currency).join(' + ');
+  }
+
   function applyConfig() {
     try {
       config = DB.getConfig();
@@ -202,16 +341,12 @@
       }
       if ($('#year')) $('#year').textContent = new Date().getFullYear();
 
-      const selPago = $('select[name="paymentMethod"]');
-      if (selPago) {
-        const methods = Array.isArray(config.paymentMethods)
-          ? Array.from(new Set(config.paymentMethods.map(method => String(method || '').trim()).filter(Boolean)))
-          : [];
-        const availableMethods = methods.length ? methods : ['Efectivo'];
-        const previousValue = selPago.value;
-        selPago.innerHTML = availableMethods.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
-        if (availableMethods.includes(previousValue)) selPago.value = previousValue;
-      }
+      checkoutPaymentMethods = Array.isArray(config.paymentMethods)
+        ? Array.from(new Set(config.paymentMethods.map(method=>String(method||'').trim()).filter(Boolean)))
+        : ['Efectivo'];
+      if(!checkoutPaymentMethods.length) checkoutPaymentMethods=['Efectivo'];
+      const existingRows=currentCheckoutRows();
+      renderCheckoutPaymentRows(existingRows.length?existingRows:undefined);
 
     } catch (e) {
       console.error("Error aplicando configuración:", e);
@@ -539,6 +674,7 @@
         })
         .join('');
       if ($('#cartTotal')) $('#cartTotal').textContent = fmt(total);
+      updateCheckoutPaymentSummary();
     } catch (e) {
       console.error("Error actualizando carrito:", e);
     }
@@ -579,7 +715,6 @@
     const name = f.elements.customerName.value.trim();
     const lastName = f.elements.customerLastName.value.trim();
     const phone = internationalPhone(f.elements.customerPhone.value, f.elements.customerCountry.value);
-    const payment = f.elements.paymentMethod.value;
     const delivery = f.elements.deliveryType.value;
     const address = f.elements.customerAddress.value.trim();
     const deliveryTime = f.elements.deliveryTime.value.trim();
@@ -588,6 +723,11 @@
     if (phoneDigits(phone).length < 9) return toast('Por favor ingresa un celular válido');
     if (delivery === 'Domicilio' && !address) return toast('Por favor completa la dirección de entrega');
 
+    const total = checkoutCartTotalUsd();
+    let payments;
+    try { payments=await collectCheckoutPayments(total); }
+    catch(error) { return toast(error.message); }
+    const payment = checkoutPaymentDescription(payments);
     const customer = {
       firstName: name,
       lastName,
@@ -627,10 +767,18 @@
     });
 
     if (!items.length) return toast('Los productos del pedido ya no están disponibles. Actualiza la página.');
-    lines.push('', '*TOTAL DEL PEDIDO: ' + fmt(total) + ' USD*', '', 'Datos del cliente');
+    lines.push('', '*TOTAL DEL PEDIDO: ' + fmt(total) + ' USD*', '', '*DESGLOSE DEL PAGO*');
+    payments.forEach(paymentRow=>{
+      const rate=paymentRow.exchangeRate;
+      const equivalent=paymentRow.currency==='USD'?paymentRow.amount:paymentRow.amount/rate;
+      lines.push(checkoutFormatAmount(paymentRow.currency,paymentRow.amount)+' · '+paymentRow.paymentMethod);
+      if(paymentRow.currency!=='USD') lines.push('Tasa aplicada: '+Number(rate).toLocaleString(paymentRow.currency==='VES'?'es-VE':'es-CO')+' '+checkoutCurrencyLabel(paymentRow.currency)+'/USD');
+      lines.push('Equivalente: '+fmt(equivalent)+' USD','');
+    });
+    lines.push('', 'Datos del cliente');
     lines.push('Nombre: ' + customer.name);
     lines.push('Celular: ' + customer.phone);
-    lines.push('Método de pago: ' + customer.payment);
+    lines.push('Métodos de pago: ' + customer.payment);
     if (customer.delivery === 'Domicilio') {
       lines.push('Entrega: A domicilio');
       lines.push('Dirección: ' + customer.address);
@@ -641,6 +789,7 @@
 
     const requestSignature = JSON.stringify({
       customer,
+      payments,
       items: items.map(item => ({ productId: item.productId, qty: item.qty, variantName: item.variantName || '' }))
     });
     if (f.dataset.orderRequestSignature !== requestSignature || !f.dataset.orderRequestId) {
@@ -659,7 +808,8 @@
         requestId: f.dataset.orderRequestId,
         items,
         total,
-        customer
+        customer,
+        payments
       });
 
       delete f.dataset.orderRequestSignature;
@@ -770,6 +920,34 @@
     if ($('#cartOverlay')) $('#cartOverlay').addEventListener('click', closeCart);
     if ($('#closeCart')) $('#closeCart').addEventListener('click', closeCart);
     if ($('#checkoutForm')) $('#checkoutForm').addEventListener('submit', submitCheckout);
+    $('#addCheckoutPayment')?.addEventListener('click',()=>{
+      const rows=currentCheckoutRows();
+      if(rows.length>=6)return toast('Puedes combinar hasta seis componentes de pago.');
+      rows.push({currency:'USD',amount:'',paymentMethod:checkoutPaymentMethods[0]||'Efectivo',auto:false});
+      renderCheckoutPaymentRows(rows);
+    });
+    $('#checkoutPaymentSplits')?.addEventListener('input',event=>{
+      const row=event.target.closest('[data-checkout-payment-row]');
+      if(!row)return;
+      if(event.target.matches('[data-checkout-amount]')) row.dataset.autoAmount='false';
+      updateCheckoutPaymentSummary();
+    });
+    $('#checkoutPaymentSplits')?.addEventListener('change',event=>{
+      const row=event.target.closest('[data-checkout-payment-row]');
+      if(!row)return;
+      if(event.target.matches('[data-checkout-currency]')) {
+        row.dataset.autoAmount='true';
+        refreshCheckoutPaymentRow(row);
+      } else updateCheckoutPaymentSummary();
+    });
+    $('#checkoutPaymentSplits')?.addEventListener('click',event=>{
+      const button=event.target.closest('[data-remove-checkout-payment]');
+      if(!button)return;
+      const rows=currentCheckoutRows();
+      const index=Array.from($('#checkoutPaymentSplits').querySelectorAll('[data-checkout-payment-row]')).indexOf(button.closest('[data-checkout-payment-row]'));
+      if(index>=0) rows.splice(index,1);
+      renderCheckoutPaymentRows(rows.length?rows:undefined);
+    });
 
     const deliveryType = $('#deliveryType');
     if (deliveryType) {
