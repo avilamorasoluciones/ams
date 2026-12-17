@@ -315,6 +315,7 @@
     if (view === 'compras') {
       setReportDateDefaults();
       if(!adminPaymentRows('purchasePaymentRows').length)renderAdminPaymentRows('purchasePaymentRows');
+      if(!$('#purchaseCostRate').dataset.currency)updatePurchaseCostCurrency(false);
       renderPurchaseItems();renderPurchases();
     }
     if (view === 'reportes') renderSalesReport();
@@ -686,6 +687,10 @@
       purchaseDraftItems=[];
       $('#purchaseForm').reset();
       $('#purchaseDate').value=adminDateInputValue();
+      $('#purchaseCostCurrency').value='USD';
+      $('#purchaseCostRate').dataset.currency='USD';
+      $('#purchaseCostRate').dataset.rate='1';
+      await updatePurchaseCostCurrency(false);
       renderPurchaseItems();
       renderPurchaseProductSearch('');
       renderPurchases();
@@ -2691,6 +2696,13 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
     $('#posClearCartBtn')?.addEventListener('click',() => { posCart = []; renderPosCart(); });
     $('#purchaseForm')?.addEventListener('submit',submitPurchase);
     $('#expenseForm')?.addEventListener('submit',submitExpense);
+    $('#purchaseCostCurrency')?.addEventListener('change',()=>updatePurchaseCostCurrency(true));
+    $('#purchaseCostRate')?.addEventListener('input',()=>{
+      const rate=Number($('#purchaseCostRate').value)||0;
+      $('#purchaseCostRate').dataset.rate=String(rate);
+      $('#purchaseTotal').textContent=fmt(getPurchaseTotal())+' USD';
+      updateAdminPaymentSummary('purchasePaymentRows','purchasePaymentSummary',getPurchaseTotal());
+    });
     $('#purchaseProductSearch')?.addEventListener('input',event=>renderPurchaseProductSearch(event.target.value));
     $('#purchaseProductResults')?.addEventListener('click',event=>{
       const button=event.target.closest('[data-purchase-add]');
