@@ -987,7 +987,7 @@
       const currency=String(entry.currency||'USD').toUpperCase();
       const rate=entry.exchangeRate==null?'':String(entry.exchangeRate);
       return `
-        <div class="admin-payment-row" data-admin-payment-row>
+        <div class="admin-payment-row" data-admin-payment-row data-auto-amount="${entry.autoAmount?'true':'false'}">
           <label>Moneda
             <select data-admin-payment-currency>
               <option value="USD" ${currency==='USD'?'selected':''}>USD</option>
@@ -1029,6 +1029,7 @@
       await loadCopRateInto(rateInput,status);
     }
     updateAdminPaymentRowEquivalent(row);
+    updateAdminPaymentSummaryForContainer(row.closest('[id]')?.id);
   }
 
   function updateAdminPaymentRowEquivalent(row) {
@@ -1073,6 +1074,15 @@
   function updateAdminPaymentSummary(containerId,summaryId,expectedUsd=null) {
     const summary=document.getElementById(summaryId);
     if(!summary)return;
+    const rows=adminPaymentRows(containerId);
+    if(expectedUsd!=null&&rows.length===1&&rows[0].dataset.autoAmount==='true') {
+      const row=rows[0],currency=row.querySelector('[data-admin-payment-currency]').value||'USD';
+      const rate=currency==='USD'?1:Number(row.querySelector('[data-admin-payment-rate]').value);
+      if(rate>0) {
+        row.querySelector('[data-admin-payment-amount]').value=(Number(expectedUsd)*rate).toFixed(2);
+        updateAdminPaymentRowEquivalent(row);
+      }
+    }
     let result;
     try { result=getAdminPaymentComponents(containerId); }
     catch(error) { summary.textContent=error.message;summary.classList.remove('is-valid');summary.classList.add('is-invalid');return; }
@@ -1089,6 +1099,35 @@
       summary.textContent=delta<0?'Faltan '+fmt(Math.abs(delta))+' USD por distribuir.':'Hay un excedente de '+fmt(delta)+' USD.';
       summary.classList.remove('is-valid');summary.classList.add('is-invalid');
     }
+  }
+
+
+  function updateAdminPaymentSummaryForContainer(containerId) {
+    const contexts={
+      posPaymentRows:['posPaymentPreview',getPosTotal()],
+      confirmPaymentRows:['confirmPaymentPreview',DB.getPendingOrders().find(item=>item.id===confirmingOrderId)?.total??null],
+      purchasePaymentRows:['purchasePaymentSummary',getPurchaseTotal()],
+      expensePaymentRows:['expensePaymentSummary',null],
+      editSalePaymentRows:['editSalePaymentPreview',getEditingSaleTotal()],
+    };
+    const context=contexts[containerId];
+    if(context)updateAdminPaymentSummary(containerId,context[0],context[1]);
+  }
+
+  function getPurchaseTotal() {
+    return purchaseDraftItems.reduce((sum,item)=>sum+(Number(item.qty)||0)*(Number(item.unitCostUsd)||0),0);
+  }
+
+  function getEditingSaleTotal() {
+    if(!editingSaleId)return null;
+    const sale=DB.getSales().find(item=>String(item.id)===String(editingSaleId));
+    if(!sale)return null;
+    const inputs=Array.from($('#editOrderItems')?.querySelectorAll('input[type="number"]')||[]);
+    return inputs.reduce((sum,input,index)=>{
+      const item=sale.items?.[index];
+      const price=Number(input.getAttribute('data-sale-item-price')??item?.price)||0;
+      return sum+Math.max(0,Number(input.value)||0)*price;
+    },0);
   }
 
   function adminDateInputValue(date=new Date()) {
@@ -1373,7 +1412,7 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
         return;
       }
       closeConfirmPaymentModal();
-      toast('Venta confirmada y stock descontado · ' + formatReceivedAmount(paymentCurrency, sale.paidTotal == null ? order.total * (paymentCurrency === 'USD' ? 1 : exchangeRate) : sale.paidTotal) + ' ✅');
+      toast('Venta confirmada y stock descontado · '+fmt(order.total)+' USD base · '+payments.length+' componente(s) de pago ✅');
       renderDashboard();
       renderClients();
       const activeView = document.querySelector('.admin-view.active')?.dataset.view;
@@ -2051,7 +2090,7 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
     renderPosProducts();
     renderPosCart();
     const config = DB.getConfig();
-    renderAdminPaymentRows('posPaymentRows',[{currency:'USD',amount:getPosTotal().toFixed(2),paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'}]);
+    renderAdminPaymentRows('posPaymentRows',[{currency:'USD',amount:'',autoAmount:true,paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'}]);
     $('#manualSaleModal').classList.add('open');
     $('#manualSaleModal').setAttribute('aria-hidden','false');
     document.body.classList.add('pos-modal-open');
@@ -2255,21 +2294,39 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
       else { item.qty -= 1; if (item.qty <= 0) posCart = posCart.filter(entry => entry !== item); }
       renderPosCart();
     });
-    $('#posPaymentCurrency')?.addEventListener('change',async event => {
-      const currency = event.target.value;
-      const config = DB.getConfig();
-      const input = $('#posExchangeRate');
-      $('#posRateLabel').textContent = currency === 'VES' ? 'Tasa del momento (Bs. por USD)' : 'Tasa del momento (COP por USD)';
-      $('#posRateStatus').textContent = '';
-      if (currency === 'USD') input.value = '';
-      else if (currency === 'COP') {
-        input.value = '';
-        await loadCopRateInto(input,$('#posRateStatus'));
-        input.readOnly = false;
-      } else input.value = config.vesRate > 0 ? String(config.vesRate) : '';
-      updatePosPaymentPreview();
+    $('#posAddPaymentBtn')?.addEventListener('click',()=>appendAdminPaymentRow('posPaymentRows'));
+    $('#confirmAddPaymentBtn')?.addEventListener('click',()=>appendAdminPaymentRow('confirmPaymentRows'));
+    $('#editSaleAddPaymentBtn')?.addEventListener('click',()=>appendAdminPaymentRow('editSalePaymentRows'));
+    $('#purchaseAddPaymentBtn')?.addEventListener('click',()=>appendAdminPaymentRow('purchasePaymentRows'));
+    $('#expenseAddPaymentBtn')?.addEventListener('click',()=>appendAdminPaymentRow('expensePaymentRows'));
+    document.addEventListener('click',event=>{
+      const remove=event.target.closest('[data-admin-payment-remove]');
+      if(!remove)return;
+      const row=remove.closest('[data-admin-payment-row]');
+      const container=row?.parentElement;
+      if(!container||adminPaymentRows(container.id).length<=1)return;
+      row.remove();updateAdminPaymentSummaryForContainer(container.id);
     });
-    $('#posExchangeRate')?.addEventListener('input',updatePosPaymentPreview);
+    document.addEventListener('input',event=>{
+      const row=event.target.closest('[data-admin-payment-row]');
+      if(!row)return;
+      if(event.target.matches('[data-admin-payment-amount]'))row.dataset.autoAmount='false';
+      if(event.target.matches('[data-admin-payment-amount],[data-admin-payment-rate]')) {
+        updateAdminPaymentRowEquivalent(row);updateAdminPaymentSummaryForContainer(row.parentElement?.id);
+      }
+    });
+    document.addEventListener('change',event=>{
+      const row=event.target.closest('[data-admin-payment-row]');
+      if(!row)return;
+      if(event.target.matches('[data-admin-payment-currency]')) {
+        row.dataset.autoAmount='true';
+        const currency=event.target.value;
+        const rate=row.querySelector('[data-admin-payment-rate]');
+        if(currency==='USD'){rate.value='1';refreshAdminPaymentRow(row);}
+        else if(currency==='VES'){rate.value=String(Number(DB.getConfig().vesRate)||'');refreshAdminPaymentRow(row);}
+        else {rate.value='';refreshAdminPaymentRow(row);}
+      } else updateAdminPaymentSummaryForContainer(row.parentElement?.id);
+    });
     $('#posSubmitSaleBtn')?.addEventListener('click',submitPosSale);
     $('#posClearCartBtn')?.addEventListener('click',() => { posCart = []; renderPosCart(); });
     ['adminProductSort','adminProductStatus'].forEach(id => document.getElementById(id)?.addEventListener('change',() => { resetAdminPage('products'); renderProductsList(); }));
