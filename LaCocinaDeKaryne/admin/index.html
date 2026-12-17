@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <link rel="icon" type="image/jpeg" href="../img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="../img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="../styles.css?v=20261217-karyne-reports1" />
+  <link rel="stylesheet" href="../styles.css?v=20261217-payment-control1" />
   <meta name="robots" content="noindex,nofollow" />
 </head>
 <body>
@@ -631,6 +631,7 @@
     <div class="edit-order-content admin-form">
       <h3>Confirmar pago del pedido</h3>
       <p id="confirmPaymentOrderTotal" class="field-help" style="font-size:14px;font-weight:800;"></p>
+      <div class="payment-verification-notice">El cliente puede declarar pagos o enviar referencias, pero eso no confirma que el dinero llegó. Marca <strong>Verificado / recibido</strong> solo después de comprobar el efectivo o el abono en la cuenta. Los pendientes no suman al dinero recibido ni al flujo de caja.</div>
       <div class="admin-payment-split-wrap">
         <div id="confirmPaymentRows" class="admin-payment-rows"></div>
         <button type="button" class="btn-secondary small" id="confirmAddPaymentBtn">＋ Agregar otro componente</button>
@@ -639,7 +640,7 @@
       <div class="form-actions">
         <button type="button" class="btn-secondary" id="cancelConfirmPayment">Cancelar</button>
         <button type="button" class="btn-secondary" id="copyConfirmPaymentAmount">Copiar importe</button>
-        <button type="button" class="btn-primary" id="confirmPendingPayment">Confirmar venta</button>
+        <button type="button" class="btn-primary" id="confirmPendingPayment">Registrar venta y estados de pago</button>
       </div>
     </div>
   </div>
@@ -885,6 +886,6 @@
 
   <script src="../db.js?v=20261214-9"></script>
   <script src="../cloud.js?v=20261217-multipay3"></script>
-  <script src="admin.js?v=20261217-karyne-reports1"></script>
+  <script src="admin.js?v=20261217-payment-control1"></script>
 </body>
 </html>
