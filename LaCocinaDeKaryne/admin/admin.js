@@ -314,7 +314,7 @@
     if (view === 'clientes') { selectedClients.clear(); renderClients(); }
     if (view === 'compras') {
       setReportDateDefaults();
-      if(!adminPaymentRows('purchasePaymentRows').length)renderAdminPaymentRows('purchasePaymentRows');
+      if(!adminPaymentRows('purchasePaymentRows').length)renderAdminPaymentRows('purchasePaymentRows',[{currency:'USD',amount:'',autoAmount:true,paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'}]);
       if(!$('#purchaseCostRate').dataset.currency)updatePurchaseCostCurrency(false);
       renderPurchaseItems();renderPurchases();
     }
@@ -691,6 +691,7 @@
       $('#purchaseCostRate').dataset.currency='USD';
       $('#purchaseCostRate').dataset.rate='1';
       await updatePurchaseCostCurrency(false);
+      renderAdminPaymentRows('purchasePaymentRows',[{currency:'USD',amount:'',autoAmount:true,paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'}]);
       renderPurchaseItems();
       renderPurchaseProductSearch('');
       renderPurchases();
