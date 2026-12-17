@@ -665,11 +665,24 @@ async function createOrder(body) {
     throw Object.assign(new Error('El pedido contiene un producto o una cantidad inválida.'), { status: 400 });
   }
 
+  const [priceCheck] = await query(
+    `SELECT COUNT(*)::int AS matched,ROUND(COALESCE(SUM(p.price*x.qty),0),2) AS total
+       FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int)
+       JOIN products p ON p.id=x.product_id AND p.active=true`,
+    [JSON.stringify(payloadItems)],
+  );
+  if (safeNumber(priceCheck?.matched) !== payloadItems.length || safeNumber(priceCheck?.total) <= 0) {
+    throw Object.assign(new Error('Uno o más productos ya no están disponibles. Actualiza el catálogo e inténtalo de nuevo.'), { status: 409 });
+  }
+  const totalUsd = safeNumber(priceCheck.total);
+  const payments = await normalizePaymentSplits(body.payments,totalUsd,{useConfiguredVes:true});
+  const paymentSummary = [...new Set(payments.map(item=>item.paymentMethod))].join(' + ');
+
   const [matchedCustomer] = await query(
     `SELECT c.id FROM customers c
       WHERE c.phone_normalized=$1 OR EXISTS (
         SELECT 1 FROM jsonb_array_elements(COALESCE(c.phones,'[]'::jsonb)) p
-        WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$1
+        WHERE regexp_replace(COALESCE(p->>'phone',''),'\\\\D','','g')=$1
       )
       ORDER BY c.last_order_at DESC NULLS LAST LIMIT 1`,
     [normalized],
@@ -693,7 +706,7 @@ async function createOrder(body) {
          phone_normalized=CASE WHEN COALESCE(c.phone_normalized,'')='' THEN $6 ELSE c.phone_normalized END,
          phones=CASE WHEN NOT EXISTS (
            SELECT 1 FROM jsonb_array_elements(COALESCE(c.phones,'[]'::jsonb)) p
-           WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$6
+           WHERE regexp_replace(COALESCE(p->>'phone',''),'\\\\D','','g')=$6
          ) THEN COALESCE(c.phones,'[]'::jsonb) || jsonb_build_array(jsonb_build_object(
            'phone',$5,'label',CASE WHEN COALESCE(c.phone_normalized,'')='' THEN 'Principal' ELSE 'Alternativo' END,
            'isPrimary',COALESCE(c.phone_normalized,'')=''
@@ -714,7 +727,7 @@ async function createOrder(body) {
          phone_normalized=COALESCE(customers.phone_normalized,EXCLUDED.phone_normalized),
          phones=CASE WHEN NOT EXISTS (
            SELECT 1 FROM jsonb_array_elements(COALESCE(customers.phones,'[]'::jsonb)) p
-           WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$6
+           WHERE regexp_replace(COALESCE(p->>'phone',''),'\\\\D','','g')=$6
          ) THEN COALESCE(customers.phones,'[]'::jsonb) || jsonb_build_array(jsonb_build_object(
            'phone',$5,'label',CASE WHEN COALESCE(customers.phone_normalized,'')='' THEN 'Principal' ELSE 'Alternativo' END,
            'isPrimary',COALESCE(customers.phone_normalized,'')=''
@@ -730,6 +743,11 @@ async function createOrder(body) {
          FROM customer_row c
        ON CONFLICT (client_request_id) WHERE client_request_id IS NOT NULL DO NOTHING
        RETURNING id,total,customer_id
+     ), new_order_payments AS (
+       INSERT INTO order_payments (order_id,currency,amount,exchange_rate,amount_usd,payment_method)
+       SELECT o.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+         FROM new_order o CROSS JOIN jsonb_to_recordset($13::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+       RETURNING id
      ), new_items AS (
        INSERT INTO order_items (order_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total)
        SELECT o.id,i.product_id,CASE WHEN i.variant_name<>'' THEN i.product_name || ' (' || i.variant_name || ')' ELSE i.product_name END,i.variant_name,i.qty,i.price,i.qty*i.price
@@ -737,10 +755,10 @@ async function createOrder(body) {
        RETURNING id
      )
      SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_order) AS id,(SELECT total FROM new_order) AS total`,
-    [JSON.stringify(payloadItems),name,String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),requestId,existingCustomerId || null],
+    [JSON.stringify(payloadItems),name,String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),paymentSummary,requestId,existingCustomerId || null,paymentRowsJson(payments)],
   );
   if (!row?.valid) throw Object.assign(new Error('Uno o más productos ya no están disponibles. Actualiza el catálogo e inténtalo de nuevo.'), { status: 409 });
-  if (row.id) return { id: row.id, total: safeNumber(row.total), status: 'pending' };
+  if (row.id) return { id: row.id, total: safeNumber(row.total), status: 'pending', payments };
   const [existing] = await query('SELECT id,total,status FROM orders WHERE client_request_id=$1 LIMIT 1', [requestId]);
   if (existing) return { id: existing.id, total: safeNumber(existing.total), status: existing.status };
   throw new Error('No se pudo registrar el pedido. Inténtalo nuevamente.');
