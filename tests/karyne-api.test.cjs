@@ -503,5 +503,5 @@ test("Karyne payment reconciliation tracks bank references and independent settl
   assert.match(admin, /function exportPaymentReconciliation/);
   assert.match(admin, /data-payment-component-status/);
   assert.match(adminHtml, /data-view="conciliacion"/);
-  assert.match(adminHtml, /id="paymentReconciliationTable"/.source||/id="paymentReconciliationList"/);
+  assert.match(adminHtml, /id="paymentReconciliationList"/);
 });
