@@ -414,3 +414,17 @@ test("Karyne admin supports searchable, sortable purchase and expense history li
   assert.match(admin, /function renderExpenses/);
   assert.match(admin, /pagnateAdminItemsForRender/);
 });
+
+test("Karyne sales preserve cost-basis reliability and finance reports distinguish estimated from unknown cost", () => {
+  const costStatusMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261217_sales_cost_basis_status.sql");
+  assert.ok(costStatusMigration.includes("unit_cost_status"));
+  assert.match(api, /unit_cost_status AS "unitCostStatus"/);
+  assert.match(api, /unit_cost_status\)/);
+  assert.match(api, /COALESCE\(ci\.cost_basis_status,'unknown'\)/);
+  assert.match(api, /COALESCE\(si\.cost_basis_status,'unknown'\)/);
+  assert.match(api, /estimated_cogs/);
+  assert.match(api, /estimated_lines/);
+  assert.match(api, /profitIsComplete:safeNumber\(totals\.unknown_cost_lines\)===0&&safeNumber\(totals\.estimated_cost_lines\)===0/);
+  assert.match(admin, /report\.estimatedCostLines/);
+  assert.match(admin, /report\.unknownCostLines/);
+});
