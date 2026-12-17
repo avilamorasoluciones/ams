@@ -639,7 +639,7 @@
           ? ' · tasa '+Number(item.unitCostExchangeRate).toLocaleString('es-CO')+' '+item.unitCostCurrency+'/USD' : '';
         return item.qty+' × '+esc(item.name)+' · '+esc(amount)+' c/u'+esc(rate)+' · '+fmt(item.unitCostUsd)+' USD c/u';
       }).join('<br>');
-      const payments=(purchase.payments||[]).map(payment=>esc(formatReceivedAmount(payment.currency,payment.amount))+' · '+esc(payment.paymentMethod||'')).join('<br>');
+      const payments=(purchase.payments||[]).map(payment=>'<div class="saved-payment-row"><span>'+esc(formatReceivedAmount(payment.currency,payment.amount))+' · '+esc(payment.paymentMethod||'')+(payment.reference?' · Ref. '+esc(payment.reference):'')+(payment.bankName?' · '+esc(payment.bankName):'')+'</span>'+paymentStatusSelect('purchase',payment)+'</div>').join('');
       const date=new Date(purchase.purchasedAt).toLocaleDateString('es-CO');
       return `<div class="sale-row purchase-history-row">
         <div style="min-width:0;flex:1;">
@@ -726,8 +726,8 @@
     }
     list.innerHTML=page.map(expense=>{
       const payments=(expense.payments||[]).map(payment=>
-        esc(formatReceivedAmount(payment.currency,payment.amount))+' · '+esc(payment.paymentMethod||'')
-      ).join('<br>');
+        '<div class="saved-payment-row"><span>'+esc(formatReceivedAmount(payment.currency,payment.amount))+' · '+esc(payment.paymentMethod||'')+(payment.reference?' · Ref. '+esc(payment.reference):'')+(payment.bankName?' · '+esc(payment.bankName):'')+'</span>'+paymentStatusSelect('expense',payment)+'</div>'
+      ).join('');
       return `<div class="sale-row">
         <div style="min-width:0;flex:1;">
           <strong>${esc(expense.title)}</strong>
@@ -2139,7 +2139,20 @@ function openConfirmPaymentModal(order) {
     }
   }
 
-  function renderSales() {
+function paymentStatusSelect(kind,payment) {
+    if(!payment?.id)return '<span class="payment-status-pill is-reported">SIN TRAZABILIDAD</span>';
+    const status=['pending','verified','rejected'].includes(payment.paymentStatus)?payment.paymentStatus:'pending';
+    const options=[
+      ['pending','Pendiente de verificar'],
+      ['verified','Verificado / recibido'],
+      ['rejected','Rechazado / no recibido']
+    ];
+    return '<label class="payment-status-control"><span>Estado del abono</span><select data-payment-component-status data-payment-kind="'+kind+'" data-payment-id="'+esc(payment.id)+'" data-current-status="'+status+'">'+
+      options.map(([value,label])=>'<option value="'+value+'" '+(status===value?'selected':'')+'>'+label+'</option>').join('')+
+      '</select></label>';
+  }
+
+    function renderSales() {
     const rateInput = $('#manualSaleExchangeRate');
     if (rateInput) {
       const currency = $('#manualSalePaymentCurrency').value || 'USD';
@@ -2215,7 +2228,7 @@ function openConfirmPaymentModal(order) {
           const rate=payment.currency==='USD'?'':(payment.exchangeRate?' · tasa '+Number(payment.exchangeRate).toLocaleString(payment.currency==='VES'?'es-VE':'es-CO')+' '+payment.currency+'/USD':'');
           const status=paymentStatusLabel[payment.paymentStatus||'verified']||'PENDIENTE';
           const details=[payment.bankName,payment.reference?'Ref. '+payment.reference:'',payment.payerName?'Titular '+payment.payerName:''].filter(Boolean).join(' · ');
-          return '<span><strong>'+esc(status)+'</strong> · '+esc(amount)+' · '+esc(payment.paymentMethod||'No especificado')+esc(rate)+(details?' · '+esc(details):'')+'</span>';
+          return '<div class="sale-payment-component"><span><strong>'+esc(status)+'</strong> · '+esc(amount)+' · '+esc(payment.paymentMethod||'No especificado')+esc(rate)+(details?' · '+esc(details):'')+'</span>'+paymentStatusSelect('sale',payment)+'</div>';
         }).join('')}</div><div style="font-size:11px;color:var(--text-muted);">Distribuido: ${fmt(paymentRows.reduce((sum,payment)=>sum+Number(payment.amountUsd||0),0) || s.total)} USD · Verificado: ${fmt(verifiedPaymentsUsd)} · Pendiente: ${fmt(pendingPaymentsUsd)}</div>`;
         const refunded = Number(s.refundedTotalUsd || 0), reserved = Number(s.reservedRefundUsd || 0);
         const hasRefunds = (s.refunds || []).some(item => item.status === 'pending' || item.status === 'completed');
@@ -2856,7 +2869,31 @@ function openConfirmPaymentModal(order) {
         updateAdminPaymentRowEquivalent(row);updateAdminPaymentSummaryForContainer(row.parentElement?.id);
       }
     });
-    document.addEventListener('change',event=>{
+    document.addEventListener('change',async event=>{
+      const paymentControl=event.target.closest('[data-payment-component-status]');
+      if(paymentControl) {
+        const kind=paymentControl.dataset.paymentKind;
+        const paymentId=paymentControl.dataset.paymentId;
+        const previous=paymentControl.dataset.currentStatus||'pending';
+        const next=paymentControl.value;
+        paymentControl.disabled=true;
+        try {
+          const saved=await DB.updatePayment(kind,paymentId,{paymentStatus:next});
+          paymentControl.dataset.currentStatus=saved.paymentStatus||next;
+          toast(saved.paymentStatus==='verified'?'Abono verificado y conciliado.':'Estado del abono actualizado.');
+          renderDashboard();
+          renderSales();
+          renderPurchases();
+          renderExpenses();
+          const activeView=$('.admin-view.active')?.dataset.view||'';
+          if(activeView==='reportes')renderSalesReport();
+          if(activeView==='finanzas')renderFinanceReport();
+        } catch(error) {
+          paymentControl.value=previous;
+          toast(error?.message||'No se pudo actualizar el estado del pago.','error');
+        } finally { paymentControl.disabled=false; }
+        return;
+      }
       const row=event.target.closest('[data-admin-payment-row]');
       if(!row)return;
       if(event.target.matches('[data-admin-payment-currency]')) {
