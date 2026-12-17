@@ -353,21 +353,45 @@ async function createPurchase(body) {
   const notes=String(body.notes||'').trim().slice(0,2000);
   const purchasedAt=body.purchasedAt?new Date(body.purchasedAt):new Date();
   const incoming=Array.isArray(body.items)?body.items:[];
-  if(!incoming.length||!Number.isFinite(purchasedAt.getTime())) throw Object.assign(new Error('Completa la fecha y agrega al menos un producto a la compra.'),{status:400});
-  const items=incoming.map(item=>({
-    product_id:String(item.productId||''),
-    qty:Math.floor(Number(item.qty)||0),
-    unit_cost_usd:Number(item.unitCostUsd),
-  }));
-  if(items.some(item=>!/^[0-9a-f-]{36}$/i.test(item.product_id)||item.qty<=0||!Number.isFinite(item.unit_cost_usd)||item.unit_cost_usd<0)) {
+  const costCurrency=String(body.costCurrency||'USD').toUpperCase();
+  if(!incoming.length||!Number.isFinite(purchasedAt.getTime())||!['USD','VES','COP'].includes(costCurrency)) {
+    throw Object.assign(new Error('Completa la fecha, la moneda del costo y agrega al menos un producto.'),{status:400});
+  }
+  let costRate=null;
+  if(costCurrency==='VES') {
+    const [settings]=await query('SELECT ves_rate FROM business_settings WHERE id=1 LIMIT 1');
+    costRate=Number(body.costExchangeRate)||safeNumber(settings?.ves_rate);
+    if(!Number.isFinite(costRate)||costRate<=0)throw Object.assign(new Error('Configura una tasa VES válida para convertir los costos de compra.'),{status:400});
+  } else if(costCurrency==='COP') {
+    const spot=await getCopSpotRate();
+    costRate=spot.rate;
+  }
+  const items=incoming.map(item=>{
+    const amount=Number(item.unitCostAmount??item.unitCostUsd);
+    const unitCostUsd=costCurrency==='USD'?amount:amount/costRate;
+    return {
+      product_id:String(item.productId||''),
+      qty:Math.floor(Number(item.qty)||0),
+      unit_cost_amount:amount,
+      unit_cost_currency:costCurrency,
+      unit_cost_exchange_rate:costRate,
+      unit_cost_usd:unitCostUsd,
+    };
+  });
+  if(items.some(item=>!/^[0-9a-f-]{36}$/i.test(item.product_id)||item.qty<=0||
+      !Number.isFinite(item.unit_cost_amount)||item.unit_cost_amount<0||
+      !Number.isFinite(item.unit_cost_usd)||item.unit_cost_usd<0)) {
     throw Object.assign(new Error('La compra contiene un producto, cantidad o costo inválido.'),{status:400});
   }
   const totalUsd=roundMoney(items.reduce((sum,item)=>sum+item.qty*item.unit_cost_usd,0));
-  if(totalUsd<=0) throw Object.assign(new Error('El total de la compra debe ser mayor que cero.'),{status:400});
+  if(totalUsd<=0)throw Object.assign(new Error('El total de la compra debe ser mayor que cero.'),{status:400});
   const payments=await normalizePaymentSplits(body.payments,totalUsd);
   const [row]=await query(
     `WITH incoming AS MATERIALIZED (
-       SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int,unit_cost_usd numeric)
+       SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(
+         product_id uuid,qty int,unit_cost_usd numeric,
+         unit_cost_amount numeric,unit_cost_currency text,unit_cost_exchange_rate numeric
+       )
      ), grouped AS MATERIALIZED (
        SELECT product_id,SUM(qty)::int AS qty,SUM(qty*unit_cost_usd)::numeric AS cost_total,
               (SUM(qty*unit_cost_usd)/NULLIF(SUM(qty),0))::numeric AS weighted_cost
@@ -393,8 +417,12 @@ async function createPurchase(body) {
         WHERE (SELECT valid FROM validation)
        RETURNING id,total_usd
      ), new_items AS (
-       INSERT INTO purchase_items(purchase_id,product_id,product_name_snapshot,quantity,unit_cost_usd,line_total_usd)
-       SELECT np.id,i.product_id,lp.name,i.qty,i.unit_cost_usd,ROUND(i.qty*i.unit_cost_usd,2)
+       INSERT INTO purchase_items(
+         purchase_id,product_id,product_name_snapshot,quantity,unit_cost_usd,line_total_usd,
+         unit_cost_currency,unit_cost_amount,unit_cost_exchange_rate
+       )
+       SELECT np.id,i.product_id,lp.name,i.qty,i.unit_cost_usd,ROUND(i.qty*i.unit_cost_usd,2),
+              i.unit_cost_currency,i.unit_cost_amount,i.unit_cost_exchange_rate
          FROM new_purchase np CROSS JOIN incoming i JOIN locked_products lp ON lp.id=i.product_id
        RETURNING id
      ), updated_products AS (
@@ -431,8 +459,8 @@ async function createPurchase(body) {
      SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_purchase) AS id,(SELECT total_usd FROM new_purchase) AS total_usd`,
     [JSON.stringify(items),supplierName,reference,notes,totalUsd,purchasedAt.toISOString(),paymentRowsJson(payments)],
   );
-  if(!row?.valid||!row.id) throw Object.assign(new Error('No se pudo registrar la compra. Comprueba que todos los productos sigan existiendo.'),{status:409});
-  return {id:row.id,totalUsd:safeNumber(row.total_usd),supplierName,payments};
+  if(!row?.valid||!row.id)throw Object.assign(new Error('No se pudo registrar la compra. Comprueba que todos los productos sigan existiendo.'),{status:409});
+  return {id:row.id,totalUsd:safeNumber(row.total_usd),supplierName,costCurrency,costExchangeRate:costRate,payments};
 }
 
 async function createExpense(body) {
