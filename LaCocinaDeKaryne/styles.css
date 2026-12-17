@@ -1618,3 +1618,6 @@ body.pos-modal-open { overflow: hidden; }
   .pos-catalog-controls { grid-template-columns:minmax(0,1fr); }
   .pos-catalog-controls .pos-search { grid-column:auto; }
 }
+
+.admin-client-toolbar { grid-template-columns:minmax(220px,1fr) minmax(220px,.7fr); }
+@media (max-width:680px) { .admin-client-toolbar { grid-template-columns:minmax(0,1fr); } }
