@@ -329,6 +329,7 @@ function mapItem(row) {
     qty: safeNumber(row.quantity),
     price: safeNumber(row.unit_price),
     unitCostUsd: row.unitCostUsd == null ? null : safeNumber(row.unitCostUsd),
+    unitCostStatus:row.unitCostStatus||'unknown',
     variantName: row.variant_name || '',
   };
 }
@@ -509,14 +510,19 @@ async function getFinancialReport(fromDate,toDate) {
        SELECT sale_id,SUM(refund_amount_usd) AS refunded
          FROM sale_refunds WHERE status='completed' GROUP BY sale_id
      ), cost AS (
-       SELECT si.sale_id,SUM(si.quantity*si.unit_cost_usd) FILTER(WHERE si.unit_cost_usd IS NOT NULL) AS known_cogs,
-              COUNT(*) FILTER(WHERE si.unit_cost_usd IS NULL) AS unknown_lines
+       SELECT si.sale_id,
+              SUM(si.quantity*si.unit_cost_usd) FILTER(WHERE si.unit_cost_usd IS NOT NULL AND si.unit_cost_status='known') AS known_cogs,
+              SUM(si.quantity*si.unit_cost_usd) FILTER(WHERE si.unit_cost_usd IS NOT NULL AND si.unit_cost_status='estimated') AS estimated_cogs,
+              COUNT(*) FILTER(WHERE si.unit_cost_usd IS NULL OR si.unit_cost_status='unknown') AS unknown_lines,
+              COUNT(*) FILTER(WHERE si.unit_cost_status='estimated') AS estimated_lines
          FROM sale_items si JOIN period_sales ps ON ps.id=si.sale_id GROUP BY si.sale_id
      )
      SELECT COALESCE(SUM(GREATEST(0,ps.total-COALESCE(r.refunded,0))),0) AS net_sales_usd,
             COALESCE(SUM(COALESCE(r.refunded,0)),0) AS refunds_usd,
             COALESCE(SUM(COALESCE(c.known_cogs,0)),0) AS known_cogs_usd,
+            COALESCE(SUM(COALESCE(c.estimated_cogs,0)),0) AS estimated_cogs_usd,
             COALESCE(SUM(COALESCE(c.unknown_lines,0)),0)::int AS unknown_cost_lines,
+            COALESCE(SUM(COALESCE(c.estimated_lines,0)),0)::int AS estimated_cost_lines,
             COUNT(*)::int AS sales_count
        FROM period_sales ps LEFT JOIN refunds r ON r.sale_id=ps.id LEFT JOIN cost c ON c.sale_id=ps.id`,params:range},
     {query:`SELECT COALESCE(SUM(total_usd),0) AS expenses_usd,COUNT(*)::int AS expenses_count
@@ -563,13 +569,15 @@ async function getFinancialReport(fromDate,toDate) {
   const totals=results[0][0]||{},expenses=results[1][0]||{},purchases=results[2][0]||{};
   const salesCash=safeNumber(results[5][0]?.sales_cash_in_usd),purchaseCash=safeNumber(results[6][0]?.purchase_cash_out_usd);
   const expenseCash=safeNumber(results[7][0]?.expense_cash_out_usd),refundCash=safeNumber(results[8][0]?.refund_cash_out_usd);
-  const revenue=safeNumber(totals.net_sales_usd),cogs=safeNumber(totals.known_cogs_usd),expenseValue=safeNumber(expenses.expenses_usd);
+  const revenue=safeNumber(totals.net_sales_usd),knownCogs=safeNumber(totals.known_cogs_usd),
+    estimatedCogs=safeNumber(totals.estimated_cogs_usd),cogs=knownCogs+estimatedCogs,expenseValue=safeNumber(expenses.expenses_usd);
   return {
     from,to,
     revenueUsd:revenue,refundsUsd:safeNumber(totals.refunds_usd),
-    costOfGoodsSoldUsd:cogs,unknownCostLines:safeNumber(totals.unknown_cost_lines),
+    costOfGoodsSoldUsd:cogs,knownCostOfGoodsSoldUsd:knownCogs,estimatedCostOfGoodsSoldUsd:estimatedCogs,
+    unknownCostLines:safeNumber(totals.unknown_cost_lines),estimatedCostLines:safeNumber(totals.estimated_cost_lines),
     expensesUsd:expenseValue,profitUsd:roundMoney(revenue-cogs-expenseValue),
-    profitIsComplete:safeNumber(totals.unknown_cost_lines)===0,
+    profitIsComplete:safeNumber(totals.unknown_cost_lines)===0&&safeNumber(totals.estimated_cost_lines)===0,
     salesCount:safeNumber(totals.sales_count),expenseCount:safeNumber(expenses.expenses_count),
     purchasesUsd:safeNumber(purchases.purchases_usd),purchaseCount:safeNumber(purchases.purchases_count),
     cashInUsd:salesCash,cashOutPurchasesUsd:purchaseCash,cashOutExpensesUsd:expenseCash,cashOutRefundsUsd:refundCash,
@@ -592,7 +600,7 @@ async function getAdminBootstrap() {
     { query: `SELECT id, order_id AS "orderId", product_id AS "productId", product_name_snapshot AS name, variant_name AS "variantName", quantity AS qty, unit_price AS price, line_total AS "lineTotal" FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE status='pending') ORDER BY id` },
     { query: `SELECT * FROM customers ORDER BY COALESCE(last_order_submitted_at,last_order_at,created_at) DESC` },
     { query: `SELECT s.id, s.order_id AS "orderId", s.customer_id AS "customerId", s.total, s.source, s.status, s.payment_currency AS "paymentCurrency", s.exchange_rate AS "exchangeRate", s.paid_total AS "paidTotal", s.cancelled_at AS "cancelledAt", s.created_at AS "createdAt", COALESCE(c.name,CASE WHEN s.source='manual' THEN 'Venta manual' ELSE '' END) AS "customerName", c.first_name AS "firstName", c.last_name AS "lastName", c.phone AS "customerPhone", c.address, c.delivery, c.delivery_time AS "deliveryTime", c.payment FROM sales s LEFT JOIN customers c ON c.id=s.customer_id ORDER BY s.created_at DESC` },
-    { query: `SELECT si.id AS "itemId", si.sale_id AS "saleId", si.product_id AS "productId", si.product_name_snapshot AS name, si.variant_name AS "variantName", si.quantity AS qty, si.unit_price AS price, si.line_total AS "lineTotal", si.unit_cost_usd AS "unitCostUsd" FROM sale_items si ORDER BY si.id` },
+    { query: `SELECT si.id AS "itemId", si.sale_id AS "saleId", si.product_id AS "productId", si.product_name_snapshot AS name, si.variant_name AS "variantName", si.quantity AS qty, si.unit_price AS price, si.line_total AS "lineTotal", si.unit_cost_usd AS "unitCostUsd", si.unit_cost_status AS "unitCostStatus" FROM sale_items si ORDER BY si.id` },
     { query: `SELECT id, sale_id AS "saleId", refund_currency AS "refundCurrency", refund_amount AS "refundAmount", exchange_rate AS "exchangeRate", refund_amount_usd AS "refundAmountUsd", payment_method AS "paymentMethod", reason, notes, status, restore_inventory AS "restoreInventory", created_at AS "createdAt", completed_at AS "completedAt" FROM sale_refunds ORDER BY created_at DESC` },
     { query: `SELECT id,sale_id AS "saleId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM sale_payments ORDER BY created_at,id` },
     { query: `SELECT id,order_id AS "orderId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM order_payments ORDER BY created_at,id` },
@@ -1117,7 +1125,8 @@ async function confirmOrder(id,payment={}) {
     `WITH target AS (
        SELECT id,customer_id,status,total FROM orders WHERE id=$1::uuid FOR UPDATE
      ), source_items AS (
-       SELECT oi.product_id,oi.product_name_snapshot,oi.variant_name,oi.quantity,oi.unit_price,oi.line_total,p.average_cost_usd
+       SELECT oi.product_id,oi.product_name_snapshot,oi.variant_name,oi.quantity,oi.unit_price,oi.line_total,
+              p.average_cost_usd,p.cost_basis_status
          FROM order_items oi JOIN target t ON t.id=oi.order_id
          LEFT JOIN products p ON p.id=oi.product_id
      ), stock_lines AS (
@@ -1147,8 +1156,9 @@ async function confirmOrder(id,payment={}) {
          FROM stock_lines sl,new_sale ns WHERE p.id=sl.product_id
        RETURNING p.id,p.name,sl.quantity
      ), new_sale_items AS (
-       INSERT INTO sale_items (sale_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total,unit_cost_usd)
-       SELECT ns.id,si.product_id,si.product_name_snapshot,si.variant_name,si.quantity,si.unit_price,si.line_total,si.average_cost_usd
+       INSERT INTO sale_items (sale_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total,unit_cost_usd,unit_cost_status)
+       SELECT ns.id,si.product_id,si.product_name_snapshot,si.variant_name,si.quantity,si.unit_price,si.line_total,
+              si.average_cost_usd,COALESCE(si.cost_basis_status,'unknown')
          FROM new_sale ns CROSS JOIN source_items si RETURNING id
      ), movements AS (
        INSERT INTO inventory_movements (product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
@@ -1262,7 +1272,7 @@ async function manualSale(body) {
     `WITH incoming AS (
        SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int,variant_name text)
      ), catalog_items AS (
-       SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,p.name AS product_name,p.price,p.average_cost_usd
+       SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,p.name AS product_name,p.price,p.average_cost_usd,p.cost_basis_status
          FROM incoming i JOIN products p ON p.id=i.product_id WHERE i.qty>0
      ), validation AS (
        SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS valid FROM catalog_items
@@ -1334,8 +1344,9 @@ async function manualSale(body) {
          FROM stock_lines sl,new_sale ns WHERE p.id=sl.product_id
        RETURNING p.id
      ), new_sale_items AS (
-       INSERT INTO sale_items (sale_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total,unit_cost_usd)
-       SELECT ns.id,ci.product_id,CASE WHEN ci.variant_name<>'' THEN ci.product_name || ' (' || ci.variant_name || ')' ELSE ci.product_name END,ci.variant_name,ci.qty,ci.price,ci.qty*ci.price,ci.average_cost_usd
+       INSERT INTO sale_items (sale_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total,unit_cost_usd,unit_cost_status)
+       SELECT ns.id,ci.product_id,CASE WHEN ci.variant_name<>'' THEN ci.product_name || ' (' || ci.variant_name || ')' ELSE ci.product_name END,
+              ci.variant_name,ci.qty,ci.price,ci.qty*ci.price,ci.average_cost_usd,COALESCE(ci.cost_basis_status,'unknown')
          FROM new_sale ns CROSS JOIN catalog_items ci RETURNING id
      ), new_payments AS (
        INSERT INTO sale_payments (sale_id,currency,amount,exchange_rate,amount_usd,payment_method)
