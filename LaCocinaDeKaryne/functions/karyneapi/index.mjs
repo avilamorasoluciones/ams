@@ -562,10 +562,12 @@ async function getFinancialReport(fromDate,toDate) {
           GROUP BY COALESCE(ps.customer_id::text,'unassigned:'||ps.source),ps.customer_id
        ), customer_payments AS (
          SELECT COALESCE(ps.customer_id::text,'unassigned:'||ps.source) AS customer_key,
-                SUM(sp.amount_usd) AS collected_usd,
-                SUM(sp.amount) FILTER(WHERE sp.currency='USD') AS received_usd,
-                SUM(sp.amount) FILTER(WHERE sp.currency='VES') AS received_ves,
-                SUM(sp.amount) FILTER(WHERE sp.currency='COP') AS received_cop
+                SUM(sp.amount_usd) FILTER(WHERE sp.payment_status='verified') AS collected_usd,
+                SUM(sp.amount_usd) FILTER(WHERE sp.payment_status='pending') AS pending_usd,
+                SUM(sp.amount_usd) FILTER(WHERE sp.payment_status='rejected') AS rejected_usd,
+                SUM(sp.amount) FILTER(WHERE sp.currency='USD' AND sp.payment_status='verified') AS received_usd,
+                SUM(sp.amount) FILTER(WHERE sp.currency='VES' AND sp.payment_status='verified') AS received_ves,
+                SUM(sp.amount) FILTER(WHERE sp.currency='COP' AND sp.payment_status='verified') AS received_cop
            FROM period_sales ps JOIN sale_payments sp ON sp.sale_id=ps.id
           GROUP BY COALESCE(ps.customer_id::text,'unassigned:'||ps.source)
        ), customer_refunds AS (
@@ -586,6 +588,8 @@ async function getFinancialReport(fromDate,toDate) {
               COALESCE(cs.gross_sales_usd,0) AS gross_sales_usd,
               COALESCE(cr.refunded_usd,0) AS refunded_usd,
               COALESCE(cp.collected_usd,0) AS collected_usd,
+              COALESCE(cp.pending_usd,0) AS pending_usd,
+              COALESCE(cp.rejected_usd,0) AS rejected_usd,
               COALESCE(cp.received_usd,0) AS received_usd,
               COALESCE(cp.received_ves,0) AS received_ves,
               COALESCE(cp.received_cop,0) AS received_cop
@@ -596,12 +600,16 @@ async function getFinancialReport(fromDate,toDate) {
         ORDER BY COALESCE(cp.collected_usd,0) DESC,COALESCE(cs.gross_sales_usd,0) DESC`,params:range},
     {query:`SELECT COALESCE(SUM(sp.amount_usd),0) AS sales_cash_in_usd
        FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
-      WHERE s.status='confirmed' AND ${salePeriod}`,params:range},
-    {query:`SELECT COALESCE(SUM(pp.amount_usd),0) AS purchase_cash_out_usd
+      WHERE s.status='confirmed' AND sp.payment_status='verified' AND ${salePeriod}`,params:range},
+    {query:`SELECT COALESCE(SUM(pp.amount_usd) FILTER(WHERE pp.payment_status='verified'),0) AS purchase_cash_out_usd,
+              COALESCE(SUM(pp.amount_usd) FILTER(WHERE pp.payment_status='pending'),0) AS purchase_cash_out_pending_usd,
+              COALESCE(SUM(pp.amount_usd) FILTER(WHERE pp.payment_status='rejected'),0) AS purchase_cash_out_rejected_usd
        FROM purchase_payments pp JOIN purchases p ON p.id=pp.purchase_id
       WHERE p.status='confirmed'
         AND p.purchased_at >= ${startAt} AND p.purchased_at < ${endAt}`,params:range},
-    {query:`SELECT COALESCE(SUM(ep.amount_usd),0) AS expense_cash_out_usd
+    {query:`SELECT COALESCE(SUM(ep.amount_usd) FILTER(WHERE ep.payment_status='verified'),0) AS expense_cash_out_usd,
+              COALESCE(SUM(ep.amount_usd) FILTER(WHERE ep.payment_status='pending'),0) AS expense_cash_out_pending_usd,
+              COALESCE(SUM(ep.amount_usd) FILTER(WHERE ep.payment_status='rejected'),0) AS expense_cash_out_rejected_usd
        FROM expense_payments ep JOIN expenses e ON e.id=ep.expense_id
       WHERE e.status='confirmed'
         AND e.spent_at >= ${startAt} AND e.spent_at < ${endAt}`,params:range},
@@ -665,12 +673,12 @@ async function getFinancialReport(fromDate,toDate) {
        FROM expenses
       WHERE status='confirmed' AND spent_at >= ${startAt} AND spent_at < ${endAt}
       GROUP BY category ORDER BY amount_usd DESC`,params:range},
-    {query:`SELECT sp.payment_method,sp.currency,SUM(sp.amount) AS amount,
+    {query:`SELECT sp.payment_method,sp.currency,sp.payment_status,SUM(sp.amount) AS amount,
                    SUM(sp.amount_usd) AS amount_usd,COUNT(DISTINCT sp.sale_id)::int AS sales_count
        FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
       WHERE s.status='confirmed' AND ${salePeriod}
-      GROUP BY sp.payment_method,sp.currency
-      ORDER BY amount_usd DESC,sp.payment_method,sp.currency`,params:range},
+      GROUP BY sp.payment_method,sp.currency,sp.payment_status
+      ORDER BY amount_usd DESC,sp.payment_method,sp.currency,sp.payment_status`,params:range},
     {query:`SELECT s.source,COUNT(*)::int AS sales_count,SUM(s.total) AS gross_sales_usd
        FROM sales s
       WHERE s.status='confirmed' AND ${salePeriod}
@@ -680,6 +688,11 @@ async function getFinancialReport(fromDate,toDate) {
   const salesCash=safeNumber(results[6][0]?.sales_cash_in_usd);
   const purchaseCash=safeNumber(results[7][0]?.purchase_cash_out_usd);
   const expenseCash=safeNumber(results[8][0]?.expense_cash_out_usd);
+  const purchaseCashPending=safeNumber(purchases.purchase_cash_out_pending_usd);
+  const expenseCashPending=safeNumber(expenses.expense_cash_out_pending_usd);
+  const salePaymentRows=results[12]||[];
+  const salesCashPending=roundMoney(salePaymentRows.filter(row=>row.payment_status==='pending').reduce((sum,row)=>sum+safeNumber(row.amount_usd),0));
+  const salesCashRejected=roundMoney(salePaymentRows.filter(row=>row.payment_status==='rejected').reduce((sum,row)=>sum+safeNumber(row.amount_usd),0));
   const refundCash=safeNumber(refunds.refunds_usd);
   const grossSales=safeNumber(totals.gross_sales_usd),refundValue=safeNumber(refunds.refunds_usd);
   const revenue=roundMoney(grossSales-refundValue);
@@ -695,14 +708,17 @@ async function getFinancialReport(fromDate,toDate) {
     profitIsComplete:unknownCostLines===0&&estimatedCostLines===0&&safeNumber(refunds.refunds_count)===0,
     salesCount:safeNumber(totals.sales_count),expenseCount:safeNumber(expenses.expenses_count),
     purchasesUsd:safeNumber(purchases.purchases_usd),purchaseCount:safeNumber(purchases.purchases_count),
-    cashInUsd:salesCash,cashOutPurchasesUsd:purchaseCash,cashOutExpensesUsd:expenseCash,cashOutRefundsUsd:refundCash,
+    cashInUsd:salesCash,cashInPendingUsd:salesCashPending,cashInRejectedUsd:salesCashRejected,
+    cashOutPurchasesUsd:purchaseCash,cashOutPurchasesPendingUsd:purchaseCashPending,
+    cashOutExpensesUsd:expenseCash,cashOutExpensesPendingUsd:expenseCashPending,cashOutRefundsUsd:refundCash,
+    outstandingReceivablesUsd:salesCashPending,
     cashFlowUsd:roundMoney(salesCash-purchaseCash-expenseCash-refundCash),
     byCurrency:results[4].map(row=>({currency:row.currency,amount:safeNumber(row.amount),amountUsd:safeNumber(row.amount_usd),salesCount:safeNumber(row.sales_count)})),
     byCustomer:results[5].map(row=>({
       customerId:row.customer_id,customerName:row.customer_name,salesCount:safeNumber(row.sales_count),
       grossSalesUsd:safeNumber(row.gross_sales_usd),refundedUsd:safeNumber(row.refunded_usd),
       netSalesUsd:roundMoney(safeNumber(row.gross_sales_usd)-safeNumber(row.refunded_usd)),
-      collectedUsd:safeNumber(row.collected_usd),receivedUsd:safeNumber(row.received_usd),
+      collectedUsd:safeNumber(row.collected_usd),pendingCollectedUsd:safeNumber(row.pending_usd),rejectedCollectedUsd:safeNumber(row.rejected_usd),receivedUsd:safeNumber(row.received_usd),
       receivedVes:safeNumber(row.received_ves),receivedCop:safeNumber(row.received_cop),
     })),
     daily:results[9].map(row=>({
@@ -718,8 +734,8 @@ async function getFinancialReport(fromDate,toDate) {
       category:row.category,amountUsd:safeNumber(row.amount_usd),expensesCount:safeNumber(row.expenses_count),
     })),
     byPaymentMethod:results[12].map(row=>({
-      paymentMethod:row.payment_method,currency:row.currency,amount:safeNumber(row.amount),
-      amountUsd:safeNumber(row.amount_usd),salesCount:safeNumber(row.sales_count),
+      paymentMethod:row.payment_method,currency:row.currency,paymentStatus:row.payment_status,
+      amount:safeNumber(row.amount),amountUsd:safeNumber(row.amount_usd),salesCount:safeNumber(row.sales_count),
     })),
     bySource:results[13].map(row=>({
       source:row.source,salesCount:safeNumber(row.sales_count),grossSalesUsd:safeNumber(row.gross_sales_usd),
