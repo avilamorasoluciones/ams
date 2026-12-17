@@ -1397,8 +1397,56 @@
     if(context)updateAdminPaymentSummary(containerId,context[0],context[1]);
   }
 
+  function getPurchaseCostCurrency() {
+    return $('#purchaseCostCurrency')?.value || 'USD';
+  }
+
+  function getPurchaseCostRate() {
+    const currency=getPurchaseCostCurrency();
+    return currency==='USD'?1:Number($('#purchaseCostRate')?.value)||0;
+  }
+
   function getPurchaseTotal() {
-    return purchaseDraftItems.reduce((sum,item)=>sum+(Number(item.qty)||0)*(Number(item.unitCostUsd)||0),0);
+    const currency=getPurchaseCostCurrency(),rate=getPurchaseCostRate();
+    if(currency!=='USD'&&(!Number.isFinite(rate)||rate<=0))return 0;
+    return purchaseDraftItems.reduce((sum,item)=>{
+      const amount=Number(item.unitCostAmount)||0;
+      return sum+(Number(item.qty)||0)*(currency==='USD'?amount:amount/rate);
+    },0);
+  }
+
+  async function updatePurchaseCostCurrency(convertExisting=true) {
+    const currency=getPurchaseCostCurrency();
+    const rateWrap=$('#purchaseCostRateWrap');
+    const rateInput=$('#purchaseCostRate');
+    const rateStatus=$('#purchaseCostRateStatus');
+    const previousCurrency=rateInput.dataset.currency||'USD';
+    const previousRate=previousCurrency==='USD'?1:Number(rateInput.dataset.rate)||1;
+    let nextRate=1;
+    if(currency==='VES') {
+      rateWrap.hidden=false;rateInput.readOnly=false;
+      nextRate=Number(DB.getConfig().vesRate)||0;
+      if(!(nextRate>0))nextRate=Number(rateInput.value)||0;
+      rateInput.value=nextRate>0?String(nextRate):'';
+      rateStatus.textContent=nextRate>0?'Tasa editable para esta compra.':'Configura la tasa VES en Configuración.';
+    } else if(currency==='COP') {
+      rateWrap.hidden=false;rateInput.readOnly=true;rateStatus.textContent='Consultando tasa COP…';
+      rateInput.value='';
+      try { await loadCopRateInto(rateInput,rateStatus); } catch(error) { rateStatus.textContent='No se pudo consultar la tasa COP.'; }
+      nextRate=Number(rateInput.value)||0;
+    } else {
+      rateWrap.hidden=true;rateInput.value='1';rateInput.readOnly=true;
+    }
+    if(convertExisting&&previousCurrency!==currency&&purchaseDraftItems.length&&nextRate>0) {
+      const oldRate=previousCurrency==='USD'?1:previousRate;
+      purchaseDraftItems.forEach(item=>{
+        const oldAmount=Number(item.unitCostAmount)||0;
+        item.unitCostAmount=Number(((oldAmount/oldRate)*nextRate).toFixed(4));
+      });
+    }
+    rateInput.dataset.currency=currency;
+    rateInput.dataset.rate=String(nextRate||0);
+    renderPurchaseItems();
   }
 
   function getEditingOrderTotal() {
