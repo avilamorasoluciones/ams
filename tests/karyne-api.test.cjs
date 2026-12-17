@@ -353,3 +353,18 @@ test("Karyne admin uses one searchable POS customer combobox and session-only pa
   assert.match(admin, /data-admin-page-size/);
   assert.match(admin, /state\.pageSize = \[10,20,50,100\]/);
 });
+
+test("Karyne paginates dashboard pending orders and quick products plus refunds, not only main directories", () => {
+  assert.match(adminHtml, /id="pendingPagination"/);
+  assert.match(adminHtml, /id="quickPagination"/);
+  assert.match(adminHtml, /id="refundsPagination"/);
+  assert.match(admin, /const pagePending = paginateAdminItems\(pending,'pending'\)/);
+  assert.match(admin, /const pageQuickProducts = paginateAdminItems\(products,'quick'\)/);
+  assert.match(admin, /const pageRefunds = paginateAdminItems\(refunds,'refunds'\)/);
+});
+test("Karyne only marks an exact phone match as an automatically detected duplicate", () => {
+  assert.match(admin, /function findPosCustomersByPhone/);
+  assert.match(admin, /canonicalCustomerPhone\(rawPhone,country\)/);
+  assert.match(admin, /if \(phoneMatches.length === 1\)[\s\S]*selectPosCustomer\(match.id,true\)/);
+  assert.match(admin, /data-pos-match-phone/);
+});
