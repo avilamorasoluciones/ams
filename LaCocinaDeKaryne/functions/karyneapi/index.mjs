@@ -60,7 +60,7 @@ async function getCopSpotRate() {
 
 const roundMoney = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
-async function normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes=false,allowEmpty=false}={}) {
+async function normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes=false,allowEmpty=false,defaultStatus='verified',forceStatus=null}={}) {
   const entries=Array.isArray(rawPayments)?rawPayments:[];
   if(!entries.length) {
     if(allowEmpty) return [];
@@ -69,7 +69,7 @@ async function normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes=fal
   const [settings]=await query('SELECT ves_rate FROM business_settings WHERE id=1 LIMIT 1');
   const configuredVesRate=safeNumber(settings?.ves_rate);
   let copRateInfo=null;
-  const hasCop=entries.some(item=>String(item?.currency||'').toUpperCase()==='COP');
+  const hasCop=entries.some(item=>String(item?.currency||'').toUpperCase()==='COP'&&!(Number(item?.exchangeRate)>0));
   if(hasCop) copRateInfo=await getCopSpotRate();
   const normalized=[];
   for(const entry of entries) {
@@ -84,23 +84,25 @@ async function normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes=fal
       exchangeRate=useConfiguredVes?configuredVesRate:(Number(entry?.exchangeRate)>0?Number(entry.exchangeRate):configuredVesRate);
       if(!Number.isFinite(exchangeRate)||exchangeRate<=0) throw Object.assign(new Error('Configura una tasa VES válida antes de registrar este pago.'),{status:400});
     } else if(currency==='COP') {
-      exchangeRate=copRateInfo?.rate||0;
+      exchangeRate=Number(entry?.exchangeRate)>0?Number(entry.exchangeRate):(copRateInfo?.rate||0);
       if(!Number.isFinite(exchangeRate)||exchangeRate<=0) throw Object.assign(new Error('No se pudo obtener una tasa COP válida.'),{status:503});
     }
     const amountUsd=roundMoney(currency==='USD'?amount:amount/exchangeRate);
     if(amountUsd<=0) throw Object.assign(new Error('Uno de los componentes es demasiado pequeño para convertirse a USD.'),{status:400});
+    const paymentStatus=forceStatus||String(entry?.paymentStatus||entry?.status||defaultStatus).toLowerCase();
+    if(!['reported','pending','verified','rejected'].includes(paymentStatus)) throw Object.assign(new Error('El estado de uno de los pagos no es válido.'),{status:400});
     normalized.push({
-      currency,amount:roundMoney(amount),exchangeRate,
-      amountUsd,paymentMethod:method,
+      currency,amount:roundMoney(amount),exchangeRate,amountUsd,paymentMethod:method,paymentStatus,
+      reference:String(entry?.reference||entry?.paymentReference||'').trim().slice(0,160),
+      bankName:String(entry?.bankName||entry?.bank||'').trim().slice(0,120),
+      payerName:String(entry?.payerName||'').trim().slice(0,120),
+      note:String(entry?.note||entry?.notes||'').trim().slice(0,500),
     });
   }
   const sum=roundMoney(normalized.reduce((total,item)=>total+item.amountUsd,0));
-  if(Math.abs(sum-roundMoney(totalUsd))>0.02) {
-    throw Object.assign(new Error('Los componentes de pago equivalen a '+sum.toFixed(2)+' USD, pero el total debe ser '+roundMoney(totalUsd).toFixed(2)+' USD. Ajusta los importes o las tasas.'),{status:400});
-  }
+  if(Math.abs(sum-roundMoney(totalUsd))>0.02) throw Object.assign(new Error('Los componentes de pago equivalen a '+sum.toFixed(2)+' USD, pero el total debe ser '+roundMoney(totalUsd).toFixed(2)+' USD. Ajusta los importes o las tasas.'),{status:400});
   return normalized;
 }
-
 function paymentSnapshot(payments,totalUsd) {
   if(payments.length===1) {
     const payment=payments[0];
@@ -113,6 +115,8 @@ function paymentRowsJson(payments) {
   return JSON.stringify(payments.map(item=>({
     currency:item.currency,amount:item.amount,exchange_rate:item.exchangeRate,
     amount_usd:item.amountUsd,payment_method:item.paymentMethod,
+    payment_status:item.paymentStatus||'verified',payment_reference:item.reference||'',
+    bank_name:item.bankName||'',payer_name:item.payerName||'',note:item.note||'',
   })));
 }
 
@@ -386,7 +390,7 @@ async function createPurchase(body) {
   }
   const totalUsd=roundMoney(items.reduce((sum,item)=>sum+item.qty*item.unit_cost_usd,0));
   if(totalUsd<=0)throw Object.assign(new Error('El total de la compra debe ser mayor que cero.'),{status:400});
-  const payments=await normalizePaymentSplits(body.payments,totalUsd);
+  const payments=await normalizePaymentSplits(body.payments,totalUsd,{defaultStatus:'verified'});
   const [row]=await query(
     `WITH incoming AS MATERIALIZED (
        SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(
@@ -450,10 +454,11 @@ async function createPurchase(body) {
        ON CONFLICT(source_type,source_id,product_id) DO NOTHING
        RETURNING id
      ), payment_input AS (
-       SELECT * FROM jsonb_to_recordset($7::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+       SELECT * FROM jsonb_to_recordset($7::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text,payment_status text,payment_reference text,bank_name text,payer_name text,note text)
      ), new_payments AS (
-       INSERT INTO purchase_payments(purchase_id,currency,amount,exchange_rate,amount_usd,payment_method)
-       SELECT np.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+       INSERT INTO purchase_payments(purchase_id,currency,amount,exchange_rate,amount_usd,payment_method,payment_status,payment_reference,bank_name,payer_name,note,verified_at)
+       SELECT np.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method,p.payment_status,
+                p.payment_reference,p.bank_name,p.payer_name,p.note,CASE WHEN p.payment_status='verified' THEN now() END
          FROM new_purchase np CROSS JOIN payment_input p
        RETURNING id
      )
@@ -476,17 +481,18 @@ async function createExpense(body) {
     if(currency==='USD') return sum+(Number.isFinite(amount)?amount:0);
     return sum+(Number.isFinite(amount)&&Number.isFinite(rate)&&rate>0?amount/rate:0);
   },0));
-  const normalized=await normalizePaymentSplits(payments,totalUsd);
+  const normalized=await normalizePaymentSplits(payments,totalUsd,{defaultStatus:'verified'});
   const [row]=await query(
     `WITH new_expense AS (
        INSERT INTO expenses(title,category,notes,total_usd,spent_at)
        VALUES($1,$2,$3,$4,$5::timestamptz)
        RETURNING id,total_usd
      ), payment_input AS (
-       SELECT * FROM jsonb_to_recordset($6::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+       SELECT * FROM jsonb_to_recordset($6::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text,payment_status text,payment_reference text,bank_name text,payer_name text,note text)
      ), new_payments AS (
-       INSERT INTO expense_payments(expense_id,currency,amount,exchange_rate,amount_usd,payment_method)
-       SELECT e.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+       INSERT INTO expense_payments(expense_id,currency,amount,exchange_rate,amount_usd,payment_method,payment_status,payment_reference,bank_name,payer_name,note,verified_at)
+       SELECT e.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method,p.payment_status,
+                p.payment_reference,p.bank_name,p.payer_name,p.note,CASE WHEN p.payment_status='verified' THEN now() END
          FROM new_expense e CROSS JOIN payment_input p
        RETURNING id
      )
@@ -732,13 +738,13 @@ async function getAdminBootstrap() {
     { query: `SELECT s.id, s.order_id AS "orderId", s.customer_id AS "customerId", s.total, s.source, s.status, s.payment_currency AS "paymentCurrency", s.exchange_rate AS "exchangeRate", s.paid_total AS "paidTotal", s.cancelled_at AS "cancelledAt", s.created_at AS "createdAt", COALESCE(c.name,CASE WHEN s.source='manual' THEN 'Venta manual' ELSE '' END) AS "customerName", c.first_name AS "firstName", c.last_name AS "lastName", c.phone AS "customerPhone", c.address, c.delivery, c.delivery_time AS "deliveryTime", c.payment FROM sales s LEFT JOIN customers c ON c.id=s.customer_id ORDER BY s.created_at DESC` },
     { query: `SELECT si.id AS "itemId", si.sale_id AS "saleId", si.product_id AS "productId", si.product_name_snapshot AS name, si.variant_name AS "variantName", si.quantity AS qty, si.unit_price AS price, si.line_total AS "lineTotal", si.unit_cost_usd AS "unitCostUsd", si.unit_cost_status AS "unitCostStatus" FROM sale_items si ORDER BY si.id` },
     { query: `SELECT id, sale_id AS "saleId", refund_currency AS "refundCurrency", refund_amount AS "refundAmount", exchange_rate AS "exchangeRate", refund_amount_usd AS "refundAmountUsd", payment_method AS "paymentMethod", reason, notes, status, restore_inventory AS "restoreInventory", created_at AS "createdAt", completed_at AS "completedAt" FROM sale_refunds ORDER BY created_at DESC` },
-    { query: `SELECT id,sale_id AS "saleId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM sale_payments ORDER BY created_at,id` },
-    { query: `SELECT id,order_id AS "orderId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM order_payments ORDER BY created_at,id` },
+    { query: `SELECT id,sale_id AS "saleId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",payment_status AS "paymentStatus",payment_reference AS "reference",bank_name AS "bankName",payer_name AS "payerName",note,verified_at AS "verifiedAt",created_at AS "createdAt" FROM sale_payments ORDER BY created_at,id` },
+    { query: `SELECT id,order_id AS "orderId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",payment_status AS "paymentStatus",payment_reference AS "reference",bank_name AS "bankName",payer_name AS "payerName",note,verified_at AS "verifiedAt",created_at AS "createdAt" FROM order_payments ORDER BY created_at,id` },
     { query: `SELECT id,supplier_id AS "supplierId",supplier_name_snapshot AS "supplierName",reference,notes,total_usd AS "totalUsd",status,purchased_at AS "purchasedAt",created_at AS "createdAt" FROM purchases ORDER BY purchased_at DESC` },
     { query: `SELECT id,purchase_id AS "purchaseId",product_id AS "productId",product_name_snapshot AS name,quantity AS qty,unit_cost_usd AS "unitCostUsd",unit_cost_currency AS "unitCostCurrency",unit_cost_amount AS "unitCostAmount",unit_cost_exchange_rate AS "unitCostExchangeRate",line_total_usd AS "lineTotalUsd" FROM purchase_items ORDER BY created_at,id` },
-    { query: `SELECT id,purchase_id AS "purchaseId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM purchase_payments ORDER BY created_at,id` },
+    { query: `SELECT id,purchase_id AS "purchaseId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",payment_status AS "paymentStatus",payment_reference AS "reference",bank_name AS "bankName",payer_name AS "payerName",note,verified_at AS "verifiedAt",created_at AS "createdAt" FROM purchase_payments ORDER BY created_at,id` },
     { query: `SELECT id,title,category,notes,total_usd AS "totalUsd",status,spent_at AS "spentAt",created_at AS "createdAt" FROM expenses ORDER BY spent_at DESC` },
-    { query: `SELECT id,expense_id AS "expenseId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM expense_payments ORDER BY created_at,id` },
+    { query: `SELECT id,expense_id AS "expenseId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",payment_status AS "paymentStatus",payment_reference AS "reference",bank_name AS "bankName",payer_name AS "payerName",note,verified_at AS "verifiedAt",created_at AS "createdAt" FROM expense_payments ORDER BY created_at,id` },
     { query: `SELECT id,name,phone,notes,created_at AS "createdAt" FROM suppliers ORDER BY lower(name)` },
   ],);
   const [settingsRows, productRows, imageRows, orderRows, orderItemRows, customerRows, saleRows, saleItemRows, refundRows, salePaymentRows, orderPaymentRows, purchaseRows, purchaseItemRows, purchasePaymentRows, expenseRows, expensePaymentRows, supplierRows] = results;
@@ -776,8 +782,7 @@ async function getAdminBootstrap() {
     salePaymentsBy.get(row.saleId).push({
       id:row.id,currency:row.currency,amount:safeNumber(row.amount),
       exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
-      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'No especificado',
-      createdAt:row.createdAt,
+      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'No especificado',paymentStatus:row.paymentStatus||'verified',reference:row.reference||'',bankName:row.bankName||'',payerName:row.payerName||'',note:row.note||'',verifiedAt:row.verifiedAt||null,createdAt:row.createdAt,
     });
   }
   const orderPaymentsBy = new Map();
@@ -786,8 +791,7 @@ async function getAdminBootstrap() {
     orderPaymentsBy.get(row.orderId).push({
       id:row.id,currency:row.currency,amount:safeNumber(row.amount),
       exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
-      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'No especificado',
-      createdAt:row.createdAt,
+      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'No especificado',paymentStatus:row.paymentStatus||'verified',reference:row.reference||'',bankName:row.bankName||'',payerName:row.payerName||'',note:row.note||'',verifiedAt:row.verifiedAt||null,createdAt:row.createdAt,
     });
   }
   const pendingOrders = orderRows.map((row) => ({
@@ -855,8 +859,7 @@ async function getAdminBootstrap() {
     purchasePaymentsBy.get(row.purchaseId).push({
       id:row.id,currency:row.currency,amount:safeNumber(row.amount),
       exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
-      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'',
-      createdAt:row.createdAt,
+      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'',paymentStatus:row.paymentStatus||'verified',reference:row.reference||'',bankName:row.bankName||'',payerName:row.payerName||'',note:row.note||'',verifiedAt:row.verifiedAt||null,createdAt:row.createdAt,
     });
   }
   const purchases=purchaseRows.map(row=>({
@@ -871,8 +874,7 @@ async function getAdminBootstrap() {
     expensePaymentsBy.get(row.expenseId).push({
       id:row.id,currency:row.currency,amount:safeNumber(row.amount),
       exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
-      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'',
-      createdAt:row.createdAt,
+      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'',paymentStatus:row.paymentStatus||'verified',reference:row.reference||'',bankName:row.bankName||'',payerName:row.payerName||'',note:row.note||'',verifiedAt:row.verifiedAt||null,createdAt:row.createdAt,
     });
   }
   const expenses=expenseRows.map(row=>({
@@ -1134,7 +1136,7 @@ async function createOrder(body) {
   const rawPayments=Array.isArray(body.payments)&&body.payments.length
     ? body.payments
     : [{currency:'USD',amount:totalUsd,paymentMethod:legacyMethod}];
-  const payments = await normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes:true});
+  const payments = await normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes:true,forceStatus:'reported'});
   const paymentSummary = [...new Set(payments.map(item=>item.paymentMethod))].join(' + ');
 
   const [matchedCustomer] = await query(
@@ -1203,9 +1205,10 @@ async function createOrder(body) {
        ON CONFLICT (client_request_id) WHERE client_request_id IS NOT NULL DO NOTHING
        RETURNING id,total,customer_id
      ), new_order_payments AS (
-       INSERT INTO order_payments (order_id,currency,amount,exchange_rate,amount_usd,payment_method)
-       SELECT o.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
-         FROM new_order o CROSS JOIN jsonb_to_recordset($13::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+       INSERT INTO order_payments (order_id,currency,amount,exchange_rate,amount_usd,payment_method,payment_status,payment_reference,bank_name,payer_name,note,verified_at)
+       SELECT o.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method,p.payment_status,
+              p.payment_reference,p.bank_name,p.payer_name,p.note,CASE WHEN p.payment_status='verified' THEN now() END
+         FROM new_order o CROSS JOIN jsonb_to_recordset($13::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text,payment_status text,payment_reference text,bank_name text,payer_name text,note text)
        RETURNING id
      ), new_items AS (
        INSERT INTO order_items (order_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total)
@@ -1235,10 +1238,11 @@ async function confirmOrder(id,payment={}) {
   const totalUsd=safeNumber(targetOrder.total);
   let payments;
   if(Array.isArray(payment.payments)&&payment.payments.length) {
-    payments=await normalizePaymentSplits(payment.payments,totalUsd);
+    payments=await normalizePaymentSplits(payment.payments,totalUsd,{defaultStatus:'pending'});
   } else {
     const stored=await query(
-      `SELECT currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod"
+      `SELECT currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",
+              payment_status AS "paymentStatus",payment_reference AS reference,bank_name AS "bankName",payer_name AS "payerName",note
          FROM order_payments WHERE order_id=$1::uuid ORDER BY created_at,id`,
       [id],
     );
@@ -1247,6 +1251,8 @@ async function confirmOrder(id,payment={}) {
           currency:row.currency,amount:safeNumber(row.amount),
           exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
           amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'No especificado',
+          paymentStatus:row.paymentStatus==='reported'?'pending':row.paymentStatus,reference:row.reference||'',
+          bankName:row.bankName||'',payerName:row.payerName||'',note:row.note||'',
         }))
       : [{currency:'USD',amount:totalUsd,exchangeRate:null,amountUsd:totalUsd,paymentMethod:targetOrder.payment||'No especificado'}];
     const storedTotal=roundMoney(payments.reduce((sum,row)=>sum+row.amountUsd,0));
@@ -1272,7 +1278,7 @@ async function confirmOrder(id,payment={}) {
        SELECT COUNT(*)>0 AND COALESCE(BOOL_AND(lp.id IS NOT NULL AND lp.stock>=sl.quantity),false) AS enough
          FROM stock_lines sl LEFT JOIN locked_products lp ON lp.id=sl.product_id
      ), payment_input AS (
-       SELECT * FROM jsonb_to_recordset($5::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+       SELECT * FROM jsonb_to_recordset($5::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text,payment_status text,payment_reference text,bank_name text,payer_name text,note text)
      ), new_sale AS (
        INSERT INTO sales (order_id,customer_id,total,source,payment_currency,exchange_rate,paid_total)
        SELECT t.id,t.customer_id,t.total,'web',$2,$3,$4
@@ -1281,8 +1287,9 @@ async function confirmOrder(id,payment={}) {
        ON CONFLICT (order_id) DO NOTHING
        RETURNING id,order_id,customer_id,total
      ), new_payments AS (
-       INSERT INTO sale_payments (sale_id,currency,amount,exchange_rate,amount_usd,payment_method)
-       SELECT ns.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+       INSERT INTO sale_payments (sale_id,currency,amount,exchange_rate,amount_usd,payment_method,payment_status,payment_reference,bank_name,payer_name,note,verified_at)
+       SELECT ns.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method,p.payment_status,
+                p.payment_reference,p.bank_name,p.payer_name,p.note,CASE WHEN p.payment_status='verified' THEN now() END
          FROM new_sale ns CROSS JOIN payment_input p
        RETURNING id
      ), updated_products AS (
@@ -1353,7 +1360,7 @@ async function manualSale(body) {
       paymentMethod:String(asObject(body.customer).payment||'No especificado'),
     }];
   }
-  const payments=await normalizePaymentSplits(rawPayments,totalUsd);
+  const payments=await normalizePaymentSplits(rawPayments,totalUsd,{defaultStatus:'verified'});
   const paymentFields=paymentSnapshot(payments,totalUsd);
   const customer = asObject(body.customer);
   const customerName = String(customer.name || '').trim();
@@ -1483,9 +1490,10 @@ async function manualSale(body) {
               ci.variant_name,ci.qty,ci.price,ci.qty*ci.price,ci.average_cost_usd,COALESCE(ci.cost_basis_status,'unknown')
          FROM new_sale ns CROSS JOIN catalog_items ci RETURNING id
      ), new_payments AS (
-       INSERT INTO sale_payments (sale_id,currency,amount,exchange_rate,amount_usd,payment_method)
-       SELECT ns.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
-         FROM new_sale ns CROSS JOIN jsonb_to_recordset($15::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+       INSERT INTO sale_payments (sale_id,currency,amount,exchange_rate,amount_usd,payment_method,payment_status,payment_reference,bank_name,payer_name,note,verified_at)
+       SELECT ns.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method,p.payment_status,
+                p.payment_reference,p.bank_name,p.payer_name,p.note,CASE WHEN p.payment_status='verified' THEN now() END
+         FROM new_sale ns CROSS JOIN jsonb_to_recordset($15::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text,payment_status text,payment_reference text,bank_name text,payer_name text,note text)
        RETURNING id
      ), movements AS (
        INSERT INTO inventory_movements (product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
@@ -1534,7 +1542,8 @@ async function updatePendingOrder(id, body) {
   let rawPayments=Array.isArray(body.payments)?body.payments:null;
   if(!rawPayments) {
     const stored=await query(
-      `SELECT currency,amount,exchange_rate AS "exchangeRate",payment_method AS "paymentMethod"
+      `SELECT currency,amount,exchange_rate AS "exchangeRate",payment_method AS "paymentMethod",payment_status AS "paymentStatus",
+              payment_reference AS reference,bank_name AS "bankName",payer_name AS "payerName",note
          FROM order_payments WHERE order_id=$1::uuid ORDER BY created_at,id`,
       [id],
     );
@@ -1542,7 +1551,7 @@ async function updatePendingOrder(id, body) {
       currency:'USD',amount:totalUsd,paymentMethod:String(customer.payment||'No especificado')
     }];
   }
-  const payments=await normalizePaymentSplits(rawPayments,totalUsd);
+  const payments=await normalizePaymentSplits(rawPayments,totalUsd,{defaultStatus:'verified'});
   const paymentSummary=[...new Set(payments.map(item=>item.paymentMethod))].join(' + ');
   const [row]=await query(
     `WITH target AS MATERIALIZED (
@@ -1583,10 +1592,11 @@ async function updatePendingOrder(id, body) {
      ), removed_payments AS (
        DELETE FROM order_payments WHERE order_id IN (SELECT id FROM changed) RETURNING id
      ), payment_input AS (
-       SELECT * FROM jsonb_to_recordset($13::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+       SELECT * FROM jsonb_to_recordset($13::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text,payment_status text,payment_reference text,bank_name text,payer_name text,note text)
      ), added_payments AS (
-       INSERT INTO order_payments(order_id,currency,amount,exchange_rate,amount_usd,payment_method)
-       SELECT c.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+       INSERT INTO order_payments(order_id,currency,amount,exchange_rate,amount_usd,payment_method,payment_status,payment_reference,bank_name,payer_name,note,verified_at)
+       SELECT c.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method,p.payment_status,
+               p.payment_reference,p.bank_name,p.payer_name,p.note,CASE WHEN p.payment_status='verified' THEN now() END
         FROM changed c CROSS JOIN payment_input p
        RETURNING id
      )
@@ -1707,12 +1717,13 @@ async function updateSale(id, body) {
        WHERE s.id=$1::uuid AND s.status='confirmed' AND EXISTS(SELECT 1 FROM customer_row) AND (SELECT ok FROM validation)
       RETURNING s.id,s.customer_id
     ), payment_input AS (
-      SELECT * FROM jsonb_to_recordset($15::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+      SELECT * FROM jsonb_to_recordset($15::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text,payment_status text,payment_reference text,bank_name text,payer_name text,note text)
     ), removed_payment_rows AS (
       DELETE FROM sale_payments WHERE sale_id=$1::uuid AND EXISTS(SELECT 1 FROM changed_sale) RETURNING id
     ), inserted_payment_rows AS (
-      INSERT INTO sale_payments(sale_id,currency,amount,exchange_rate,amount_usd,payment_method)
-      SELECT cs.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+      INSERT INTO sale_payments(sale_id,currency,amount,exchange_rate,amount_usd,payment_method,payment_status,payment_reference,bank_name,payer_name,note,verified_at)
+      SELECT cs.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method,p.payment_status,
+               p.payment_reference,p.bank_name,p.payer_name,p.note,CASE WHEN p.payment_status='verified' THEN now() END
         FROM changed_sale cs CROSS JOIN payment_input p
       RETURNING id
     ), stats AS (
