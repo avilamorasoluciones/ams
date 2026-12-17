@@ -363,10 +363,12 @@
       }
       if ($('#year')) $('#year').textContent = new Date().getFullYear();
 
+      const configuredMethods=(Array.isArray(config.paymentMethods)?config.paymentMethods:[]).map(method=>String(method||'').trim()).filter(Boolean);
+      const granularVesMethods=configuredMethods.some(method=>normalizeCatalogText(method)==='transferencia y/o pago movil en bolivares')
+        ? ['Transferencia bancaria VES','Pago Móvil VES'] : [];
       checkoutPaymentMethods = Array.from(new Set([
-        ...(Array.isArray(config.paymentMethods)?config.paymentMethods:[]),
-        'Efectivo','Transferencia','Zelle'
-      ].map(method=>String(method||'').trim()).filter(Boolean)));
+        ...configuredMethods,...granularVesMethods,'Efectivo','Transferencia','Zelle'
+      ].filter(Boolean)));
       const existingRows=currentCheckoutRows();
       renderCheckoutPaymentRows(existingRows.length?existingRows:undefined);
 
