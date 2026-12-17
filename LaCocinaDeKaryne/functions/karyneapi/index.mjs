@@ -597,7 +597,7 @@ async function getAdminBootstrap() {
     { query: `SELECT id,sale_id AS "saleId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM sale_payments ORDER BY created_at,id` },
     { query: `SELECT id,order_id AS "orderId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM order_payments ORDER BY created_at,id` },
     { query: `SELECT id,supplier_id AS "supplierId",supplier_name_snapshot AS "supplierName",reference,notes,total_usd AS "totalUsd",status,purchased_at AS "purchasedAt",created_at AS "createdAt" FROM purchases ORDER BY purchased_at DESC` },
-    { query: `SELECT id,purchase_id AS "purchaseId",product_id AS "productId",product_name_snapshot AS name,quantity AS qty,unit_cost_usd AS "unitCostUsd",line_total_usd AS "lineTotalUsd" FROM purchase_items ORDER BY created_at,id` },
+    { query: `SELECT id,purchase_id AS "purchaseId",product_id AS "productId",product_name_snapshot AS name,quantity AS qty,unit_cost_usd AS "unitCostUsd",unit_cost_currency AS "unitCostCurrency",unit_cost_amount AS "unitCostAmount",unit_cost_exchange_rate AS "unitCostExchangeRate",line_total_usd AS "lineTotalUsd" FROM purchase_items ORDER BY created_at,id` },
     { query: `SELECT id,purchase_id AS "purchaseId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM purchase_payments ORDER BY created_at,id` },
     { query: `SELECT id,title,category,notes,total_usd AS "totalUsd",status,spent_at AS "spentAt",created_at AS "createdAt" FROM expenses ORDER BY spent_at DESC` },
     { query: `SELECT id,expense_id AS "expenseId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM expense_payments ORDER BY created_at,id` },
@@ -706,7 +706,9 @@ async function getAdminBootstrap() {
     if(!purchaseItemsBy.has(row.purchaseId))purchaseItemsBy.set(row.purchaseId,[]);
     purchaseItemsBy.get(row.purchaseId).push({
       id:row.id,productId:row.productId||null,name:row.name,qty:safeNumber(row.qty),
-      unitCostUsd:safeNumber(row.unitCostUsd),lineTotalUsd:safeNumber(row.lineTotalUsd),
+      unitCostUsd:safeNumber(row.unitCostUsd),unitCostCurrency:row.unitCostCurrency||'USD',
+      unitCostAmount:safeNumber(row.unitCostAmount),unitCostExchangeRate:row.unitCostExchangeRate==null?null:safeNumber(row.unitCostExchangeRate),
+      lineTotalUsd:safeNumber(row.lineTotalUsd),
     });
   }
   const purchasePaymentsBy=new Map();
