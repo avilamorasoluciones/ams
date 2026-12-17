@@ -1853,3 +1853,29 @@ body.pos-modal-open { overflow: hidden; }
   .admin-payment-row .full { grid-column:1 / -1; }
   .checkout-payment-remove { grid-column:1 / -1; }
 }
+
+
+/* Payment reconciliation workspace */
+.payment-status-control {
+  display:inline-flex!important;flex-direction:column;gap:4px;min-width:130px;
+  font-size:10px!important;color:var(--text-muted);
+}
+.payment-status-control select {
+  min-width:130px;min-height:34px;padding:6px 8px;border:1px solid var(--border);
+  border-radius:8px;background:white;color:var(--text);font-size:11px;font-weight:700;
+}
+.sale-payment-component { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap; }
+.saved-payment-row { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:5px 0; }
+.saved-payment-row > span { min-width:180px;flex:1; }
+.payment-reconciliation-summary { margin:10px 0 14px; }
+.payment-reconciliation-summary .report-table-wrap { margin-top:8px; }
+.payment-reconciliation-summary .report-table { min-width:920px; }
+.payment-reconciliation-table { min-width:1080px; }
+.payment-reconciliation-table td small { display:block;margin-top:3px;color:var(--text-muted);line-height:1.4; }
+.payment-reconciliation-table .payment-status-control { min-width:145px; }
+.payment-reconciliation-table .payment-status-control select { min-width:145px; }
+@media (max-width:760px) {
+  .sale-payment-component,.saved-payment-row { align-items:stretch;flex-direction:column; }
+  .payment-status-control,.payment-status-control select { width:100%;min-width:0; }
+  .payment-reconciliation-table { min-width:1040px; }
+}
