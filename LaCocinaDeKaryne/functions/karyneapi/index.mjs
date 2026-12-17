@@ -81,10 +81,14 @@ const trimSlash = (value) => String(value || '').replace(/\/+$/, '');
 const digits = (value) => {
   let out = String(value || '').replace(/\D/g, '');
   if (out.startsWith('00')) out = out.slice(2);
-  if (out.length === 12 && (out.startsWith('57') || out.startsWith('58'))) return out;
+  if (out.startsWith('593') && out.length >= 11) return out;
+  if (out.startsWith('57') && out.length === 12) return out;
+  if (out.startsWith('58') && out.length === 12) return out;
+  if (out.startsWith('1') && out.length === 11) return out;
   if (out.length === 11 && out.startsWith('0')) {
     const national = out.slice(1);
     if (/^4(?:12|14|16|24|26)\d{7}$/.test(national)) return '58' + national;
+    if (/^9\d{8}$/.test(national)) return '593' + national;
     out = national;
   }
   if (out.length === 10 && /^3\d{9}$/.test(out)) return '57' + out;
@@ -246,6 +250,7 @@ function mapCustomer(row) {
     firstName: row.first_name || nameParts[0] || '',
     lastName: row.last_name || nameParts.slice(1).join(' '),
     phone: row.phone || '',
+    phones: Array.isArray(row.phones) ? row.phones : [],
     address: row.address || '',
     delivery: row.delivery || '',
     deliveryTime: row.delivery_time || '',
@@ -719,10 +724,54 @@ async function manualSale(body) {
   if (!items.length) throw Object.assign(new Error('Agrega al menos un producto a la venta.'), { status: 400 });
   const payloadItems = items.map((item) => ({ product_id: String(item.productId || ''), qty: Math.floor(Number(item.qty) || 0), variant_name: String(item.variantName || '') }));
   if (payloadItems.some((item) => !/^[0-9a-f-]{36}$/i.test(item.product_id) || item.qty <= 0)) throw Object.assign(new Error('La venta contiene un producto o una cantidad inválida.'), { status: 400 });
+
   const customer = asObject(body.customer);
   const customerName = String(customer.name || '').trim();
   const phone = String(customer.phone || '').trim();
   const normalized = digits(phone);
+  let customerId = String(body.customerId || customer.id || '').trim();
+
+  if (customerId && !/^[0-9a-f-]{36}$/i.test(customerId)) {
+    throw Object.assign(new Error('El cliente seleccionado no es válido.'), { status: 400 });
+  }
+  if (customerId) {
+    const [exists] = await query('SELECT id FROM customers WHERE id=$1::uuid LIMIT 1', [customerId]);
+    if (!exists) throw Object.assign(new Error('El cliente seleccionado ya no existe. Actualiza la lista de clientes.'), { status: 404 });
+    if (normalized) {
+      const [owner] = await query(
+        `SELECT id FROM customers c
+          WHERE c.id<>$1::uuid AND (
+            c.phone_normalized=$2 OR EXISTS (
+              SELECT 1 FROM jsonb_array_elements(COALESCE(c.phones,'[]'::jsonb)) p
+              WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$2
+            )
+          ) LIMIT 1`,
+        [customerId, normalized],
+      );
+      if (owner) throw Object.assign(new Error('Ese número ya pertenece a otro cliente. Selecciona el perfil correcto o revisa los contactos.'), { status: 409 });
+    }
+  } else if (normalized) {
+    const [match] = await query(
+      `SELECT c.id FROM customers c
+        WHERE c.phone_normalized=$1 OR EXISTS (
+          SELECT 1 FROM jsonb_array_elements(COALESCE(c.phones,'[]'::jsonb)) p
+          WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$1
+        )
+        ORDER BY c.last_order_at DESC NULLS LAST LIMIT 1`,
+      [normalized],
+    );
+    if (match) customerId = match.id;
+  } else if (customerName && customerName !== 'Venta manual') {
+    const matches = await query(
+      `SELECT id FROM customers
+        WHERE lower(regexp_replace(trim(name),'\\s+',' ','g'))=lower(regexp_replace(trim($1),'\\s+',' ','g'))
+        ORDER BY last_order_at DESC NULLS LAST LIMIT 2`,
+      [customerName],
+    );
+    // Reuse a profile by name only when it is unambiguous.
+    if (matches.length === 1) customerId = matches[0].id;
+  }
+
   const [row] = await query(
     `WITH incoming AS (
        SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int,variant_name text)
@@ -731,14 +780,52 @@ async function manualSale(body) {
          FROM incoming i JOIN products p ON p.id=i.product_id WHERE i.qty>0
      ), validation AS (
        SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS valid FROM catalog_items
-     ), customer_row AS (
-       INSERT INTO customers (name,first_name,last_name,phone,phone_normalized,address,delivery,delivery_time,payment,total_spent,order_count,last_order_at,last_order_submitted_at)
-       SELECT COALESCE(NULLIF($2,''),$3),$4,$5,$6,NULLIF($7,''),$8,$9,$10,$11,(SELECT COALESCE(SUM(price*qty),0) FROM catalog_items),1,now(),now()
-        WHERE (SELECT valid FROM validation) AND (NULLIF($7,'') IS NOT NULL OR NULLIF($2,'') IS NOT NULL AND $2<>'Venta manual')
-       ON CONFLICT (phone_normalized) DO UPDATE SET name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,
-         phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,payment=EXCLUDED.payment,
-         total_spent=COALESCE(customers.total_spent,0)+EXCLUDED.total_spent,order_count=COALESCE(customers.order_count,0)+1,last_order_at=now(),updated_at=now()
+     ), updated_customer AS (
+       UPDATE customers c SET
+         name=COALESCE(NULLIF($2,''),c.name),
+         first_name=COALESCE(NULLIF($4,''),c.first_name),
+         last_name=COALESCE(NULLIF($5,''),c.last_name),
+         phone=CASE WHEN COALESCE(c.phone_normalized,'')='' AND NULLIF($7,'') IS NOT NULL THEN $6 ELSE c.phone END,
+         phone_normalized=CASE WHEN COALESCE(c.phone_normalized,'')='' AND NULLIF($7,'') IS NOT NULL THEN $7 ELSE c.phone_normalized END,
+         phones=CASE WHEN NULLIF($7,'') IS NOT NULL AND NOT EXISTS (
+           SELECT 1 FROM jsonb_array_elements(COALESCE(c.phones,'[]'::jsonb)) p
+           WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$7
+         ) THEN COALESCE(c.phones,'[]'::jsonb) || jsonb_build_array(jsonb_build_object(
+           'phone',$6,'label',CASE WHEN COALESCE(c.phone_normalized,'')='' THEN 'Principal' ELSE 'Alternativo' END,
+           'isPrimary',COALESCE(c.phone_normalized,'')=''
+         )) ELSE COALESCE(c.phones,'[]'::jsonb) END,
+         address=COALESCE(NULLIF($8,''),c.address),
+         delivery=COALESCE(NULLIF($9,''),c.delivery),
+         delivery_time=COALESCE(NULLIF($10,''),c.delivery_time),
+         payment=COALESCE(NULLIF($11,''),c.payment),
+         total_spent=COALESCE(c.total_spent,0)+(SELECT COALESCE(SUM(price*qty),0) FROM catalog_items),
+         order_count=COALESCE(c.order_count,0)+1,last_order_at=now(),last_order_submitted_at=now(),updated_at=now()
+       WHERE c.id=NULLIF($14,'')::uuid AND (SELECT valid FROM validation)
+       RETURNING c.id
+     ), inserted_customer AS (
+       INSERT INTO customers (name,first_name,last_name,phone,phone_normalized,phones,address,delivery,delivery_time,payment,total_spent,order_count,last_order_at,last_order_submitted_at)
+       SELECT COALESCE(NULLIF($2,''),$3),$4,$5,$6,NULLIF($7,''),
+         CASE WHEN NULLIF($7,'') IS NULL THEN '[]'::jsonb ELSE jsonb_build_array(jsonb_build_object('phone',$6,'label','Principal','isPrimary',true)) END,
+         $8,$9,$10,$11,(SELECT COALESCE(SUM(price*qty),0) FROM catalog_items),1,now(),now()
+        WHERE (SELECT valid FROM validation)
+          AND NULLIF($14,'') IS NULL
+          AND (NULLIF($7,'') IS NOT NULL OR NULLIF($2,'') IS NOT NULL AND $2<>'Venta manual')
+       ON CONFLICT (phone_normalized) DO UPDATE SET
+         name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,
+         first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,
+         last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,
+         phones=CASE WHEN NULLIF($7,'') IS NOT NULL AND NOT EXISTS (
+           SELECT 1 FROM jsonb_array_elements(COALESCE(customers.phones,'[]'::jsonb)) p
+           WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$7
+         ) THEN COALESCE(customers.phones,'[]'::jsonb) || jsonb_build_array(jsonb_build_object('phone',$6,'label','Principal','isPrimary',true))
+           ELSE COALESCE(customers.phones,EXCLUDED.phones,'[]'::jsonb) END,
+         address=COALESCE(NULLIF(EXCLUDED.address,''),customers.address),delivery=COALESCE(NULLIF(EXCLUDED.delivery,''),customers.delivery),
+         delivery_time=COALESCE(NULLIF(EXCLUDED.delivery_time,''),customers.delivery_time),payment=COALESCE(NULLIF(EXCLUDED.payment,''),customers.payment),
+         total_spent=COALESCE(customers.total_spent,0)+EXCLUDED.total_spent,order_count=COALESCE(customers.order_count,0)+1,
+         last_order_at=now(),last_order_submitted_at=now(),updated_at=now()
        RETURNING id
+     ), customer_row AS (
+       SELECT id FROM updated_customer UNION ALL SELECT id FROM inserted_customer
      ), rate_setting AS (
        UPDATE business_settings SET ves_rate=CASE WHEN $12='VES' THEN $13::numeric ELSE ves_rate END,
          cop_rate=CASE WHEN $12='COP' THEN $13::numeric ELSE cop_rate END,updated_at=now()
@@ -776,10 +863,10 @@ async function manualSale(body) {
      )
      SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_sale) AS id,
             (SELECT total FROM new_sale) AS total,(SELECT id FROM customer_row) AS customer_id`,
-    [JSON.stringify(payloadItems),customerName,customerName || 'Venta manual',String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),paymentCurrency,paymentCurrency !== 'USD' ? exchangeRate : null],
+    [JSON.stringify(payloadItems),customerName,customerName || 'Venta manual',String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),paymentCurrency,paymentCurrency !== 'USD' ? exchangeRate : null,customerId || null],
   );
   if (!row?.valid || !row.id) throw Object.assign(new Error('No se pudo registrar la venta. Comprueba los productos.'), { status: 409 });
-  return { id: row.id, total: safeNumber(row.total), source: 'manual', paymentCurrency: row.payment_currency, exchangeRate: row.exchange_rate == null ? null : safeNumber(row.exchange_rate), paidTotal: safeNumber(row.paid_total), ...(copRateInfo ? { rateSource: copRateInfo.source, rateUpdatedAt: copRateInfo.updatedAt, rateStale: copRateInfo.stale } : {}) };
+  return { id: row.id, customerId: row.customer_id || null, total: safeNumber(row.total), source: 'manual', paymentCurrency: row.payment_currency, exchangeRate: row.exchange_rate == null ? null : safeNumber(row.exchange_rate), paidTotal: safeNumber(row.paid_total), ...(copRateInfo ? { rateSource: copRateInfo.source, rateUpdatedAt: copRateInfo.updatedAt, rateStale: copRateInfo.stale } : {}) };
 }
 
 async function updatePendingOrder(id, body) {
@@ -1056,7 +1143,7 @@ async function updateSaleRefund(refundId, body) {
 async function updateCustomer(id, body) {
   const patch = asObject(body);
   const fields = {
-    name: 'name', firstName: 'first_name', lastName: 'last_name', phone: 'phone',
+    name: 'name', firstName: 'first_name', lastName: 'last_name',
     address: 'address', delivery: 'delivery', deliveryTime: 'delivery_time', payment: 'payment',
   };
   const current = (await query('SELECT * FROM customers WHERE id=$1::uuid', [id]))[0];
@@ -1066,22 +1153,55 @@ async function updateCustomer(id, body) {
   values.first_name = values.first_name ?? current.first_name;
   values.last_name = values.last_name ?? current.last_name;
   values.name = values.name ?? ([values.first_name, values.last_name].filter(Boolean).join(' ') || current.name);
-  values.phone = values.phone ?? current.phone;
-  values.phone_normalized = digits(values.phone) || null;
-  if (!values.phone_normalized || values.phone_normalized.length < 7) {
-    throw Object.assign(new Error('Ingresa un celular válido con al menos 7 dígitos.'), { status: 400 });
+
+  const incomingPhones = Array.isArray(patch.phones)
+    ? patch.phones
+    : [{ phone: patch.phone ?? current.phone, label: 'Principal', isPrimary: true }];
+  const phoneMap = new Map();
+  for (const item of incomingPhones) {
+    const raw = String(item?.phone || '').trim();
+    const normalized = digits(raw);
+    if (!normalized) continue;
+    if (normalized.length < 7 || normalized.length > 15) {
+      throw Object.assign(new Error('Uno de los números telefónicos no es válido.'), { status: 400 });
+    }
+    if (!phoneMap.has(normalized)) phoneMap.set(normalized, {
+      phone: raw.startsWith('+') ? '+' + normalized : '+' + normalized,
+      label: String(item?.label || 'Alternativo').trim().slice(0, 40) || 'Alternativo',
+      isPrimary: !!item?.isPrimary,
+    });
   }
-  const [duplicate] = await query(
-    'SELECT id FROM customers WHERE phone_normalized=$1 AND id<>$2::uuid LIMIT 1',
-    [values.phone_normalized, id],
-  );
-  if (duplicate) {
-    throw Object.assign(new Error('No se pudo actualizar el perfil. Verifica los datos e inténtalo nuevamente.'), { status: 409 });
+  const phones = Array.from(phoneMap.values());
+  if (phones.length) {
+    let primaryIndex = phones.findIndex(item => item.isPrimary);
+    if (primaryIndex < 0) primaryIndex = 0;
+    phones.forEach((item,index) => { item.isPrimary = index === primaryIndex; });
   }
+  const primary = phones.find(item => item.isPrimary) || null;
+  const phone = primary?.phone || '';
+  const phoneNormalized = primary ? digits(phone) : null;
+
+  const normalizedList = [...phoneMap.keys()];
+  if (normalizedList.length) {
+    const [duplicate] = await query(
+      `SELECT c.id FROM customers c
+        WHERE c.id<>$1::uuid AND (
+          c.phone_normalized=ANY($2::text[]) OR EXISTS (
+            SELECT 1 FROM jsonb_array_elements(COALESCE(c.phones,'[]'::jsonb)) p
+            WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=ANY($2::text[])
+          )
+        ) LIMIT 1`,
+      [id, pgTextArray(normalizedList)],
+    );
+    if (duplicate) throw Object.assign(new Error('Uno de esos números ya está asociado a otro cliente. Combina los perfiles o revisa el contacto.'), { status: 409 });
+  }
+
   const [row] = await query(
-    `UPDATE customers SET name=$2,first_name=$3,last_name=$4,phone=$5,phone_normalized=$6,address=$7,delivery=$8,delivery_time=$9,payment=$10,updated_at=now()
+    `UPDATE customers SET name=$2,first_name=$3,last_name=$4,phone=$5,phone_normalized=$6,phones=$7::jsonb,
+      address=$8,delivery=$9,delivery_time=$10,payment=$11,updated_at=now()
       WHERE id=$1::uuid RETURNING *`,
-    [id,values.name,values.first_name,values.last_name,values.phone,values.phone_normalized,values.address ?? current.address,values.delivery ?? current.delivery,values.delivery_time ?? current.delivery_time,values.payment ?? current.payment],
+    [id,values.name,values.first_name,values.last_name,phone,phoneNormalized,JSON.stringify(phones),
+      values.address ?? current.address,values.delivery ?? current.delivery,values.delivery_time ?? current.delivery_time,values.payment ?? current.payment],
   );
   return mapCustomer(row);
 }
@@ -1102,6 +1222,28 @@ async function mergeCustomers(primaryId, secondaryIds) {
   }
 
   await transaction([
+    {
+      query: `UPDATE customers c SET
+        phones=(
+          SELECT COALESCE(jsonb_agg(DISTINCT entry.value),'[]'::jsonb)
+          FROM customers source
+          CROSS JOIN LATERAL jsonb_array_elements(COALESCE(source.phones,'[]'::jsonb)) AS entry(value)
+          WHERE source.id=ANY($2::uuid[]) OR source.id=$1::uuid
+        ),
+        phone=CASE WHEN COALESCE(c.phone,'')='' THEN COALESCE((
+          SELECT NULLIF(source.phone,'') FROM customers source
+          WHERE source.id=ANY($2::uuid[]) AND COALESCE(source.phone,'')<>''
+          ORDER BY source.created_at ASC LIMIT 1
+        ),c.phone) ELSE c.phone END,
+        phone_normalized=CASE WHEN COALESCE(c.phone_normalized,'')='' THEN (
+          SELECT NULLIF(source.phone_normalized,'') FROM customers source
+          WHERE source.id=ANY($2::uuid[]) AND COALESCE(source.phone_normalized,'')<>''
+          ORDER BY source.created_at ASC LIMIT 1
+        ) ELSE c.phone_normalized END,
+        updated_at=now()
+       WHERE c.id=$1::uuid RETURNING id`,
+      params: [primaryId, pgUuidArray(uniqueSecondaryIds)],
+    },
     {
       query: 'UPDATE orders SET customer_id=$1::uuid,updated_at=now() WHERE customer_id=ANY($2::uuid[]) RETURNING id',
       params: [primaryId, pgUuidArray(uniqueSecondaryIds)],
