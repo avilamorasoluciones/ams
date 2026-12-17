@@ -290,7 +290,8 @@
       method: 'PATCH',
       body: JSON.stringify({
         customer: patch.customer || {},
-        items: patch.items
+        items: patch.items,
+        payments: patch.payments
       })
     }, true);
     await refreshAdmin();
