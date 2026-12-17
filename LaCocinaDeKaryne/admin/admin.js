@@ -1603,48 +1603,158 @@
     return [customer.firstName, customer.lastName].filter(Boolean).join(' ') || customer.name || 'Cliente sin nombre';
   }
 
-  function renderPosCustomerSelect(search = '') {
-    const select = $('#posCustomerSelect');
-    if (!select) return;
-    const query = posSearchKey(search);
-    const allCustomers = DB.getCustomers();
-    const selectedCustomer = posSelectedCustomerId
-      ? allCustomers.find(customer => String(customer.id) === String(posSelectedCustomerId))
-      : null;
-    const customers = allCustomers.filter(customer => {
-      const phones = [customer.phone, ...(Array.isArray(customer.phones) ? customer.phones.map(item => item.phone) : [])].join(' ');
-      const haystack = posSearchKey(posCustomerDisplayName(customer) + ' ' + phones);
-      return !query || haystack.includes(query) || (selectedCustomer && String(customer.id) === String(selectedCustomer.id));
-    }).sort((a,b) => posCustomerDisplayName(a).localeCompare(posCustomerDisplayName(b),'es',{sensitivity:'base'}));
-    select.innerHTML = '<option value="">Sin cliente identificado</option>' + customers.map(customer => {
-      const phone = customer.phone || (customer.phones?.[0]?.phone || '');
-      return '<option value="' + esc(customer.id) + '">' + esc(posCustomerDisplayName(customer)) + (phone ? ' · ' + esc(phone) : '') + '</option>';
-    }).join('');
-    select.value = posSelectedCustomerId || '';
+  function posCustomerPhones(customer) {
+    const values = [
+      customer.phone,
+      ...(Array.isArray(customer.phones) ? customer.phones.map(contact => contact.phone) : [])
+    ];
+    return [...new Set(values.map(value => String(value || '').trim()).filter(Boolean))];
   }
 
-  function updatePosCustomerSelection() {
+  function canonicalCustomerPhone(value, countryHint) {
+    let digits = phoneDigits(value);
+    if (!digits) return '';
+    if (digits.startsWith('00')) digits = digits.slice(2);
+    const known = [...PHONE_COUNTRIES].sort((a,b) => b.code.length-a.code.length)
+      .find(country => digits.startsWith(country.code) && digits.length >= country.code.length + 7);
+    if (known) return digits;
+    const country = String(countryHint || detectPhoneCountry(digits) || '57');
+    if ((country === '58' || country === '593') && digits.startsWith('0')) digits = digits.slice(1);
+    return country + digits;
+  }
+
+  function findPosCustomersByPhone(rawPhone,countryCode) {
+    const key = canonicalCustomerPhone(rawPhone,countryCode);
+    if (!key || phoneDigits(rawPhone).length < 7) return [];
+    return DB.getCustomers().filter(customer =>
+      posCustomerPhones(customer).some(phone =>
+        canonicalCustomerPhone(phone,detectPhoneCountry(phone)) === key
+      )
+    );
+  }
+
+  function posCustomerLabel(customer) {
+    const phone = posCustomerPhones(customer)[0] || '';
+    return posCustomerDisplayName(customer) + (phone ? ' · ' + phone : '');
+  }
+
+  function renderPosCustomerSelect(search = '',open = true) {
+    const input = $('#posCustomerSelect');
+    const options = $('#posCustomerOptions');
+    if (!input || !options) return;
+    const query = posSearchKey(search);
+    const customers = DB.getCustomers().filter(customer => {
+      const phones = posCustomerPhones(customer).join(' ');
+      const haystack = posSearchKey(posCustomerDisplayName(customer) + ' ' + phones);
+      return !query || haystack.includes(query);
+    }).sort((a,b) => posCustomerDisplayName(a).localeCompare(posCustomerDisplayName(b),'es',{sensitivity:'base'}));
+    const visible = customers.slice(0,50);
+    options.innerHTML = `
+      <button type="button" class="pos-customer-option" role="option" aria-selected="false" data-pos-customer-empty>
+        <strong>Sin cliente identificado</strong><small>Registrar venta sin asociar un perfil</small>
+      </button>
+      ${visible.map(customer => {
+        const phones = posCustomerPhones(customer).join(' · ');
+        const selected = String(customer.id) === String(posSelectedCustomerId);
+        return `<button type="button" class="pos-customer-option" role="option" aria-selected="${selected}" data-pos-customer-id="${esc(customer.id)}">
+          <strong>${esc(posCustomerDisplayName(customer))}${selected ? ' · Seleccionado' : ''}</strong>
+          <small>${esc(phones || 'Sin teléfono registrado')}</small>
+        </button>`;
+      }).join('')}
+      ${!visible.length && query ? '<div class="pos-customer-options-empty">No encontramos coincidencias. Puedes crear un cliente nuevo.</div>' : ''}
+      ${customers.length > visible.length ? '<div class="pos-customer-options-empty">Mostrando 50 resultados. Escribe más para afinar la búsqueda.</div>' : ''}`;
+    options.hidden = !open;
+    input.setAttribute('aria-expanded',String(open));
+  }
+
+  function selectPosCustomer(customerId,matchedByPhone = false) {
+    const customer = customerId
+      ? DB.getCustomers().find(item => String(item.id) === String(customerId))
+      : null;
+    posSelectedCustomerId = customer ? customer.id : '';
+    posNewCustomerMode = false;
+    const input = $('#posCustomerSelect');
+    if (input) input.value = customer ? posCustomerLabel(customer) : '';
+    const options = $('#posCustomerOptions');
+    if (options) options.hidden = true;
+    if (input) input.setAttribute('aria-expanded','false');
+    const fields = $('#posNewCustomerFields');
+    if (fields) fields.hidden = true;
+    updatePosCustomerSelection({matchedByPhone});
+  }
+
+  function updatePosCustomerSelection({matchedByPhone = false} = {}) {
     const info = $('#posSelectedCustomerInfo');
     const fields = $('#posNewCustomerFields');
-    const select = $('#posCustomerSelect');
-    if (!info || !fields || !select) return;
-    const id = select.value;
-    posSelectedCustomerId = id || '';
-    posNewCustomerMode = !id && posNewCustomerMode;
+    const notice = $('#posCustomerDuplicateNotice');
+    if (!info || !fields) return;
     fields.hidden = !posNewCustomerMode;
-    const customer = id ? DB.getCustomers().find(item => String(item.id) === String(id)) : null;
+    if (!posNewCustomerMode && notice) {
+      notice.hidden = true;
+      notice.innerHTML = '';
+    }
+    const customer = posSelectedCustomerId
+      ? DB.getCustomers().find(item => String(item.id) === String(posSelectedCustomerId))
+      : null;
     if (!customer) {
       info.hidden = true;
-      info.textContent = '';
+      info.innerHTML = '';
       return;
     }
-    const phones = Array.isArray(customer.phones) && customer.phones.length
-      ? customer.phones.map(item => item.phone).filter(Boolean)
-      : [customer.phone].filter(Boolean);
+    const phones = posCustomerPhones(customer);
     info.hidden = false;
-    info.innerHTML = '<strong>' + esc(posCustomerDisplayName(customer)) + '</strong><span>' +
-      esc(phones.join(' · ') || 'Sin teléfono registrado') + '</span>' +
-      (customer.address ? '<span>' + esc(customer.address) + '</span>' : '');
+    info.innerHTML = `
+      <strong>${esc(posCustomerDisplayName(customer))}</strong>
+      ${matchedByPhone ? '<span>Este teléfono ya estaba registrado. La venta se vinculará a esta ficha y no se creará un cliente duplicado.</span>' : ''}
+      <span>${esc(phones.join(' · ') || 'Sin teléfono registrado')}</span>
+      ${customer.address ? '<span>' + esc(customer.address) + '</span>' : ''}
+      <button type="button" class="btn-secondary small" data-pos-change-customer>Cambiar cliente</button>`;
+  }
+
+  function renderPosDuplicateCandidates(matches,message) {
+    const notice = $('#posCustomerDuplicateNotice');
+    if (!notice) return;
+    notice.hidden = false;
+    notice.innerHTML = `<strong>Revisa si este cliente ya existe</strong><span>${esc(message)}</span>` +
+      matches.slice(0,8).map(customer => `
+        <button type="button" class="pos-customer-option" data-pos-use-customer="${esc(customer.id)}">
+          <strong>${esc(posCustomerDisplayName(customer))}</strong>
+          <small>${esc(posCustomerPhones(customer).join(' · ') || 'Sin teléfono registrado')}</small>
+        </button>`).join('');
+  }
+
+  function detectPosExistingCustomer() {
+    if (!posNewCustomerMode) return;
+    const rawPhone = $('#posCustomerPhone')?.value.trim() || '';
+    const country = $('#posCustomerCountry')?.value || '57';
+    if (phoneDigits(rawPhone).length >= 7) {
+      const phoneMatches = findPosCustomersByPhone(rawPhone,country);
+      if (phoneMatches.length === 1) {
+        const match = phoneMatches[0];
+        selectPosCustomer(match.id,true);
+        toast('Ese teléfono ya está registrado. Se seleccionó el cliente existente.');
+        return;
+      }
+      if (phoneMatches.length > 1) {
+        renderPosDuplicateCandidates(phoneMatches,'Este teléfono aparece en varias fichas. Selecciona la correcta para no crear otro registro.');
+        return;
+      }
+    }
+
+    const first = $('#posCustomerFirstName')?.value.trim() || '';
+    const last = $('#posCustomerLastName')?.value.trim() || '';
+    const name = posSearchKey([first,last].filter(Boolean).join(' '));
+    if (name.length >= 4) {
+      const nameMatches = DB.getCustomers().filter(customer =>
+        posSearchKey(posCustomerDisplayName(customer)) === name
+      );
+      if (nameMatches.length) {
+        renderPosDuplicateCandidates(nameMatches,'Ya existe una ficha con este nombre. Comprueba si corresponde a la misma persona antes de crear otra.');
+        return;
+      }
+    }
+    const notice = $('#posCustomerDuplicateNotice');
+    if (notice) { notice.hidden = true; notice.innerHTML = ''; }
   }
 
   function renderPosCategories() {
@@ -1789,9 +1899,13 @@
     posCart = [];
     posSelectedCustomerId = '';
     posNewCustomerMode = false;
-    $('#posCustomerSearch').value = '';
-    renderPosCustomerSelect('');
     $('#posCustomerSelect').value = '';
+    posSelectedCustomerId = '';
+    renderPosCustomerSelect('',false);
+    $('#posCustomerOptions').hidden = true;
+    $('#posCustomerSelect').setAttribute('aria-expanded','false');
+    $('#posCustomerDuplicateNotice').hidden = true;
+    $('#posCustomerDuplicateNotice').innerHTML = '';
     posNewCustomerMode = false;
     $('#posNewCustomerFields').hidden = true;
     updatePosCustomerSelection();
@@ -1831,7 +1945,7 @@
       return;
     }
 
-    const selectedId = posNewCustomerMode ? '' : ($('#posCustomerSelect').value || '');
+    const selectedId = posNewCustomerMode ? '' : (posSelectedCustomerId || '');
     let customer = {};
     if (selectedId) {
       const selected = DB.getCustomers().find(item => String(item.id) === String(selectedId));
@@ -1919,22 +2033,69 @@
     $('#manualSaleModal')?.addEventListener('click',event => {
       if (event.target === $('#manualSaleModal')) closeManualSaleModal();
     });
-    $('#posCustomerSearch')?.addEventListener('input',event => renderPosCustomerSelect(event.target.value));
-    $('#posCustomerSelect')?.addEventListener('change',() => {
+    const customerInput = $('#posCustomerSelect');
+    const customerOptions = $('#posCustomerOptions');
+    customerInput?.addEventListener('focus',() => {
+      renderPosCustomerSelect(posSelectedCustomerId ? '' : customerInput.value,true);
+    });
+    customerInput?.addEventListener('input',event => {
+      posSelectedCustomerId = '';
       posNewCustomerMode = false;
       updatePosCustomerSelection();
+      renderPosCustomerSelect(event.target.value,true);
+    });
+    customerInput?.addEventListener('keydown',event => {
+      if (event.key === 'Escape') {
+        customerOptions.hidden = true;
+        customerInput.setAttribute('aria-expanded','false');
+      } else if (event.key === 'ArrowDown') {
+        const first = customerOptions.querySelector('[data-pos-customer-id],[data-pos-customer-empty]');
+        if (first) { event.preventDefault(); first.focus(); }
+      }
+    });
+    customerOptions?.addEventListener('mousedown',event => {
+      if (event.target.closest('button')) event.preventDefault();
+    });
+    customerOptions?.addEventListener('click',event => {
+      const useButton = event.target.closest('[data-pos-customer-id],[data-pos-use-customer]');
+      if (useButton) {
+        selectPosCustomer(useButton.dataset.posCustomerId || useButton.dataset.posUseCustomer);
+        return;
+      }
+      if (event.target.closest('[data-pos-customer-empty]')) selectPosCustomer('');
+    });
+    $('#posCustomerDuplicateNotice')?.addEventListener('click',event => {
+      const button = event.target.closest('[data-pos-use-customer]');
+      if (button) selectPosCustomer(button.dataset.posUseCustomer,true);
+    });
+    $('#posSelectedCustomerInfo')?.addEventListener('click',event => {
+      if (!event.target.closest('[data-pos-change-customer]')) return;
+      selectPosCustomer('');
+      $('#posCustomerSelect').focus();
     });
     $('#posNewCustomerBtn')?.addEventListener('click',() => {
       posSelectedCustomerId = '';
-      $('#posCustomerSelect').value = '';
       posNewCustomerMode = true;
+      $('#posCustomerSelect').value = '';
+      $('#posCustomerOptions').hidden = true;
+      $('#posCustomerSelect').setAttribute('aria-expanded','false');
       updatePosCustomerSelection();
       $('#posCustomerFirstName').focus();
     });
     $('#posCancelNewCustomer')?.addEventListener('click',() => {
       posNewCustomerMode = false;
-      $('#posNewCustomerFields').hidden = true;
+      ['posCustomerFirstName','posCustomerLastName','posCustomerPhone','posCustomerAddress'].forEach(id => { const input=document.getElementById(id); if(input) input.value=''; });
       updatePosCustomerSelection();
+    });
+    ['posCustomerFirstName','posCustomerLastName','posCustomerPhone'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input',detectPosExistingCustomer);
+    });
+    $('#posCustomerCountry')?.addEventListener('change',detectPosExistingCustomer);
+    document.addEventListener('click',event => {
+      if (event.target.closest('.pos-customer-combobox')) return;
+      const options = $('#posCustomerOptions');
+      if (options) options.hidden = true;
+      $('#posCustomerSelect')?.setAttribute('aria-expanded','false');
     });
     $('#posProductSearch')?.addEventListener('input',renderPosProducts);
     $('#posCategoryFilter')?.addEventListener('change',renderPosProducts);
