@@ -335,9 +335,14 @@
         </div>
         <div class="admin-card">
           <h2>📚 Historial de compras</h2>
-          <label class="admin-toolbar-search">Buscar compra
-            <input id="purchasesSearch" type="search" placeholder="Proveedor, referencia o producto…" />
-          </label>
+          <div class="admin-list-toolbar">
+            <label class="admin-toolbar-search">Buscar compra
+              <input id="purchasesSearch" type="search" placeholder="Proveedor, referencia o producto…" />
+            </label>
+            <label>Ordenar
+              <select id="purchasesSort"><option value="newest">Más recientes</option><option value="oldest">Más antiguas</option><option value="total-high">Mayor importe</option><option value="total-low">Menor importe</option><option value="supplier">Proveedor A–Z</option></select>
+            </label>
+          </div>
           <div id="purchasesList"></div>
           <div class="admin-pagination" id="purchasesPagination"></div>
         </div>
@@ -406,6 +411,9 @@
         </div>
         <div class="admin-card">
           <h2>📚 Historial de gastos operativos</h2>
+          <label class="admin-toolbar-search">Buscar gasto
+            <input id="expensesSearch" type="search" placeholder="Concepto, categoría o nota…" />
+          </label>
           <div id="expensesList"></div>
           <div class="admin-pagination" id="expensesPagination"></div>
         </div>
