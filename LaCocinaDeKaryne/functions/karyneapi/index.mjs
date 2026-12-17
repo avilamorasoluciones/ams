@@ -289,7 +289,7 @@ function mapCustomerSnapshot(row) {
 async function getAdminBootstrap() {
   const results = await transaction([
     { query: 'SELECT *,to_json(payment_methods) AS payment_methods_json FROM business_settings WHERE id = 1 LIMIT 1' },
-    { query: `SELECT id, name, description, price, stock, category, active, has_variants AS "hasVariants" FROM products ORDER BY created_at DESC` },
+    { query: `SELECT id, name, description, price, stock, category, active, has_variants AS "hasVariants", created_at AS "createdAt" FROM products ORDER BY created_at DESC` },
     { query: `SELECT product_id AS "productId", object_key AS key, variant_name AS "variantName", mime_type AS "mimeType", size_bytes AS size, sort_order AS "sortOrder" FROM product_images ORDER BY sort_order, created_at` },
     { query: `SELECT o.id, o.customer_id, o.status, o.total, o.source, o.payment, o.delivery, o.address, o.delivery_time AS "deliveryTime", o.customer_name_snapshot AS "customerName", o.customer_phone_snapshot AS "customerPhone", o.created_at AS "createdAt", o.confirmed_at AS "confirmedAt", c.first_name AS "firstName", c.last_name AS "lastName" FROM orders o LEFT JOIN customers c ON c.id=o.customer_id WHERE o.status='pending' ORDER BY o.created_at DESC` },
     { query: `SELECT id, order_id AS "orderId", product_id AS "productId", product_name_snapshot AS name, variant_name AS "variantName", quantity AS qty, unit_price AS price, line_total AS "lineTotal" FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE status='pending') ORDER BY id` },
@@ -310,6 +310,7 @@ async function getAdminBootstrap() {
   const products = productRows.map((row) => ({
     id: row.id, name: row.name, description: row.description || '', price: safeNumber(row.price),
     stock: safeNumber(row.stock), category: row.category || '', active: !!row.active,
+    createdAt: epoch(row.createdAt),
     hasVariants: !!row.hasVariants, images: productImages.get(row.id) || [],
   }));
   const orderItems = new Map();
