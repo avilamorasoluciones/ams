@@ -747,14 +747,12 @@
       'Deseo realizar este pedido:',
       ''
     ];
-    let total = 0;
     const items = [];
 
     cart.forEach((c) => {
       const p = DB.getProduct(c.productId);
       if (!p) return;
       const lt = p.price * c.qty;
-      total += lt;
       const displayName = c.variantName ? p.name + ' (' + c.variantName + ')' : p.name;
       items.push({ productId: p.id, name: displayName, qty: c.qty, price: p.price, variantName: c.variantName });
       lines.push(
@@ -819,6 +817,7 @@
       cart = [];
       saveCart();
       f.reset();
+      renderCheckoutPaymentRows();
       if ($('#addressLabel')) $('#addressLabel').style.display = 'flex';
       closeCart();
       renderProducts();
