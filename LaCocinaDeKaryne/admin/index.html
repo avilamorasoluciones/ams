@@ -132,6 +132,17 @@
         <div class="admin-card">
           <h2>📦 Inventario</h2>
           <p class="card-sub">Todos tus productos. Toca el switch para activar/desactivar.</p>
+          <div class="admin-product-toolbar">
+            <label>Ordenar
+              <select id="adminProductSort">
+                <option value="az">Nombre A–Z</option>
+                <option value="za">Nombre Z–A</option>
+                <option value="newest">Más recientes</option>
+                <option value="price-low">Precio menor</option>
+                <option value="price-high">Precio mayor</option>
+              </select>
+            </label>
+          </div>
           <div class="admin-products-list" id="productsList"></div>
         </div>
       </section>
@@ -164,8 +175,11 @@
         </div>
 
         <div class="admin-card">
-          <h2>➕ Venta manual</h2>
-          <p class="card-sub">Registra una venta que llegó por WhatsApp sin pasar por la web.</p>
+          <h2>🛒 Punto de venta</h2>
+          <p class="card-sub">Crea una venta inmediata con varios productos y un cliente guardado.</p>
+          <button type="button" class="btn-primary" id="openManualSaleBtn">＋ Nueva venta manual</button>
+        </div>
+        <div class="legacy-manual-sale" aria-hidden="true">
           <form class="admin-form" id="manualSaleForm">
             <div class="form-grid">
               <label class="full">Producto
@@ -349,6 +363,70 @@
     </div>
   </div>
 
+  <div class="pos-modal" id="manualSaleModal" aria-hidden="true">
+    <div class="pos-shell" role="dialog" aria-modal="true" aria-labelledby="posTitle">
+      <header class="pos-header">
+        <div><h2 id="posTitle">Nueva venta</h2><p>Selecciona un cliente, agrega productos y registra el pago en una sola operación.</p></div>
+        <button type="button" class="btn-secondary" id="closeManualSaleBtn" aria-label="Cerrar">✕ Cerrar</button>
+      </header>
+      <main class="pos-content">
+        <section class="pos-customer-panel">
+          <div class="pos-section-heading"><strong>1. Cliente</strong><span>Reutiliza una ficha existente o crea una nueva.</span></div>
+          <div class="pos-customer-controls">
+            <label>Buscar cliente<input id="posCustomerSearch" type="search" placeholder="Nombre, apellido o teléfono..." autocomplete="off" /></label>
+            <label>Cliente guardado<select id="posCustomerSelect"><option value="">Venta sin cliente guardado</option></select></label>
+            <button type="button" class="btn-secondary" id="posNewCustomerBtn">＋ Nuevo cliente</button>
+          </div>
+          <div id="posNewCustomerFields" class="pos-new-customer" hidden>
+            <div class="pos-new-customer-heading"><strong>Datos del nuevo cliente</strong><button type="button" class="btn-secondary small" id="posCancelNewCustomer">Cancelar</button></div>
+            <div class="pos-form-grid">
+              <label>Nombre<input id="posCustomerFirstName" autocomplete="given-name" placeholder="Nombre" /></label>
+              <label>Apellido<input id="posCustomerLastName" autocomplete="family-name" placeholder="Apellido" /></label>
+              <label>País del teléfono<select id="posCustomerCountry"><option value="57">🇨🇴 Colombia (+57)</option><option value="58">🇻🇪 Venezuela (+58)</option><option value="1">🇺🇸 Estados Unidos (+1)</option><option value="593">🇪🇨 Ecuador (+593)</option></select></label>
+              <label>Teléfono / WhatsApp<input id="posCustomerPhone" type="tel" inputmode="tel" placeholder="Número sin indicativo" /></label>
+              <label class="pos-field-wide">Dirección (opcional)<input id="posCustomerAddress" autocomplete="street-address" placeholder="Dirección del cliente" /></label>
+            </div>
+          </div>
+          <div id="posSelectedCustomerInfo" class="pos-selected-customer" hidden></div>
+        </section>
+
+        <div class="pos-workspace">
+          <section class="pos-catalog-panel">
+            <div class="pos-section-heading"><strong>2. Catálogo privado</strong><span>Agrega los artículos al carrito.</span></div>
+            <div class="pos-catalog-controls">
+              <label class="pos-search"><span>Buscar producto</span><input id="posProductSearch" type="search" placeholder="Buscar por nombre o categoría..." /></label>
+              <label>Categoría<select id="posCategoryFilter"><option value="">Todas las categorías</option></select></label>
+            </div>
+            <div id="posProductsGrid" class="pos-products-grid"></div>
+          </section>
+
+          <aside class="pos-cart-panel">
+            <div class="pos-section-heading"><strong>3. Carrito</strong><span id="posCartCount">0 artículos</span></div>
+            <div id="posCartItems" class="pos-cart-items"><div class="pos-empty">Aún no agregas productos.</div></div>
+            <div class="pos-cart-summary">
+              <div><span>Subtotal</span><strong id="posSubtotal">$0.00 USD</strong></div>
+              <div class="pos-grand-total"><span>Total</span><strong id="posTotal">$0.00 USD</strong></div>
+              <p id="posStockWarning" class="pos-stock-warning" hidden></p>
+            </div>
+          </aside>
+        </div>
+
+        <section class="pos-payment-panel">
+          <div class="pos-section-heading"><strong>4. Pago</strong><span>La venta conserva la moneda y tasa aplicadas.</span></div>
+          <div class="pos-form-grid">
+            <label>Moneda recibida<select id="posPaymentCurrency"><option value="USD">Dólares (USD)</option><option value="VES">Bolívares (VES)</option><option value="COP">Pesos colombianos (COP)</option></select></label>
+            <label id="posRateWrap" hidden><span id="posRateLabel">Tasa del momento</span><input id="posExchangeRate" type="number" min="0.000001" step="any" inputmode="decimal" /><span id="posRateStatus" class="field-help"></span></label>
+            <div class="pos-payment-preview" id="posPaymentPreview">Total recibido: $0.00 USD</div>
+          </div>
+        </section>
+      </main>
+      <footer class="pos-footer">
+        <div><span>Total de la venta</span><strong id="posFooterTotal">$0.00 USD</strong></div>
+        <div class="form-actions"><button type="button" class="btn-secondary" id="posClearCartBtn">Vaciar carrito</button><button type="button" class="btn-primary" id="posSubmitSaleBtn">Registrar venta</button></div>
+      </footer>
+    </div>
+  </div>
+
   <div class="edit-order-modal" id="historyModal">
     <div class="edit-order-content">
       <h3 id="historyTitle">Historial del Cliente</h3>
@@ -370,8 +448,14 @@
           <label>Apellido
             <input type="text" id="editClientLastName" autocomplete="family-name" />
           </label>
-          <label>País<select id="editClientCountry"><option value="57">Colombia (+57)</option><option value="58">Venezuela (+58)</option></select></label>
-          <label>Celular<input type="tel" id="editClientPhone" autocomplete="tel-national" inputmode="tel" required /></label>
+          <label>País<select id="editClientCountry"><option value="57">🇨🇴 Colombia (+57)</option><option value="58">🇻🇪 Venezuela (+58)</option><option value="1">🇺🇸 Estados Unidos (+1)</option><option value="593">🇪🇨 Ecuador (+593)</option></select></label>
+          <label>Celular principal<input type="tel" id="editClientPhone" autocomplete="tel-national" inputmode="tel" required /></label>
+          <div class="full customer-extra-phones">
+            <strong>Otros teléfonos</strong>
+            <p class="field-help">Puedes guardar varios números para la misma persona.</p>
+            <div id="editClientExtraPhones"></div>
+            <button type="button" class="btn-secondary small" id="addClientPhoneBtn">＋ Agregar otro número</button>
+          </div>
           <label class="full">Dirección
             <input type="text" id="editClientAddress" autocomplete="street-address" />
           </label>
@@ -418,7 +502,7 @@
           <label class="full">Nombre
             <input type="text" id="editCustName" />
           </label>
-          <label>País<select id="editCustCountry"><option value="57">Colombia (+57)</option><option value="58">Venezuela (+58)</option></select></label>
+          <label>País<select id="editCustCountry"><option value="57">🇨🇴 Colombia (+57)</option><option value="58">🇻🇪 Venezuela (+58)</option><option value="1">🇺🇸 Estados Unidos (+1)</option><option value="593">🇪🇨 Ecuador (+593)</option></select></label>
           <label>Celular<input type="tel" id="editCustPhone" inputmode="tel" /></label>
           <label class="full">Dirección
             <input type="text" id="editCustAddress" />
@@ -518,7 +602,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="../db.js?v=20261214-9"></script>
-  <script src="../cloud.js?v=20261216-25"></script>
-  <script src="admin.js?v=20261216-47"></script>
+  <script src="../cloud.js?v=20261217-contacts1"></script>
+  <script src="admin.js?v=20261217-pos1"></script>
 </body>
 </html>
