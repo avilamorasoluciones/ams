@@ -533,6 +533,290 @@
     }).join('');
   }
 
+
+  function addPurchaseProduct(productId) {
+    const product=DB.getProduct(productId);
+    if(!product)return;
+    const existing=purchaseDraftItems.find(item=>String(item.productId)===String(product.id));
+    if(existing)existing.qty+=1;
+    else purchaseDraftItems.push({
+      productId:product.id,qty:1,
+      unitCostUsd:Number(product.averageCostUsd)||0,
+    });
+    renderPurchaseItems();
+    $('#purchaseProductSearch').value='';
+    $('#purchaseProductResults').innerHTML='';
+  }
+
+  function renderPurchaseProductSearch(query='') {
+    const container=$('#purchaseProductResults');
+    if(!container)return;
+    const q=posSearchKey(query);
+    if(!q){container.innerHTML='';return;}
+    const products=DB.getProducts(false).filter(product=>
+      posSearchKey([product.name,product.category].join(' ')).includes(q)
+    ).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'es',{sensitivity:'base'})).slice(0,14);
+    container.innerHTML=products.length?products.map(product=>`
+      <button type="button" class="purchase-product-choice" data-purchase-add="${esc(product.id)}">
+        <strong>${esc(product.name)}</strong><span>${fmt(product.price)} · Stock ${Number(product.stock)||0}</span>
+      </button>`).join(''):'<div class="admin-empty">No encontramos productos con ese nombre.</div>';
+  }
+
+  function renderPurchaseItems() {
+    const container=$('#purchaseItems');
+    if(!container)return;
+    if(!purchaseDraftItems.length) {
+      container.innerHTML='<div class="admin-empty">Aún no agregas productos.</div>';
+    } else {
+      container.innerHTML=purchaseDraftItems.map(item=>{
+        const product=DB.getProduct(item.productId);
+        return `
+          <div class="purchase-item-row" data-purchase-item="${esc(item.productId)}">
+            <strong>${esc(product?.name||'Producto no disponible')}</strong>
+            <label>Cantidad<input type="number" min="1" step="1" value="${item.qty}" data-purchase-qty /></label>
+            <label>Costo unitario USD<input type="number" min="0" step="0.0001" value="${item.unitCostUsd}" data-purchase-cost /></label>
+            <button type="button" class="btn-danger small" data-purchase-remove="${esc(item.productId)}" aria-label="Quitar producto">×</button>
+          </div>`;
+      }).join('');
+    }
+    $('#purchaseTotal').textContent=fmt(getPurchaseTotal())+' USD';
+    updateAdminPaymentSummary('purchasePaymentRows','purchasePaymentSummary',getPurchaseTotal());
+  }
+
+  function renderPurchases() {
+    const query=posSearchKey($('#purchasesSearch')?.value||'');
+    const sort=$('#purchasesSort')?.value||'newest';
+    const purchases=DB.getPurchases().filter(purchase=>{
+      const searchable=posSearchKey([
+        purchase.supplierName,purchase.reference,purchase.notes,
+        ...(purchase.items||[]).map(item=>item.name)
+      ].join(' '));
+      return !query||searchable.includes(query);
+    }).sort((a,b)=>{
+      if(sort==='oldest')return new Date(a.purchasedAt)-new Date(b.purchasedAt);
+      if(sort==='total-high')return Number(b.totalUsd)-Number(a.totalUsd);
+      if(sort==='total-low')return Number(a.totalUsd)-Number(b.totalUsd);
+      if(sort==='supplier')return String(a.supplierName||'').localeCompare(String(b.supplierName||''),'es',{sensitivity:'base'});
+      return new Date(b.purchasedAt)-new Date(a.purchasedAt);
+    });
+    const page=pagnateAdminItemsForRender(purchases,'purchases');
+    const list=$('#purchasesList');
+    if(!list)return;
+    if(!purchases.length) {
+      list.innerHTML='<div class="admin-empty">No hay compras que coincidan con la búsqueda.</div>';
+      return;
+    }
+    list.innerHTML=page.map(purchase=>{
+      const items=(purchase.items||[]).map(item=>`${item.qty} × ${esc(item.name)} · ${fmt(item.unitCostUsd)} c/u`).join('<br>');
+      const payments=(purchase.payments||[]).map(payment=>esc(formatReceivedAmount(payment.currency,payment.amount))+' · '+esc(payment.paymentMethod||'')).join('<br>');
+      const date=new Date(purchase.purchasedAt).toLocaleDateString('es-CO');
+      return `<div class="sale-row purchase-history-row">
+        <div style="min-width:0;flex:1;">
+          <strong>${esc(purchase.supplierName||'Proveedor no indicado')}</strong>
+          <div class="sale-date">${date}${purchase.reference?' · '+esc(purchase.reference):''}</div>
+          <div class="sale-items">${items}</div>
+          <div class="sale-date">Pagos: ${payments||'No indicados'}</div>
+        </div>
+        <strong class="sale-total">${fmt(purchase.totalUsd)} USD</strong>
+      </div>`;
+    }).join('');
+  }
+
+  function pagnateAdminItemsForRender(items,key) {
+    const state=adminPagination[key];
+    renderAdminPagination(key,items.length);
+    const start=(state.page-1)*state.pageSize;
+    return items.slice(start,start+state.pageSize);
+  }
+
+  async function submitPurchase(event) {
+    event.preventDefault();
+    if(!purchaseDraftItems.length)return toast('Agrega al menos un producto a la compra.','error');
+    const items=purchaseDraftItems.map(item=>({
+      productId:item.productId,qty:Math.floor(Number(item.qty)||0),unitCostUsd:Number(item.unitCostUsd)
+    }));
+    if(items.some(item=>item.qty<=0||!Number.isFinite(item.unitCostUsd)||item.unitCostUsd<0)) {
+      return toast('Revisa las cantidades y costos unitarios de la compra.','error');
+    }
+    const total=getPurchaseTotal();
+    if(total<=0)return toast('El total de la compra debe ser mayor que cero.','error');
+    let payments;
+    try {
+      const split=getAdminPaymentComponents('purchasePaymentRows');
+      if(Math.abs(split.totalUsd-total)>0.02)throw new Error('Los pagos deben equivaler al total de la compra ('+fmt(total)+' USD).');
+      payments=split.payments;
+    } catch(error) {return toast(error.message,'error');}
+    const button=$('#savePurchaseBtn');
+    button.disabled=true;button.textContent='Registrando compra…';
+    try {
+      await DB.createPurchase({
+        supplierName:$('#purchaseSupplier').value.trim(),
+        reference:$('#purchaseReference').value.trim(),
+        purchasedAt:$('#purchaseDate').value,
+        notes:$('#purchaseNotes').value.trim(),
+        items,payments
+      });
+      purchaseDraftItems=[];
+      $('#purchaseForm').reset();
+      $('#purchaseDate').value=adminDateInputValue();
+      renderPurchaseItems();
+      renderPurchaseProductSearch('');
+      renderPurchases();
+      renderProductsList();
+      renderDashboard();
+      toast('Compra registrada e inventario actualizado ✅');
+    } catch(error) {
+      toast(error?.message||'No se pudo registrar la compra.','error');
+    } finally {
+      button.disabled=false;button.textContent='Registrar compra y actualizar inventario';
+    }
+  }
+
+  function renderExpenses() {
+    const query=posSearchKey($('#expensesSearch')?.value||'');
+    const expenses=DB.getExpenses().filter(expense=>
+      !query||posSearchKey([expense.title,expense.category,expense.notes].join(' ')).includes(query)
+    ).sort((a,b)=>new Date(b.spentAt)-new Date(a.spentAt));
+    const page=pagnateAdminItemsForRender(expenses,'expenses');
+    const list=$('#expensesList');
+    if(!list)return;
+    if(!expenses.length) {
+      list.innerHTML='<div class="admin-empty">Aún no hay gastos operativos registrados.</div>';
+      return;
+    }
+    list.innerHTML=page.map(expense=>{
+      const payments=(expense.payments||[]).map(payment=>
+        esc(formatReceivedAmount(payment.currency,payment.amount))+' · '+esc(payment.paymentMethod||'')
+      ).join('<br>');
+      return `<div class="sale-row">
+        <div style="min-width:0;flex:1;">
+          <strong>${esc(expense.title)}</strong>
+          <div class="sale-date">${new Date(expense.spentAt).toLocaleDateString('es-CO')} · ${esc(expense.category||'Otros')}</div>
+          ${expense.notes?'<div class="sale-date">'+esc(expense.notes)+'</div>':''}
+          <div class="sale-date">${payments}</div>
+        </div>
+        <strong class="sale-total">${fmt(expense.totalUsd)} USD</strong>
+      </div>`;
+    }).join('');
+  }
+
+  function renderCurrencyBreakdown(report,targetId) {
+    const target=$('#'+targetId);
+    if(!target)return;
+    const values=Array.isArray(report?.byCurrency)?report.byCurrency:[];
+    if(!values.length) {
+      target.innerHTML='<div class="admin-empty">No hay pagos registrados en el período.</div>';
+      return;
+    }
+    target.innerHTML='<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Moneda</th><th>Importe recibido</th><th>Equivalente USD</th><th>Ventas</th></tr></thead><tbody>'+
+      values.map(row=>'<tr><td>'+esc(row.currency)+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+fmt(row.amountUsd)+' USD</td><td>'+Number(row.salesCount||0)+'</td></tr>').join('')+
+      '</tbody></table></div>';
+  }
+
+  function renderCustomerSalesReport(report,targetId) {
+    const target=$('#'+targetId);
+    if(!target)return;
+    const rows=Array.isArray(report?.byCustomer)?report.byCustomer:[];
+    if(!rows.length) {
+      target.innerHTML='<div class="admin-empty">No hay ventas registradas por cliente en este período.</div>';
+      return;
+    }
+    target.innerHTML='<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Cliente</th><th>Ventas</th><th>Total USD</th><th>Recibido USD</th><th>Recibido VES</th><th>Recibido COP</th></tr></thead><tbody>'+
+      rows.map(row=>'<tr><td>'+esc(row.customerName)+'</td><td>'+Number(row.salesCount||0)+'</td><td>'+fmt(row.grossSalesUsd)+'</td><td>'+fmt(row.receivedUsd)+'</td><td>'+esc(formatReceivedAmount('VES',row.receivedVes))+'</td><td>'+esc(formatReceivedAmount('COP',row.receivedCop))+'</td></tr>').join('')+
+      '</tbody></table></div>';
+  }
+
+  async function fetchPeriodReport(fromInput,toInput) {
+    const from=$('#'+fromInput)?.value||'',to=$('#'+toInput)?.value||'';
+    if(!from||!to||from>to)throw new Error('Selecciona un período de fechas válido.');
+    return DB.getFinanceReport(from,to);
+  }
+
+  async function renderSalesReport() {
+    setReportDateDefaults();
+    const status=$('#salesReportStatus');
+    if(status)status.textContent='Consultando ventas…';
+    try {
+      const report=await fetchPeriodReport('salesReportFrom','salesReportTo');
+      cachedFinanceReport=report;
+      $('#salesReportStats').innerHTML=`
+        <div class="stat-card"><div class="stat-label">Ventas</div><div class="stat-value">${report.salesCount}</div></div>
+        <div class="stat-card"><div class="stat-label">Ventas netas</div><div class="stat-value">${fmt(report.revenueUsd)} USD</div></div>
+        <div class="stat-card"><div class="stat-label">Reembolsos</div><div class="stat-value">${fmt(report.refundsUsd)} USD</div></div>`;
+      renderCurrencyBreakdown(report,'salesReportCurrencies');
+      renderCustomerSalesReport(report,'salesReportCustomers');
+      if(status)status.textContent='Período '+report.from+' a '+report.to+'. Los importes por moneda conservan la tasa de cada pago.';
+    } catch(error) {
+      if(status)status.textContent=error?.message||'No se pudo cargar el reporte.';
+      toast(error?.message||'No se pudo cargar el reporte.','error');
+    }
+  }
+
+  async function renderFinanceReport() {
+    setReportDateDefaults();
+    try {
+      const report=await fetchPeriodReport('financeFrom','financeTo');
+      cachedFinanceReport=report;
+      $('#financeStats').innerHTML=`
+        <div class="stat-card"><div class="stat-label">Ventas netas</div><div class="stat-value">${fmt(report.revenueUsd)} USD</div></div>
+        <div class="stat-card"><div class="stat-label">Costo de productos vendidos</div><div class="stat-value">${fmt(report.costOfGoodsSoldUsd)} USD</div></div>
+        <div class="stat-card"><div class="stat-label">Gastos operativos</div><div class="stat-value">${fmt(report.expensesUsd)} USD</div></div>
+        <div class="stat-card"><div class="stat-label">Utilidad ${report.profitIsComplete?'estimada':'parcial'}</div><div class="stat-value">${fmt(report.profitUsd)} USD</div></div>
+        <div class="stat-card"><div class="stat-label">Flujo de caja</div><div class="stat-value">${fmt(report.cashFlowUsd)} USD</div></div>
+        <div class="stat-card"><div class="stat-label">Compras de inventario</div><div class="stat-value">${fmt(report.purchasesUsd)} USD</div></div>`;
+      const warning=$('#financeCostWarning');
+      if(warning) {
+        warning.hidden=report.profitIsComplete;
+        warning.innerHTML=report.profitIsComplete?'':'**Faltan costos históricos para '+report.unknownCostLines+' línea(s) de venta.** La utilidad mostrada resta solo los costos conocidos; no es el resultado definitivo. Registra el costo actual de los productos o las próximas compras para completar el costo promedio desde ahora. Las compras de inventario son salidas de caja, pero no se tratan como gasto operativo hasta que el producto se vende.';
+      }
+      $('#financeBreakdown').innerHTML=`
+        <div class="finance-breakdown-card"><h3>Entradas y salidas de caja</h3>
+          <div><span>Recaudación de ventas</span><strong>${fmt(report.cashInUsd)} USD</strong></div>
+          <div><span>Compras pagadas</span><strong>− ${fmt(report.cashOutPurchasesUsd)} USD</strong></div>
+          <div><span>Gastos pagados</span><strong>− ${fmt(report.cashOutExpensesUsd)} USD</strong></div>
+          <div><span>Reembolsos pagados</span><strong>− ${fmt(report.cashOutRefundsUsd)} USD</strong></div>
+          <div><span>Flujo neto</span><strong>${fmt(report.cashFlowUsd)} USD</strong></div>
+        </div>
+        <div class="finance-breakdown-card"><h3>Resultado por período</h3>
+          <div><span>Ventas netas</span><strong>${fmt(report.revenueUsd)} USD</strong></div>
+          <div><span>Costo de ventas (conocido)</span><strong>− ${fmt(report.costOfGoodsSoldUsd)} USD</strong></div>
+          <div><span>Gastos operativos</span><strong>− ${fmt(report.expensesUsd)} USD</strong></div>
+          <div><span>Utilidad ${report.profitIsComplete?'estimada':'parcial'}</span><strong>${fmt(report.profitUsd)} USD</strong></div>
+        </div>`;
+    } catch(error) {
+      $('#financeStats').innerHTML='<div class="admin-empty">'+esc(error?.message||'No se pudo calcular el período.')+'</div>';
+      $('#financeBreakdown').innerHTML='';
+      toast(error?.message||'No se pudo cargar finanzas.','error');
+    }
+  }
+
+  async function submitExpense(event) {
+    event.preventDefault();
+    let paymentComponents;
+    try {
+      paymentComponents=getAdminPaymentComponents('expensePaymentRows');
+    } catch(error) {return toast(error.message,'error');}
+    const button=$('#saveExpenseBtn');
+    button.disabled=true;button.textContent='Registrando gasto…';
+    try {
+      const result=await DB.createExpense({
+        title:$('#expenseTitle').value.trim(),category:$('#expenseCategory').value,
+        spentAt:$('#expenseDate').value,notes:$('#expenseNotes').value.trim(),
+        payments:paymentComponents.payments
+      });
+      $('#expenseForm').reset();
+      $('#expenseDate').value=adminDateInputValue();
+      renderAdminPaymentRows('expensePaymentRows');
+      renderExpenses();
+      if(document.querySelector('.admin-view.active')?.dataset.view==='finanzas')await renderFinanceReport();
+      toast('Gasto registrado · '+fmt(result.totalUsd)+' USD ✅');
+    } catch(error) {
+      toast(error?.message||'No se pudo registrar el gasto.','error');
+    } finally {
+      button.disabled=false;button.textContent='Registrar gasto';
+    }
+  }
+
   function renderExtraCustomerPhones(phones = []) {
     const container = $('#editClientExtraPhones');
     if (!container) return;
