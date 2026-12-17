@@ -348,10 +348,10 @@
       }
       if ($('#year')) $('#year').textContent = new Date().getFullYear();
 
-      checkoutPaymentMethods = Array.isArray(config.paymentMethods)
-        ? Array.from(new Set(config.paymentMethods.map(method=>String(method||'').trim()).filter(Boolean)))
-        : ['Efectivo'];
-      if(!checkoutPaymentMethods.length) checkoutPaymentMethods=['Efectivo'];
+      checkoutPaymentMethods = Array.from(new Set([
+        ...(Array.isArray(config.paymentMethods)?config.paymentMethods:[]),
+        'Efectivo','Transferencia','Zelle'
+      ].map(method=>String(method||'').trim()).filter(Boolean)));
       const existingRows=currentCheckoutRows();
       renderCheckoutPaymentRows(existingRows.length?existingRows:undefined);
 
