@@ -794,13 +794,16 @@
         <div class="stat-card"><div class="stat-label">Ventas netas</div><div class="stat-value">${fmt(report.revenueUsd)} USD</div></div>
         <div class="stat-card"><div class="stat-label">Costo de productos vendidos</div><div class="stat-value">${fmt(report.costOfGoodsSoldUsd)} USD</div></div>
         <div class="stat-card"><div class="stat-label">Gastos operativos</div><div class="stat-value">${fmt(report.expensesUsd)} USD</div></div>
-        <div class="stat-card"><div class="stat-label">Utilidad ${report.profitIsComplete?'estimada':'parcial'}</div><div class="stat-value">${fmt(report.profitUsd)} USD</div></div>
+        <div class="stat-card"><div class="stat-label">Utilidad ${report.profitIsComplete?'calculada':'estimada / parcial'}</div><div class="stat-value">${fmt(report.profitUsd)} USD</div></div>
         <div class="stat-card"><div class="stat-label">Flujo de caja</div><div class="stat-value">${fmt(report.cashFlowUsd)} USD</div></div>
         <div class="stat-card"><div class="stat-label">Compras de inventario</div><div class="stat-value">${fmt(report.purchasesUsd)} USD</div></div>`;
       const warning=$('#financeCostWarning');
       if(warning) {
         warning.hidden=report.profitIsComplete;
-        warning.innerHTML=report.profitIsComplete?'':'<strong>Faltan costos históricos para '+report.unknownCostLines+' línea(s) de venta.</strong> La utilidad mostrada resta solo los costos conocidos; no es el resultado definitivo. Registra el costo actual de los productos o las próximas compras para completar el costo promedio desde ahora. Las compras de inventario son salidas de caja, pero no se tratan como gasto operativo hasta que el producto se vende.';
+        const notices=[];
+        if(report.estimatedCostLines)notices.push(report.estimatedCostLines+' línea(s) usa(n) un costo estimado por falta de costo histórico completo.');
+        if(report.unknownCostLines)notices.push(report.unknownCostLines+' línea(s) no tiene(n) costo histórico registrado y no se pudo restar su costo.');
+        warning.innerHTML=report.profitIsComplete?'':'<strong>La utilidad del período no es definitiva.</strong> '+notices.join(' ')+' Los importes estimados sí se incluyen en el cálculo; los costos desconocidos no. Completa el costo base del inventario para mejorar los próximos cálculos. Las compras de mercancía son salidas de caja, pero no se tratan como gasto operativo hasta que el producto se vende.';
       }
       $('#financeBreakdown').innerHTML=`
         <div class="finance-breakdown-card"><h3>Entradas y salidas de caja</h3>
@@ -812,7 +815,8 @@
         </div>
         <div class="finance-breakdown-card"><h3>Resultado por período</h3>
           <div><span>Ventas netas</span><strong>${fmt(report.revenueUsd)} USD</strong></div>
-          <div><span>Costo de ventas (conocido)</span><strong>− ${fmt(report.costOfGoodsSoldUsd)} USD</strong></div>
+          <div><span>Costo de ventas (conocido)</span><strong>− ${fmt(report.knownCostOfGoodsSoldUsd)} USD</strong></div>
+          <div><span>Costo de ventas (estimado)</span><strong>− ${fmt(report.estimatedCostOfGoodsSoldUsd)} USD</strong></div>
           <div><span>Gastos operativos</span><strong>− ${fmt(report.expensesUsd)} USD</strong></div>
           <div><span>Utilidad ${report.profitIsComplete?'estimada':'parcial'}</span><strong>${fmt(report.profitUsd)} USD</strong></div>
         </div>`;
