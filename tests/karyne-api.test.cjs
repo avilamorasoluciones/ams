@@ -321,13 +321,13 @@ test("Karyne admin provides POS customer-first workflow, responsive 3-4 column g
   assert.match(admin, /spent-high/);
   assert.match(admin, /units-high/);
   assert.match(admin, /orders-high/);
-  assert.match(admin, /filteredSales\.map/);
+  assert.match(admin, /pageSales\.map/);
   assert.match(publicCss, /\.products-grid \{ grid-template-columns: repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(publicCss, /\.pos-products-grid \{ grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
 
 test("Karyne keeps a selected POS customer selected while filtering and supports admin inventory filters", () => {
-  assert.match(admin, /selectedCustomer && String\(customer\.id\) === String\(selectedCustomer\.id\)/);
+  assert.match(admin, /const selectedId = posNewCustomerMode \? '' : \(posSelectedCustomerId \|\| ''\)/);
   assert.match(admin, /adminProductSearch/);
   assert.match(admin, /adminProductStatus/);
   assert.match(admin, /posProductSort/);
@@ -337,4 +337,42 @@ test("Karyne keeps a selected POS customer selected while filtering and supports
 test("Karyne inventory stock-low filter excludes zero-stock products from low-stock results", () => {
   assert.match(admin, /status === 'low' && \(\(Number\(product\.stock\)\|\|0\) <= 0 \|\| \(Number\(product\.stock\)\|\|0\) > 5\)/);
   assert.match(admin, /Sin cliente identificado/);
+});
+
+
+test("Karyne admin uses one searchable POS customer combobox and session-only pagination for large lists", () => {
+  assert.match(adminHtml, /id="posCustomerSelect" type="search" role="combobox"/);
+  assert.match(adminHtml, /id="posCustomerOptions"/);
+  assert.doesNotMatch(adminHtml, /id="posCustomerSearch"/);
+  assert.match(adminHtml, /id="posCustomerDuplicateNotice"/);
+  assert.match(adminHtml, /id="productsPagination"/);
+  assert.match(adminHtml, /id="salesPagination"/);
+  assert.match(adminHtml, /id="clientsPagination"/);
+  assert.match(admin, /pageSize: 10/);
+  assert.match(admin, /function paginateAdminItems/);
+  assert.match(admin, /data-admin-page-size/);
+  assert.match(admin, /state\.pageSize = \[10,20,50,100\]/);
+});
+
+test("Karyne paginates dashboard pending orders and quick products plus refunds, not only main directories", () => {
+  assert.match(adminHtml, /id="pendingPagination"/);
+  assert.match(adminHtml, /id="quickPagination"/);
+  assert.match(adminHtml, /id="refundsPagination"/);
+  assert.match(admin, /const pagePending = paginateAdminItems\(pending,'pending'\)/);
+  assert.match(admin, /const pageQuickProducts = paginateAdminItems\(products,'quick'\)/);
+  assert.match(admin, /const pageRefunds = paginateAdminItems\(refunds,'refunds'\)/);
+});
+test("Karyne only marks an exact phone match as an automatically detected duplicate", () => {
+  assert.match(admin, /function findPosCustomersByPhone/);
+  assert.match(admin, /findPosCustomersByPhone\(rawPhone,country\)/);
+  assert.match(admin, /if \(phoneMatches.length === 1\)[\s\S]*selectPosCustomer\(match.id,true,false\)/);
+  assert.match(admin, /const duplicateMatches = phoneRaw \? findPosCustomersByPhone\(phoneRaw,countryCode\) : \[\]/);
+  assert.match(admin, /data-pos-match-phone/);
+});
+
+test("Karyne puts manual POS before the sales history and keeps all page sizes session-scoped", () => {
+  const salesView = adminHtml.slice(adminHtml.indexOf('<section class="admin-view" data-view="ventas">'), adminHtml.indexOf('<section class="admin-view" data-view="clientes">'));
+  assert.ok(salesView.indexOf('🛒 Punto de venta') < salesView.indexOf('🧾 Historial de ventas'));
+  assert.match(admin, /const adminPagination = \{[\s\S]*products:[\s\S]*sales:[\s\S]*clients:/);
+  assert.doesNotMatch(admin, /localStorage\.(?:setItem|getItem).*page/i);
 });

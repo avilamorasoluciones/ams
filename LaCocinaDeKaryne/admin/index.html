@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <link rel="icon" type="image/jpeg" href="../img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="../img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="../styles.css?v=20261217-pos5" />
+  <link rel="stylesheet" href="../styles.css?v=20261217-pos6" />
   <meta name="robots" content="noindex,nofollow" />
 </head>
 <body>
@@ -67,12 +67,14 @@
           <h2>🔔 Pedidos pendientes de confirmar</h2>
           <p class="card-sub">Clientes que ya mandaron mensaje por WhatsApp. Confirma para descontar stock y registrar la venta.</p>
           <div id="pendingList"></div>
+          <div class="admin-pagination" id="pendingPagination"></div>
         </div>
 
         <div class="admin-card">
           <h2>⚡ Edición rápida</h2>
           <p class="card-sub">Activa, cambia precio y stock al instante. Los cambios se reflejan en el catálogo.</p>
           <div class="quick-list" id="quickList"></div>
+          <div class="admin-pagination" id="quickPagination"></div>
         </div>
       </section>
 
@@ -150,6 +152,7 @@
             </label>
           </div>
           <div class="admin-products-list" id="productsList"></div>
+          <div class="admin-pagination" id="productsPagination"></div>
         </div>
       </section>
 
@@ -159,12 +162,11 @@
           <div class="stats-grid" id="salesStats"></div>
         </div>
 
-        <div class="admin-card" id="refundsCard">
-          <h2>↩️ Cancelaciones y reembolsos</h2>
-          <div class="stats-grid" id="refundStats"></div>
-          <div id="refundsList"></div>
+        <div class="admin-card">
+          <h2>🛒 Punto de venta</h2>
+          <p class="card-sub">Crea una venta inmediata con varios productos y un cliente guardado.</p>
+          <button type="button" class="btn-primary" id="openManualSaleBtn">＋ Nueva venta manual</button>
         </div>
-
         <div class="admin-card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
             <div>
@@ -193,13 +195,17 @@
           </div>
           <div id="salesResultCount" class="admin-result-count" aria-live="polite"></div>
           <div id="salesList"></div>
+          <div class="admin-pagination" id="salesPagination"></div>
         </div>
 
-        <div class="admin-card">
-          <h2>🛒 Punto de venta</h2>
-          <p class="card-sub">Crea una venta inmediata con varios productos y un cliente guardado.</p>
-          <button type="button" class="btn-primary" id="openManualSaleBtn">＋ Nueva venta manual</button>
+
+        <div class="admin-card" id="refundsCard">
+          <h2>↩️ Cancelaciones y reembolsos</h2>
+          <div class="stats-grid" id="refundStats"></div>
+          <div id="refundsList"></div>
+          <div class="admin-pagination" id="refundsPagination"></div>
         </div>
+
         <div class="legacy-manual-sale" aria-hidden="true">
           <form class="admin-form" id="manualSaleForm">
             <div class="form-grid">
@@ -277,6 +283,7 @@
           </div>
           <div id="clientsResultCount" class="admin-result-count" aria-live="polite"></div>
           <div id="clientsList"></div>
+          <div class="admin-pagination" id="clientsPagination"></div>
         </div>
       </section>
 
@@ -414,9 +421,13 @@
       <main class="pos-content">
         <section class="pos-customer-panel">
           <div class="pos-section-heading"><strong>1. Cliente</strong><span>Primero identifica al comprador; sus datos no se vuelven a pedir si ya existe.</span></div>
-          <div class="pos-customer-controls">
-            <label>Buscar cliente<input id="posCustomerSearch" type="search" placeholder="Nombre, apellido o teléfono..." autocomplete="off" /></label>
-            <label>Cliente existente<select id="posCustomerSelect"><option value="">Sin cliente identificado</option></select></label>
+          <div class="pos-customer-controls pos-customer-controls-combo">
+            <label class="pos-customer-combo-label">Cliente existente
+              <div class="pos-customer-combobox">
+                <input id="posCustomerSelect" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="posCustomerOptions" placeholder="Buscar o seleccionar por nombre o teléfono…" autocomplete="off" />
+                <div id="posCustomerOptions" class="pos-customer-options" role="listbox" hidden></div>
+              </div>
+            </label>
             <button type="button" class="btn-secondary" id="posNewCustomerBtn">＋ Nuevo cliente</button>
           </div>
           <div id="posNewCustomerFields" class="pos-new-customer" hidden>
@@ -429,6 +440,7 @@
               <label class="pos-field-wide">Dirección (opcional)<input id="posCustomerAddress" autocomplete="street-address" placeholder="Dirección del cliente" /></label>
             </div>
           </div>
+          <div id="posCustomerDuplicateNotice" class="pos-customer-duplicate-notice" role="status" aria-live="polite" hidden></div>
           <div id="posSelectedCustomerInfo" class="pos-selected-customer" hidden></div>
         </section>
 
@@ -646,6 +658,6 @@
 
   <script src="../db.js?v=20261214-9"></script>
   <script src="../cloud.js?v=20261217-contacts2"></script>
-  <script src="admin.js?v=20261217-pos5"></script>
+  <script src="admin.js?v=20261217-pos6"></script>
 </body>
 </html>
