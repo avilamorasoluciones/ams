@@ -1362,11 +1362,17 @@ async function updateSale(id, body) {
   const [refundLock]=await query("SELECT EXISTS(SELECT 1 FROM sale_refunds WHERE sale_id=$1::uuid AND status IN('pending','completed')) AS has_refunds",[id]);
   if(refundLock?.has_refunds) throw Object.assign(new Error('Esta venta tiene reembolsos registrados. No se puede editar su importe o productos.'),{status:409});
   const customer=asObject(body.customer);
-  const paymentCurrency=body.paymentCurrency===undefined?null:String(body.paymentCurrency||'').toUpperCase();
-  const exchangeRate=body.exchangeRate===undefined?null:Number(body.exchangeRate);
-  if(paymentCurrency!==null&&!['USD','VES','COP'].includes(paymentCurrency))throw Object.assign(new Error('Selecciona una moneda de pago válida.'),{status:400});
-  if(paymentCurrency!==null&&paymentCurrency!=='USD'&&(!Number.isFinite(exchangeRate)||exchangeRate<=0))throw Object.assign(new Error('Ingresa una tasa válida para calcular el importe.'),{status:400});
-  if(paymentCurrency===null&&exchangeRate!==null&&(!Number.isFinite(exchangeRate)||exchangeRate<=0))throw Object.assign(new Error('Ingresa una tasa válida.'),{status:400});
+  const [priceCheck]=await query(
+    `SELECT ROUND(COALESCE(SUM(i.qty*si.unit_price),0),2) AS total
+       FROM jsonb_to_recordset($1::jsonb) AS i(item_id uuid,qty int)
+       JOIN sale_items si ON si.id=i.item_id
+      WHERE i.qty>0`,
+    [JSON.stringify(items)],
+  );
+  const totalUsd=safeNumber(priceCheck?.total);
+  if(totalUsd<=0)throw Object.assign(new Error('La venta debe conservar al menos un producto con importe válido.'),{status:400});
+  const paymentList=await normalizePaymentSplits(body.payments,totalUsd);
+  const paymentFields=paymentSnapshot(paymentList,totalUsd);
   const incomingItems=Array.isArray(body.items)?body.items:[];
   if(!incomingItems.length)throw Object.assign(new Error('La venta debe conservar al menos un producto.'),{status:400});
   const items=incomingItems.map(item=>({item_id:String(item.itemId||''),qty:Number(item.qty)}));
@@ -1437,13 +1443,20 @@ async function updateSale(id, body) {
       ON CONFLICT(source_type,source_id,product_id) DO NOTHING RETURNING id
     ), changed_sale AS (
       UPDATE sales s SET customer_id=(SELECT id FROM customer_row),total=(SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas),
-        payment_currency=COALESCE($12,s.payment_currency),
-        exchange_rate=CASE WHEN COALESCE($12,s.payment_currency) IN ('VES','COP') THEN COALESCE($13,s.exchange_rate) ELSE NULL END,
-        paid_total=CASE WHEN COALESCE($12,s.payment_currency) IN ('VES','COP')
-          THEN ROUND((SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas)*COALESCE($13,s.exchange_rate),2)
-          ELSE (SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas) END
+        payment_currency=$12,
+        exchange_rate=$13,
+        paid_total=$14
        WHERE s.id=$1::uuid AND s.status='confirmed' AND EXISTS(SELECT 1 FROM customer_row) AND (SELECT ok FROM validation)
       RETURNING s.id,s.customer_id
+    ), payment_input AS (
+      SELECT * FROM jsonb_to_recordset($15::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+    ), removed_payment_rows AS (
+      DELETE FROM sale_payments WHERE sale_id=$1::uuid AND EXISTS(SELECT 1 FROM changed_sale) RETURNING id
+    ), inserted_payment_rows AS (
+      INSERT INTO sale_payments(sale_id,currency,amount,exchange_rate,amount_usd,payment_method)
+      SELECT cs.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+        FROM changed_sale cs CROSS JOIN payment_input p
+      RETURNING id
     ), stats AS (
       UPDATE customers c SET
        total_spent=COALESCE((SELECT SUM(s.total-COALESCE((SELECT SUM(rf.refund_amount_usd) FROM sale_refunds rf WHERE rf.sale_id=s.id AND rf.status='completed'),0)) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid),0)
@@ -1460,7 +1473,7 @@ async function updateSale(id, body) {
     SELECT (SELECT id FROM changed_sale) AS id,(SELECT ok FROM validation) AS valid,
       (SELECT items_ok FROM validation) AS items_ok,(SELECT stock_ok FROM validation) AS stock_ok,
       (SELECT sale_status FROM validation) AS sale_status`,
-    [id,JSON.stringify(items),name,String(customer.firstName||''),String(customer.lastName||''),phone,normalized,String(customer.address||''),String(customer.delivery||''),String(customer.deliveryTime||''),String(customer.payment||''),paymentCurrency,exchangeRate],
+    [id,JSON.stringify(items),name,String(customer.firstName||''),String(customer.lastName||''),phone,normalized,String(customer.address||''),String(customer.delivery||''),String(customer.deliveryTime||''),String(customer.payment||''),paymentFields.currency,paymentFields.exchangeRate,paymentFields.paidTotal,paymentRowsJson(paymentList)],
   );
   if(!row?.id){
     if(!row?.sale_status)throw Object.assign(new Error('No se encontró la venta.'),{status:404});
