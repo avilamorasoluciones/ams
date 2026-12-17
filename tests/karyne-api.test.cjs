@@ -365,7 +365,8 @@ test("Karyne paginates dashboard pending orders and quick products plus refunds,
 test("Karyne only marks an exact phone match as an automatically detected duplicate", () => {
   assert.match(admin, /function findPosCustomersByPhone/);
   assert.match(admin, /canonicalCustomerPhone\(rawPhone,country\)/);
-  assert.match(admin, /if \(phoneMatches.length === 1\)[\s\S]*selectPosCustomer\(match.id,true\)/);
+  assert.match(admin, /if \(phoneMatches.length === 1\)[\s\S]*selectPosCustomer\(match.id,true,false\)/);
+  assert.match(admin, /const duplicateMatches = phoneRaw \? findPosCustomersByPhone\(phoneRaw,countryCode\) : \[\]/);
   assert.match(admin, /data-pos-match-phone/);
 });
 
