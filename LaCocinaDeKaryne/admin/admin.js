@@ -2855,6 +2855,10 @@ function openConfirmPaymentModal(order) {
     $('#expensesSearch')?.addEventListener('input',()=>{resetAdminPage('expenses');renderExpenses();});
     $('#loadSalesReportBtn')?.addEventListener('click',renderSalesReport);
     $('#loadFinanceBtn')?.addEventListener('click',renderFinanceReport);
+    $('#exportSalesReportBtn')?.addEventListener('click',exportSalesReport);
+    $('#exportFinanceReportBtn')?.addEventListener('click',exportFinanceReport);
+    $('#salesReportPreset')?.addEventListener('change',event=>{if(event.target.value)applyReportPreset('sales',event.target.value);event.target.value='';});
+    $('#financePreset')?.addEventListener('change',event=>{if(event.target.value)applyReportPreset('finance',event.target.value);event.target.value='';});
     ['adminProductSort','adminProductStatus'].forEach(id => document.getElementById(id)?.addEventListener('change',() => { resetAdminPage('products'); renderProductsList(); }));
     $('#adminProductSearch')?.addEventListener('input',() => { resetAdminPage('products'); renderProductsList(); });
     ['salesStatusFilter','salesSourceFilter','salesSort'].forEach(id => document.getElementById(id)?.addEventListener('change',() => { resetAdminPage('sales'); renderSales(); }));
