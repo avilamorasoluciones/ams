@@ -790,12 +790,16 @@
   function renderCurrencyBreakdown(report,targetId){
     const target=$('#'+targetId);if(!target)return;
     const values=Array.isArray(report?.byCurrency)?report.byCurrency:[];
-    if(!values.length){target.innerHTML='<div class="admin-empty">No hay cobros registrados en el período.</div>';return;}
+    if(!values.length){target.innerHTML='<div class="admin-empty">No hay componentes de pago registrados en el período.</div>';return;}
     const labels={USD:'Dólares (USD)',VES:'Bolívares (VES)',COP:'Pesos colombianos (COP)'};
-    const charts=values.map(row=>({label:labels[row.currency]||row.currency,value:Number(row.amountUsd)||0}));
-    target.innerHTML='<div id="salesCurrencyChart"></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Moneda recibida</th><th>Importe original</th><th>Equivalente USD</th><th>Ventas asociadas</th></tr></thead><tbody>'+
-      values.map(row=>'<tr><td>'+esc(labels[row.currency]||row.currency)+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+reportCount(row.salesCount)+'</td></tr>').join('')+
-      '</tbody></table></div>';
+    const statuses={verified:'Verificado / recibido',pending:'Pendiente de verificar',rejected:'Rechazado / no recibido',reported:'Declarado por cliente'};
+    const charts=values.map(row=>({
+      label:(labels[row.currency]||row.currency)+' · '+(statuses[row.paymentStatus]||row.paymentStatus||'Sin estado'),
+      value:Number(row.amountUsd)||0
+    }));
+    target.innerHTML='<div id="salesCurrencyChart"></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Moneda</th><th>Estado</th><th>Importe original</th><th>Equivalente USD</th><th>Ventas asociadas</th></tr></thead><tbody>'+
+      values.map(row=>'<tr><td>'+esc(labels[row.currency]||row.currency)+'</td><td>'+esc(statuses[row.paymentStatus]||row.paymentStatus||'No especificado')+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+reportCount(row.salesCount)+'</td></tr>').join('')+
+      '</tbody></table></div><p class="field-help">Solo los componentes verificados cuentan como dinero recibido. Los pendientes y rechazados se muestran por separado.</p>';
     renderHorizontalBars('salesCurrencyChart',charts,'label','value',value=>reportUsd(value));
   }
 
@@ -803,19 +807,24 @@
     const target=$('#'+targetId);if(!target)return;
     const rows=Array.isArray(report?.byCustomer)?report.byCustomer:[];
     if(!rows.length){target.innerHTML='<div class="admin-empty">No hay clientes ni devoluciones asociadas a este período.</div>';return;}
-    target.innerHTML='<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Cliente</th><th>Ventas</th><th>Venta bruta USD</th><th>Devoluciones USD</th><th>Venta neta USD</th><th>Cobrado USD eq.</th><th>Recibido USD</th><th>Recibido VES</th><th>Recibido COP</th></tr></thead><tbody>'+
-      rows.map(row=>'<tr><td>'+esc(row.customerName)+'</td><td>'+reportCount(row.salesCount)+'</td><td>'+reportUsd(row.grossSalesUsd)+'</td><td>'+reportUsd(row.refundedUsd)+'</td><td><strong>'+reportUsd(row.netSalesUsd)+'</strong></td><td>'+reportUsd(row.collectedUsd)+'</td><td>'+reportUsd(row.receivedUsd)+'</td><td>'+esc(formatReceivedAmount('VES',row.receivedVes))+'</td><td>'+esc(formatReceivedAmount('COP',row.receivedCop))+'</td></tr>').join('')+
-      '</tbody></table></div><p class="field-help">Los importes USD/VES/COP son los recibidos originalmente. “Cobrado USD eq.” usa la tasa guardada en cada pago.</p>';
+    target.innerHTML='<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Cliente</th><th>Ventas</th><th>Venta bruta USD</th><th>Devoluciones USD</th><th>Venta neta USD</th><th>Cobrado verificado USD eq.</th><th>Pendiente USD eq.</th><th>Rechazado USD eq.</th><th>Recibido USD</th><th>Recibido VES</th><th>Recibido COP</th></tr></thead><tbody>'+
+      rows.map(row=>'<tr><td>'+esc(row.customerName)+'</td><td>'+reportCount(row.salesCount)+'</td><td>'+reportUsd(row.grossSalesUsd)+'</td><td>'+reportUsd(row.refundedUsd)+'</td><td><strong>'+reportUsd(row.netSalesUsd)+'</strong></td><td>'+reportUsd(row.collectedUsd)+'</td><td>'+reportUsd(row.pendingCollectedUsd)+'</td><td>'+reportUsd(row.rejectedCollectedUsd)+'</td><td>'+reportUsd(row.receivedUsd)+'</td><td>'+esc(formatReceivedAmount('VES',row.receivedVes))+'</td><td>'+esc(formatReceivedAmount('COP',row.receivedCop))+'</td></tr>').join('')+
+      '</tbody></table></div><p class="field-help">Las columnas recibidas incluyen solo pagos verificados. Los importes en USD equivalente usan la tasa guardada en cada componente de pago.</p>';
   }
 
   function renderSalesPaymentReport(report){
     const rows=Array.isArray(report?.byPaymentMethod)?report.byPaymentMethod:[];
+    const statuses={verified:'Verificado / recibido',pending:'Pendiente',rejected:'Rechazado',reported:'Declarado'};
     const totals=new Map();
-    rows.forEach(row=>{const key=String(row.paymentMethod||'No especificado');if(!totals.has(key))totals.set(key,{label:key,value:0});totals.get(key).value+=Number(row.amountUsd)||0;});
+    rows.forEach(row=>{
+      const key=String(row.paymentMethod||'No especificado')+' · '+(statuses[row.paymentStatus]||row.paymentStatus||'Sin estado');
+      if(!totals.has(key))totals.set(key,{label:key,value:0});
+      totals.get(key).value+=Number(row.amountUsd)||0;
+    });
     renderHorizontalBars('salesPaymentMethods',Array.from(totals.values()).sort((a,b)=>b.value-a.value),'label','value',value=>reportUsd(value));
     const target=$('#salesPaymentMethodTable');if(!target)return;
-    target.innerHTML=rows.length?'<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Medio</th><th>Moneda</th><th>Importe original</th><th>Equivalente USD</th><th>Ventas</th></tr></thead><tbody>'+
-      rows.map(row=>'<tr><td>'+esc(row.paymentMethod)+'</td><td>'+esc(row.currency)+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+reportCount(row.salesCount)+'</td></tr>').join('')+
+    target.innerHTML=rows.length?'<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Medio</th><th>Estado</th><th>Moneda</th><th>Importe original</th><th>Equivalente USD</th><th>Ventas</th></tr></thead><tbody>'+
+      rows.map(row=>'<tr><td>'+esc(row.paymentMethod)+'</td><td>'+esc(statuses[row.paymentStatus]||row.paymentStatus||'No especificado')+'</td><td>'+esc(row.currency)+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+reportCount(row.salesCount)+'</td></tr>').join('')+
       '</tbody></table></div>':'<div class="admin-empty">Aún no hay medios de pago registrados.</div>';
   }
 
@@ -835,12 +844,19 @@
     try{
       const report=await fetchPeriodReport('salesReportFrom','salesReportTo');cachedSalesReport=report;
       const average=report.salesCount?report.grossSalesUsd/report.salesCount:0;
+      const paymentRows=Array.isArray(report.byPaymentMethod)?report.byPaymentMethod:[];
+      const verifiedUsd=paymentRows.filter(row=>row.paymentStatus==='verified').reduce((sum,row)=>sum+Number(row.amountUsd||0),0);
+      const pendingUsd=paymentRows.filter(row=>row.paymentStatus==='pending').reduce((sum,row)=>sum+Number(row.amountUsd||0),0);
+      const rejectedUsd=paymentRows.filter(row=>row.paymentStatus==='rejected').reduce((sum,row)=>sum+Number(row.amountUsd||0),0);
       $('#salesReportStats').innerHTML=
         '<div class="stat-card"><div class="stat-label">Ventas confirmadas</div><div class="stat-value">'+reportCount(report.salesCount)+'</div><div class="stat-help">Pedidos web y ventas manuales</div></div>'+
         '<div class="stat-card"><div class="stat-label">Venta bruta</div><div class="stat-value">'+reportUsd(report.grossSalesUsd)+' USD</div><div class="stat-help">Antes de descontar devoluciones</div></div>'+
         '<div class="stat-card"><div class="stat-label">Devoluciones completadas</div><div class="stat-value">'+reportUsd(report.refundsUsd)+' USD</div><div class="stat-help">'+reportCount(report.refundsCount)+' devoluciones en el período</div></div>'+
         '<div class="stat-card"><div class="stat-label">Venta neta del período</div><div class="stat-value">'+reportUsd(report.revenueUsd)+' USD</div><div class="stat-help">Venta bruta menos devoluciones completadas</div></div>'+
-        '<div class="stat-card"><div class="stat-label">Ticket promedio</div><div class="stat-value">'+reportUsd(average)+' USD</div><div class="stat-help">Venta bruta ÷ ventas confirmadas</div></div>';
+        '<div class="stat-card"><div class="stat-label">Ticket promedio</div><div class="stat-value">'+reportUsd(average)+' USD</div><div class="stat-help">Venta bruta ÷ ventas confirmadas</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Cobros verificados</div><div class="stat-value">'+reportUsd(verifiedUsd)+' USD</div><div class="stat-help">Dinero confirmado como recibido</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Cobros pendientes</div><div class="stat-value">'+reportUsd(pendingUsd)+' USD</div><div class="stat-help">No cuentan como caja hasta verificar</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Cobros rechazados</div><div class="stat-value">'+reportUsd(rejectedUsd)+' USD</div><div class="stat-help">Referencias no confirmadas o pagos fallidos</div></div>';
       renderLineTrendChart('salesTrendChart',report.daily||[],[{key:'grossSalesUsd',label:'Ventas brutas',color:'var(--pink-500)'},{key:'refundsUsd',label:'Devoluciones completadas',color:'var(--danger)'}]);
       renderHorizontalBars('salesTopProducts',(report.topProducts||[]).map(row=>({label:row.productName+(row.variantName?' · '+row.variantName:''),value:Number(row.quantitySold)||0,detail:(row.category?row.category+' · ':'')+reportUsd(row.grossSalesUsd)+' USD vendido'})),'label','value',value=>reportCount(value)+' unidades');
       renderCurrencyBreakdown(report,'salesReportCurrencies');renderSalesPaymentReport(report);
@@ -858,6 +874,7 @@
     try{
       const report=await fetchPeriodReport('financeFrom','financeTo');cachedFinanceReport=report;
       const cashOut=Number(report.cashOutPurchasesUsd||0)+Number(report.cashOutExpensesUsd||0)+Number(report.cashOutRefundsUsd||0);
+      const cashOutPending=Number(report.cashOutPurchasesPendingUsd||0)+Number(report.cashOutExpensesPendingUsd||0);
       $('#financeStats').innerHTML=
         '<div class="stat-card"><div class="stat-label">Venta neta</div><div class="stat-value">'+reportUsd(report.revenueUsd)+' USD</div><div class="stat-help">Ventas menos devoluciones del período</div></div>'+
         '<div class="stat-card"><div class="stat-label">Costo de productos vendidos</div><div class="stat-value">'+reportUsd(report.costOfGoodsSoldUsd)+' USD</div><div class="stat-help">Costo guardado al momento de vender</div></div>'+
@@ -866,7 +883,9 @@
         '<div class="stat-card"><div class="stat-label">Dinero recibido</div><div class="stat-value">'+reportUsd(report.cashInUsd)+' USD</div><div class="stat-help">Equivalente de cobros registrados</div></div>'+
         '<div class="stat-card"><div class="stat-label">Dinero desembolsado</div><div class="stat-value">'+reportUsd(cashOut)+' USD</div><div class="stat-help">Compras, gastos y devoluciones pagadas</div></div>'+
         '<div class="stat-card"><div class="stat-label">Flujo neto de caja</div><div class="stat-value '+(report.cashFlowUsd<0?'negative-value':'')+'>'+reportUsd(report.cashFlowUsd)+' USD</div><div class="stat-help">Recibido menos desembolsado</div></div>'+
-        '<div class="stat-card"><div class="stat-label">Compras de inventario</div><div class="stat-value">'+reportUsd(report.purchasesUsd)+' USD</div><div class="stat-help">'+reportCount(report.purchaseCount)+' compras; no es gasto inmediato</div></div>';
+        '<div class="stat-card"><div class="stat-label">Compras de inventario</div><div class="stat-value">'+reportUsd(report.purchasesUsd)+' USD</div><div class="stat-help">'+reportCount(report.purchaseCount)+' compras; no es gasto inmediato</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Cobros por verificar</div><div class="stat-value">'+reportUsd(report.cashInPendingUsd)+' USD</div><div class="stat-help">No forman parte del dinero recibido ni del flujo</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Pagos pendientes de salida</div><div class="stat-value">'+reportUsd(cashOutPending)+' USD</div><div class="stat-help">Compras y gastos aún no marcados como pagados</div></div>';
       const warning=$('#financeCostWarning'),notices=[];
       if(report.estimatedCostLines)notices.push(reportCount(report.estimatedCostLines)+' línea(s) de venta usa(n) costo estimado.');
       if(report.unknownCostLines)notices.push(reportCount(report.unknownCostLines)+' línea(s) no tiene(n) costo registrado; no se descuenta ese costo.');
@@ -893,7 +912,9 @@
       ]);
       $('#financeBreakdown').innerHTML=
         '<div class="finance-breakdown-card"><h3>💰 Movimiento de dinero</h3><p>Son cobros y pagos registrados en el panel. No representa el saldo bancario ni incluye movimientos no registrados.</p>'+
-        '<div><span>Cobros de ventas</span><strong>'+reportUsd(report.cashInUsd)+' USD</strong></div>'+
+        '<div><span>Cobros verificados</span><strong>'+reportUsd(report.cashInUsd)+' USD</strong></div>'+
+        '<div><span>Cobros pendientes de verificación</span><strong>'+reportUsd(report.cashInPendingUsd)+' USD</strong></div>'+
+        '<div><span>Cobros rechazados</span><strong>'+reportUsd(report.cashInRejectedUsd)+' USD</strong></div>'+
         '<div><span>Compras de inventario pagadas</span><strong>− '+reportUsd(report.cashOutPurchasesUsd)+' USD</strong></div>'+
         '<div><span>Gastos operativos pagados</span><strong>− '+reportUsd(report.cashOutExpensesUsd)+' USD</strong></div>'+
         '<div><span>Devoluciones pagadas</span><strong>− '+reportUsd(report.cashOutRefundsUsd)+' USD</strong></div>'+
