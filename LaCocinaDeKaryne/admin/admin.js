@@ -108,6 +108,7 @@
   let posNewCustomerMode = false;
   let purchaseDraftItems = [];
   let cachedFinanceReport = null;
+  let cachedSalesReport = null;
   const adminPagination = {
     products: { page: 1, pageSize: 10, container: 'productsPagination' },
     sales: { page: 1, pageSize: 10, container: 'salesPagination' },
@@ -300,8 +301,8 @@
       ventas: ['Ventas', 'Consulta ingresos y registra ventas manuales.'],
       clientes: ['Clientes', 'Directorio de clientes guardados automáticamente.'],
       compras: ['Compras', 'Registra entradas de inventario, proveedores y pagos.'],
-      reportes: ['Reportes', 'Consulta ventas por moneda y por cliente.'],
-      finanzas: ['Finanzas', 'Revisa utilidad estimada y flujo de caja por período.'],
+      reportes: ['Reportes de ventas', 'Qué preparaciones se venden, cómo se cobran y quién compra.'],
+      finanzas: ['Finanzas de la cocina', 'Cuánto cuesta vender, qué gastos se registran y qué dinero queda.'],
       config: ['Configuración', 'Datos del negocio y del catálogo público.'],
     };
     const [t, s] = titles[view] || ['Panel', ''];
@@ -733,98 +734,218 @@
     }).join('');
   }
 
-  function renderCurrencyBreakdown(report,targetId) {
-    const target=$('#'+targetId);
-    if(!target)return;
+
+  function reportUsd(value){return '$'+Number(value||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function reportCount(value){return Math.round(Number(value||0)).toLocaleString('es-CO');}
+
+  function renderHorizontalBars(targetId,rows,labelKey,valueKey,formatter){
+    const target=$('#'+targetId);if(!target)return;
+    const items=Array.isArray(rows)?rows.filter(row=>Number.isFinite(Number(row[valueKey]))):[];
+    if(!items.length){target.innerHTML='<div class="admin-empty">Todavía no hay movimientos suficientes en este período.</div>';return;}
+    const max=Math.max(1,...items.map(row=>Math.abs(Number(row[valueKey])||0)));
+    target.innerHTML='<div class="karyne-horizontal-chart">'+items.map(row=>{
+      const value=Number(row[valueKey])||0,width=Math.min(100,Math.abs(value)/max*100);
+      const detail=row.detail?'<small>'+esc(row.detail)+'</small>':'';
+      return '<div class="karyne-horizontal-row"><div class="karyne-horizontal-label"><strong>'+esc(row[labelKey]||'Sin clasificar')+'</strong>'+detail+'</div><div class="karyne-horizontal-track"><span class="karyne-horizontal-fill '+(value<0?'negative':'')+'" style="width:'+width.toFixed(2)+'%"></span></div><strong class="karyne-horizontal-value">'+esc(formatter?formatter(value,row):String(value))+'</strong></div>';
+    }).join('')+'</div>';
+  }
+
+  function renderLineTrendChart(targetId,rows,series){
+    const target=$('#'+targetId);if(!target)return;
+    if(!Array.isArray(rows)||!rows.length){target.innerHTML='<div class="admin-empty">No hay actividad para graficar en este período.</div>';return;}
+    let data=rows.map(row=>({...row,chartLabel:String(row.day||'').slice(5)}));
+    if(data.length>45){
+      const months=new Map();
+      data.forEach(row=>{
+        const key=String(row.day||'').slice(0,7);
+        if(!months.has(key)){const entry={day:key,chartLabel:key};series.forEach(s=>entry[s.key]=0);months.set(key,entry);}
+        const entry=months.get(key);series.forEach(s=>entry[s.key]+=Number(row[s.key])||0);
+      });
+      data=Array.from(months.values());
+    }
+    const w=900,h=270,l=60,r=20,t=18,b=44,pw=w-l-r,ph=h-t-b;
+    const max=Math.max(1,...data.flatMap(row=>series.map(s=>Number(row[s.key])||0)))*1.12;
+    const x=i=>data.length===1?l+pw/2:l+i/(data.length-1)*pw;
+    const y=v=>t+ph-Math.max(0,Number(v)||0)/max*ph;
+    let svg='<svg viewBox="0 0 '+w+' '+h+'" class="karyne-line-svg" role="img" aria-label="Tendencia diaria del período">';
+    for(let i=0;i<=4;i++){const yy=t+ph*i/4;svg+='<line x1="'+l+'" y1="'+yy+'" x2="'+(w-r)+'" y2="'+yy+'" class="karyne-chart-gridline"></line><text x="'+(l-8)+'" y="'+(yy+4)+'" text-anchor="end" class="karyne-chart-axis">$'+Math.round(max*(1-i/4)).toLocaleString('en-US')+'</text>';}
+    series.forEach(s=>{
+      const points=data.map((row,i)=>x(i).toFixed(1)+','+y(row[s.key]).toFixed(1)).join(' ');
+      svg+='<polyline points="'+points+'" fill="none" stroke="'+s.color+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></polyline>';
+      data.forEach((row,i)=>svg+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(row[s.key]).toFixed(1)+'" r="3.4" fill="'+s.color+'"></circle>');
+    });
+    Array.from(new Set([0,Math.floor((data.length-1)/2),data.length-1])).forEach(i=>{
+      svg+='<text x="'+x(i).toFixed(1)+'" y="'+(h-13)+'" text-anchor="middle" class="karyne-chart-axis">'+esc(data[i].chartLabel)+'</text>';
+    });
+    svg+='</svg>';
+    target.innerHTML='<div class="karyne-line-chart">'+svg+'<div class="karyne-chart-legend">'+series.map(s=>'<span><i style="background:'+s.color+'"></i>'+esc(s.label)+'</span>').join('')+'</div></div>';
+  }
+
+  function renderCurrencyBreakdown(report,targetId){
+    const target=$('#'+targetId);if(!target)return;
     const values=Array.isArray(report?.byCurrency)?report.byCurrency:[];
-    if(!values.length) {
-      target.innerHTML='<div class="admin-empty">No hay pagos registrados en el período.</div>';
-      return;
-    }
-    target.innerHTML='<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Moneda</th><th>Importe recibido</th><th>Equivalente USD</th><th>Ventas</th></tr></thead><tbody>'+
-      values.map(row=>'<tr><td>'+esc(row.currency)+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+fmt(row.amountUsd)+' USD</td><td>'+Number(row.salesCount||0)+'</td></tr>').join('')+
+    if(!values.length){target.innerHTML='<div class="admin-empty">No hay cobros registrados en el período.</div>';return;}
+    const labels={USD:'Dólares (USD)',VES:'Bolívares (VES)',COP:'Pesos colombianos (COP)'};
+    const charts=values.map(row=>({label:labels[row.currency]||row.currency,value:Number(row.amountUsd)||0}));
+    target.innerHTML='<div id="salesCurrencyChart"></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Moneda recibida</th><th>Importe original</th><th>Equivalente USD</th><th>Ventas asociadas</th></tr></thead><tbody>'+
+      values.map(row=>'<tr><td>'+esc(labels[row.currency]||row.currency)+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+reportCount(row.salesCount)+'</td></tr>').join('')+
       '</tbody></table></div>';
+    renderHorizontalBars('salesCurrencyChart',charts,'label','value',value=>reportUsd(value));
   }
 
-  function renderCustomerSalesReport(report,targetId) {
-    const target=$('#'+targetId);
-    if(!target)return;
+  function renderCustomerSalesReport(report,targetId){
+    const target=$('#'+targetId);if(!target)return;
     const rows=Array.isArray(report?.byCustomer)?report.byCustomer:[];
-    if(!rows.length) {
-      target.innerHTML='<div class="admin-empty">No hay ventas registradas por cliente en este período.</div>';
-      return;
-    }
-    target.innerHTML='<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Cliente</th><th>Ventas</th><th>Total USD</th><th>Recibido USD</th><th>Recibido VES</th><th>Recibido COP</th></tr></thead><tbody>'+
-      rows.map(row=>'<tr><td>'+esc(row.customerName)+'</td><td>'+Number(row.salesCount||0)+'</td><td>'+fmt(row.grossSalesUsd)+'</td><td>'+fmt(row.receivedUsd)+'</td><td>'+esc(formatReceivedAmount('VES',row.receivedVes))+'</td><td>'+esc(formatReceivedAmount('COP',row.receivedCop))+'</td></tr>').join('')+
-      '</tbody></table></div>';
+    if(!rows.length){target.innerHTML='<div class="admin-empty">No hay clientes ni devoluciones asociadas a este período.</div>';return;}
+    target.innerHTML='<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Cliente</th><th>Ventas</th><th>Venta bruta USD</th><th>Devoluciones USD</th><th>Venta neta USD</th><th>Cobrado USD eq.</th><th>Recibido USD</th><th>Recibido VES</th><th>Recibido COP</th></tr></thead><tbody>'+
+      rows.map(row=>'<tr><td>'+esc(row.customerName)+'</td><td>'+reportCount(row.salesCount)+'</td><td>'+reportUsd(row.grossSalesUsd)+'</td><td>'+reportUsd(row.refundedUsd)+'</td><td><strong>'+reportUsd(row.netSalesUsd)+'</strong></td><td>'+reportUsd(row.collectedUsd)+'</td><td>'+reportUsd(row.receivedUsd)+'</td><td>'+esc(formatReceivedAmount('VES',row.receivedVes))+'</td><td>'+esc(formatReceivedAmount('COP',row.receivedCop))+'</td></tr>').join('')+
+      '</tbody></table></div><p class="field-help">Los importes USD/VES/COP son los recibidos originalmente. “Cobrado USD eq.” usa la tasa guardada en cada pago.</p>';
   }
 
-  async function fetchPeriodReport(fromInput,toInput) {
+  function renderSalesPaymentReport(report){
+    const rows=Array.isArray(report?.byPaymentMethod)?report.byPaymentMethod:[];
+    const totals=new Map();
+    rows.forEach(row=>{const key=String(row.paymentMethod||'No especificado');if(!totals.has(key))totals.set(key,{label:key,value:0});totals.get(key).value+=Number(row.amountUsd)||0;});
+    renderHorizontalBars('salesPaymentMethods',Array.from(totals.values()).sort((a,b)=>b.value-a.value),'label','value',value=>reportUsd(value));
+    const target=$('#salesPaymentMethodTable');if(!target)return;
+    target.innerHTML=rows.length?'<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Medio</th><th>Moneda</th><th>Importe original</th><th>Equivalente USD</th><th>Ventas</th></tr></thead><tbody>'+
+      rows.map(row=>'<tr><td>'+esc(row.paymentMethod)+'</td><td>'+esc(row.currency)+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+reportCount(row.salesCount)+'</td></tr>').join('')+
+      '</tbody></table></div>':'<div class="admin-empty">Aún no hay medios de pago registrados.</div>';
+  }
+
+  function reportSourceLabel(source){return source==='manual'?'Ventas registradas en el panel':source==='web'?'Pedidos desde la tienda en línea':String(source||'Otro canal');}
+
+  function fetchPeriodReport(fromInput,toInput){
     const from=$('#'+fromInput)?.value||'',to=$('#'+toInput)?.value||'';
-    if(!from||!to||from>to)throw new Error('Selecciona un período de fechas válido.');
+    if(!from||!to||from>to)throw new Error('Selecciona fechas válidas. La fecha inicial no puede ser posterior a la final.');
     return DB.getFinanceReport(from,to);
   }
 
-  async function renderSalesReport() {
+  async function renderSalesReport(){
     setReportDateDefaults();
-    const status=$('#salesReportStatus');
-    if(status)status.textContent='Consultando ventas…';
-    try {
-      const report=await fetchPeriodReport('salesReportFrom','salesReportTo');
-      cachedFinanceReport=report;
-      $('#salesReportStats').innerHTML=`
-        <div class="stat-card"><div class="stat-label">Ventas</div><div class="stat-value">${report.salesCount}</div></div>
-        <div class="stat-card"><div class="stat-label">Ventas netas</div><div class="stat-value">${fmt(report.revenueUsd)} USD</div></div>
-        <div class="stat-card"><div class="stat-label">Reembolsos</div><div class="stat-value">${fmt(report.refundsUsd)} USD</div></div>`;
-      renderCurrencyBreakdown(report,'salesReportCurrencies');
+    const status=$('#salesReportStatus'),button=$('#loadSalesReportBtn');
+    if(status)status.textContent='Consultando ventas registradas…';
+    if(button){button.disabled=true;button.textContent='Consultando…';}
+    try{
+      const report=await fetchPeriodReport('salesReportFrom','salesReportTo');cachedSalesReport=report;
+      const average=report.salesCount?report.grossSalesUsd/report.salesCount:0;
+      $('#salesReportStats').innerHTML=
+        '<div class="stat-card"><div class="stat-label">Ventas confirmadas</div><div class="stat-value">'+reportCount(report.salesCount)+'</div><div class="stat-help">Pedidos web y ventas manuales</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Venta bruta</div><div class="stat-value">'+reportUsd(report.grossSalesUsd)+' USD</div><div class="stat-help">Antes de descontar devoluciones</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Devoluciones completadas</div><div class="stat-value">'+reportUsd(report.refundsUsd)+' USD</div><div class="stat-help">'+reportCount(report.refundsCount)+' devoluciones en el período</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Venta neta del período</div><div class="stat-value">'+reportUsd(report.revenueUsd)+' USD</div><div class="stat-help">Venta bruta menos devoluciones completadas</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Ticket promedio</div><div class="stat-value">'+reportUsd(average)+' USD</div><div class="stat-help">Venta bruta ÷ ventas confirmadas</div></div>';
+      renderLineTrendChart('salesTrendChart',report.daily||[],[{key:'grossSalesUsd',label:'Ventas brutas',color:'var(--pink-500)'},{key:'refundsUsd',label:'Devoluciones completadas',color:'var(--danger)'}]);
+      renderHorizontalBars('salesTopProducts',(report.topProducts||[]).map(row=>({label:row.productName+(row.variantName?' · '+row.variantName:''),value:Number(row.quantitySold)||0,detail:(row.category?row.category+' · ':'')+reportUsd(row.grossSalesUsd)+' USD vendido'})),'label','value',value=>reportCount(value)+' unidades');
+      renderCurrencyBreakdown(report,'salesReportCurrencies');renderSalesPaymentReport(report);
+      const channelRows=(report.bySource||[]).map(row=>({label:reportSourceLabel(row.source),value:Number(row.grossSalesUsd)||0,detail:reportCount(row.salesCount)+' ventas'}));
+      renderHorizontalBars('salesChannels',channelRows,'label','value',value=>reportUsd(value));
       renderCustomerSalesReport(report,'salesReportCustomers');
-      if(status)status.textContent='Período '+report.from+' a '+report.to+'. Los importes por moneda conservan la tasa de cada pago.';
-    } catch(error) {
-      if(status)status.textContent=error?.message||'No se pudo cargar el reporte.';
-      toast(error?.message||'No se pudo cargar el reporte.','error');
-    }
+      if(status)status.textContent='Período '+report.from+' a '+report.to+' · Hora de Bogotá. Productos: unidades vendidas; importe por producto bruto, sin asignación de devoluciones por artículo.';
+    }catch(error){if(status)status.textContent=error?.message||'No se pudo cargar el reporte.';toast(error?.message||'No se pudo cargar el reporte.','error');}
+    finally{if(button){button.disabled=false;button.textContent='Consultar reporte';}}
   }
 
-  async function renderFinanceReport() {
-    setReportDateDefaults();
-    try {
-      const report=await fetchPeriodReport('financeFrom','financeTo');
-      cachedFinanceReport=report;
-      $('#financeStats').innerHTML=`
-        <div class="stat-card"><div class="stat-label">Ventas netas</div><div class="stat-value">${fmt(report.revenueUsd)} USD</div></div>
-        <div class="stat-card"><div class="stat-label">Costo de productos vendidos</div><div class="stat-value">${fmt(report.costOfGoodsSoldUsd)} USD</div></div>
-        <div class="stat-card"><div class="stat-label">Gastos operativos</div><div class="stat-value">${fmt(report.expensesUsd)} USD</div></div>
-        <div class="stat-card"><div class="stat-label">Utilidad ${report.profitIsComplete?'calculada':'estimada / parcial'}</div><div class="stat-value">${fmt(report.profitUsd)} USD</div></div>
-        <div class="stat-card"><div class="stat-label">Flujo de caja</div><div class="stat-value">${fmt(report.cashFlowUsd)} USD</div></div>
-        <div class="stat-card"><div class="stat-label">Compras de inventario</div><div class="stat-value">${fmt(report.purchasesUsd)} USD</div></div>`;
-      const warning=$('#financeCostWarning');
-      if(warning) {
-        warning.hidden=report.profitIsComplete;
-        const notices=[];
-        if(report.estimatedCostLines)notices.push(report.estimatedCostLines+' línea(s) usa(n) un costo estimado por falta de costo histórico completo.');
-        if(report.unknownCostLines)notices.push(report.unknownCostLines+' línea(s) no tiene(n) costo histórico registrado y no se pudo restar su costo.');
-        warning.innerHTML=report.profitIsComplete?'':'<strong>La utilidad del período no es definitiva.</strong> '+notices.join(' ')+' Los importes estimados sí se incluyen en el cálculo; los costos desconocidos no. Completa el costo base del inventario para mejorar los próximos cálculos. Las compras de mercancía son salidas de caja, pero no se tratan como gasto operativo hasta que el producto se vende.';
-      }
-      $('#financeBreakdown').innerHTML=`
-        <div class="finance-breakdown-card"><h3>Entradas y salidas de caja</h3>
-          <div><span>Recaudación de ventas</span><strong>${fmt(report.cashInUsd)} USD</strong></div>
-          <div><span>Compras pagadas</span><strong>− ${fmt(report.cashOutPurchasesUsd)} USD</strong></div>
-          <div><span>Gastos pagados</span><strong>− ${fmt(report.cashOutExpensesUsd)} USD</strong></div>
-          <div><span>Reembolsos pagados</span><strong>− ${fmt(report.cashOutRefundsUsd)} USD</strong></div>
-          <div><span>Flujo neto</span><strong>${fmt(report.cashFlowUsd)} USD</strong></div>
-        </div>
-        <div class="finance-breakdown-card"><h3>Resultado por período</h3>
-          <div><span>Ventas netas</span><strong>${fmt(report.revenueUsd)} USD</strong></div>
-          <div><span>Costo de ventas (conocido)</span><strong>− ${fmt(report.knownCostOfGoodsSoldUsd)} USD</strong></div>
-          <div><span>Costo de ventas (estimado)</span><strong>− ${fmt(report.estimatedCostOfGoodsSoldUsd)} USD</strong></div>
-          <div><span>Gastos operativos</span><strong>− ${fmt(report.expensesUsd)} USD</strong></div>
-          <div><span>Utilidad ${report.profitIsComplete?'estimada':'parcial'}</span><strong>${fmt(report.profitUsd)} USD</strong></div>
-        </div>`;
-    } catch(error) {
+  async function renderFinanceReport(){
+    setReportDateDefaults();const button=$('#loadFinanceBtn');
+    if(button){button.disabled=true;button.textContent='Calculando…';}
+    try{
+      const report=await fetchPeriodReport('financeFrom','financeTo');cachedFinanceReport=report;
+      const cashOut=Number(report.cashOutPurchasesUsd||0)+Number(report.cashOutExpensesUsd||0)+Number(report.cashOutRefundsUsd||0);
+      $('#financeStats').innerHTML=
+        '<div class="stat-card"><div class="stat-label">Venta neta</div><div class="stat-value">'+reportUsd(report.revenueUsd)+' USD</div><div class="stat-help">Ventas menos devoluciones del período</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Costo de productos vendidos</div><div class="stat-value">'+reportUsd(report.costOfGoodsSoldUsd)+' USD</div><div class="stat-help">Costo guardado al momento de vender</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Gastos operativos</div><div class="stat-value">'+reportUsd(report.expensesUsd)+' USD</div><div class="stat-help">Servicios, transporte, empaques y otros</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Resultado operativo estimado</div><div class="stat-value '+(report.profitUsd<0?'negative-value':'')+'>'+reportUsd(report.profitUsd)+' USD</div><div class="stat-help">Venta neta − costo vendido − gastos</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Dinero recibido</div><div class="stat-value">'+reportUsd(report.cashInUsd)+' USD</div><div class="stat-help">Equivalente de cobros registrados</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Dinero desembolsado</div><div class="stat-value">'+reportUsd(cashOut)+' USD</div><div class="stat-help">Compras, gastos y devoluciones pagadas</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Flujo neto de caja</div><div class="stat-value '+(report.cashFlowUsd<0?'negative-value':'')+'>'+reportUsd(report.cashFlowUsd)+' USD</div><div class="stat-help">Recibido menos desembolsado</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Compras de inventario</div><div class="stat-value">'+reportUsd(report.purchasesUsd)+' USD</div><div class="stat-help">'+reportCount(report.purchaseCount)+' compras; no es gasto inmediato</div></div>';
+      const warning=$('#financeCostWarning'),notices=[];
+      if(report.estimatedCostLines)notices.push(reportCount(report.estimatedCostLines)+' línea(s) de venta usa(n) costo estimado.');
+      if(report.unknownCostLines)notices.push(reportCount(report.unknownCostLines)+' línea(s) no tiene(n) costo registrado; no se descuenta ese costo.');
+      if(report.refundsCount)notices.push('Hay devoluciones completadas. Se descuentan en la fecha en que se completan; el sistema no calcula automáticamente el costo de los artículos devueltos ni verifica toda su reposición en inventario.');
+      if(warning){warning.hidden=notices.length===0;warning.innerHTML=notices.length?'<strong>El resultado operativo es orientativo, no definitivo.</strong> '+notices.join(' ')+' Registra los costos unitarios de compra para mejorar el cálculo. Las compras de inventario son salidas de caja; su costo se reconoce cuando vendes el producto.':'';}
+      const resultRows=[
+        {label:'Venta neta',value:Number(report.revenueUsd)||0},
+        {label:'Costo de productos vendidos',value:-Number(report.costOfGoodsSoldUsd||0)},
+        {label:'Gastos operativos',value:-Number(report.expensesUsd||0)},
+        {label:'Resultado operativo',value:Number(report.profitUsd)||0}
+      ];
+      renderHorizontalBars('financeResultChart',resultRows,'label','value',value=>reportUsd(value));
+      renderHorizontalBars('financeCashflowChart',[
+        {label:'Cobros de ventas',value:Number(report.cashInUsd)||0},
+        {label:'Compras de inventario pagadas',value:-Number(report.cashOutPurchasesUsd)||0},
+        {label:'Gastos operativos pagados',value:-Number(report.cashOutExpensesUsd)||0},
+        {label:'Devoluciones pagadas',value:-Number(report.cashOutRefundsUsd)||0},
+        {label:'Flujo neto',value:Number(report.cashFlowUsd)||0}
+      ],'label','value',value=>reportUsd(value));
+      renderHorizontalBars('financeExpenseCategories',report.expensesByCategory||[],'category','amountUsd',value=>reportUsd(value));
+      renderLineTrendChart('financeTrendChart',report.daily||[],[
+        {key:'grossSalesUsd',label:'Ventas brutas',color:'var(--pink-500)'},
+        {key:'expensesUsd',label:'Gastos operativos',color:'var(--warning)'}
+      ]);
+      $('#financeBreakdown').innerHTML=
+        '<div class="finance-breakdown-card"><h3>💰 Movimiento de dinero</h3><p>Son cobros y pagos registrados en el panel. No representa el saldo bancario ni incluye movimientos no registrados.</p>'+
+        '<div><span>Cobros de ventas</span><strong>'+reportUsd(report.cashInUsd)+' USD</strong></div>'+
+        '<div><span>Compras de inventario pagadas</span><strong>− '+reportUsd(report.cashOutPurchasesUsd)+' USD</strong></div>'+
+        '<div><span>Gastos operativos pagados</span><strong>− '+reportUsd(report.cashOutExpensesUsd)+' USD</strong></div>'+
+        '<div><span>Devoluciones pagadas</span><strong>− '+reportUsd(report.cashOutRefundsUsd)+' USD</strong></div>'+
+        '<div class="finance-breakdown-total"><span>Flujo neto</span><strong>'+reportUsd(report.cashFlowUsd)+' USD</strong></div></div>'+
+        '<div class="finance-breakdown-card"><h3>🍽️ Cómo se calcula el resultado</h3><p>El resultado estima lo que dejan las ventas después del costo de la comida vendida y los gastos registrados.</p>'+
+        '<div><span>Ventas brutas</span><strong>'+reportUsd(report.grossSalesUsd)+' USD</strong></div>'+
+        '<div><span>Devoluciones del período</span><strong>− '+reportUsd(report.refundsUsd)+' USD</strong></div>'+
+        '<div><span>Venta neta</span><strong>'+reportUsd(report.revenueUsd)+' USD</strong></div>'+
+        '<div><span>Costo conocido de productos vendidos</span><strong>− '+reportUsd(report.knownCostOfGoodsSoldUsd)+' USD</strong></div>'+
+        '<div><span>Costo estimado de productos vendidos</span><strong>− '+reportUsd(report.estimatedCostOfGoodsSoldUsd)+' USD</strong></div>'+
+        '<div><span>Gastos operativos</span><strong>− '+reportUsd(report.expensesUsd)+' USD</strong></div>'+
+        '<div class="finance-breakdown-total"><span>Resultado operativo estimado</span><strong>'+reportUsd(report.profitUsd)+' USD</strong></div></div>';
+      const status=$('#financeReportStatus');if(status)status.textContent='Período '+report.from+' a '+report.to+' · Hora de Bogotá. Importes comparables convertidos a USD con la tasa guardada en cada pago.';
+    }catch(error){
       $('#financeStats').innerHTML='<div class="admin-empty">'+esc(error?.message||'No se pudo calcular el período.')+'</div>';
-      $('#financeBreakdown').innerHTML='';
+      $('#financeBreakdown').innerHTML='';if($('#financeCostWarning'))$('#financeCostWarning').hidden=true;
       toast(error?.message||'No se pudo cargar finanzas.','error');
-    }
+    }finally{if(button){button.disabled=false;button.textContent='Calcular período';}}
+  }
+
+  function csvCell(value){let s=String(value??'');if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+  function downloadCsv(filename,rows){
+    const content='\uFEFF'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n');
+    const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8;'}));
+    const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function exportSalesReport(){
+    const r=cachedSalesReport;if(!r)return toast('Primero consulta el reporte de ventas.','error');
+    const rows=[['LA COCINA DE KARYNE · REPORTE DE VENTAS'],['Desde',r.from],['Hasta',r.to],['Zona horaria','America/Bogota'],[],
+      ['RESUMEN'],['Indicador','Valor USD'],['Ventas brutas',r.grossSalesUsd],['Devoluciones completadas',r.refundsUsd],['Ventas netas',r.revenueUsd],['Ventas confirmadas',r.salesCount],[],
+      ['COBROS POR MONEDA'],['Moneda','Importe original','Equivalente USD','Ventas'],...(r.byCurrency||[]).map(x=>[x.currency,x.amount,x.amountUsd,x.salesCount]),[],
+      ['PRODUCTOS MÁS VENDIDOS'],['Producto','Variante','Categoría','Unidades','Venta bruta USD'],...(r.topProducts||[]).map(x=>[x.productName,x.variantName,x.category,x.quantitySold,x.grossSalesUsd]),[],
+      ['MEDIOS DE PAGO'],['Medio','Moneda','Importe original','Equivalente USD','Ventas'],...(r.byPaymentMethod||[]).map(x=>[x.paymentMethod,x.currency,x.amount,x.amountUsd,x.salesCount]),[],
+      ['CLIENTES'],['Cliente','Ventas','Venta bruta USD','Devoluciones USD','Venta neta USD','Cobrado USD eq.','Recibido USD','Recibido VES','Recibido COP'],...(r.byCustomer||[]).map(x=>[x.customerName,x.salesCount,x.grossSalesUsd,x.refundedUsd,x.netSalesUsd,x.collectedUsd,x.receivedUsd,x.receivedVes,x.receivedCop])];
+    downloadCsv('reporte-ventas-'+r.from+'-'+r.to+'.csv',rows);
+  }
+  function exportFinanceReport(){
+    const r=cachedFinanceReport;if(!r)return toast('Primero calcula el período financiero.','error');
+    const rows=[['LA COCINA DE KARYNE · REPORTE FINANCIERO'],['Desde',r.from],['Hasta',r.to],['Zona horaria','America/Bogota'],[],
+      ['RESULTADO OPERATIVO'],['Indicador','Valor USD'],['Ventas brutas',r.grossSalesUsd],['Devoluciones',r.refundsUsd],['Ventas netas',r.revenueUsd],
+      ['Costo conocido de productos vendidos',r.knownCostOfGoodsSoldUsd],['Costo estimado de productos vendidos',r.estimatedCostOfGoodsSoldUsd],['Gastos operativos',r.expensesUsd],['Resultado operativo estimado',r.profitUsd],[],
+      ['FLUJO DE CAJA'],['Cobros de ventas',r.cashInUsd],['Compras de inventario pagadas',r.cashOutPurchasesUsd],['Gastos operativos pagados',r.cashOutExpensesUsd],['Devoluciones pagadas',r.cashOutRefundsUsd],['Flujo neto',r.cashFlowUsd],[],
+      ['MOVIMIENTO DIARIO'],['Fecha','Venta bruta USD','Devoluciones USD','Venta neta USD','Costo de venta USD','Gastos USD','Compras USD','Ventas'],...(r.daily||[]).map(x=>[x.day,x.grossSalesUsd,x.refundsUsd,x.netSalesUsd,x.costOfGoodsSoldUsd,x.expensesUsd,x.purchasesUsd,x.salesCount]),[],
+      ['GASTOS POR CATEGORÍA'],['Categoría','Total USD','Registros'],...(r.expensesByCategory||[]).map(x=>[x.category,x.amountUsd,x.expensesCount])];
+    downloadCsv('finanzas-'+r.from+'-'+r.to+'.csv',rows);
+  }
+  function reportDateKey(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');}
+  function applyReportPreset(scope,preset){
+    const today=adminDateInputValue(),d=new Date(today+'T12:00:00');let from=new Date(d),to=new Date(d);
+    if(preset==='last7')from.setDate(from.getDate()-6);
+    else if(preset==='last30')from.setDate(from.getDate()-29);
+    else if(preset==='month')from=new Date(d.getFullYear(),d.getMonth(),1,12);
+    else if(preset==='previousMonth'){to=new Date(d.getFullYear(),d.getMonth(),0,12);from=new Date(to.getFullYear(),to.getMonth(),1,12);}
+    else if(preset==='year')from=new Date(d.getFullYear(),0,1,12);
+    const prefix=scope==='sales'?'salesReport':'finance';
+    $('#'+prefix+'From').value=reportDateKey(from);$('#'+prefix+'To').value=reportDateKey(to);
+    if(scope==='sales')renderSalesReport();else renderFinanceReport();
   }
 
   async function submitExpense(event) {
@@ -2734,6 +2855,10 @@ function openConfirmPaymentModal(order) {
     $('#expensesSearch')?.addEventListener('input',()=>{resetAdminPage('expenses');renderExpenses();});
     $('#loadSalesReportBtn')?.addEventListener('click',renderSalesReport);
     $('#loadFinanceBtn')?.addEventListener('click',renderFinanceReport);
+    $('#exportSalesReportBtn')?.addEventListener('click',exportSalesReport);
+    $('#exportFinanceReportBtn')?.addEventListener('click',exportFinanceReport);
+    $('#salesReportPreset')?.addEventListener('change',event=>{if(event.target.value)applyReportPreset('sales',event.target.value);event.target.value='';});
+    $('#financePreset')?.addEventListener('change',event=>{if(event.target.value)applyReportPreset('finance',event.target.value);event.target.value='';});
     ['adminProductSort','adminProductStatus'].forEach(id => document.getElementById(id)?.addEventListener('change',() => { resetAdminPage('products'); renderProductsList(); }));
     $('#adminProductSearch')?.addEventListener('input',() => { resetAdminPage('products'); renderProductsList(); });
     ['salesStatusFilter','salesSourceFilter','salesSort'].forEach(id => document.getElementById(id)?.addEventListener('change',() => { resetAdminPage('sales'); renderSales(); }));

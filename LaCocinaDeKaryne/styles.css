@@ -1761,3 +1761,65 @@ body.pos-modal-open { overflow: hidden; }
 
 .sale-payment-breakdown { display:flex;flex-direction:column;gap:3px;margin-top:4px;color:var(--text-muted);font-size:10px;line-height:1.35; }
 .sale-payment-breakdown span { display:block;overflow-wrap:anywhere; }
+
+
+/* Informes operativos de La Cocina de Karyne */
+.karyne-report-heading {
+  display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px;
+}
+.karyne-report-heading h2 { margin:0 0 5px; }
+.karyne-report-heading .card-sub { margin:0;max-width:780px; }
+.karyne-report-heading > button { flex:0 0 auto; }
+.karyne-report-help {
+  margin:14px 0;padding:12px 14px;border:1px solid var(--pink-200);
+  border-radius:11px;background:var(--pink-50);color:var(--text);
+  font-size:12px;line-height:1.55;
+}
+.karyne-report-help strong { color:var(--pink-600); }
+.karyne-report-grid {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;margin-top:16px;
+}
+.karyne-report-card {
+  min-width:0;padding:15px;border:1px solid var(--border);
+  border-radius:13px;background:#fff;
+}
+.karyne-report-card h3 { margin:0 0 5px;font-size:14px;color:var(--text); }
+.karyne-report-card > p { margin:0 0 12px;color:var(--text-muted);font-size:11px;line-height:1.45; }
+.karyne-report-card-wide { grid-column:1 / -1; }
+.karyne-report-table-card { margin-top:14px; }
+.stat-help { margin-top:5px;color:var(--text-muted);font-size:10px;line-height:1.4;font-weight:600; }
+.negative-value { color:var(--danger) !important; }
+.karyne-horizontal-chart { display:grid;gap:12px;padding:4px 0; }
+.karyne-horizontal-row {
+  display:grid;grid-template-columns:minmax(120px,1fr) minmax(90px,1.2fr) minmax(84px,auto);
+  align-items:center;gap:10px;min-width:0;
+}
+.karyne-horizontal-label { display:flex;flex-direction:column;gap:2px;min-width:0; }
+.karyne-horizontal-label strong { overflow-wrap:anywhere;font-size:11px;color:var(--text); }
+.karyne-horizontal-label small { font-size:10px;color:var(--text-muted);line-height:1.35; }
+.karyne-horizontal-track { height:12px;overflow:hidden;border-radius:999px;background:var(--pink-100); }
+.karyne-horizontal-fill { display:block;height:100%;min-width:2px;border-radius:999px;background:var(--pink-400); }
+.karyne-horizontal-fill.negative { background:var(--danger); }
+.karyne-horizontal-value { text-align:right;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap; }
+.karyne-line-chart { width:100%;min-width:0; }
+.karyne-line-svg { width:100%;height:auto;display:block;overflow:visible; }
+.karyne-chart-gridline { stroke:var(--border);stroke-width:1;stroke-dasharray:4 5; }
+.karyne-chart-axis { fill:var(--text-muted);font-size:11px;font-family:inherit; }
+.karyne-chart-legend { display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:8px; }
+.karyne-chart-legend span { display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted); }
+.karyne-chart-legend i { display:inline-block;width:9px;height:9px;border-radius:50%; }
+.finance-breakdown-card p { margin:0 0 9px;color:var(--text-muted);font-size:11px;line-height:1.5; }
+.finance-breakdown-card .finance-breakdown-total {
+  margin-top:5px;padding-top:9px;border-top:2px solid var(--pink-200);
+  font-weight:900;font-size:12px;
+}
+@media (max-width:760px) {
+  .karyne-report-heading { flex-direction:column; }
+  .karyne-report-heading > button { width:100%; }
+  .karyne-report-grid { grid-template-columns:minmax(0,1fr); }
+  .karyne-report-card-wide { grid-column:auto; }
+  .karyne-horizontal-row { grid-template-columns:minmax(95px,1fr) minmax(65px,1fr);gap:6px 8px; }
+  .karyne-horizontal-track { grid-column:1 / 2;grid-row:2; }
+  .karyne-horizontal-value { grid-column:2;grid-row:2; }
+}

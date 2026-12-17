@@ -425,7 +425,54 @@ test("Karyne sales preserve cost-basis reliability and finance reports distingui
   assert.match(api, /COALESCE\(si\.cost_basis_status,'unknown'\)/);
   assert.match(api, /estimated_cogs/);
   assert.match(api, /estimated_lines/);
-  assert.match(api, /profitIsComplete:safeNumber\(totals\.unknown_cost_lines\)===0&&safeNumber\(totals\.estimated_cost_lines\)===0/);
+  assert.match(api, /profitIsComplete:unknownCostLines===0&&estimatedCostLines===0&&safeNumber\(refunds\.refunds_count\)===0/);
   assert.match(admin, /report\.estimatedCostLines/);
   assert.match(admin, /report\.unknownCostLines/);
+});
+
+
+test("Karyne reports separate sales performance from cash flow and use completed refund dates", () => {
+  const reportStart = api.indexOf("async function getFinancialReport(");
+  const reportEnd = api.indexOf("async function getAdminBootstrap()", reportStart);
+  const report = api.slice(reportStart, reportEnd);
+  assert.ok(reportStart >= 0 && reportEnd > reportStart, "Financial report query must exist");
+  assert.match(report, /America\/Bogota/);
+  assert.match(report, /completed_at >=/);
+  assert.match(report, /gross_sales_usd/);
+  assert.match(report, /net_sales_usd/);
+  assert.match(report, /unknown_cost_lines/);
+  assert.match(report, /estimated_cost_lines/);
+  assert.match(report, /sale_payments/);
+  assert.match(report, /purchase_payments/);
+  assert.match(report, /expense_payments/);
+  assert.match(report, /generate_series\(\$1::date,\$2::date/);
+  assert.match(report, /topProducts:/);
+  assert.match(report, /expensesByCategory:/);
+  assert.match(report, /byPaymentMethod:/);
+  assert.match(report, /bySource:/);
+  assert.match(report, /profitIsComplete:unknownCostLines===0&&estimatedCostLines===0&&safeNumber\(refunds\.refunds_count\)===0/);
+});
+
+test("Karyne admin reports provide kitchen-specific charts, date presets, explanation and CSV exports", () => {
+  for (const id of [
+    "salesTrendChart", "salesTopProducts", "salesChannels",
+    "salesPaymentMethods", "salesPaymentMethodTable", "salesReportCustomers",
+    "financeResultChart", "financeCashflowChart", "financeExpenseCategories", "financeTrendChart"
+  ]) {
+    assert.ok(admin.includes("renderHorizontalBars") || admin.includes("renderLineTrendChart"));
+    assert.ok(adminHtml.includes('id="' + id + '"'), "Missing report visualization: " + id);
+  }
+  assert.match(admin, /salesCurrencyChart/);
+  assert.match(admin, /function exportSalesReport/);
+  assert.match(admin, /function exportFinanceReport/);
+  assert.match(admin, /applyReportPreset/);
+  assert.match(admin, /America\/Bogota|Hora de Bogotá/);
+  assert.match(adminHtml, /qué preparaciones se venden/i);
+  assert.match(adminHtml, /ni el saldo bancario/);
+  assert.match(adminHtml, /id="salesReportPreset"/);
+  assert.match(adminHtml, /id="financePreset"/);
+  assert.match(adminHtml, /id="exportSalesReportBtn"/);
+  assert.match(adminHtml, /id="exportFinanceReportBtn"/);
+  assert.match(publicCss, /\.karyne-report-grid/);
+  assert.match(publicCss, /\.karyne-line-svg/);
 });
