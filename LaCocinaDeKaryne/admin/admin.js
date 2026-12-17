@@ -1444,7 +1444,7 @@
     if(currency==='VES') {
       rateWrap.hidden=false;rateInput.readOnly=false;
       nextRate=Number(DB.getConfig().vesRate)||0;
-      if(!(nextRate>0))nextRate=Number(rateInput.value)||0;
+      if(!(nextRate>0)&&previousCurrency==='VES')nextRate=Number(rateInput.value)||0;
       rateInput.value=nextRate>0?String(nextRate):'';
       rateStatus.textContent=nextRate>0?'Tasa editable para esta compra.':'Configura la tasa VES en Configuración.';
     } else if(currency==='COP') {
