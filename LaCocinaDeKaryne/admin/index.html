@@ -309,6 +309,17 @@
               <label>Fecha de compra
                 <input id="purchaseDate" type="date" required />
               </label>
+              <label>Moneda de los costos unitarios
+                <select id="purchaseCostCurrency">
+                  <option value="USD">USD · Dólares</option>
+                  <option value="VES">VES · Bolívares</option>
+                  <option value="COP">COP · Pesos</option>
+                </select>
+              </label>
+              <label id="purchaseCostRateWrap" hidden>Tasa de compra (por USD)
+                <input id="purchaseCostRate" type="number" min="0.000001" step="any" inputmode="decimal" />
+                <span id="purchaseCostRateStatus" class="field-help"></span>
+              </label>
               <label class="full">Buscar producto para agregar
                 <input id="purchaseProductSearch" type="search" placeholder="Escribe el nombre del producto…" autocomplete="off" />
               </label>
