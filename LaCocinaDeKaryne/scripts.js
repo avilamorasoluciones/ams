@@ -7,6 +7,40 @@
   let config = {};
   const selectedVariants = new Map();
   let carouselTimer = null;
+  let catalogQuery = '';
+  let catalogCategory = '';
+  let catalogSort = 'default';
+  let catalogLayout = 'grid';
+
+  function normalizeCatalogText(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
+  }
+  function applyCatalogLayout() {
+    const grid = $('#productsGrid');
+    if (grid) grid.className = 'products-grid layout-' + catalogLayout;
+    $$('[data-catalog-layout]').forEach(button => {
+      const active = button.dataset.catalogLayout === catalogLayout;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+  function updateCatalogToolbar(allProducts) {
+    const categorySelect = $('#catalogCategory');
+    if (categorySelect) {
+      const current = catalogCategory;
+      const categories = [...new Set(allProducts.map(item => String(item.category || '').trim()).filter(Boolean))]
+        .sort((a,b) => a.localeCompare(b,'es',{sensitivity:'base'}));
+      categorySelect.innerHTML = '<option value="">Todas las categorías</option>' +
+        categories.map(category => '<option value="' + esc(category) + '">' + esc(category) + '</option>').join('');
+      if (categories.includes(current)) categorySelect.value = current;
+      else { catalogCategory = ''; categorySelect.value = ''; }
+    }
+    const search = $('#catalogSearch');
+    if (search && search.value !== catalogQuery) search.value = catalogQuery;
+    const sort = $('#catalogSort');
+    if (sort) sort.value = catalogSort;
+    applyCatalogLayout();
+  }
 
   function loadCart() {
     try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); }
@@ -19,7 +53,16 @@
 
   const fmt = (n) => '$' + Number(n || 0).toFixed(2);
   function phoneDigits(value) { return String(value || '').replace(/\D/g, '').replace(/^00/, ''); }
-  function internationalPhone(value, countryCode) { let local = phoneDigits(value); if (local.startsWith('57') || local.startsWith('58')) return '+' + local; if (countryCode === '58' && local.startsWith('0')) local = local.slice(1); return '+' + countryCode + local; }
+  function internationalPhone(value, countryCode) {
+    let local = phoneDigits(value);
+    const code = String(countryCode || '57');
+    if ((code === '57' && local.startsWith('57') && local.length === 12) ||
+        (code === '58' && local.startsWith('58') && local.length === 12) ||
+        (code === '593' && local.startsWith('593') && local.length >= 11) ||
+        (code === '1' && local.startsWith('1') && local.length === 11)) return '+' + local;
+    if ((code === '58' || code === '593') && local.startsWith('0')) local = local.slice(1);
+    return '+' + code + local;
+  }
   function formatDeliveryDate(value) {
     const raw = String(value || '').slice(0, 10);
     const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -181,14 +224,46 @@
       if (!Array.isArray(products) || products.length === 0) {
         grid.innerHTML = '';
         empty.hidden = false;
+        const message = empty.querySelector('p');
+        if (message) message.textContent = 'Aún no hay productos disponibles. Vuelve pronto.';
+        if ($('#catalogResultCount')) $('#catalogResultCount').textContent = '0 productos';
+        updateCatalogToolbar([]);
         return;
       }
-      empty.hidden = true;
 
-      const sorted = products.slice().sort((a, b) => {
+      updateCatalogToolbar(products);
+      const query = normalizeCatalogText(catalogQuery);
+      const filtered = products.filter(product => {
+        const matchesCategory = !catalogCategory || String(product.category || '') === catalogCategory;
+        const name = normalizeCatalogText(product.name);
+        const searchable = normalizeCatalogText([product.name,product.category,product.description].join(' '));
+        return matchesCategory && (!query || searchable.includes(query));
+      });
+      const sorted = filtered.slice().sort((a,b) => {
+        if (catalogSort === 'name-asc') return String(a.name || '').localeCompare(String(b.name || ''),'es',{sensitivity:'base'});
+        if (catalogSort === 'name-desc') return String(b.name || '').localeCompare(String(a.name || ''),'es',{sensitivity:'base'});
+        if (catalogSort === 'price-asc') return Number(a.price || 0)-Number(b.price || 0) ||
+          String(a.name || '').localeCompare(String(b.name || ''),'es',{sensitivity:'base'});
+        if (catalogSort === 'price-desc') return Number(b.price || 0)-Number(a.price || 0) ||
+          String(a.name || '').localeCompare(String(b.name || ''),'es',{sensitivity:'base'});
+        if (query) {
+          const aPrefix = normalizeCatalogText(a.name).startsWith(query) ? 0 : 1;
+          const bPrefix = normalizeCatalogText(b.name).startsWith(query) ? 0 : 1;
+          if (aPrefix !== bPrefix) return aPrefix-bPrefix;
+        }
         if (!!a.active !== !!b.active) return a.active ? -1 : 1;
         return (b.createdAt || 0) - (a.createdAt || 0);
       });
+      empty.hidden = sorted.length > 0;
+      const emptyMessage = empty.querySelector('p');
+      if (emptyMessage) emptyMessage.textContent = query || catalogCategory
+        ? 'No encontramos productos con esos filtros. Prueba otra búsqueda.'
+        : 'Aún no hay productos disponibles. Vuelve pronto.';
+      if ($('#catalogResultCount')) $('#catalogResultCount').textContent = sorted.length + ' producto' + (sorted.length === 1 ? '' : 's');
+      if (!sorted.length) {
+        grid.innerHTML = '';
+        return;
+      }
 
       grid.innerHTML = sorted
         .map((p) => {
@@ -643,6 +718,28 @@
       closeCart();
       if ($('#navLinks')) $('#navLinks').classList.remove('open');
       if ($('#navToggle')) $('#navToggle').setAttribute('aria-expanded', 'false');
+    });
+
+    const catalogSearch = $('#catalogSearch');
+    if (catalogSearch) catalogSearch.addEventListener('input',event => {
+      catalogQuery = event.target.value || '';
+      renderProducts();
+    });
+    const catalogCategorySelect = $('#catalogCategory');
+    if (catalogCategorySelect) catalogCategorySelect.addEventListener('change',event => {
+      catalogCategory = event.target.value || '';
+      renderProducts();
+    });
+    const catalogSortSelect = $('#catalogSort');
+    if (catalogSortSelect) catalogSortSelect.addEventListener('change',event => {
+      catalogSort = event.target.value || 'default';
+      renderProducts();
+    });
+    document.body.addEventListener('click',event => {
+      const layoutButton = event.target.closest('[data-catalog-layout]');
+      if (!layoutButton) return;
+      catalogLayout = layoutButton.dataset.catalogLayout || 'grid';
+      applyCatalogLayout();
     });
 
     const refreshCatalogBtn = $('#refreshCatalogBtn');
