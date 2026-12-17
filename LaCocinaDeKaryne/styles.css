@@ -1604,3 +1604,17 @@ body.pos-modal-open { overflow: hidden; }
   .admin-result-count { text-align:left; }
   .pos-products-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+.admin-product-toolbar { display:grid; grid-template-columns:minmax(200px,1fr) minmax(150px,.65fr) minmax(170px,.7fr); gap:10px; align-items:end; }
+.admin-product-toolbar label { display:flex; flex-direction:column; align-items:stretch; gap:6px; min-width:0; }
+.admin-product-toolbar input,.admin-product-toolbar select { width:100%; min-width:0; min-height:38px; padding:7px 10px; border:1px solid var(--border); border-radius:9px; background:white; color:var(--text); }
+.pos-catalog-controls { grid-template-columns:minmax(0,1.4fr) minmax(145px,.7fr) minmax(145px,.7fr); }
+@media (max-width:1100px) {
+  .pos-catalog-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .pos-catalog-controls .pos-search { grid-column:1 / -1; }
+}
+@media (max-width:680px) {
+  .admin-product-toolbar { grid-template-columns:minmax(0,1fr); }
+  .pos-catalog-controls { grid-template-columns:minmax(0,1fr); }
+  .pos-catalog-controls .pos-search { grid-column:auto; }
+}
