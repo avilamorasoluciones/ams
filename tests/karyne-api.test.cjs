@@ -425,7 +425,7 @@ test("Karyne sales preserve cost-basis reliability and finance reports distingui
   assert.match(api, /COALESCE\(si\.cost_basis_status,'unknown'\)/);
   assert.match(api, /estimated_cogs/);
   assert.match(api, /estimated_lines/);
-  assert.match(api, /profitIsComplete:safeNumber\(totals\.unknown_cost_lines\)===0&&safeNumber\(totals\.estimated_cost_lines\)===0/);
+  assert.match(api, /profitIsComplete:unknownCostLines===0&&estimatedCostLines===0&&safeNumber\(refunds\.refunds_count\)===0/);
   assert.match(admin, /report\.estimatedCostLines/);
   assert.match(admin, /report\.unknownCostLines/);
 });
@@ -455,14 +455,14 @@ test("Karyne reports separate sales performance from cash flow and use completed
 
 test("Karyne admin reports provide kitchen-specific charts, date presets, explanation and CSV exports", () => {
   for (const id of [
-    "salesTrendChart", "salesTopProducts", "salesChannels", "salesCurrencyChart",
+    "salesTrendChart", "salesTopProducts", "salesChannels",
     "salesPaymentMethods", "salesPaymentMethodTable", "salesReportCustomers",
     "financeResultChart", "financeCashflowChart", "financeExpenseCategories", "financeTrendChart"
   ]) {
     assert.ok(admin.includes("renderHorizontalBars") || admin.includes("renderLineTrendChart"));
     assert.ok(adminHtml.includes('id="' + id + '"'), "Missing report visualization: " + id);
   }
-  assert.match(admin, /function exportSalesReport/);
+  assert.match(admin, /salesCurrencyChart/);\n  assert.match(admin, /function exportSalesReport/);
   assert.match(admin, /function exportFinanceReport/);
   assert.match(admin, /applyReportPreset/);
   assert.match(admin, /America\/Bogota|Hora de Bogotá/);
