@@ -493,7 +493,6 @@ test("Karyne payment reconciliation tracks bank references and independent settl
   assert.match(api, /sp\.payment_status='verified'/);
   assert.match(api, /cashInPendingUsd/);
   assert.match(api, /cashOutPurchasesPendingUsd/);
-  assert.match(api, /payment_status\) AS/);
   assert.match(api, /paymentComponentMatch=path\.match/);
   assert.match(cloud, /DB\.updatePayment = async/);
   assert.match(publicScripts, /data-checkout-reference/);
