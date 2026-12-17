@@ -804,14 +804,16 @@ function validateProductPayload(body) {
   const name = String(body.name || '').trim();
   const price = Number(body.price);
   const stock = Number(body.stock);
-  if (!name || !Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0) {
-    throw Object.assign(new Error('Revisa el nombre, precio y stock del producto.'), { status: 400 });
+  const averageCostUsd=body.averageCostUsd===''||body.averageCostUsd==null?null:Number(body.averageCostUsd);
+  if (!name || !Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0 ||
+      (averageCostUsd!==null&&(!Number.isFinite(averageCostUsd)||averageCostUsd<0))) {
+    throw Object.assign(new Error('Revisa el nombre, precio, costo y stock del producto.'), { status: 400 });
   }
   const images = Array.isArray(body.images)
     ? body.images.filter((image) => image && (image.key || String(image.variantName || '').trim()))
     : [];
   return {
-    name, price, stock,
+    name, price, stock, averageCostUsd,
     description: String(body.description || ''),
     category: String(body.category || ''),
     active: body.active !== false,
@@ -843,8 +845,8 @@ async function saveProduct(body, id = null) {
   if (!id) {
     const [row] = await query(
       `WITH new_product AS (
-         INSERT INTO products (name,description,price,stock,category,active,has_variants)
-         VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id
+         INSERT INTO products (name,description,price,stock,category,active,has_variants,average_cost_usd,cost_basis_status)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$9,CASE WHEN $9::numeric IS NULL THEN 'unknown' ELSE 'known' END) RETURNING id
        ), new_images AS (
          INSERT INTO product_images (product_id,object_key,variant_name,sort_order,mime_type,size_bytes)
          SELECT np.id, x.key, COALESCE(x.variant_name, ''), COALESCE(x.sort_order, 0), COALESCE(x.mime_type, 'image/jpeg'), COALESCE(x.size_bytes, 0)
@@ -852,15 +854,18 @@ async function saveProduct(body, id = null) {
            CROSS JOIN LATERAL jsonb_to_recordset($8::jsonb) AS x(key text,variant_name text,sort_order int,mime_type text,size_bytes bigint)
          RETURNING id
        ) SELECT id FROM new_product`,
-      [p.name,p.description,p.price,p.stock,p.category,p.active,p.hasVariants,imageJson],
+      [p.name,p.description,p.price,p.stock,p.category,p.active,p.hasVariants,imageJson,p.averageCostUsd],
     );
     return row;
   }
   const results = await transaction([
     {
-      query: `UPDATE products SET name=$2,description=$3,price=$4,stock=$5,category=$6,active=$7,has_variants=$8,updated_at=now()
+      query: `UPDATE products SET name=$2,description=$3,price=$4,stock=$5,category=$6,active=$7,has_variants=$8,
+        average_cost_usd=COALESCE($9::numeric,average_cost_usd),
+        cost_basis_status=CASE WHEN $9::numeric IS NULL THEN cost_basis_status ELSE 'known' END,
+        updated_at=now()
         WHERE id=$1::uuid RETURNING id`,
-      params: [id,p.name,p.description,p.price,p.stock,p.category,p.active,p.hasVariants],
+      params: [id,p.name,p.description,p.price,p.stock,p.category,p.active,p.hasVariants,p.averageCostUsd],
     },
     { query: 'DELETE FROM product_images WHERE product_id=$1::uuid', params: [id] },
     {
