@@ -958,7 +958,7 @@
       if (query && !searchable.includes(query)) return false;
       if (status === 'active' && !product.active) return false;
       if (status === 'inactive' && product.active) return false;
-      if (status === 'low' && (Number(product.stock)||0) > 5) return false;
+      if (status === 'low' && ((Number(product.stock)||0) <= 0 || (Number(product.stock)||0) > 5)) return false;
       if (status === 'out' && (Number(product.stock)||0) > 0) return false;
       return true;
     });
@@ -1566,7 +1566,7 @@
       const haystack = posSearchKey(posCustomerDisplayName(customer) + ' ' + phones);
       return !query || haystack.includes(query) || (selectedCustomer && String(customer.id) === String(selectedCustomer.id));
     }).sort((a,b) => posCustomerDisplayName(a).localeCompare(posCustomerDisplayName(b),'es',{sensitivity:'base'}));
-    select.innerHTML = '<option value="">Venta sin cliente guardado</option>' + customers.map(customer => {
+    select.innerHTML = '<option value="">Sin cliente identificado</option>' + customers.map(customer => {
       const phone = customer.phone || (customer.phones?.[0]?.phone || '');
       return '<option value="' + esc(customer.id) + '">' + esc(posCustomerDisplayName(customer)) + (phone ? ' · ' + esc(phone) : '') + '</option>';
     }).join('');
