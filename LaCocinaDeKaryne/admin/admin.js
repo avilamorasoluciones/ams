@@ -2822,34 +2822,23 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
       else { $('#manualSaleExchangeRate').readOnly = false; $('#manualSaleRateStatus').textContent = ''; }
       updateManualSalePreview();
     });
-    $('#confirmPaymentCurrency').addEventListener('change', () => {
-      const currency = $('#confirmPaymentCurrency').value;
-      const config = DB.getConfig();
-      const rate = currency === 'COP' ? config.copRate : config.vesRate;
-      $('#confirmPaymentRate').value = currency === 'USD' ? '' : (rate || '');
-      if (currency === 'COP') loadCopRateInto($('#confirmPaymentRate'), $('#confirmPaymentRateStatus')).then(updateConfirmPaymentPreview);
-      else { $('#confirmPaymentRate').readOnly = false; $('#confirmPaymentRateStatus').textContent = ''; updateConfirmPaymentPreview(); }
-    });
-    $('#confirmPaymentRate').addEventListener('input', updateConfirmPaymentPreview);
     $('#cancelConfirmPayment').addEventListener('click', closeConfirmPaymentModal);
     $('#confirmPendingPayment').addEventListener('click', handleConfirmPendingPayment);
     $('#copyConfirmPaymentAmount').addEventListener('click', async () => {
-      const order = DB.getPendingOrders().find(item => item.id === confirmingOrderId);
-      if (!order) return;
-      const currency = $('#confirmPaymentCurrency').value || 'USD';
-      const rate = Number($('#confirmPaymentRate').value);
-      if (currency !== 'USD' && (!Number.isFinite(rate) || rate <= 0)) return toast('Ingresa una tasa válida.', 'error');
-      const total = Number(order.total) || 0;
-      const amount = currency === 'USD' ? fmt(total) + ' USD' : formatReceivedAmount(currency, total * rate);
-      const message = currency === 'USD'
-        ? 'Hola. El total de tu pedido es ' + amount + '.'
-        : 'Hola. El total de tu pedido es ' + amount + '. Tasa aplicada: ' + rate.toLocaleString(currency === 'VES' ? 'es-VE' : 'es-CO') + ' ' + (currency === 'VES' ? 'Bs/USD' : 'COP/USD') + '. Referencia: ' + fmt(total) + ' USD.';
+      const order=DB.getPendingOrders().find(item=>item.id===confirmingOrderId);
+      if(!order)return;
       try {
-        await navigator.clipboard.writeText(message);
-        toast('Importe copiado para el cliente ✅');
-      } catch {
-        toast('No se pudo copiar el importe.', 'error');
-      }
+        const split=getAdminPaymentComponents('confirmPaymentRows');
+        if(Math.abs(split.totalUsd-Number(order.total))>0.02)throw new Error('El desglose debe equivaler al total del pedido.');
+        const lines=['Hola. Este es el desglose del pago de tu pedido:'];
+        split.payments.forEach(payment=>{
+          lines.push(formatReceivedAmount(payment.currency,payment.amount)+' · '+payment.paymentMethod);
+          if(payment.currency!=='USD')lines.push('Tasa: '+Number(payment.exchangeRate).toLocaleString('es-CO')+' '+payment.currency+'/USD');
+        });
+        lines.push('Total equivalente: '+fmt(order.total)+' USD.');
+        await navigator.clipboard.writeText(lines.join('\\n'));
+        toast('Desglose de pago copiado ✅');
+      } catch(error) { toast(error?.message||'No se pudo copiar el desglose.','error'); }
     });
     $('#copyManualSaleAmount').addEventListener('click', async () => {
       const form = $('#manualSaleForm');
@@ -2901,29 +2890,11 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
       editingSaleId = null;
     });
     $('#saveEditOrder').addEventListener('click', saveEditModal);
-    // Keep the sale payment preview synchronized with edited quantities, currency and rate.
+    // Keep the edited sale total and split-payment balance synchronized.
     $('#editOrderItems').addEventListener('input', updateEditedSalePaymentPreview);
     $('#editOrderItems').addEventListener('change', updateEditedSalePaymentPreview);
-    $('#editSaleExchangeRate').addEventListener('input', updateEditedSalePaymentPreview);
-    $('#editSalePaymentCurrency').addEventListener('change', async () => {
-      const sale = DB.getSales().find(item => item.id === editingSaleId);
-      const currency = $('#editSalePaymentCurrency').value || 'USD';
-      const config = DB.getConfig();
-      const savedRate = sale && currency === sale.paymentCurrency ? Number(sale.exchangeRate) : 0;
-      const configuredRate = currency === 'VES' ? Number(config.vesRate) : Number(config.copRate);
-      const rateInput = $('#editSaleExchangeRate');
-      $('#editSaleRateWrap').hidden = currency === 'USD';
-      $('#editSaleRateLabel').textContent = 'Tasa aplicada (' + (currency === 'VES' ? 'Bs.' : 'COP') + ' por USD)';
-      rateInput.readOnly = false;
-      rateInput.value = currency === 'USD' ? '' : (savedRate > 0 ? savedRate : (configuredRate > 0 ? configuredRate : ''));
-      if (currency === 'COP' && !(savedRate > 0)) {
-        try { await loadCopRateInto(rateInput, $('#editSaleRateStatus')); }
-        catch (_) { /* The user can still enter a valid rate manually. */ }
-      } else {
-        $('#editSaleRateStatus').textContent = '';
-      }
-      updateEditedSalePaymentPreview();
-    });
+    $('#editSalePaymentRows').addEventListener('input',updateEditedSalePaymentPreview);
+    $('#editSalePaymentRows').addEventListener('change',updateEditedSalePaymentPreview);
 
     $('#closeHistory').addEventListener('click', () => $('#historyModal').classList.remove('open'));
     $('#cancelEditClient').addEventListener('click', () => {
