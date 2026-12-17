@@ -368,3 +368,10 @@ test("Karyne only marks an exact phone match as an automatically detected duplic
   assert.match(admin, /if \(phoneMatches.length === 1\)[\s\S]*selectPosCustomer\(match.id,true\)/);
   assert.match(admin, /data-pos-match-phone/);
 });
+
+test("Karyne puts manual POS before the sales history and keeps all page sizes session-scoped", () => {
+  const salesView = adminHtml.slice(adminHtml.indexOf('<section class="admin-view" data-view="ventas">'), adminHtml.indexOf('<section class="admin-view" data-view="clientes">'));
+  assert.ok(salesView.indexOf('🛒 Punto de venta') < salesView.indexOf('🧾 Historial de ventas'));
+  assert.match(admin, /const adminPagination = \{[\s\S]*products:[\s\S]*sales:[\s\S]*clients:/);
+  assert.doesNotMatch(admin, /localStorage\.(?:setItem|getItem).*page/i);
+});
