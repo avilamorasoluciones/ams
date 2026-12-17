@@ -862,7 +862,10 @@ async function manualSale(body) {
        ON CONFLICT (source_type,source_id,product_id) DO NOTHING RETURNING id
      )
      SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_sale) AS id,
-            (SELECT total FROM new_sale) AS total,(SELECT id FROM customer_row) AS customer_id`,
+            (SELECT total FROM new_sale) AS total,(SELECT id FROM customer_row) AS customer_id,
+            (SELECT payment_currency FROM new_sale) AS payment_currency,
+            (SELECT exchange_rate FROM new_sale) AS exchange_rate,
+            (SELECT paid_total FROM new_sale) AS paid_total`,
     [JSON.stringify(payloadItems),customerName,customerName || 'Venta manual',String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),paymentCurrency,paymentCurrency !== 'USD' ? exchangeRate : null,customerId || null],
   );
   if (!row?.valid || !row.id) throw Object.assign(new Error('No se pudo registrar la venta. Comprueba los productos.'), { status: 409 });
