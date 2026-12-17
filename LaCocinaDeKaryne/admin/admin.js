@@ -1047,7 +1047,15 @@
     $('#editCustPayment').value = c.payment || '';
     $('#editCustDelivery').value = c.delivery || 'Domicilio';
     const salePaymentSection = $('#editSalePaymentSection');
+    const orderPaymentSection = $('#editOrderPaymentSection');
     salePaymentSection.hidden = type !== 'sale';
+    orderPaymentSection.hidden = type !== 'order';
+    if (type === 'order') {
+      const storedPayments=Array.isArray(data.payments)&&data.payments.length?data.payments:[{
+        currency:'USD',amount:data.total,exchangeRate:null,paymentMethod:c.payment||'No especificado',autoAmount:true
+      }];
+      renderAdminPaymentRows('editOrderPaymentRows',storedPayments);
+    }
     if (type === 'sale') {
       const storedPayments=Array.isArray(data.payments)&&data.payments.length?data.payments:[{
         currency:data.paymentCurrency||'USD',amount:data.paidTotal??data.total,
@@ -1127,10 +1135,15 @@
       const oldCustomer = o ? o.customer : {};
 
       const detectedCustomer = DB.getOrCreateCustomer(newCustomer.name, newCustomer.phone, newCustomer);
+      let paymentComponents;
+      try {
+        paymentComponents=getAdminPaymentComponents('editOrderPaymentRows');
+        if(Math.abs(paymentComponents.totalUsd-newTotal)>0.02) throw new Error('Los pagos deben equivaler al nuevo total del pedido ('+fmt(newTotal)+' USD).');
+      } catch(error) { toast(error.message,'error');return; }
 
       await DB.updatePendingOrder(editingOrderId, {
         items: newItems,
-        total: newTotal,
+        payments:paymentComponents.payments,
         customerId: detectedCustomer.id,
         customer: { ...oldCustomer, ...newCustomer, id: detectedCustomer.id }
       });
@@ -1378,6 +1391,7 @@
       purchasePaymentRows:['purchasePaymentSummary',getPurchaseTotal()],
       expensePaymentRows:['expensePaymentSummary',null],
       editSalePaymentRows:['editSalePaymentPreview',getEditingSaleTotal()],
+      editOrderPaymentRows:['editOrderPaymentPreview',getEditingOrderTotal()],
     };
     const context=contexts[containerId];
     if(context)updateAdminPaymentSummary(containerId,context[0],context[1]);
@@ -1385,6 +1399,14 @@
 
   function getPurchaseTotal() {
     return purchaseDraftItems.reduce((sum,item)=>sum+(Number(item.qty)||0)*(Number(item.unitCostUsd)||0),0);
+  }
+
+  function getEditingOrderTotal() {
+    if(!editingOrderId)return null;
+    return Array.from($('#editOrderItems')?.querySelectorAll('input[data-order-prod]')||[]).reduce((sum,input)=>{
+      const product=DB.getProduct(input.dataset.orderProd);
+      return sum+Math.max(0,Number(input.value)||0)*Number(product?.price??input.dataset.price??0);
+    },0);
   }
 
   function getEditingSaleTotal() {
@@ -2573,6 +2595,7 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
     $('#posAddPaymentBtn')?.addEventListener('click',()=>appendAdminPaymentRow('posPaymentRows'));
     $('#confirmAddPaymentBtn')?.addEventListener('click',()=>appendAdminPaymentRow('confirmPaymentRows'));
     $('#editSaleAddPaymentBtn')?.addEventListener('click',()=>appendAdminPaymentRow('editSalePaymentRows'));
+    $('#editOrderAddPaymentBtn')?.addEventListener('click',()=>appendAdminPaymentRow('editOrderPaymentRows'));
     $('#purchaseAddPaymentBtn')?.addEventListener('click',()=>appendAdminPaymentRow('purchasePaymentRows'));
     $('#expenseAddPaymentBtn')?.addEventListener('click',()=>appendAdminPaymentRow('expensePaymentRows'));
     document.addEventListener('click',event=>{
@@ -2939,6 +2962,10 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
     $('#editOrderItems').addEventListener('change', updateEditedSalePaymentPreview);
     $('#editSalePaymentRows').addEventListener('input',updateEditedSalePaymentPreview);
     $('#editSalePaymentRows').addEventListener('change',updateEditedSalePaymentPreview);
+    $('#editOrderItems').addEventListener('input',()=>updateAdminPaymentSummary('editOrderPaymentRows','editOrderPaymentPreview',getEditingOrderTotal()));
+    $('#editOrderItems').addEventListener('change',()=>updateAdminPaymentSummary('editOrderPaymentRows','editOrderPaymentPreview',getEditingOrderTotal()));
+    $('#editOrderPaymentRows').addEventListener('input',()=>updateAdminPaymentSummary('editOrderPaymentRows','editOrderPaymentPreview',getEditingOrderTotal()));
+    $('#editOrderPaymentRows').addEventListener('change',()=>updateAdminPaymentSummary('editOrderPaymentRows','editOrderPaymentPreview',getEditingOrderTotal()));
 
     $('#closeHistory').addEventListener('click', () => $('#historyModal').classList.remove('open'));
     $('#cancelEditClient').addEventListener('click', () => {
