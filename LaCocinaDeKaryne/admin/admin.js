@@ -1649,10 +1649,11 @@
 
   function openManualSaleModal() {
     posCart = [];
+    posSelectedCustomerId = '';
     posNewCustomerMode = false;
-    renderPosCustomerSelect($('#posCustomerSearch')?.value || '');
-    $('#posCustomerSelect').value = posSelectedCustomerId || '';
     $('#posCustomerSearch').value = '';
+    renderPosCustomerSelect('');
+    $('#posCustomerSelect').value = '';
     posNewCustomerMode = false;
     $('#posNewCustomerFields').hidden = true;
     updatePosCustomerSelection();
