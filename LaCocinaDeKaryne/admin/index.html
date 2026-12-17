@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <link rel="icon" type="image/jpeg" href="../img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="../img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="../styles.css?v=20261217-pos6" />
+  <link rel="stylesheet" href="../styles.css?v=20261217-pos7" />
   <meta name="robots" content="noindex,nofollow" />
 </head>
 <body>
@@ -404,6 +404,11 @@
             </div>
           </form>
         </div>
+        <div class="admin-card">
+          <h2>📚 Historial de gastos operativos</h2>
+          <div id="expensesList"></div>
+          <div class="admin-pagination" id="expensesPagination"></div>
+        </div>
       </section>
 
       <section class="admin-view" data-view="config">
@@ -688,19 +693,8 @@
 
       <div class="modal-section" id="editSalePaymentSection" hidden>
         <h4 style="margin: 0 0 10px 0; font-size: 14px;">Pago registrado</h4>
-        <div class="form-grid">
-          <label>Moneda recibida
-            <select id="editSalePaymentCurrency">
-              <option value="USD">Dólares (USD)</option>
-              <option value="VES">Bolívares (VES)</option>
-              <option value="COP">Pesos colombianos (COP)</option>
-            </select>
-          </label>
-          <label id="editSaleRateWrap" hidden><span id="editSaleRateLabel">Tasa aplicada (Bs. por USD)</span>
-            <input type="number" id="editSaleExchangeRate" min="0.000001" step="any" inputmode="decimal" />
-            <span class="field-help" id="editSaleRateStatus"></span>
-          </label>
-        </div>
+        <div id="editSalePaymentRows" class="admin-payment-rows"></div>
+        <button type="button" class="btn-secondary small" id="editSaleAddPaymentBtn">＋ Agregar otro componente</button>
         <p id="editSalePaymentPreview" style="font-size:14px;font-weight:800;margin:8px 0 0;color:var(--text);"></p>
       </div>
 
@@ -766,7 +760,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="../db.js?v=20261214-9"></script>
-  <script src="../cloud.js?v=20261217-contacts2"></script>
-  <script src="admin.js?v=20261217-pos6"></script>
+  <script src="../cloud.js?v=20261217-multipay1"></script>
+  <script src="admin.js?v=20261217-pos7"></script>
 </body>
 </html>
