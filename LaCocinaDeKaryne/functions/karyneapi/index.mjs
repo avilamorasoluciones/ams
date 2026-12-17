@@ -553,7 +553,7 @@ async function getFinancialReport(fromDate,toDate) {
                 COALESCE(c.name,CASE WHEN ps.source='manual' THEN 'Venta manual sin cliente' ELSE 'Cliente no identificado' END) AS customer_name,
                 COUNT(*)::int AS sales_count,SUM(ps.total) AS gross_sales_usd
            FROM period_sales ps LEFT JOIN customers c ON c.id=ps.customer_id
-          GROUP BY COALESCE(ps.customer_id::text,'unassigned:'||ps.source),ps.customer_id,c.name,ps.source
+          GROUP BY COALESCE(ps.customer_id::text,'unassigned:'||ps.source),ps.customer_id,c.name,CASE WHEN ps.customer_id IS NULL THEN ps.source ELSE '' END
        ), customer_payments AS (
          SELECT COALESCE(ps.customer_id::text,'unassigned:'||ps.source) AS customer_key,
                 SUM(sp.amount_usd) AS collected_usd,
@@ -569,7 +569,7 @@ async function getFinancialReport(fromDate,toDate) {
            FROM sale_refunds r JOIN sales s ON s.id=r.sale_id
            LEFT JOIN customers c ON c.id=s.customer_id
           WHERE r.status='completed' AND r.completed_at >= ${startAt} AND r.completed_at < ${endAt}
-          GROUP BY COALESCE(s.customer_id::text,'unassigned:'||s.source),c.name,s.source
+          GROUP BY COALESCE(s.customer_id::text,'unassigned:'||s.source),c.name,CASE WHEN s.customer_id IS NULL THEN s.source ELSE '' END
        ), customer_keys AS (
          SELECT customer_key FROM customer_sales
          UNION SELECT customer_key FROM customer_refunds
