@@ -106,13 +106,17 @@
   let posCart = [];
   let posSelectedCustomerId = '';
   let posNewCustomerMode = false;
+  let purchaseDraftItems = [];
+  let cachedFinanceReport = null;
   const adminPagination = {
     products: { page: 1, pageSize: 10, container: 'productsPagination' },
     sales: { page: 1, pageSize: 10, container: 'salesPagination' },
     clients: { page: 1, pageSize: 10, container: 'clientsPagination' },
     refunds: { page: 1, pageSize: 10, container: 'refundsPagination' },
     pending: { page: 1, pageSize: 10, container: 'pendingPagination' },
-    quick: { page: 1, pageSize: 10, container: 'quickPagination' }
+    quick: { page: 1, pageSize: 10, container: 'quickPagination' },
+    purchases: { page: 1, pageSize: 10, container: 'purchasesPagination' },
+    expenses: { page: 1, pageSize: 10, container: 'expensesPagination' }
   };
   let panelAuthenticated = false;
   let refundSaleId = null;
@@ -960,6 +964,152 @@
   }
 
 
+
+  function paymentMethodOptions(selected='') {
+    const methods=Array.isArray(DB.getConfig().paymentMethods)?DB.getConfig().paymentMethods:[];
+    const values=[...new Set(methods.map(value=>String(value||'').trim()).filter(Boolean))];
+    if(!values.length)values.push('Efectivo','Transferencia','Zelle');
+    if(selected&&!values.includes(selected))values.unshift(selected);
+    return values.map(method=>'<option value="'+esc(method)+'" '+(method===selected?'selected':'')+'>'+esc(method)+'</option>').join('');
+  }
+
+  function adminPaymentRows(containerId) {
+    return Array.from(document.getElementById(containerId)?.querySelectorAll('[data-admin-payment-row]')||[]);
+  }
+
+  function renderAdminPaymentRows(containerId,entries) {
+    const container=document.getElementById(containerId);
+    if(!container)return;
+    const rows=Array.isArray(entries)&&entries.length?entries:[{
+      currency:'USD',amount:'',exchangeRate:null,paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'
+    }];
+    container.innerHTML=rows.map(entry=>{
+      const currency=String(entry.currency||'USD').toUpperCase();
+      const rate=entry.exchangeRate==null?'':String(entry.exchangeRate);
+      return `
+        <div class="admin-payment-row" data-admin-payment-row>
+          <label>Moneda
+            <select data-admin-payment-currency>
+              <option value="USD" ${currency==='USD'?'selected':''}>USD</option>
+              <option value="VES" ${currency==='VES'?'selected':''}>VES</option>
+              <option value="COP" ${currency==='COP'?'selected':''}>COP</option>
+            </select>
+          </label>
+          <label>Importe
+            <input data-admin-payment-amount type="number" min="0.01" step="0.01" inputmode="decimal" value="${entry.amount==null?'':esc(entry.amount)}" placeholder="0.00" />
+          </label>
+          <label class="admin-payment-method">Medio de pago
+            <select data-admin-payment-method>${paymentMethodOptions(entry.paymentMethod||'')}</select>
+          </label>
+          <label class="admin-payment-rate">Tasa / USD
+            <input data-admin-payment-rate type="number" min="0.000001" step="any" inputmode="decimal" value="${esc(rate)}" ${currency==='USD'||currency==='COP'?'readonly':''} />
+          </label>
+          <button type="button" class="btn-danger small" data-admin-payment-remove aria-label="Quitar pago" ${rows.length===1?'disabled':''}>×</button>
+          <small class="admin-payment-rate-status" data-admin-payment-rate-status></small>
+          <small class="admin-payment-equivalent" data-admin-payment-equivalent></small>
+        </div>`;
+    }).join('');
+    container.querySelectorAll('[data-admin-payment-row]').forEach(row=>refreshAdminPaymentRow(row));
+  }
+
+  async function refreshAdminPaymentRow(row) {
+    const currency=row.querySelector('[data-admin-payment-currency]')?.value||'USD';
+    const rateInput=row.querySelector('[data-admin-payment-rate]');
+    const status=row.querySelector('[data-admin-payment-rate-status]');
+    if(!rateInput)return;
+    if(currency==='USD') {
+      rateInput.value='1';rateInput.readOnly=true;
+      if(status)status.textContent='Sin conversión';
+    } else if(currency==='VES') {
+      rateInput.readOnly=false;
+      if(!(Number(rateInput.value)>0))rateInput.value=String(Number(DB.getConfig().vesRate)||'');
+      if(status)status.textContent=Number(rateInput.value)>0?'Tasa configurable':'Configura la tasa VES en Configuración.';
+    } else {
+      rateInput.readOnly=true;
+      await loadCopRateInto(rateInput,status);
+    }
+    updateAdminPaymentRowEquivalent(row);
+  }
+
+  function updateAdminPaymentRowEquivalent(row) {
+    const currency=row.querySelector('[data-admin-payment-currency]')?.value||'USD';
+    const amount=Number(row.querySelector('[data-admin-payment-amount]')?.value);
+    const rate=Number(row.querySelector('[data-admin-payment-rate]')?.value);
+    const equivalent=currency==='USD'?amount:(rate>0?amount/rate:0);
+    const display=row.querySelector('[data-admin-payment-equivalent]');
+    if(display)display.textContent=Number.isFinite(equivalent)&&equivalent>0?'≈ '+fmt(equivalent)+' USD':'';
+  }
+
+  function appendAdminPaymentRow(containerId) {
+    const rows=adminPaymentRows(containerId).map(row=>({
+      currency:row.querySelector('[data-admin-payment-currency]').value,
+      amount:row.querySelector('[data-admin-payment-amount]').value,
+      exchangeRate:Number(row.querySelector('[data-admin-payment-rate]').value)||null,
+      paymentMethod:row.querySelector('[data-admin-payment-method]').value
+    }));
+    if(rows.length>=6)return toast('Puedes combinar hasta seis componentes de pago.','error');
+    rows.push({currency:'USD',amount:'',paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'});
+    renderAdminPaymentRows(containerId,rows);
+  }
+
+  function getAdminPaymentComponents(containerId) {
+    const components=adminPaymentRows(containerId).map(row=>{
+      const currency=row.querySelector('[data-admin-payment-currency]').value||'USD';
+      const amount=Number(row.querySelector('[data-admin-payment-amount]').value);
+      const rate=currency==='USD'?null:Number(row.querySelector('[data-admin-payment-rate]').value);
+      const paymentMethod=row.querySelector('[data-admin-payment-method]').value.trim();
+      return {currency,amount,exchangeRate:rate,paymentMethod};
+    });
+    if(!components.length)throw new Error('Agrega al menos un componente de pago.');
+    for(const payment of components) {
+      if(!Number.isFinite(payment.amount)||payment.amount<=0)throw new Error('Completa el importe de cada componente de pago.');
+      if(!payment.paymentMethod)throw new Error('Selecciona un medio de pago para cada componente.');
+      if(payment.currency!=='USD'&&(!Number.isFinite(payment.exchangeRate)||payment.exchangeRate<=0))throw new Error('Ingresa una tasa válida para cada pago en moneda distinta de USD.');
+    }
+    const totalUsd=components.reduce((sum,payment)=>sum+(payment.currency==='USD'?payment.amount:payment.amount/payment.exchangeRate),0);
+    return {payments:components,totalUsd:Number(totalUsd.toFixed(2))};
+  }
+
+  function updateAdminPaymentSummary(containerId,summaryId,expectedUsd=null) {
+    const summary=document.getElementById(summaryId);
+    if(!summary)return;
+    let result;
+    try { result=getAdminPaymentComponents(containerId); }
+    catch(error) { summary.textContent=error.message;summary.classList.remove('is-valid');summary.classList.add('is-invalid');return; }
+    if(expectedUsd==null) {
+      summary.textContent='Total del gasto: '+fmt(result.totalUsd)+' USD equivalente.';
+      summary.classList.add('is-valid');summary.classList.remove('is-invalid');
+      return;
+    }
+    const delta=result.totalUsd-Number(expectedUsd||0);
+    if(Math.abs(delta)<=0.02) {
+      summary.textContent='Pago distribuido correctamente · '+fmt(result.totalUsd)+' de '+fmt(expectedUsd)+' USD.';
+      summary.classList.add('is-valid');summary.classList.remove('is-invalid');
+    } else {
+      summary.textContent=delta<0?'Faltan '+fmt(Math.abs(delta))+' USD por distribuir.':'Hay un excedente de '+fmt(delta)+' USD.';
+      summary.classList.remove('is-valid');summary.classList.add('is-invalid');
+    }
+  }
+
+  function adminDateInputValue(date=new Date()) {
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+    const get=type=>parts.find(part=>part.type===type)?.value||'';
+    return get('year')+'-'+get('month')+'-'+get('day');
+  }
+
+  function setReportDateDefaults() {
+    const today=adminDateInputValue();
+    const month=today.slice(0,8)+'01';
+    ['salesReportTo','financeTo','purchaseDate','expenseDate'].forEach(id=>{
+      const input=document.getElementById(id);
+      if(input&&!input.value)input.value=today;
+    });
+    ['salesReportFrom','financeFrom'].forEach(id=>{
+      const input=document.getElementById(id);
+      if(input&&!input.value)input.value=month;
+    });
+  }
+
   function resetAdminPage(key) {
     if (adminPagination[key]) adminPagination[key].page = 1;
   }
@@ -1001,6 +1151,8 @@
     else if (key === 'clients') renderClients();
     else if (key === 'refunds') renderRefunds();
     else if (key === 'pending' || key === 'quick') renderDashboard();
+    else if (key === 'purchases') renderPurchases();
+    else if (key === 'expenses') renderExpenses();
   }
 
   function renderProductsList() {
