@@ -488,7 +488,7 @@ test("Karyne payment reconciliation tracks bank references and independent settl
   assert.match(api, /async function updatePaymentComponent/);
   assert.match(api, /payment_component_updated/);
   assert.match(api, /admin_audit_log/);
-  assert.match(api, /paymentStatus==='reported'&&defaultStatus!=='reported'\?'pending'/);
+  assert.match(api, /requestedStatus==='reported'&&defaultStatus!=='reported'\?'pending'/);
   assert.match(api, /forceStatus:'reported'/);
   assert.match(api, /sp\.payment_status='verified'/);
   assert.match(api, /cashInPendingUsd/);
