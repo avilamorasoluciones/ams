@@ -2221,7 +2221,7 @@ async function route(request) {
   if (saleMatch && method === 'PATCH') return json(await updateSale(saleMatch[1],await request.json()));
   const customerMatch = path.match(/^\/api\/admin\/customers\/([0-9a-f-]{36})$/i);
   if (customerMatch && method === 'PATCH') return json(await updateCustomer(customerMatch[1],await request.json()));
-  const paymentComponentMatch=path.match(/^\\/api\\/admin\\/payments\\/(sale|order|purchase|expense)\\/([0-9a-f-]{36})$/i);
+  const paymentComponentMatch=path.match(/^\/api\/admin\/payments\/(sale|order|purchase|expense)\/([0-9a-f-]{36})$/i);
   if(paymentComponentMatch&&method==='PATCH') {
     return json(await updatePaymentComponent(paymentComponentMatch[1].toLowerCase(),paymentComponentMatch[2],asObject(await request.json())));
   }
