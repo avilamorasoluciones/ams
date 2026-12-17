@@ -50,14 +50,14 @@ test("Karyne split payments validate currency, rates, methods and reconcile to U
   assert.ok(splitMigration.includes('CREATE TABLE IF NOT EXISTS public.sale_payments'));
   assert.ok(splitMigration.includes('CREATE TABLE IF NOT EXISTS public.order_payments'));
   assert.match(api, /async function normalizePaymentSplits/);
-  assert.match(api, /!\\['USD','VES','COP'\\]\\.includes\\(currency\\)/);
-  assert.match(api, /if\\(Math\\.abs\\(sum-roundMoney\\(totalUsd\\)\\)>0\\.02\\)/);
+  assert.ok(api.includes("!['USD','VES','COP'].includes(currency)"));
+  assert.ok(api.includes("Math.abs(sum-roundMoney(totalUsd))>0.02"));
   assert.match(api, /function paymentSnapshot/);
   assert.match(api, /payment_currency=\$12/);
   assert.match(api, /INSERT INTO sale_payments/);
   assert.match(api, /INSERT INTO order_payments/);
-  assert.match(admin, /getAdminPaymentComponents\\('posPaymentRows'\\)/);
-  assert.match(admin, /getAdminPaymentComponents\\('confirmPaymentRows'\\)/);
+  assert.ok(admin.includes("getAdminPaymentComponents('posPaymentRows')"));
+  assert.ok(admin.includes("getAdminPaymentComponents('confirmPaymentRows')"));
   assert.match(adminHtml, /id="posPaymentRows"/);
   assert.match(adminHtml, /id="confirmPaymentRows"/);
   assert.match(adminHtml, /id="editSalePaymentRows"/);
@@ -400,7 +400,7 @@ test("Karyne finance report separates net sales, cost of goods, expenses and inv
   assert.match(adminHtml, /data-view="finanzas"/);
   assert.match(adminHtml, /id="financeFrom"/);
   assert.match(admin, /DB\.getFinanceReport/);
-  assert.match(admin, /Faltan costos históricos/);
+  assert.ok(admin.includes("unknownCostLines") && admin.includes("estimatedCostLines"));
   assert.match(admin, /DB\.createExpense\(/);
 });
 
