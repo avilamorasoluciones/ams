@@ -553,10 +553,13 @@
     if(!product)return;
     const existing=purchaseDraftItems.find(item=>String(item.productId)===String(product.id));
     if(existing)existing.qty+=1;
-    else purchaseDraftItems.push({
-      productId:product.id,qty:1,
-      unitCostUsd:Number(product.averageCostUsd)||0,
-    });
+    else {
+      const rate=getPurchaseCostRate()||1;
+      purchaseDraftItems.push({
+        productId:product.id,qty:1,
+        unitCostAmount:Number(((Number(product.averageCostUsd)||0)*rate).toFixed(4)),
+      });
+    }
     renderPurchaseItems();
     $('#purchaseProductSearch').value='';
     $('#purchaseProductResults').innerHTML='';
@@ -579,6 +582,7 @@
   function renderPurchaseItems() {
     const container=$('#purchaseItems');
     if(!container)return;
+    const currency=getPurchaseCostCurrency();
     if(!purchaseDraftItems.length) {
       container.innerHTML='<div class="admin-empty">Aún no agregas productos.</div>';
     } else {
@@ -588,7 +592,7 @@
           <div class="purchase-item-row" data-purchase-item="${esc(item.productId)}">
             <strong>${esc(product?.name||'Producto no disponible')}</strong>
             <label>Cantidad<input type="number" min="1" step="1" value="${item.qty}" data-purchase-qty /></label>
-            <label>Costo unitario USD<input type="number" min="0" step="0.0001" value="${item.unitCostUsd}" data-purchase-cost /></label>
+            <label>Costo unitario ${currency}<input type="number" min="0" step="0.0001" value="${item.unitCostAmount}" data-purchase-cost /></label>
             <button type="button" class="btn-danger small" data-purchase-remove="${esc(item.productId)}" aria-label="Quitar producto">×</button>
           </div>`;
       }).join('');
@@ -621,7 +625,12 @@
       return;
     }
     list.innerHTML=page.map(purchase=>{
-      const items=(purchase.items||[]).map(item=>`${item.qty} × ${esc(item.name)} · ${fmt(item.unitCostUsd)} c/u`).join('<br>');
+      const items=(purchase.items||[]).map(item=>{
+        const amount=formatReceivedAmount(item.unitCostCurrency||'USD',item.unitCostAmount??item.unitCostUsd);
+        const rate=item.unitCostCurrency&&item.unitCostCurrency!=='USD'&&item.unitCostExchangeRate
+          ? ' · tasa '+Number(item.unitCostExchangeRate).toLocaleString('es-CO')+' '+item.unitCostCurrency+'/USD' : '';
+        return item.qty+' × '+esc(item.name)+' · '+esc(amount)+' c/u'+esc(rate)+' · '+fmt(item.unitCostUsd)+' USD c/u';
+      }).join('<br>');
       const payments=(purchase.payments||[]).map(payment=>esc(formatReceivedAmount(payment.currency,payment.amount))+' · '+esc(payment.paymentMethod||'')).join('<br>');
       const date=new Date(purchase.purchasedAt).toLocaleDateString('es-CO');
       return `<div class="sale-row purchase-history-row">
