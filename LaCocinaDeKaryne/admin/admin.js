@@ -1425,7 +1425,10 @@
 
   function paymentMethodOptions(selected='') {
     const methods=Array.isArray(DB.getConfig().paymentMethods)?DB.getConfig().paymentMethods:[];
-    const values=[...new Set([...methods,'Efectivo','Transferencia','Zelle'].map(value=>String(value||'').trim()).filter(Boolean))];
+    const configured=methods.map(value=>String(value||'').trim()).filter(Boolean);
+    const hasCombinedVes=configured.some(value=>categoryKey(value)==='transferencia y/o pago movil en bolivares');
+    const granularVes=hasCombinedVes?['Transferencia bancaria VES','Pago Móvil VES']:[];
+    const values=[...new Set([...configured,...granularVes,'Efectivo','Transferencia','Zelle'].map(value=>String(value||'').trim()).filter(Boolean))];
     if(selected&&!values.includes(selected))values.unshift(selected);
     return values.map(method=>'<option value="'+esc(method)+'" '+(method===selected?'selected':'')+'>'+esc(method)+'</option>').join('');
   }
