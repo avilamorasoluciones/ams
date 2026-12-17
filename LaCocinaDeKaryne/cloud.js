@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const API_BASE = 'https://br-purple-waterfall-bdfe7g5d-karyneapi.compute.c-8.us-east-2.aws.neon.tech';
+  const API_BASE = 'https://br-red-sun-bdmsbgz5-karyneapi.compute.c-8.us-east-2.aws.neon.tech';
   const TOKEN_KEY = 'karyne_admin_token';
   const DEFAULT_CONFIG = {
     businessName: 'La Cocina de Karyne',
@@ -24,6 +24,9 @@
     pendingOrders: [],
     sales: [],
     refunds: [],
+    purchases: [],
+    expenses: [],
+    suppliers: [],
     histories: {},
     adminUsername: '',
     initialized: false
@@ -126,6 +129,9 @@
     state.pendingOrders = Array.isArray(data.pendingOrders) ? data.pendingOrders : [];
     state.sales = Array.isArray(data.sales) ? data.sales : [];
     state.refunds = Array.isArray(data.refunds) ? data.refunds : [];
+    state.purchases = Array.isArray(data.purchases) ? data.purchases : [];
+    state.expenses = Array.isArray(data.expenses) ? data.expenses : [];
+    state.suppliers = Array.isArray(data.suppliers) ? data.suppliers : [];
     state.histories = data.histories && typeof data.histories === 'object' ? data.histories : {};
     state.adminUsername = String(data.credentials?.username || '');
     state.initialized = true;
@@ -161,6 +167,9 @@
   DB.getPendingOrders = () => state.pendingOrders.filter(order => order.status === 'pending');
   DB.getSales = () => state.sales.slice();
   DB.getRefunds = () => state.refunds.slice();
+  DB.getPurchases = () => state.purchases.slice();
+  DB.getExpenses = () => state.expenses.slice();
+  DB.getSuppliers = () => state.suppliers.slice();
   DB.getCustomers = () => state.customers.slice();
   DB.getCustomerHistory = (id) => (state.histories[id] || []).slice();
   DB.reconcileCustomers = () => state.customers;
@@ -242,6 +251,9 @@
     state.pendingOrders = [];
     state.sales = [];
     state.refunds = [];
+    state.purchases = [];
+    state.expenses = [];
+    state.suppliers = [];
     state.histories = {};
     state.adminUsername = '';
     emitUpdate();
@@ -253,7 +265,8 @@
     body: JSON.stringify({
       requestId: order.requestId || (crypto.randomUUID ? crypto.randomUUID() : (Date.now() + '-' + Math.random())),
       customer: order.customer || {},
-      items: order.items || []
+      items: order.items || [],
+      payments: order.payments || []
     })
   });
 
@@ -328,6 +341,7 @@
   }, true);
 
   DB.getCopSpotRate = async () => api('/api/admin/exchange-rates/cop', {}, true);
+  DB.getPublicCopSpotRate = async () => api('/api/exchange-rates/cop');
 
   DB.updateConfig = async (patch) => {
     const current = DB.getConfig();
@@ -346,6 +360,24 @@
     await refreshAdmin();
     return result;
   };
+
+  DB.createPurchase = async (purchase) => {
+    const result = await api('/api/admin/purchases', { method:'POST', body:JSON.stringify(purchase) }, true);
+    await refreshAdmin();
+    return result;
+  };
+
+  DB.createExpense = async (expense) => {
+    const result = await api('/api/admin/expenses', { method:'POST', body:JSON.stringify(expense) }, true);
+    await refreshAdmin();
+    return result;
+  };
+
+  DB.getFinanceReport = async (from,to) => api(
+    '/api/admin/finance/report?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to),
+    {},
+    true
+  );
 
   DB.updateSale = async (id, patch) => {
     const result = await api('/api/admin/sales/' + encodeURIComponent(id), {
