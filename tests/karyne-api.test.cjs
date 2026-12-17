@@ -333,3 +333,8 @@ test("Karyne keeps a selected POS customer selected while filtering and supports
   assert.match(admin, /posProductSort/);
   assert.match(admin, /stock-low/);
 });
+
+test("Karyne inventory stock-low filter excludes zero-stock products from low-stock results", () => {
+  assert.match(admin, /status === 'low' && \(\(Number\(product\.stock\)\|\|0\) <= 0 \|\| \(Number\(product\.stock\)\|\|0\) > 5\)/);
+  assert.match(admin, /Sin cliente identificado/);
+});
