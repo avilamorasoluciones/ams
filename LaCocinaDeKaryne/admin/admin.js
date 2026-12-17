@@ -299,6 +299,9 @@
       productos: ['Productos', 'Gestiona tu catálogo, precios e inventario.'],
       ventas: ['Ventas', 'Consulta ingresos y registra ventas manuales.'],
       clientes: ['Clientes', 'Directorio de clientes guardados automáticamente.'],
+      compras: ['Compras', 'Registra entradas de inventario, proveedores y pagos.'],
+      reportes: ['Reportes', 'Consulta ventas por moneda y por cliente.'],
+      finanzas: ['Finanzas', 'Revisa utilidad estimada y flujo de caja por período.'],
       config: ['Configuración', 'Datos del negocio y del catálogo público.'],
     };
     const [t, s] = titles[view] || ['Panel', ''];
@@ -309,6 +312,17 @@
     if (view === 'productos') { renderProductsList(); resetProductForm(); }
     if (view === 'ventas') renderSales();
     if (view === 'clientes') { selectedClients.clear(); renderClients(); }
+    if (view === 'compras') {
+      setReportDateDefaults();
+      if(!adminPaymentRows('purchasePaymentRows').length)renderAdminPaymentRows('purchasePaymentRows');
+      renderPurchaseItems();renderPurchases();
+    }
+    if (view === 'reportes') renderSalesReport();
+    if (view === 'finanzas') {
+      setReportDateDefaults();
+      if(!adminPaymentRows('expensePaymentRows').length)renderAdminPaymentRows('expensePaymentRows');
+      renderExpenses();renderFinanceReport();
+    }
     if (view === 'config') fillConfigForm();
   }
 
@@ -2589,6 +2603,34 @@ old confirm preview removal  function openConfirmPaymentModal(order) {
     });
     $('#posSubmitSaleBtn')?.addEventListener('click',submitPosSale);
     $('#posClearCartBtn')?.addEventListener('click',() => { posCart = []; renderPosCart(); });
+    $('#purchaseForm')?.addEventListener('submit',submitPurchase);
+    $('#expenseForm')?.addEventListener('submit',submitExpense);
+    $('#purchaseProductSearch')?.addEventListener('input',event=>renderPurchaseProductSearch(event.target.value));
+    $('#purchaseProductResults')?.addEventListener('click',event=>{
+      const button=event.target.closest('[data-purchase-add]');
+      if(button)addPurchaseProduct(button.dataset.purchaseAdd);
+    });
+    $('#purchaseItems')?.addEventListener('input',event=>{
+      const row=event.target.closest('[data-purchase-item]');
+      if(!row)return;
+      const item=purchaseDraftItems.find(entry=>String(entry.productId)===String(row.dataset.purchaseItem));
+      if(!item)return;
+      if(event.target.matches('[data-purchase-qty]'))item.qty=Math.max(1,Math.floor(Number(event.target.value)||1));
+      if(event.target.matches('[data-purchase-cost]'))item.unitCostUsd=Math.max(0,Number(event.target.value)||0);
+      $('#purchaseTotal').textContent=fmt(getPurchaseTotal())+' USD';
+      updateAdminPaymentSummary('purchasePaymentRows','purchasePaymentSummary',getPurchaseTotal());
+    });
+    $('#purchaseItems')?.addEventListener('click',event=>{
+      const button=event.target.closest('[data-purchase-remove]');
+      if(!button)return;
+      purchaseDraftItems=purchaseDraftItems.filter(item=>String(item.productId)!==String(button.dataset.purchaseRemove));
+      renderPurchaseItems();
+    });
+    $('#purchasesSearch')?.addEventListener('input',()=>{resetAdminPage('purchases');renderPurchases();});
+    $('#purchasesSort')?.addEventListener('change',()=>{resetAdminPage('purchases');renderPurchases();});
+    $('#expensesSearch')?.addEventListener('input',()=>{resetAdminPage('expenses');renderExpenses();});
+    $('#loadSalesReportBtn')?.addEventListener('click',renderSalesReport);
+    $('#loadFinanceBtn')?.addEventListener('click',renderFinanceReport);
     ['adminProductSort','adminProductStatus'].forEach(id => document.getElementById(id)?.addEventListener('change',() => { resetAdminPage('products'); renderProductsList(); }));
     $('#adminProductSearch')?.addEventListener('input',() => { resetAdminPage('products'); renderProductsList(); });
     ['salesStatusFilter','salesSourceFilter','salesSort'].forEach(id => document.getElementById(id)?.addEventListener('change',() => { resetAdminPage('sales'); renderSales(); }));
