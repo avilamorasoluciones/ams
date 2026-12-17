@@ -11,6 +11,7 @@ const credentialMigration = read("LaCocinaDeKaryne/functions/karyneapi/migration
 const currencyMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261215_ves_sales_currency.sql");
 const refundMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261216_sale_refunds.sql");
 const customerContactsMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261217_customer_contacts.sql");
+const paymentReconciliationMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261217_payment_reconciliation_traceability.sql");
 const admin = read("LaCocinaDeKaryne/admin/admin.js");
 const adminHtml = read("LaCocinaDeKaryne/admin/index.html");
 const cloud = read("LaCocinaDeKaryne/cloud.js");
@@ -475,4 +476,32 @@ test("Karyne admin reports provide kitchen-specific charts, date presets, explan
   assert.match(adminHtml, /id="exportFinanceReportBtn"/);
   assert.match(publicCss, /\.karyne-report-grid/);
   assert.match(publicCss, /\.karyne-line-svg/);
+});
+
+
+test("Karyne payment reconciliation tracks bank references and independent settlement status", () => {
+  for (const field of [
+    "payment_status", "payment_reference", "bank_name", "payer_name", "note", "verified_at"
+  ]) {
+    assert.ok(paymentReconciliationMigration.includes("ADD COLUMN IF NOT EXISTS " + field), "Missing payment field: " + field);
+  }
+  assert.match(api, /async function updatePaymentComponent/);
+  assert.match(api, /payment_component_updated/);
+  assert.match(api, /admin_audit_log/);
+  assert.match(api, /paymentStatus==='reported'&&defaultStatus!=='reported'\?'pending'/);
+  assert.match(api, /forceStatus:'reported'/);
+  assert.match(api, /sp\.payment_status='verified'/);
+  assert.match(api, /cashInPendingUsd/);
+  assert.match(api, /cashOutPurchasesPendingUsd/);
+  assert.match(api, /payment_status\) AS/);
+  assert.match(api, /paymentComponentMatch=path\.match/);
+  assert.match(cloud, /DB\.updatePayment = async/);
+  assert.match(publicScripts, /data-checkout-reference/);
+  assert.match(publicScripts, /data-checkout-bank/);
+  assert.match(admin, /function paymentReconciliationRows/);
+  assert.match(admin, /function renderPaymentReconciliation/);
+  assert.match(admin, /function exportPaymentReconciliation/);
+  assert.match(admin, /data-payment-component-status/);
+  assert.match(adminHtml, /data-view="conciliacion"/);
+  assert.match(adminHtml, /id="paymentReconciliationTable"/.source||/id="paymentReconciliationList"/);
 });
