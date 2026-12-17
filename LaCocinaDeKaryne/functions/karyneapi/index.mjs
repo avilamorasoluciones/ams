@@ -499,18 +499,30 @@ async function getFinancialReport(fromDate,toDate) {
        FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
       WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')
       GROUP BY sp.currency ORDER BY sp.currency`,params:range},
-    {query:`SELECT COALESCE(c.id::text,'unassigned') AS customer_id,
-              COALESCE(c.name,CASE WHEN s.source='manual' THEN 'Venta manual sin cliente' ELSE 'Cliente no identificado' END) AS customer_name,
-              COUNT(DISTINCT s.id)::int AS sales_count,
-              COALESCE(SUM(DISTINCT s.total),0) AS gross_sales_usd,
-              COALESCE(SUM(sp.amount_usd),0) AS collected_usd,
-              COALESCE(SUM(sp.amount) FILTER(WHERE sp.currency='USD'),0) AS received_usd,
-              COALESCE(SUM(sp.amount) FILTER(WHERE sp.currency='VES'),0) AS received_ves,
-              COALESCE(SUM(sp.amount) FILTER(WHERE sp.currency='COP'),0) AS received_cop
-         FROM sales s LEFT JOIN customers c ON c.id=s.customer_id
-         LEFT JOIN sale_payments sp ON sp.sale_id=s.id
-        WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')
-        GROUP BY c.id,c.name,s.source ORDER BY collected_usd DESC`,params:range},
+    {query:`WITH period_sales AS (
+         SELECT id,customer_id,source,total FROM sales
+          WHERE status='confirmed' AND created_at >= $1::date AND created_at < ($2::date + INTERVAL '1 day')
+       ), sales_by_customer AS (
+         SELECT customer_id,source,COUNT(*)::int AS sales_count,SUM(total) AS gross_sales_usd
+           FROM period_sales GROUP BY customer_id,source
+       ), payments_by_customer AS (
+         SELECT ps.customer_id,SUM(sp.amount_usd) AS collected_usd,
+                SUM(sp.amount) FILTER(WHERE sp.currency='USD') AS received_usd,
+                SUM(sp.amount) FILTER(WHERE sp.currency='VES') AS received_ves,
+                SUM(sp.amount) FILTER(WHERE sp.currency='COP') AS received_cop
+           FROM period_sales ps JOIN sale_payments sp ON sp.sale_id=ps.id
+          GROUP BY ps.customer_id
+       )
+       SELECT COALESCE(c.id::text,'unassigned') AS customer_id,
+              COALESCE(c.name,CASE WHEN sbc.source='manual' THEN 'Venta manual sin cliente' ELSE 'Cliente no identificado' END) AS customer_name,
+              sbc.sales_count,sbc.gross_sales_usd,
+              COALESCE(pbc.collected_usd,0) AS collected_usd,
+              COALESCE(pbc.received_usd,0) AS received_usd,
+              COALESCE(pbc.received_ves,0) AS received_ves,
+              COALESCE(pbc.received_cop,0) AS received_cop
+         FROM sales_by_customer sbc LEFT JOIN customers c ON c.id=sbc.customer_id
+         LEFT JOIN payments_by_customer pbc ON pbc.customer_id=sbc.customer_id
+        ORDER BY collected_usd DESC`,params:range},
     {query:`SELECT COALESCE(SUM(amount_usd),0) AS sales_cash_in_usd FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
        WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')`,params:range},
     {query:`SELECT COALESCE(SUM(amount_usd),0) AS purchase_cash_out_usd FROM purchase_payments pp JOIN purchases p ON p.id=pp.purchase_id
