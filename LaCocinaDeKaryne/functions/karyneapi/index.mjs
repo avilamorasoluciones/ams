@@ -1000,7 +1000,11 @@ async function createOrder(body) {
     throw Object.assign(new Error('Uno o más productos ya no están disponibles. Actualiza el catálogo e inténtalo de nuevo.'), { status: 409 });
   }
   const totalUsd = safeNumber(priceCheck.total);
-  const payments = await normalizePaymentSplits(body.payments,totalUsd,{useConfiguredVes:true});
+  const legacyMethod=String(customer.payment||'No especificado').trim()||'No especificado';
+  const rawPayments=Array.isArray(body.payments)&&body.payments.length
+    ? body.payments
+    : [{currency:'USD',amount:totalUsd,paymentMethod:legacyMethod}];
+  const payments = await normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes:true});
   const paymentSummary = [...new Set(payments.map(item=>item.paymentMethod))].join(' + ');
 
   const [matchedCustomer] = await query(
@@ -1488,7 +1492,19 @@ async function updateSale(id, body) {
   );
   const totalUsd=safeNumber(priceCheck?.total);
   if(totalUsd<=0)throw Object.assign(new Error('La venta debe conservar al menos un producto con importe válido.'),{status:400});
-  const paymentList=await normalizePaymentSplits(body.payments,totalUsd);
+  let rawPaymentList=Array.isArray(body.payments)&&body.payments.length?body.payments:null;
+  if(!rawPaymentList) {
+    const currency=String(body.paymentCurrency||'USD').toUpperCase();
+    const rate=Number(body.exchangeRate);
+    const customerPayment=String(customer.payment||'No especificado');
+    rawPaymentList=[{
+      currency,
+      amount:currency==='USD'?totalUsd:totalUsd*rate,
+      exchangeRate:currency==='USD'?null:rate,
+      paymentMethod:customerPayment,
+    }];
+  }
+  const paymentList=await normalizePaymentSplits(rawPaymentList,totalUsd);
   const paymentFields=paymentSnapshot(paymentList,totalUsd);
   const name=String(customer.name||`${customer.firstName||''} ${customer.lastName||''}`).trim();
   const phone=String(customer.phone||'').trim();
