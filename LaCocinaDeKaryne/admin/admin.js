@@ -2284,7 +2284,7 @@ function paymentStatusSelect(kind,payment) {
       row.date||'',row.kind,row.record,row.counterparty,row.method,row.currency,
       row.amount,row.amountUsd,reconciliationStatusLabel(row.paymentStatus),row.bankName,row.reference,row.payerName,row.note,row.paymentId
     ].map(csvCell).join(';'))];
-    const blob=new Blob(['\\ufeff'+lines.join('\\r\\n')],{type:'text/csv;charset=utf-8;'});
+    const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
     const url=URL.createObjectURL(blob);
     const link=document.createElement('a');link.href=url;link.download='conciliacion-pagos-'+adminDateInputValue()+'.csv';
     document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
