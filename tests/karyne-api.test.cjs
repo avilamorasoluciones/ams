@@ -100,7 +100,7 @@ test("Karyne refunds are auditable, multi-currency, capped, and integrated with 
 test("Karyne COP spot rate endpoint is available to public and admin split payments", () => {
   assert.ok(api.includes("https://api.dolarencolombia.co/v1/spot/latest"));
   assert.match(api, /async function getCopSpotRate/);
-  assert.match(api, /path === '\\/api\\/exchange-rates\\/cop'/);
+  assert.ok(api.includes("path === '/api/exchange-rates/cop'"));
   assert.match(cloud, /DB\\.getPublicCopSpotRate = async/);
   assert.match(cloud, /DB\\.getCopSpotRate = async/);
   assert.match(publicScripts, /DB\\.getPublicCopSpotRate\\(\\)/);
