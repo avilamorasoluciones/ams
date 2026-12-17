@@ -361,59 +361,157 @@
 
       <section class="admin-view" data-view="reportes">
         <div class="admin-card">
-          <h2>📊 Reporte de ventas por período</h2>
-          <p class="card-sub">Ventas y cobros separados por moneda, con desglose de cuánto aportó cada cliente.</p>
+          <div class="karyne-report-heading">
+            <div>
+              <h2>📊 Reportes de ventas de La Cocina de Karyne</h2>
+              <p class="card-sub">Mira qué preparaciones se venden más, cómo cambian los pedidos, qué canal genera ventas y cómo reciben el dinero.</p>
+            </div>
+            <button type="button" class="btn-secondary small" id="exportSalesReportBtn">⬇ Exportar reporte CSV</button>
+          </div>
+          <div class="karyne-report-help">
+            <strong>Cómo leer este reporte:</strong> las ventas y los cobros se comparan en USD usando la tasa guardada en cada pago. Los importes originales en bolívares y pesos colombianos se muestran por separado. Una venta confirmada no significa necesariamente que el dinero ya esté en una cuenta bancaria.
+          </div>
           <div class="admin-list-toolbar admin-report-toolbar">
             <label>Desde<input id="salesReportFrom" type="date" /></label>
             <label>Hasta<input id="salesReportTo" type="date" /></label>
-            <button type="button" class="btn-primary small" id="loadSalesReportBtn">Consultar reporte</button>
+            <label>Período rápido
+              <select id="salesReportPreset">
+                <option value="">Elegir período…</option>
+                <option value="last7">Últimos 7 días</option>
+                <option value="last30">Últimos 30 días</option>
+                <option value="month">Este mes</option>
+                <option value="previousMonth">Mes anterior</option>
+                <option value="year">Este año</option>
+              </select>
+            </label>
+            <button type="button" class="btn-primary small" id="loadSalesReportBtn">Consultar ventas</button>
           </div>
           <div class="stats-grid" id="salesReportStats"></div>
-          <h3>Recaudación por moneda</h3>
-          <div id="salesReportCurrencies"></div>
-          <h3>Desglose por cliente</h3>
-          <div id="salesReportCustomers"></div>
-          <div id="salesReportStatus" class="field-help"></div>
+          <div class="karyne-report-grid">
+            <section class="karyne-report-card karyne-report-card-wide">
+              <h3>📈 Evolución de las ventas</h3>
+              <p>Venta neta por día: ventas confirmadas menos devoluciones completadas en la fecha seleccionada.</p>
+              <div id="salesTrendChart"></div>
+            </section>
+            <section class="karyne-report-card">
+              <h3>🍲 Preparaciones más vendidas</h3>
+              <p>Clasificación por unidades vendidas. El importe mostrado junto a cada preparación es venta bruta.</p>
+              <div id="salesTopProducts"></div>
+            </section>
+            <section class="karyne-report-card">
+              <h3>🛍️ De dónde llegan las ventas</h3>
+              <p>Compara pedidos recibidos desde la tienda en línea con las ventas registradas manualmente en el panel.</p>
+              <div id="salesChannels"></div>
+            </section>
+            <section class="karyne-report-card">
+              <h3>💱 Cobros por moneda</h3>
+              <p>El gráfico compara equivalentes USD. La tabla conserva el valor recibido en cada moneda.</p>
+              <div id="salesReportCurrencies"></div>
+            </section>
+            <section class="karyne-report-card">
+              <h3>💳 Medios de pago</h3>
+              <p>Compara efectivo, transferencia, Zelle y los medios personalizados registrados. Cada moneda se conserva en la tabla.</p>
+              <div id="salesPaymentMethods"></div>
+              <div id="salesPaymentMethodTable"></div>
+            </section>
+          </div>
+          <div class="karyne-report-card karyne-report-table-card">
+            <h3>👥 Ventas por cliente</h3>
+            <p>Consulta frecuencia de compra, ventas brutas, devoluciones, venta neta y cobros registrados por moneda.</p>
+            <div id="salesReportCustomers"></div>
+          </div>
+          <div id="salesReportStatus" class="field-help" aria-live="polite"></div>
         </div>
       </section>
 
       <section class="admin-view" data-view="finanzas">
         <div class="admin-card">
-          <h2>💹 Finanzas del negocio</h2>
-          <p class="card-sub">Calcula utilidad estimada y flujo de caja de un período. Las compras de mercancía son salidas de caja e inventario, no gasto operativo inmediato.</p>
+          <div class="karyne-report-heading">
+            <div>
+              <h2>💹 Finanzas de la cocina</h2>
+              <p class="card-sub">Revisa cuánto venden las preparaciones, cuánto cuesta producir lo que se vende, qué gastos tiene la cocina y cuánto dinero entra o sale.</p>
+            </div>
+            <button type="button" class="btn-secondary small" id="exportFinanceReportBtn">⬇ Exportar finanzas CSV</button>
+          </div>
+          <div class="karyne-report-help">
+            <strong>Importante:</strong> comprar ingredientes o mercancía aumenta el inventario y reduce el efectivo, pero no se registra otra vez como gasto operativo. El costo de esa mercancía se descuenta cuando se vende. El resultado es una estimación de gestión, no un estado contable certificado ni el saldo bancario.
+          </div>
           <div class="admin-list-toolbar admin-report-toolbar">
             <label>Desde<input id="financeFrom" type="date" /></label>
             <label>Hasta<input id="financeTo" type="date" /></label>
-            <button type="button" class="btn-primary small" id="loadFinanceBtn">Calcular período</button>
+            <label>Período rápido
+              <select id="financePreset">
+                <option value="">Elegir período…</option>
+                <option value="last7">Últimos 7 días</option>
+                <option value="last30">Últimos 30 días</option>
+                <option value="month">Este mes</option>
+                <option value="previousMonth">Mes anterior</option>
+                <option value="year">Este año</option>
+              </select>
+            </label>
+            <button type="button" class="btn-primary small" id="loadFinanceBtn">Calcular resultado</button>
           </div>
           <div class="stats-grid" id="financeStats"></div>
           <div id="financeCostWarning" class="finance-warning" hidden></div>
+          <div class="karyne-report-grid">
+            <section class="karyne-report-card">
+              <h3>🧾 Cómo se forma el resultado</h3>
+              <p>Compara ventas netas, costo de productos vendidos y gastos operativos.</p>
+              <div id="financeResultChart"></div>
+            </section>
+            <section class="karyne-report-card">
+              <h3>💸 Flujo de dinero registrado</h3>
+              <p>Cobros menos compras pagadas, gastos pagados y devoluciones pagadas.</p>
+              <div id="financeCashflowChart"></div>
+            </section>
+            <section class="karyne-report-card">
+              <h3>🧹 Gastos por categoría</h3>
+              <p>Identifica en qué rubros se están registrando los gastos operativos.</p>
+              <div id="financeExpenseCategories"></div>
+            </section>
+            <section class="karyne-report-card karyne-report-card-wide">
+              <h3>📉 Ventas y gastos a lo largo del período</h3>
+              <p>La tendencia ayuda a detectar días con ventas altas o gastos operativos elevados.</p>
+              <div id="financeTrendChart"></div>
+            </section>
+          </div>
           <div class="finance-breakdown" id="financeBreakdown"></div>
+          <div id="financeReportStatus" class="field-help" aria-live="polite"></div>
         </div>
         <div class="admin-card">
           <h2>➕ Registrar gasto operativo</h2>
+          <p class="card-sub">Registra costos del funcionamiento diario que no forman parte de la compra de inventario.</p>
           <form id="expenseForm" class="admin-form">
             <div class="form-grid">
               <label>Concepto
-                <input id="expenseTitle" maxlength="180" required placeholder="Ej. Gas, transporte, servicios…" />
+                <input id="expenseTitle" maxlength="180" required placeholder="Ej. Gas de cocina, compra de empaques, servicio…" />
               </label>
               <label>Categoría
                 <select id="expenseCategory">
-                  <option>Servicios</option><option>Transporte</option><option>Personal</option><option>Empaque</option><option>Alquiler</option><option>Mantenimiento</option><option>Publicidad</option><option>Otros</option>
+                  <option>Servicios públicos</option>
+                  <option>Transporte y domicilios</option>
+                  <option>Personal</option>
+                  <option>Empaques y desechables</option>
+                  <option>Limpieza e higiene</option>
+                  <option>Mantenimiento de equipos</option>
+                  <option>Arriendo</option>
+                  <option>Publicidad</option>
+                  <option>Comisiones bancarias y plataformas</option>
+                  <option>Otros</option>
                 </select>
               </label>
-              <label>Fecha
+              <label>Fecha del gasto
                 <input id="expenseDate" type="date" required />
               </label>
               <label class="full">Notas
-                <textarea id="expenseNotes" rows="2" placeholder="Opcional"></textarea>
+                <textarea id="expenseNotes" rows="2" placeholder="Proveedor, detalle del gasto, referencia o aclaración…"></textarea>
               </label>
             </div>
             <div class="admin-payment-split-wrap">
               <h3>Cómo se pagó el gasto</h3>
               <div id="expensePaymentRows" class="admin-payment-rows"></div>
               <button type="button" class="btn-secondary small" id="expenseAddPaymentBtn">＋ Agregar otro componente</button>
-              <div id="expensePaymentSummary" class="pos-payment-preview">Distribuye el total del gasto.</div>
+              <div id="expensePaymentSummary" class="pos-payment-preview">Distribuye el total del gasto entre uno o varios medios de pago.</div>
             </div>
             <div class="form-actions">
               <button type="submit" class="btn-primary" id="saveExpenseBtn">Registrar gasto</button>
@@ -422,6 +520,7 @@
         </div>
         <div class="admin-card">
           <h2>📚 Historial de gastos operativos</h2>
+          <p class="card-sub">Busca gastos ya registrados para revisar conceptos, fechas, categorías y valores.</p>
           <label class="admin-toolbar-search">Buscar gasto
             <input id="expensesSearch" type="search" placeholder="Concepto, categoría o nota…" />
           </label>
