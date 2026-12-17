@@ -345,6 +345,203 @@ function mapCustomerSnapshot(row) {
   };
 }
 
+
+async function createPurchase(body) {
+  const supplierName=String(body.supplierName||'').trim().slice(0,180);
+  const reference=String(body.reference||'').trim().slice(0,120);
+  const notes=String(body.notes||'').trim().slice(0,2000);
+  const purchasedAt=body.purchasedAt?new Date(body.purchasedAt):new Date();
+  const incoming=Array.isArray(body.items)?body.items:[];
+  if(!incoming.length||!Number.isFinite(purchasedAt.getTime())) throw Object.assign(new Error('Completa la fecha y agrega al menos un producto a la compra.'),{status:400});
+  const items=incoming.map(item=>({
+    product_id:String(item.productId||''),
+    qty:Math.floor(Number(item.qty)||0),
+    unit_cost_usd:Number(item.unitCostUsd),
+  }));
+  if(items.some(item=>!/^[0-9a-f-]{36}$/i.test(item.product_id)||item.qty<=0||!Number.isFinite(item.unit_cost_usd)||item.unit_cost_usd<0)) {
+    throw Object.assign(new Error('La compra contiene un producto, cantidad o costo inválido.'),{status:400});
+  }
+  const totalUsd=roundMoney(items.reduce((sum,item)=>sum+item.qty*item.unit_cost_usd,0));
+  if(totalUsd<=0) throw Object.assign(new Error('El total de la compra debe ser mayor que cero.'),{status:400});
+  const payments=await normalizePaymentSplits(body.payments,totalUsd);
+  const [row]=await query(
+    `WITH incoming AS MATERIALIZED (
+       SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int,unit_cost_usd numeric)
+     ), grouped AS MATERIALIZED (
+       SELECT product_id,SUM(qty)::int AS qty,SUM(qty*unit_cost_usd)::numeric AS cost_total,
+              (SUM(qty*unit_cost_usd)/NULLIF(SUM(qty),0))::numeric AS weighted_cost
+         FROM incoming GROUP BY product_id
+     ), locked_products AS MATERIALIZED (
+       SELECT p.id,p.name,p.stock,p.average_cost_usd,p.cost_basis_status,g.qty,g.cost_total,g.weighted_cost
+         FROM products p JOIN grouped g ON g.product_id=p.id
+        ORDER BY p.id FOR UPDATE OF p
+     ), validation AS (
+       SELECT COUNT(*)=(SELECT COUNT(*) FROM grouped) AND COUNT(*)>0 AS valid FROM locked_products
+     ), supplier_upsert AS (
+       INSERT INTO suppliers(name) SELECT $2 WHERE NULLIF($2,'') IS NOT NULL
+       ON CONFLICT ((lower(trim(name)))) DO UPDATE SET updated_at=now()
+       RETURNING id
+     ), supplier_ref AS (
+       SELECT id FROM supplier_upsert
+       UNION ALL
+       SELECT id FROM suppliers WHERE NULLIF($2,'') IS NOT NULL AND lower(trim(name))=lower(trim($2))
+       LIMIT 1
+     ), new_purchase AS (
+       INSERT INTO purchases(supplier_id,supplier_name_snapshot,reference,notes,total_usd,purchased_at)
+       SELECT (SELECT id FROM supplier_ref),$2,$3,$4,$5,$6::timestamptz
+        WHERE (SELECT valid FROM validation)
+       RETURNING id,total_usd
+     ), new_items AS (
+       INSERT INTO purchase_items(purchase_id,product_id,product_name_snapshot,quantity,unit_cost_usd,line_total_usd)
+       SELECT np.id,i.product_id,lp.name,i.qty,i.unit_cost_usd,ROUND(i.qty*i.unit_cost_usd,2)
+         FROM new_purchase np CROSS JOIN incoming i JOIN locked_products lp ON lp.id=i.product_id
+       RETURNING id
+     ), updated_products AS (
+       UPDATE products p SET
+         stock=p.stock+lp.qty,
+         average_cost_usd=CASE
+           WHEN p.stock=0 THEN lp.weighted_cost
+           WHEN p.average_cost_usd IS NULL THEN lp.weighted_cost
+           ELSE ((p.stock*p.average_cost_usd)+lp.cost_total)/NULLIF(p.stock+lp.qty,0)
+         END,
+         cost_basis_status=CASE
+           WHEN p.stock=0 THEN 'known'
+           WHEN p.average_cost_usd IS NULL THEN 'estimated'
+           ELSE p.cost_basis_status
+         END,
+         updated_at=now()
+        FROM locked_products lp,new_purchase np
+        WHERE p.id=lp.id
+       RETURNING p.id,p.name,lp.qty
+     ), movements AS (
+       INSERT INTO inventory_movements(product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
+       SELECT up.id,up.name,up.qty,'purchase','purchase',np.id
+         FROM updated_products up CROSS JOIN new_purchase np
+       ON CONFLICT(source_type,source_id,product_id) DO NOTHING
+       RETURNING id
+     ), payment_input AS (
+       SELECT * FROM jsonb_to_recordset($7::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+     ), new_payments AS (
+       INSERT INTO purchase_payments(purchase_id,currency,amount,exchange_rate,amount_usd,payment_method)
+       SELECT np.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+         FROM new_purchase np CROSS JOIN payment_input p
+       RETURNING id
+     )
+     SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_purchase) AS id,(SELECT total_usd FROM new_purchase) AS total_usd`,
+    [JSON.stringify(items),supplierName,reference,notes,totalUsd,purchasedAt.toISOString(),paymentRowsJson(payments)],
+  );
+  if(!row?.valid||!row.id) throw Object.assign(new Error('No se pudo registrar la compra. Comprueba que todos los productos sigan existiendo.'),{status:409});
+  return {id:row.id,totalUsd:safeNumber(row.total_usd),supplierName,payments};
+}
+
+async function createExpense(body) {
+  const title=String(body.title||'').trim().slice(0,180);
+  const category=String(body.category||'Otros').trim().slice(0,100)||'Otros';
+  const notes=String(body.notes||'').trim().slice(0,2000);
+  const spentAt=body.spentAt?new Date(body.spentAt):new Date();
+  if(!title||!Number.isFinite(spentAt.getTime())) throw Object.assign(new Error('Indica el concepto y una fecha válida para el gasto.'),{status:400});
+  const payments=Array.isArray(body.payments)?body.payments:[];
+  const totalUsd=roundMoney(payments.reduce((sum,item)=>{
+    const amount=Number(item?.amount),currency=String(item?.currency||'').toUpperCase(),rate=Number(item?.exchangeRate);
+    if(currency==='USD') return sum+(Number.isFinite(amount)?amount:0);
+    return sum+(Number.isFinite(amount)&&Number.isFinite(rate)&&rate>0?amount/rate:0);
+  },0));
+  const normalized=await normalizePaymentSplits(payments,totalUsd);
+  const [row]=await query(
+    `WITH new_expense AS (
+       INSERT INTO expenses(title,category,notes,total_usd,spent_at)
+       VALUES($1,$2,$3,$4,$5::timestamptz)
+       RETURNING id,total_usd
+     ), payment_input AS (
+       SELECT * FROM jsonb_to_recordset($6::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+     ), new_payments AS (
+       INSERT INTO expense_payments(expense_id,currency,amount,exchange_rate,amount_usd,payment_method)
+       SELECT e.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+         FROM new_expense e CROSS JOIN payment_input p
+       RETURNING id
+     )
+     SELECT id,total_usd FROM new_expense`,
+    [title,category,notes,totalUsd,spentAt.toISOString(),paymentRowsJson(normalized)],
+  );
+  return {id:row.id,totalUsd:safeNumber(row.total_usd),payments:normalized};
+}
+
+async function getFinancialReport(fromDate,toDate) {
+  const from=String(fromDate||'').trim(),to=String(toDate||'').trim();
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to) {
+    throw Object.assign(new Error('Selecciona un período de fechas válido.'),{status:400});
+  }
+  const range=[from,to];
+  const results=await transaction([
+    {query:`WITH period_sales AS (
+       SELECT s.id,s.customer_id,s.total FROM sales s
+        WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')
+     ), refunds AS (
+       SELECT sale_id,SUM(refund_amount_usd) AS refunded
+         FROM sale_refunds WHERE status='completed' GROUP BY sale_id
+     ), cost AS (
+       SELECT si.sale_id,SUM(si.quantity*si.unit_cost_usd) FILTER(WHERE si.unit_cost_usd IS NOT NULL) AS known_cogs,
+              COUNT(*) FILTER(WHERE si.unit_cost_usd IS NULL) AS unknown_lines
+         FROM sale_items si JOIN period_sales ps ON ps.id=si.sale_id GROUP BY si.sale_id
+     )
+     SELECT COALESCE(SUM(GREATEST(0,ps.total-COALESCE(r.refunded,0))),0) AS net_sales_usd,
+            COALESCE(SUM(COALESCE(r.refunded,0)),0) AS refunds_usd,
+            COALESCE(SUM(COALESCE(c.known_cogs,0)),0) AS known_cogs_usd,
+            COALESCE(SUM(COALESCE(c.unknown_lines,0)),0)::int AS unknown_cost_lines,
+            COUNT(*)::int AS sales_count
+       FROM period_sales ps LEFT JOIN refunds r ON r.sale_id=ps.id LEFT JOIN cost c ON c.sale_id=ps.id`,params:range},
+    {query:`SELECT COALESCE(SUM(total_usd),0) AS expenses_usd,COUNT(*)::int AS expenses_count
+       FROM expenses WHERE status='confirmed' AND spent_at >= $1::date AND spent_at < ($2::date + INTERVAL '1 day')`,params:range},
+    {query:`SELECT COALESCE(SUM(total_usd),0) AS purchases_usd,COUNT(*)::int AS purchases_count
+       FROM purchases WHERE status='confirmed' AND purchased_at >= $1::date AND purchased_at < ($2::date + INTERVAL '1 day')`,params:range},
+    {query:`SELECT sp.currency,SUM(sp.amount) AS amount,SUM(sp.amount_usd) AS amount_usd,COUNT(DISTINCT sp.sale_id)::int AS sales_count
+       FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
+      WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')
+      GROUP BY sp.currency ORDER BY sp.currency`,params:range},
+    {query:`SELECT COALESCE(c.id::text,'unassigned') AS customer_id,
+              COALESCE(c.name,CASE WHEN s.source='manual' THEN 'Venta manual sin cliente' ELSE 'Cliente no identificado' END) AS customer_name,
+              COUNT(DISTINCT s.id)::int AS sales_count,
+              COALESCE(SUM(DISTINCT s.total),0) AS gross_sales_usd,
+              COALESCE(SUM(sp.amount_usd),0) AS collected_usd,
+              COALESCE(SUM(sp.amount) FILTER(WHERE sp.currency='USD'),0) AS received_usd,
+              COALESCE(SUM(sp.amount) FILTER(WHERE sp.currency='VES'),0) AS received_ves,
+              COALESCE(SUM(sp.amount) FILTER(WHERE sp.currency='COP'),0) AS received_cop
+         FROM sales s LEFT JOIN customers c ON c.id=s.customer_id
+         LEFT JOIN sale_payments sp ON sp.sale_id=s.id
+        WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')
+        GROUP BY c.id,c.name,s.source ORDER BY collected_usd DESC`,params:range},
+    {query:`SELECT COALESCE(SUM(amount_usd),0) AS sales_cash_in_usd FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
+       WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')`,params:range},
+    {query:`SELECT COALESCE(SUM(amount_usd),0) AS purchase_cash_out_usd FROM purchase_payments pp JOIN purchases p ON p.id=pp.purchase_id
+       WHERE p.status='confirmed' AND p.purchased_at >= $1::date AND p.purchased_at < ($2::date + INTERVAL '1 day')`,params:range},
+    {query:`SELECT COALESCE(SUM(amount_usd),0) AS expense_cash_out_usd FROM expense_payments ep JOIN expenses e ON e.id=ep.expense_id
+       WHERE e.status='confirmed' AND e.spent_at >= $1::date AND e.spent_at < ($2::date + INTERVAL '1 day')`,params:range},
+    {query:`SELECT COALESCE(SUM(refund_amount_usd),0) AS refund_cash_out_usd FROM sale_refunds r JOIN sales s ON s.id=r.sale_id
+       WHERE r.status='completed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')`,params:range},
+  ]);
+  const totals=results[0][0]||{},expenses=results[1][0]||{},purchases=results[2][0]||{};
+  const salesCash=safeNumber(results[5][0]?.sales_cash_in_usd),purchaseCash=safeNumber(results[6][0]?.purchase_cash_out_usd);
+  const expenseCash=safeNumber(results[7][0]?.expense_cash_out_usd),refundCash=safeNumber(results[8][0]?.refund_cash_out_usd);
+  const revenue=safeNumber(totals.net_sales_usd),cogs=safeNumber(totals.known_cogs_usd),expenseValue=safeNumber(expenses.expenses_usd);
+  return {
+    from,to,
+    revenueUsd:revenue,refundsUsd:safeNumber(totals.refunds_usd),
+    costOfGoodsSoldUsd:cogs,unknownCostLines:safeNumber(totals.unknown_cost_lines),
+    expensesUsd:expenseValue,profitUsd:roundMoney(revenue-cogs-expenseValue),
+    profitIsComplete:safeNumber(totals.unknown_cost_lines)===0,
+    salesCount:safeNumber(totals.sales_count),expenseCount:safeNumber(expenses.expenses_count),
+    purchasesUsd:safeNumber(purchases.purchases_usd),purchaseCount:safeNumber(purchases.purchases_count),
+    cashInUsd:salesCash,cashOutPurchasesUsd:purchaseCash,cashOutExpensesUsd:expenseCash,cashOutRefundsUsd:refundCash,
+    cashFlowUsd:roundMoney(salesCash-purchaseCash-expenseCash-refundCash),
+    byCurrency:results[3].map(row=>({currency:row.currency,amount:safeNumber(row.amount),amountUsd:safeNumber(row.amount_usd),salesCount:safeNumber(row.sales_count)})),
+    byCustomer:results[4].map(row=>({
+      customerId:row.customer_id,customerName:row.customer_name,salesCount:safeNumber(row.sales_count),
+      grossSalesUsd:safeNumber(row.gross_sales_usd),collectedUsd:safeNumber(row.collected_usd),
+      receivedUsd:safeNumber(row.received_usd),receivedVes:safeNumber(row.received_ves),receivedCop:safeNumber(row.received_cop),
+    })),
+  };
+}
+
 async function getAdminBootstrap() {
   const results = await transaction([
     { query: 'SELECT *,to_json(payment_methods) AS payment_methods_json FROM business_settings WHERE id = 1 LIMIT 1' },
