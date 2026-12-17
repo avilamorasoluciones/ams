@@ -45,52 +45,26 @@ test("Karyne payment methods stay JSON arrays in public, admin bootstrap, and co
   assert.match(cloud, /state\.config = \{ \.\.\.DEFAULT_CONFIG, \.\.\.\(data\.config \|\| \{\}\) \}/);
 });
 
-test("Karyne admin VES rate and manual sale payment snapshots remain separate from USD totals", () => {
-  assert.match(api, /vesRate: safeNumber\(row\.ves_rate\)/);
-  assert.match(api, /copRate: safeNumber\(row\.cop_rate\)/);
-  assert.match(api, /!\['USD', 'VES', 'COP'\]\.includes\(paymentCurrency\)/);
-  assert.match(api, /cop_rate=CASE WHEN \$12='COP' THEN \$13::numeric ELSE cop_rate END/);
-  assert.match(api, /payment_currency AS "paymentCurrency", s\.exchange_rate AS "exchangeRate", s\.paid_total AS "paidTotal"/);
-  const manual = api.slice(api.indexOf("async function manualSale"), api.indexOf("async function updatePendingOrder"));
-  assert.match(manual, /paymentCurrency !== 'USD'/);
-  assert.match(manual, /rate_setting AS \([\s\S]*UPDATE business_settings SET ves_rate/);
-  const confirmation = api.slice(api.indexOf("async function confirmOrder"), api.indexOf("async function manualSale"));
-  assert.match(confirmation, /paymentCurrency !== 'USD'/);
-  assert.match(confirmation, /payment_currency,exchange_rate,paid_total/);
-  assert.match(confirmation, /UPDATE business_settings SET ves_rate=CASE WHEN \$2='VES'/);
-  assert.match(admin, /function openConfirmPaymentModal/);
-  assert.match(admin, /DB\.confirmPendingOrder\(order\.id, \{/);
-  assert.match(adminHtml, /id="confirmPaymentModal"/);
-  assert.match(manual, /INSERT INTO sales \(customer_id,total,source,payment_currency,exchange_rate,paid_total\)/);
-  assert.match(api, /paid_total=CASE WHEN COALESCE\(\$12,s\.payment_currency\) IN \('VES','COP'\)/);
-  const saleUpdate = api.slice(api.indexOf("async function updateSale"), api.indexOf("async function cancelSale"));
-  assert.match(saleUpdate, /payment_currency=COALESCE\(\$12,s\.payment_currency\)/);
-  assert.match(saleUpdate, /exchange_rate=CASE WHEN COALESCE\(\$12,s\.payment_currency\) IN \('VES','COP'\) THEN COALESCE\(\$13,s\.exchange_rate\) ELSE NULL END/);
-  assert.match(admin, /await openEditModal\(s, 'sale'\)/);
-  assert.doesNotMatch(admin, /Puedes ajustar la tasa si conoces la aplicada en la fecha de esa venta/);
-  assert.match(admin, /editSaleRateStatus/);
-  assert.match(admin, /await loadCopRateInto\(rateInput, \$\('#editSaleRateStatus'\)\)/);
-  assert.match(saleUpdate, /exchange_rate=CASE WHEN COALESCE\(\$12,s\.payment_currency\) IN \('VES','COP'\)/);
-  assert.match(currencyMigration, /ADD COLUMN IF NOT EXISTS ves_rate/);
-  assert.match(currencyMigration, /ADD COLUMN IF NOT EXISTS payment_currency/);
-  const copMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261215_cop_sales_currency.sql");
-  assert.match(copMigration, /ADD COLUMN IF NOT EXISTS cop_rate/);
-  assert.match(copMigration, /'USD', 'VES', 'COP'/);
-  assert.match(adminHtml, /id="manualSalePaymentCurrency"/);
-  assert.match(adminHtml, /<option value="COP">Pesos colombianos \(COP\)<\/option>/);
-  assert.match(adminHtml, /name="copRate"/);
-  assert.match(admin, /function formatPesos/);
-  assert.match(admin, /formatReceivedAmount\(currency, total \* rate\)/);
-  assert.match(admin, /Moneda recibida/);
-  assert.match(admin, /Importe recibido/);
-  assert.match(admin, /'Recibido', 'Tasa', 'Total USD'/);
-  assert.match(adminHtml, /name="vesRate"/);
-  assert.match(admin, /function updateManualSalePreview/);
-  assert.match(admin, /paymentCurrency,/);
-  assert.match(admin, /editSalePaymentCurrency/);
-  assert.match(admin, /function updateEditedSalePaymentPreview/);
-  assert.match(adminHtml, /id="editSalePaymentSection"/);
-  assert.match(adminHtml, /id="editSalePaymentPreview"/);
+test("Karyne split payments validate currency, rates, methods and reconcile to USD", () => {
+  const splitMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261217_multipay_purchases_finance.sql");
+  assert.match(splitMigration, /CREATE TABLE IF NOT EXISTS public\\.sale_payments/);
+  assert.match(splitMigration, /CREATE TABLE IF NOT EXISTS public\\.order_payments/);
+  assert.match(api, /async function normalizePaymentSplits/);
+  assert.match(api, /!\\['USD','VES','COP'\\]\\.includes\\(currency\\)/);
+  assert.match(api, /if\\(Math\\.abs\\(sum-roundMoney\\(totalUsd\\)\\)>0\\.02\\)/);
+  assert.match(api, /function paymentSnapshot/);
+  assert.match(api, /payment_currency=\$12/);
+  assert.match(api, /INSERT INTO sale_payments/);
+  assert.match(api, /INSERT INTO order_payments/);
+  assert.match(admin, /getAdminPaymentComponents\\('posPaymentRows'\\)/);
+  assert.match(admin, /getAdminPaymentComponents\\('confirmPaymentRows'\\)/);
+  assert.match(adminHtml, /id="posPaymentRows"/);
+  assert.match(adminHtml, /id="confirmPaymentRows"/);
+  assert.match(adminHtml, /id="editSalePaymentRows"/);
+  assert.match(adminHtml, /id="editOrderPaymentRows"/);
+  assert.match(publicHtml, /id="checkoutPaymentSplits"/);
+  assert.match(publicScripts, /async function collectCheckoutPayments/);
+  assert.match(cloud, /DB\\.getPublicCopSpotRate = async/);
 });
 
 test("Karyne refunds are auditable, multi-currency, capped, and integrated with inventory", () => {
@@ -123,17 +97,14 @@ test("Karyne refunds are auditable, multi-currency, capped, and integrated with 
   assert.match(adminHtml, /id="refundsList"/);
 });
 
-test("Karyne COP rate is sourced automatically and snapshots the server-validated value", () => {
+test("Karyne COP spot rate endpoint is available to public and admin split payments", () => {
   assert.ok(api.includes("https://api.dolarencolombia.co/v1/spot/latest"));
   assert.match(api, /async function getCopSpotRate/);
-  assert.match(api, /if \(paymentCurrency === 'COP'\) \{ copRateInfo = await getCopSpotRate\(\); exchangeRate = copRateInfo\.rate; \}/);
-  assert.ok(api.includes("path === '/api/admin/exchange-rates/cop'"));
-  assert.match(cloud, /DB\.getCopSpotRate = async/);
-  assert.match(adminHtml, /id="copRateStatus"/);
-  assert.match(adminHtml, /readonly aria-readonly="true"/);
-  assert.match(admin, /loadCopRateInto\(\$\('#manualSaleExchangeRate'\)/);
-  assert.match(admin, /loadCopRateInto\(\$\('#confirmPaymentRate'\)/);
-  assert.match(admin, /input\.readOnly = true/);
+  assert.match(api, /path === '\\/api\\/exchange-rates\\/cop'/);
+  assert.match(cloud, /DB\\.getPublicCopSpotRate = async/);
+  assert.match(cloud, /DB\\.getCopSpotRate = async/);
+  assert.match(publicScripts, /DB\\.getPublicCopSpotRate\\(\\)/);
+  assert.match(admin, /loadCopRateInto/);
 });
 
 test("Karyne background sync does not interrupt active form editing", () => {
