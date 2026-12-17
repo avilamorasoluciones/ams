@@ -18,6 +18,16 @@ Función de backend `karyneapi`, desplegada en Neon.
 - `migrations/20261215_cop_sales_currency.sql` agrega la tasa USD/COP configurable y permite registrar ventas cobradas en pesos colombianos, conservando la moneda, tasa e importe recibido de cada venta.
 - `migrations/20261216_sale_refunds.sql` crea un libro de reembolsos auditable, con devoluciones parciales o totales, USD/VES/COP, estados pendiente/completado/anulado, control de saldo, idempotencia y reposición opcional de inventario.
 - `migrations/20261217_customer_contacts.sql` incorpora varios teléfonos por cliente, conserva el contacto principal y habilita la búsqueda por números secundarios.
+- `migrations/20261217_multipay_purchases_finance.sql` crea libros de componentes de pago para pedidos y ventas, proveedores, compras, gastos operativos, costo promedio de inventario y campos de costo por línea de venta.
+- `migrations/20261217_purchase_cost_original_currency.sql` conserva el importe, moneda y tasa de cada costo unitario de compra (USD/VES/COP), además del equivalente contable USD.
+- `migrations/20261217_sales_cost_basis_status.sql` guarda si cada costo de venta era conocido, estimado o desconocido cuando se registró la operación.
+
+## Operación multimoneda y contabilidad
+
+- Cada componente de pago registra su moneda original, importe, tasa validada por servidor, equivalente USD y método de pago. Una misma operación admite varios componentes en USD, VES y COP.
+- Las compras registran costos unitarios cotizados en su moneda original, convierten al costo base USD y actualizan el stock y costo promedio ponderado por producto dentro de una transacción.
+- Las ventas guardan una instantánea del costo unitario y su confiabilidad (conocido, estimado o desconocido) por línea. El reporte incluye costos estimados de forma explícita y advierte cuando hay líneas desconocidas o estimadas; no presenta utilidad incompleta como definitiva.
+- El reporte distingue ventas netas, costo de mercancía vendida, gastos operativos, compras de inventario y flujo de caja. Las compras de mercancía son inventario y salida de caja; no se duplican como gasto operativo.
 
 ## Paquete de despliegue
 

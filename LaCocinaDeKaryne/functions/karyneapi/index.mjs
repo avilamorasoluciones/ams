@@ -58,6 +58,65 @@ async function getCopSpotRate() {
   }
 }
 
+const roundMoney = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+
+async function normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes=false,allowEmpty=false}={}) {
+  const entries=Array.isArray(rawPayments)?rawPayments:[];
+  if(!entries.length) {
+    if(allowEmpty) return [];
+    throw Object.assign(new Error('Registra al menos un componente de pago.'),{status:400});
+  }
+  const [settings]=await query('SELECT ves_rate FROM business_settings WHERE id=1 LIMIT 1');
+  const configuredVesRate=safeNumber(settings?.ves_rate);
+  let copRateInfo=null;
+  const hasCop=entries.some(item=>String(item?.currency||'').toUpperCase()==='COP');
+  if(hasCop) copRateInfo=await getCopSpotRate();
+  const normalized=[];
+  for(const entry of entries) {
+    const currency=String(entry?.currency||'').toUpperCase();
+    const amount=Number(entry?.amount);
+    const method=String(entry?.paymentMethod||entry?.method||'').trim().slice(0,120);
+    if(!['USD','VES','COP'].includes(currency)||!Number.isFinite(amount)||amount<=0||!method) {
+      throw Object.assign(new Error('Revisa la moneda, el importe y el método de cada componente de pago.'),{status:400});
+    }
+    let exchangeRate=null;
+    if(currency==='VES') {
+      exchangeRate=useConfiguredVes?configuredVesRate:(Number(entry?.exchangeRate)>0?Number(entry.exchangeRate):configuredVesRate);
+      if(!Number.isFinite(exchangeRate)||exchangeRate<=0) throw Object.assign(new Error('Configura una tasa VES válida antes de registrar este pago.'),{status:400});
+    } else if(currency==='COP') {
+      exchangeRate=copRateInfo?.rate||0;
+      if(!Number.isFinite(exchangeRate)||exchangeRate<=0) throw Object.assign(new Error('No se pudo obtener una tasa COP válida.'),{status:503});
+    }
+    const amountUsd=roundMoney(currency==='USD'?amount:amount/exchangeRate);
+    if(amountUsd<=0) throw Object.assign(new Error('Uno de los componentes es demasiado pequeño para convertirse a USD.'),{status:400});
+    normalized.push({
+      currency,amount:roundMoney(amount),exchangeRate,
+      amountUsd,paymentMethod:method,
+    });
+  }
+  const sum=roundMoney(normalized.reduce((total,item)=>total+item.amountUsd,0));
+  if(Math.abs(sum-roundMoney(totalUsd))>0.02) {
+    throw Object.assign(new Error('Los componentes de pago equivalen a '+sum.toFixed(2)+' USD, pero el total debe ser '+roundMoney(totalUsd).toFixed(2)+' USD. Ajusta los importes o las tasas.'),{status:400});
+  }
+  return normalized;
+}
+
+function paymentSnapshot(payments,totalUsd) {
+  if(payments.length===1) {
+    const payment=payments[0];
+    return {currency:payment.currency,exchangeRate:payment.exchangeRate,paidTotal:payment.amount};
+  }
+  return {currency:'MIXED',exchangeRate:null,paidTotal:roundMoney(totalUsd)};
+}
+
+function paymentRowsJson(payments) {
+  return JSON.stringify(payments.map(item=>({
+    currency:item.currency,amount:item.amount,exchange_rate:item.exchangeRate,
+    amount_usd:item.amountUsd,payment_method:item.paymentMethod,
+  })));
+}
+
+
 const DEFAULT_CONFIG = {
   businessName: 'La Cocina de Karyne',
   whatsapp: '',
@@ -269,6 +328,8 @@ function mapItem(row) {
     name: row.product_name_snapshot || '',
     qty: safeNumber(row.quantity),
     price: safeNumber(row.unit_price),
+    unitCostUsd: row.unitCostUsd == null ? null : safeNumber(row.unitCostUsd),
+    unitCostStatus:row.unitCostStatus||'unknown',
     variantName: row.variant_name || '',
   };
 }
@@ -286,19 +347,271 @@ function mapCustomerSnapshot(row) {
   };
 }
 
+
+async function createPurchase(body) {
+  const supplierName=String(body.supplierName||'').trim().slice(0,180);
+  const reference=String(body.reference||'').trim().slice(0,120);
+  const notes=String(body.notes||'').trim().slice(0,2000);
+  const purchasedAt=body.purchasedAt?new Date(body.purchasedAt):new Date();
+  const incoming=Array.isArray(body.items)?body.items:[];
+  const costCurrency=String(body.costCurrency||'USD').toUpperCase();
+  if(!incoming.length||!Number.isFinite(purchasedAt.getTime())||!['USD','VES','COP'].includes(costCurrency)) {
+    throw Object.assign(new Error('Completa la fecha, la moneda del costo y agrega al menos un producto.'),{status:400});
+  }
+  let costRate=null;
+  if(costCurrency==='VES') {
+    const [settings]=await query('SELECT ves_rate FROM business_settings WHERE id=1 LIMIT 1');
+    costRate=Number(body.costExchangeRate)||safeNumber(settings?.ves_rate);
+    if(!Number.isFinite(costRate)||costRate<=0)throw Object.assign(new Error('Configura una tasa VES válida para convertir los costos de compra.'),{status:400});
+  } else if(costCurrency==='COP') {
+    const spot=await getCopSpotRate();
+    costRate=spot.rate;
+  }
+  const items=incoming.map(item=>{
+    const amount=Number(item.unitCostAmount??item.unitCostUsd);
+    const unitCostUsd=costCurrency==='USD'?amount:amount/costRate;
+    return {
+      product_id:String(item.productId||''),
+      qty:Math.floor(Number(item.qty)||0),
+      unit_cost_amount:amount,
+      unit_cost_currency:costCurrency,
+      unit_cost_exchange_rate:costRate,
+      unit_cost_usd:unitCostUsd,
+    };
+  });
+  if(items.some(item=>!/^[0-9a-f-]{36}$/i.test(item.product_id)||item.qty<=0||
+      !Number.isFinite(item.unit_cost_amount)||item.unit_cost_amount<0||
+      !Number.isFinite(item.unit_cost_usd)||item.unit_cost_usd<0)) {
+    throw Object.assign(new Error('La compra contiene un producto, cantidad o costo inválido.'),{status:400});
+  }
+  const totalUsd=roundMoney(items.reduce((sum,item)=>sum+item.qty*item.unit_cost_usd,0));
+  if(totalUsd<=0)throw Object.assign(new Error('El total de la compra debe ser mayor que cero.'),{status:400});
+  const payments=await normalizePaymentSplits(body.payments,totalUsd);
+  const [row]=await query(
+    `WITH incoming AS MATERIALIZED (
+       SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(
+         product_id uuid,qty int,unit_cost_usd numeric,
+         unit_cost_amount numeric,unit_cost_currency text,unit_cost_exchange_rate numeric
+       )
+     ), grouped AS MATERIALIZED (
+       SELECT product_id,SUM(qty)::int AS qty,SUM(qty*unit_cost_usd)::numeric AS cost_total,
+              (SUM(qty*unit_cost_usd)/NULLIF(SUM(qty),0))::numeric AS weighted_cost
+         FROM incoming GROUP BY product_id
+     ), locked_products AS MATERIALIZED (
+       SELECT p.id,p.name,p.stock,p.average_cost_usd,p.cost_basis_status,g.qty,g.cost_total,g.weighted_cost
+         FROM products p JOIN grouped g ON g.product_id=p.id
+        ORDER BY p.id FOR UPDATE OF p
+     ), validation AS (
+       SELECT COUNT(*)=(SELECT COUNT(*) FROM grouped) AND COUNT(*)>0 AS valid FROM locked_products
+     ), supplier_upsert AS (
+       INSERT INTO suppliers(name) SELECT $2 WHERE NULLIF($2,'') IS NOT NULL
+       ON CONFLICT ((lower(trim(name)))) DO UPDATE SET updated_at=now()
+       RETURNING id
+     ), supplier_ref AS (
+       SELECT id FROM supplier_upsert
+       UNION ALL
+       SELECT id FROM suppliers WHERE NULLIF($2,'') IS NOT NULL AND lower(trim(name))=lower(trim($2))
+       LIMIT 1
+     ), new_purchase AS (
+       INSERT INTO purchases(supplier_id,supplier_name_snapshot,reference,notes,total_usd,purchased_at)
+       SELECT (SELECT id FROM supplier_ref),$2,$3,$4,$5,$6::timestamptz
+        WHERE (SELECT valid FROM validation)
+       RETURNING id,total_usd
+     ), new_items AS (
+       INSERT INTO purchase_items(
+         purchase_id,product_id,product_name_snapshot,quantity,unit_cost_usd,line_total_usd,
+         unit_cost_currency,unit_cost_amount,unit_cost_exchange_rate
+       )
+       SELECT np.id,i.product_id,lp.name,i.qty,i.unit_cost_usd,ROUND(i.qty*i.unit_cost_usd,2),
+              i.unit_cost_currency,i.unit_cost_amount,i.unit_cost_exchange_rate
+         FROM new_purchase np CROSS JOIN incoming i JOIN locked_products lp ON lp.id=i.product_id
+       RETURNING id
+     ), updated_products AS (
+       UPDATE products p SET
+         stock=p.stock+lp.qty,
+         average_cost_usd=CASE
+           WHEN p.stock=0 THEN lp.weighted_cost
+           WHEN p.average_cost_usd IS NULL THEN lp.weighted_cost
+           ELSE ((p.stock*p.average_cost_usd)+lp.cost_total)/NULLIF(p.stock+lp.qty,0)
+         END,
+         cost_basis_status=CASE
+           WHEN p.stock=0 THEN 'known'
+           WHEN p.average_cost_usd IS NULL THEN 'estimated'
+           ELSE p.cost_basis_status
+         END,
+         updated_at=now()
+        FROM locked_products lp,new_purchase np
+        WHERE p.id=lp.id
+       RETURNING p.id,p.name,lp.qty
+     ), movements AS (
+       INSERT INTO inventory_movements(product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
+       SELECT up.id,up.name,up.qty,'purchase','purchase',np.id
+         FROM updated_products up CROSS JOIN new_purchase np
+       ON CONFLICT(source_type,source_id,product_id) DO NOTHING
+       RETURNING id
+     ), payment_input AS (
+       SELECT * FROM jsonb_to_recordset($7::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+     ), new_payments AS (
+       INSERT INTO purchase_payments(purchase_id,currency,amount,exchange_rate,amount_usd,payment_method)
+       SELECT np.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+         FROM new_purchase np CROSS JOIN payment_input p
+       RETURNING id
+     )
+     SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_purchase) AS id,(SELECT total_usd FROM new_purchase) AS total_usd`,
+    [JSON.stringify(items),supplierName,reference,notes,totalUsd,purchasedAt.toISOString(),paymentRowsJson(payments)],
+  );
+  if(!row?.valid||!row.id)throw Object.assign(new Error('No se pudo registrar la compra. Comprueba que todos los productos sigan existiendo.'),{status:409});
+  return {id:row.id,totalUsd:safeNumber(row.total_usd),supplierName,costCurrency,costExchangeRate:costRate,payments};
+}
+
+async function createExpense(body) {
+  const title=String(body.title||'').trim().slice(0,180);
+  const category=String(body.category||'Otros').trim().slice(0,100)||'Otros';
+  const notes=String(body.notes||'').trim().slice(0,2000);
+  const spentAt=body.spentAt?new Date(body.spentAt):new Date();
+  if(!title||!Number.isFinite(spentAt.getTime())) throw Object.assign(new Error('Indica el concepto y una fecha válida para el gasto.'),{status:400});
+  const payments=Array.isArray(body.payments)?body.payments:[];
+  const totalUsd=roundMoney(payments.reduce((sum,item)=>{
+    const amount=Number(item?.amount),currency=String(item?.currency||'').toUpperCase(),rate=Number(item?.exchangeRate);
+    if(currency==='USD') return sum+(Number.isFinite(amount)?amount:0);
+    return sum+(Number.isFinite(amount)&&Number.isFinite(rate)&&rate>0?amount/rate:0);
+  },0));
+  const normalized=await normalizePaymentSplits(payments,totalUsd);
+  const [row]=await query(
+    `WITH new_expense AS (
+       INSERT INTO expenses(title,category,notes,total_usd,spent_at)
+       VALUES($1,$2,$3,$4,$5::timestamptz)
+       RETURNING id,total_usd
+     ), payment_input AS (
+       SELECT * FROM jsonb_to_recordset($6::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+     ), new_payments AS (
+       INSERT INTO expense_payments(expense_id,currency,amount,exchange_rate,amount_usd,payment_method)
+       SELECT e.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+         FROM new_expense e CROSS JOIN payment_input p
+       RETURNING id
+     )
+     SELECT id,total_usd FROM new_expense`,
+    [title,category,notes,totalUsd,spentAt.toISOString(),paymentRowsJson(normalized)],
+  );
+  return {id:row.id,totalUsd:safeNumber(row.total_usd),payments:normalized};
+}
+
+async function getFinancialReport(fromDate,toDate) {
+  const from=String(fromDate||'').trim(),to=String(toDate||'').trim();
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to) {
+    throw Object.assign(new Error('Selecciona un período de fechas válido.'),{status:400});
+  }
+  const range=[from,to];
+  const results=await transaction([
+    {query:`WITH period_sales AS (
+       SELECT s.id,s.customer_id,s.total FROM sales s
+        WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')
+     ), refunds AS (
+       SELECT sale_id,SUM(refund_amount_usd) AS refunded
+         FROM sale_refunds WHERE status='completed' GROUP BY sale_id
+     ), cost AS (
+       SELECT si.sale_id,
+              SUM(si.quantity*si.unit_cost_usd) FILTER(WHERE si.unit_cost_usd IS NOT NULL AND si.unit_cost_status='known') AS known_cogs,
+              SUM(si.quantity*si.unit_cost_usd) FILTER(WHERE si.unit_cost_usd IS NOT NULL AND si.unit_cost_status='estimated') AS estimated_cogs,
+              COUNT(*) FILTER(WHERE si.unit_cost_usd IS NULL OR si.unit_cost_status='unknown') AS unknown_lines,
+              COUNT(*) FILTER(WHERE si.unit_cost_status='estimated') AS estimated_lines
+         FROM sale_items si JOIN period_sales ps ON ps.id=si.sale_id GROUP BY si.sale_id
+     )
+     SELECT COALESCE(SUM(GREATEST(0,ps.total-COALESCE(r.refunded,0))),0) AS net_sales_usd,
+            COALESCE(SUM(COALESCE(r.refunded,0)),0) AS refunds_usd,
+            COALESCE(SUM(COALESCE(c.known_cogs,0)),0) AS known_cogs_usd,
+            COALESCE(SUM(COALESCE(c.estimated_cogs,0)),0) AS estimated_cogs_usd,
+            COALESCE(SUM(COALESCE(c.unknown_lines,0)),0)::int AS unknown_cost_lines,
+            COALESCE(SUM(COALESCE(c.estimated_lines,0)),0)::int AS estimated_cost_lines,
+            COUNT(*)::int AS sales_count
+       FROM period_sales ps LEFT JOIN refunds r ON r.sale_id=ps.id LEFT JOIN cost c ON c.sale_id=ps.id`,params:range},
+    {query:`SELECT COALESCE(SUM(total_usd),0) AS expenses_usd,COUNT(*)::int AS expenses_count
+       FROM expenses WHERE status='confirmed' AND spent_at >= $1::date AND spent_at < ($2::date + INTERVAL '1 day')`,params:range},
+    {query:`SELECT COALESCE(SUM(total_usd),0) AS purchases_usd,COUNT(*)::int AS purchases_count
+       FROM purchases WHERE status='confirmed' AND purchased_at >= $1::date AND purchased_at < ($2::date + INTERVAL '1 day')`,params:range},
+    {query:`SELECT sp.currency,SUM(sp.amount) AS amount,SUM(sp.amount_usd) AS amount_usd,COUNT(DISTINCT sp.sale_id)::int AS sales_count
+       FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
+      WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')
+      GROUP BY sp.currency ORDER BY sp.currency`,params:range},
+    {query:`WITH period_sales AS (
+         SELECT id,customer_id,source,total FROM sales
+          WHERE status='confirmed' AND created_at >= $1::date AND created_at < ($2::date + INTERVAL '1 day')
+       ), sales_by_customer AS (
+         SELECT customer_id,source,COUNT(*)::int AS sales_count,SUM(total) AS gross_sales_usd
+           FROM period_sales GROUP BY customer_id,source
+       ), payments_by_customer AS (
+         SELECT ps.customer_id,ps.source,SUM(sp.amount_usd) AS collected_usd,
+                SUM(sp.amount) FILTER(WHERE sp.currency='USD') AS received_usd,
+                SUM(sp.amount) FILTER(WHERE sp.currency='VES') AS received_ves,
+                SUM(sp.amount) FILTER(WHERE sp.currency='COP') AS received_cop
+           FROM period_sales ps JOIN sale_payments sp ON sp.sale_id=ps.id
+          GROUP BY ps.customer_id,ps.source
+       )
+       SELECT COALESCE(c.id::text,'unassigned') AS customer_id,
+              COALESCE(c.name,CASE WHEN sbc.source='manual' THEN 'Venta manual sin cliente' ELSE 'Cliente no identificado' END) AS customer_name,
+              sbc.sales_count,sbc.gross_sales_usd,
+              COALESCE(pbc.collected_usd,0) AS collected_usd,
+              COALESCE(pbc.received_usd,0) AS received_usd,
+              COALESCE(pbc.received_ves,0) AS received_ves,
+              COALESCE(pbc.received_cop,0) AS received_cop
+         FROM sales_by_customer sbc LEFT JOIN customers c ON c.id=sbc.customer_id
+         LEFT JOIN payments_by_customer pbc ON pbc.customer_id=sbc.customer_id AND pbc.source=sbc.source
+        ORDER BY collected_usd DESC`,params:range},
+    {query:`SELECT COALESCE(SUM(amount_usd),0) AS sales_cash_in_usd FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
+       WHERE s.status='confirmed' AND s.created_at >= $1::date AND s.created_at < ($2::date + INTERVAL '1 day')`,params:range},
+    {query:`SELECT COALESCE(SUM(amount_usd),0) AS purchase_cash_out_usd FROM purchase_payments pp JOIN purchases p ON p.id=pp.purchase_id
+       WHERE p.status='confirmed' AND p.purchased_at >= $1::date AND p.purchased_at < ($2::date + INTERVAL '1 day')`,params:range},
+    {query:`SELECT COALESCE(SUM(amount_usd),0) AS expense_cash_out_usd FROM expense_payments ep JOIN expenses e ON e.id=ep.expense_id
+       WHERE e.status='confirmed' AND e.spent_at >= $1::date AND e.spent_at < ($2::date + INTERVAL '1 day')`,params:range},
+    {query:`SELECT COALESCE(SUM(refund_amount_usd),0) AS refund_cash_out_usd FROM sale_refunds r JOIN sales s ON s.id=r.sale_id
+       WHERE r.status='completed' AND r.completed_at >= $1::date AND r.completed_at < ($2::date + INTERVAL '1 day')`,params:range},
+  ]);
+  const totals=results[0][0]||{},expenses=results[1][0]||{},purchases=results[2][0]||{};
+  const salesCash=safeNumber(results[5][0]?.sales_cash_in_usd),purchaseCash=safeNumber(results[6][0]?.purchase_cash_out_usd);
+  const expenseCash=safeNumber(results[7][0]?.expense_cash_out_usd),refundCash=safeNumber(results[8][0]?.refund_cash_out_usd);
+  const revenue=safeNumber(totals.net_sales_usd),knownCogs=safeNumber(totals.known_cogs_usd),
+    estimatedCogs=safeNumber(totals.estimated_cogs_usd),cogs=knownCogs+estimatedCogs,expenseValue=safeNumber(expenses.expenses_usd);
+  return {
+    from,to,
+    revenueUsd:revenue,refundsUsd:safeNumber(totals.refunds_usd),
+    costOfGoodsSoldUsd:cogs,knownCostOfGoodsSoldUsd:knownCogs,estimatedCostOfGoodsSoldUsd:estimatedCogs,
+    unknownCostLines:safeNumber(totals.unknown_cost_lines),estimatedCostLines:safeNumber(totals.estimated_cost_lines),
+    expensesUsd:expenseValue,profitUsd:roundMoney(revenue-cogs-expenseValue),
+    profitIsComplete:safeNumber(totals.unknown_cost_lines)===0&&safeNumber(totals.estimated_cost_lines)===0,
+    salesCount:safeNumber(totals.sales_count),expenseCount:safeNumber(expenses.expenses_count),
+    purchasesUsd:safeNumber(purchases.purchases_usd),purchaseCount:safeNumber(purchases.purchases_count),
+    cashInUsd:salesCash,cashOutPurchasesUsd:purchaseCash,cashOutExpensesUsd:expenseCash,cashOutRefundsUsd:refundCash,
+    cashFlowUsd:roundMoney(salesCash-purchaseCash-expenseCash-refundCash),
+    byCurrency:results[3].map(row=>({currency:row.currency,amount:safeNumber(row.amount),amountUsd:safeNumber(row.amount_usd),salesCount:safeNumber(row.sales_count)})),
+    byCustomer:results[4].map(row=>({
+      customerId:row.customer_id,customerName:row.customer_name,salesCount:safeNumber(row.sales_count),
+      grossSalesUsd:safeNumber(row.gross_sales_usd),collectedUsd:safeNumber(row.collected_usd),
+      receivedUsd:safeNumber(row.received_usd),receivedVes:safeNumber(row.received_ves),receivedCop:safeNumber(row.received_cop),
+    })),
+  };
+}
+
 async function getAdminBootstrap() {
   const results = await transaction([
     { query: 'SELECT *,to_json(payment_methods) AS payment_methods_json FROM business_settings WHERE id = 1 LIMIT 1' },
-    { query: `SELECT id, name, description, price, stock, category, active, has_variants AS "hasVariants", created_at AS "createdAt" FROM products ORDER BY created_at DESC` },
+    { query: `SELECT id, name, description, price, stock, category, active, has_variants AS "hasVariants", average_cost_usd AS "averageCostUsd", cost_basis_status AS "costBasisStatus", created_at AS "createdAt" FROM products ORDER BY created_at DESC` },
     { query: `SELECT product_id AS "productId", object_key AS key, variant_name AS "variantName", mime_type AS "mimeType", size_bytes AS size, sort_order AS "sortOrder" FROM product_images ORDER BY sort_order, created_at` },
     { query: `SELECT o.id, o.customer_id, o.status, o.total, o.source, o.payment, o.delivery, o.address, o.delivery_time AS "deliveryTime", o.customer_name_snapshot AS "customerName", o.customer_phone_snapshot AS "customerPhone", o.created_at AS "createdAt", o.confirmed_at AS "confirmedAt", c.first_name AS "firstName", c.last_name AS "lastName" FROM orders o LEFT JOIN customers c ON c.id=o.customer_id WHERE o.status='pending' ORDER BY o.created_at DESC` },
     { query: `SELECT id, order_id AS "orderId", product_id AS "productId", product_name_snapshot AS name, variant_name AS "variantName", quantity AS qty, unit_price AS price, line_total AS "lineTotal" FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE status='pending') ORDER BY id` },
     { query: `SELECT * FROM customers ORDER BY COALESCE(last_order_submitted_at,last_order_at,created_at) DESC` },
     { query: `SELECT s.id, s.order_id AS "orderId", s.customer_id AS "customerId", s.total, s.source, s.status, s.payment_currency AS "paymentCurrency", s.exchange_rate AS "exchangeRate", s.paid_total AS "paidTotal", s.cancelled_at AS "cancelledAt", s.created_at AS "createdAt", COALESCE(c.name,CASE WHEN s.source='manual' THEN 'Venta manual' ELSE '' END) AS "customerName", c.first_name AS "firstName", c.last_name AS "lastName", c.phone AS "customerPhone", c.address, c.delivery, c.delivery_time AS "deliveryTime", c.payment FROM sales s LEFT JOIN customers c ON c.id=s.customer_id ORDER BY s.created_at DESC` },
-    { query: `SELECT si.id AS "itemId", si.sale_id AS "saleId", si.product_id AS "productId", si.product_name_snapshot AS name, si.variant_name AS "variantName", si.quantity AS qty, si.unit_price AS price, si.line_total AS "lineTotal" FROM sale_items si ORDER BY si.id` },
+    { query: `SELECT si.id AS "itemId", si.sale_id AS "saleId", si.product_id AS "productId", si.product_name_snapshot AS name, si.variant_name AS "variantName", si.quantity AS qty, si.unit_price AS price, si.line_total AS "lineTotal", si.unit_cost_usd AS "unitCostUsd", si.unit_cost_status AS "unitCostStatus" FROM sale_items si ORDER BY si.id` },
     { query: `SELECT id, sale_id AS "saleId", refund_currency AS "refundCurrency", refund_amount AS "refundAmount", exchange_rate AS "exchangeRate", refund_amount_usd AS "refundAmountUsd", payment_method AS "paymentMethod", reason, notes, status, restore_inventory AS "restoreInventory", created_at AS "createdAt", completed_at AS "completedAt" FROM sale_refunds ORDER BY created_at DESC` },
+    { query: `SELECT id,sale_id AS "saleId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM sale_payments ORDER BY created_at,id` },
+    { query: `SELECT id,order_id AS "orderId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM order_payments ORDER BY created_at,id` },
+    { query: `SELECT id,supplier_id AS "supplierId",supplier_name_snapshot AS "supplierName",reference,notes,total_usd AS "totalUsd",status,purchased_at AS "purchasedAt",created_at AS "createdAt" FROM purchases ORDER BY purchased_at DESC` },
+    { query: `SELECT id,purchase_id AS "purchaseId",product_id AS "productId",product_name_snapshot AS name,quantity AS qty,unit_cost_usd AS "unitCostUsd",unit_cost_currency AS "unitCostCurrency",unit_cost_amount AS "unitCostAmount",unit_cost_exchange_rate AS "unitCostExchangeRate",line_total_usd AS "lineTotalUsd" FROM purchase_items ORDER BY created_at,id` },
+    { query: `SELECT id,purchase_id AS "purchaseId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM purchase_payments ORDER BY created_at,id` },
+    { query: `SELECT id,title,category,notes,total_usd AS "totalUsd",status,spent_at AS "spentAt",created_at AS "createdAt" FROM expenses ORDER BY spent_at DESC` },
+    { query: `SELECT id,expense_id AS "expenseId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM expense_payments ORDER BY created_at,id` },
+    { query: `SELECT id,name,phone,notes,created_at AS "createdAt" FROM suppliers ORDER BY lower(name)` },
   ],);
-  const [settingsRows, productRows, imageRows, orderRows, orderItemRows, customerRows, saleRows, saleItemRows, refundRows] = results;
+  const [settingsRows, productRows, imageRows, orderRows, orderItemRows, customerRows, saleRows, saleItemRows, refundRows, salePaymentRows, orderPaymentRows, purchaseRows, purchaseItemRows, purchasePaymentRows, expenseRows, expensePaymentRows, supplierRows] = results;
   const productImages = new Map();
   for (const image of imageRows) {
     if (!productImages.has(image.productId)) productImages.set(image.productId, []);
@@ -310,6 +623,8 @@ async function getAdminBootstrap() {
   const products = productRows.map((row) => ({
     id: row.id, name: row.name, description: row.description || '', price: safeNumber(row.price),
     stock: safeNumber(row.stock), category: row.category || '', active: !!row.active,
+    averageCostUsd: row.averageCostUsd == null ? null : safeNumber(row.averageCostUsd),
+    costBasisStatus: row.costBasisStatus || 'unknown',
     createdAt: epoch(row.createdAt),
     hasVariants: !!row.hasVariants, images: productImages.get(row.id) || [],
   }));
@@ -325,10 +640,31 @@ async function getAdminBootstrap() {
   }
   const customers = customerRows.map(mapCustomer);
   const customerById = new Map(customerRows.map((row) => [row.id, mapCustomer(row)]));
+  const salePaymentsBy = new Map();
+  for (const row of salePaymentRows) {
+    if (!salePaymentsBy.has(row.saleId)) salePaymentsBy.set(row.saleId, []);
+    salePaymentsBy.get(row.saleId).push({
+      id:row.id,currency:row.currency,amount:safeNumber(row.amount),
+      exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
+      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'No especificado',
+      createdAt:row.createdAt,
+    });
+  }
+  const orderPaymentsBy = new Map();
+  for (const row of orderPaymentRows) {
+    if (!orderPaymentsBy.has(row.orderId)) orderPaymentsBy.set(row.orderId, []);
+    orderPaymentsBy.get(row.orderId).push({
+      id:row.id,currency:row.currency,amount:safeNumber(row.amount),
+      exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
+      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'No especificado',
+      createdAt:row.createdAt,
+    });
+  }
   const pendingOrders = orderRows.map((row) => ({
     id: row.id, status: row.status, total: safeNumber(row.total), source: row.source,
     createdAt: row.createdAt, confirmedAt: row.confirmedAt,
     items: orderItems.get(row.id) || [],
+    payments:orderPaymentsBy.get(row.id)||[],
     customer: {
       ...(customerById.get(row.customer_id) || {}),
       id: row.customer_id || null,
@@ -362,6 +698,7 @@ async function getAdminBootstrap() {
       total: safeNumber(row.total), source: row.source, status: row.status || 'confirmed',
       paymentCurrency: row.paymentCurrency || 'USD', exchangeRate: row.exchangeRate == null ? null : safeNumber(row.exchangeRate),
       paidTotal: row.paidTotal == null ? safeNumber(row.total) : safeNumber(row.paidTotal),
+      payments:salePaymentsBy.get(row.id)||[],
       refundedTotalUsd, reservedRefundUsd, refunds: saleRefunds,
       cancelledAt: row.cancelledAt || null, createdAt: row.createdAt,
       items: saleItems.get(row.id) || [],
@@ -372,6 +709,48 @@ async function getAdminBootstrap() {
       },
     };
   });
+  const purchaseItemsBy=new Map();
+  for(const row of purchaseItemRows){
+    if(!purchaseItemsBy.has(row.purchaseId))purchaseItemsBy.set(row.purchaseId,[]);
+    purchaseItemsBy.get(row.purchaseId).push({
+      id:row.id,productId:row.productId||null,name:row.name,qty:safeNumber(row.qty),
+      unitCostUsd:safeNumber(row.unitCostUsd),unitCostCurrency:row.unitCostCurrency||'USD',
+      unitCostAmount:safeNumber(row.unitCostAmount),unitCostExchangeRate:row.unitCostExchangeRate==null?null:safeNumber(row.unitCostExchangeRate),
+      lineTotalUsd:safeNumber(row.lineTotalUsd),
+    });
+  }
+  const purchasePaymentsBy=new Map();
+  for(const row of purchasePaymentRows){
+    if(!purchasePaymentsBy.has(row.purchaseId))purchasePaymentsBy.set(row.purchaseId,[]);
+    purchasePaymentsBy.get(row.purchaseId).push({
+      id:row.id,currency:row.currency,amount:safeNumber(row.amount),
+      exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
+      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'',
+      createdAt:row.createdAt,
+    });
+  }
+  const purchases=purchaseRows.map(row=>({
+    id:row.id,supplierId:row.supplierId||null,supplierName:row.supplierName||'',
+    reference:row.reference||'',notes:row.notes||'',totalUsd:safeNumber(row.totalUsd),
+    status:row.status,purchasedAt:row.purchasedAt,createdAt:row.createdAt,
+    items:purchaseItemsBy.get(row.id)||[],payments:purchasePaymentsBy.get(row.id)||[],
+  }));
+  const expensePaymentsBy=new Map();
+  for(const row of expensePaymentRows){
+    if(!expensePaymentsBy.has(row.expenseId))expensePaymentsBy.set(row.expenseId,[]);
+    expensePaymentsBy.get(row.expenseId).push({
+      id:row.id,currency:row.currency,amount:safeNumber(row.amount),
+      exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
+      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'',
+      createdAt:row.createdAt,
+    });
+  }
+  const expenses=expenseRows.map(row=>({
+    id:row.id,title:row.title,category:row.category,notes:row.notes||'',
+    totalUsd:safeNumber(row.totalUsd),status:row.status,spentAt:row.spentAt,
+    createdAt:row.createdAt,payments:expensePaymentsBy.get(row.id)||[],
+  }));
+  const suppliers=supplierRows.map(row=>({id:row.id,name:row.name,phone:row.phone||'',notes:row.notes||'',createdAt:row.createdAt}));
   const histories = {};
   for (const order of pendingOrders) {
     const id = order.customer?.id;
@@ -395,7 +774,7 @@ async function getAdminBootstrap() {
   }
   for (const rows of Object.values(histories)) rows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const credentials = await getAdminCredentials();
-  return { config: configFromRow(settingsRows[0]), products, customers, pendingOrders, sales, refunds, histories, credentials: { username: credentials.username } };
+  return { config: configFromRow(settingsRows[0]), products, customers, pendingOrders, sales, refunds, purchases, expenses, suppliers, histories, credentials: { username: credentials.username } };
 }
 
 async function getAdminCredentials() {
@@ -463,14 +842,16 @@ function validateProductPayload(body) {
   const name = String(body.name || '').trim();
   const price = Number(body.price);
   const stock = Number(body.stock);
-  if (!name || !Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0) {
-    throw Object.assign(new Error('Revisa el nombre, precio y stock del producto.'), { status: 400 });
+  const averageCostUsd=body.averageCostUsd===''||body.averageCostUsd==null?null:Number(body.averageCostUsd);
+  if (!name || !Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0 ||
+      (averageCostUsd!==null&&(!Number.isFinite(averageCostUsd)||averageCostUsd<0))) {
+    throw Object.assign(new Error('Revisa el nombre, precio, costo y stock del producto.'), { status: 400 });
   }
   const images = Array.isArray(body.images)
     ? body.images.filter((image) => image && (image.key || String(image.variantName || '').trim()))
     : [];
   return {
-    name, price, stock,
+    name, price, stock, averageCostUsd,
     description: String(body.description || ''),
     category: String(body.category || ''),
     active: body.active !== false,
@@ -502,8 +883,8 @@ async function saveProduct(body, id = null) {
   if (!id) {
     const [row] = await query(
       `WITH new_product AS (
-         INSERT INTO products (name,description,price,stock,category,active,has_variants)
-         VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id
+         INSERT INTO products (name,description,price,stock,category,active,has_variants,average_cost_usd,cost_basis_status)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$9,CASE WHEN $9::numeric IS NULL THEN 'unknown' ELSE 'known' END) RETURNING id
        ), new_images AS (
          INSERT INTO product_images (product_id,object_key,variant_name,sort_order,mime_type,size_bytes)
          SELECT np.id, x.key, COALESCE(x.variant_name, ''), COALESCE(x.sort_order, 0), COALESCE(x.mime_type, 'image/jpeg'), COALESCE(x.size_bytes, 0)
@@ -511,15 +892,18 @@ async function saveProduct(body, id = null) {
            CROSS JOIN LATERAL jsonb_to_recordset($8::jsonb) AS x(key text,variant_name text,sort_order int,mime_type text,size_bytes bigint)
          RETURNING id
        ) SELECT id FROM new_product`,
-      [p.name,p.description,p.price,p.stock,p.category,p.active,p.hasVariants,imageJson],
+      [p.name,p.description,p.price,p.stock,p.category,p.active,p.hasVariants,imageJson,p.averageCostUsd],
     );
     return row;
   }
   const results = await transaction([
     {
-      query: `UPDATE products SET name=$2,description=$3,price=$4,stock=$5,category=$6,active=$7,has_variants=$8,updated_at=now()
+      query: `UPDATE products SET name=$2,description=$3,price=$4,stock=$5,category=$6,active=$7,has_variants=$8,
+        average_cost_usd=COALESCE($9::numeric,average_cost_usd),
+        cost_basis_status=CASE WHEN $9::numeric IS NULL THEN cost_basis_status ELSE 'known' END,
+        updated_at=now()
         WHERE id=$1::uuid RETURNING id`,
-      params: [id,p.name,p.description,p.price,p.stock,p.category,p.active,p.hasVariants],
+      params: [id,p.name,p.description,p.price,p.stock,p.category,p.active,p.hasVariants,p.averageCostUsd],
     },
     { query: 'DELETE FROM product_images WHERE product_id=$1::uuid', params: [id] },
     {
@@ -606,11 +990,28 @@ async function createOrder(body) {
     throw Object.assign(new Error('El pedido contiene un producto o una cantidad inválida.'), { status: 400 });
   }
 
+  const [priceCheck] = await query(
+    `SELECT COUNT(*)::int AS matched,ROUND(COALESCE(SUM(p.price*x.qty),0),2) AS total
+       FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int)
+       JOIN products p ON p.id=x.product_id AND p.active=true`,
+    [JSON.stringify(payloadItems)],
+  );
+  if (safeNumber(priceCheck?.matched) !== payloadItems.length || safeNumber(priceCheck?.total) <= 0) {
+    throw Object.assign(new Error('Uno o más productos ya no están disponibles. Actualiza el catálogo e inténtalo de nuevo.'), { status: 409 });
+  }
+  const totalUsd = safeNumber(priceCheck.total);
+  const legacyMethod=String(customer.payment||'No especificado').trim()||'No especificado';
+  const rawPayments=Array.isArray(body.payments)&&body.payments.length
+    ? body.payments
+    : [{currency:'USD',amount:totalUsd,paymentMethod:legacyMethod}];
+  const payments = await normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes:true});
+  const paymentSummary = [...new Set(payments.map(item=>item.paymentMethod))].join(' + ');
+
   const [matchedCustomer] = await query(
     `SELECT c.id FROM customers c
       WHERE c.phone_normalized=$1 OR EXISTS (
         SELECT 1 FROM jsonb_array_elements(COALESCE(c.phones,'[]'::jsonb)) p
-        WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$1
+        WHERE regexp_replace(COALESCE(p->>'phone',''),'\\\\D','','g')=$1
       )
       ORDER BY c.last_order_at DESC NULLS LAST LIMIT 1`,
     [normalized],
@@ -634,7 +1035,7 @@ async function createOrder(body) {
          phone_normalized=CASE WHEN COALESCE(c.phone_normalized,'')='' THEN $6 ELSE c.phone_normalized END,
          phones=CASE WHEN NOT EXISTS (
            SELECT 1 FROM jsonb_array_elements(COALESCE(c.phones,'[]'::jsonb)) p
-           WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$6
+           WHERE regexp_replace(COALESCE(p->>'phone',''),'\\\\D','','g')=$6
          ) THEN COALESCE(c.phones,'[]'::jsonb) || jsonb_build_array(jsonb_build_object(
            'phone',$5,'label',CASE WHEN COALESCE(c.phone_normalized,'')='' THEN 'Principal' ELSE 'Alternativo' END,
            'isPrimary',COALESCE(c.phone_normalized,'')=''
@@ -655,7 +1056,7 @@ async function createOrder(body) {
          phone_normalized=COALESCE(customers.phone_normalized,EXCLUDED.phone_normalized),
          phones=CASE WHEN NOT EXISTS (
            SELECT 1 FROM jsonb_array_elements(COALESCE(customers.phones,'[]'::jsonb)) p
-           WHERE regexp_replace(COALESCE(p->>'phone',''),'\\D','','g')=$6
+           WHERE regexp_replace(COALESCE(p->>'phone',''),'\\\\D','','g')=$6
          ) THEN COALESCE(customers.phones,'[]'::jsonb) || jsonb_build_array(jsonb_build_object(
            'phone',$5,'label',CASE WHEN COALESCE(customers.phone_normalized,'')='' THEN 'Principal' ELSE 'Alternativo' END,
            'isPrimary',COALESCE(customers.phone_normalized,'')=''
@@ -671,6 +1072,11 @@ async function createOrder(body) {
          FROM customer_row c
        ON CONFLICT (client_request_id) WHERE client_request_id IS NOT NULL DO NOTHING
        RETURNING id,total,customer_id
+     ), new_order_payments AS (
+       INSERT INTO order_payments (order_id,currency,amount,exchange_rate,amount_usd,payment_method)
+       SELECT o.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+         FROM new_order o CROSS JOIN jsonb_to_recordset($13::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+       RETURNING id
      ), new_items AS (
        INSERT INTO order_items (order_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total)
        SELECT o.id,i.product_id,CASE WHEN i.variant_name<>'' THEN i.product_name || ' (' || i.variant_name || ')' ELSE i.product_name END,i.variant_name,i.qty,i.price,i.qty*i.price
@@ -678,28 +1084,55 @@ async function createOrder(body) {
        RETURNING id
      )
      SELECT (SELECT valid FROM validation) AS valid,(SELECT id FROM new_order) AS id,(SELECT total FROM new_order) AS total`,
-    [JSON.stringify(payloadItems),name,String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),requestId,existingCustomerId || null],
+    [JSON.stringify(payloadItems),name,String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),paymentSummary,requestId,existingCustomerId || null,paymentRowsJson(payments)],
   );
   if (!row?.valid) throw Object.assign(new Error('Uno o más productos ya no están disponibles. Actualiza el catálogo e inténtalo de nuevo.'), { status: 409 });
-  if (row.id) return { id: row.id, total: safeNumber(row.total), status: 'pending' };
+  if (row.id) return { id: row.id, total: safeNumber(row.total), status: 'pending', payments };
   const [existing] = await query('SELECT id,total,status FROM orders WHERE client_request_id=$1 LIMIT 1', [requestId]);
   if (existing) return { id: existing.id, total: safeNumber(existing.total), status: existing.status };
   throw new Error('No se pudo registrar el pedido. Inténtalo nuevamente.');
 }
 
-async function confirmOrder(id, payment = {}) {
-  const paymentCurrency = String(payment.paymentCurrency || 'USD').toUpperCase();
-  let exchangeRate = Number(payment.exchangeRate);
-  let copRateInfo = null;
-  if (paymentCurrency === 'COP') { copRateInfo = await getCopSpotRate(); exchangeRate = copRateInfo.rate; }
-  if (!['USD', 'VES', 'COP'].includes(paymentCurrency)) throw Object.assign(new Error('Selecciona una moneda de pago válida.'), { status: 400 });
-  if (paymentCurrency !== 'USD' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) throw Object.assign(new Error('Ingresa una tasa válida para calcular el importe.'), { status: 400 });
-  const [result] = await query(
+async function confirmOrder(id,payment={}) {
+  const [targetOrder]=await query(
+    `SELECT id,customer_id,status,total,payment FROM orders WHERE id=$1::uuid LIMIT 1`,
+    [id],
+  );
+  if(!targetOrder||targetOrder.status!=='pending') {
+    if(targetOrder?.status==='confirmed') return null;
+    throw Object.assign(new Error('El pedido no existe o ya no está pendiente.'),{status:404});
+  }
+  const totalUsd=safeNumber(targetOrder.total);
+  let payments;
+  if(Array.isArray(payment.payments)&&payment.payments.length) {
+    payments=await normalizePaymentSplits(payment.payments,totalUsd);
+  } else {
+    const stored=await query(
+      `SELECT currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod"
+         FROM order_payments WHERE order_id=$1::uuid ORDER BY created_at,id`,
+      [id],
+    );
+    payments=stored.length
+      ? stored.map(row=>({
+          currency:row.currency,amount:safeNumber(row.amount),
+          exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
+          amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'No especificado',
+        }))
+      : [{currency:'USD',amount:totalUsd,exchangeRate:null,amountUsd:totalUsd,paymentMethod:targetOrder.payment||'No especificado'}];
+    const storedTotal=roundMoney(payments.reduce((sum,row)=>sum+row.amountUsd,0));
+    if(Math.abs(storedTotal-roundMoney(totalUsd))>0.02) {
+      throw Object.assign(new Error('El desglose de pago del pedido no coincide con su total. Revisa los importes antes de confirmar.'),{status:409});
+    }
+  }
+  const snapshot=paymentSnapshot(payments,totalUsd);
+  const [result]=await query(
     `WITH target AS (
        SELECT id,customer_id,status,total FROM orders WHERE id=$1::uuid FOR UPDATE
      ), source_items AS (
-       SELECT oi.product_id,oi.product_name_snapshot,oi.variant_name,oi.quantity,oi.unit_price,oi.line_total
+       SELECT oi.product_id,oi.product_name_snapshot,oi.variant_name,oi.quantity,oi.unit_price,oi.line_total,
+              p.average_cost_usd,p.cost_basis_status
          FROM order_items oi JOIN target t ON t.id=oi.order_id
+         LEFT JOIN products p ON p.id=oi.product_id
      ), stock_lines AS (
        SELECT product_id,SUM(quantity)::int AS quantity FROM source_items GROUP BY product_id
      ), locked_products AS MATERIALIZED (
@@ -708,26 +1141,28 @@ async function confirmOrder(id, payment = {}) {
      ), stock_check AS (
        SELECT COUNT(*)>0 AND COALESCE(BOOL_AND(lp.id IS NOT NULL AND lp.stock>=sl.quantity),false) AS enough
          FROM stock_lines sl LEFT JOIN locked_products lp ON lp.id=sl.product_id
+     ), payment_input AS (
+       SELECT * FROM jsonb_to_recordset($5::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
      ), new_sale AS (
        INSERT INTO sales (order_id,customer_id,total,source,payment_currency,exchange_rate,paid_total)
-       SELECT t.id,t.customer_id,t.total,'web',$2,
-         CASE WHEN $2 IN ('VES','COP') THEN $3::numeric ELSE NULL END,
-         CASE WHEN $2 IN ('VES','COP') THEN ROUND(t.total*$3::numeric,2) ELSE t.total END
+       SELECT t.id,t.customer_id,t.total,'web',$2,$3,$4
          FROM target t,stock_check sc
         WHERE t.status='pending' AND sc.enough
        ON CONFLICT (order_id) DO NOTHING
        RETURNING id,order_id,customer_id,total
-     ), rate_setting AS (
-       UPDATE business_settings SET ves_rate=CASE WHEN $2='VES' THEN $3::numeric ELSE ves_rate END,
-         cop_rate=CASE WHEN $2='COP' THEN $3::numeric ELSE cop_rate END,updated_at=now()
-        WHERE id=1 AND $2 IN ('VES','COP') AND EXISTS(SELECT 1 FROM new_sale) RETURNING id
+     ), new_payments AS (
+       INSERT INTO sale_payments (sale_id,currency,amount,exchange_rate,amount_usd,payment_method)
+       SELECT ns.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+         FROM new_sale ns CROSS JOIN payment_input p
+       RETURNING id
      ), updated_products AS (
        UPDATE products p SET stock=p.stock-sl.quantity,updated_at=now()
          FROM stock_lines sl,new_sale ns WHERE p.id=sl.product_id
        RETURNING p.id,p.name,sl.quantity
      ), new_sale_items AS (
-       INSERT INTO sale_items (sale_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total)
-       SELECT ns.id,si.product_id,si.product_name_snapshot,si.variant_name,si.quantity,si.unit_price,si.line_total
+       INSERT INTO sale_items (sale_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total,unit_cost_usd,unit_cost_status)
+       SELECT ns.id,si.product_id,si.product_name_snapshot,si.variant_name,si.quantity,si.unit_price,si.line_total,
+              si.average_cost_usd,COALESCE(si.cost_basis_status,'unknown')
          FROM new_sale ns CROSS JOIN source_items si RETURNING id
      ), movements AS (
        INSERT INTO inventory_movements (product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
@@ -744,31 +1179,52 @@ async function confirmOrder(id, payment = {}) {
      SELECT (SELECT id FROM new_sale) AS sale_id,
             COALESCE((SELECT enough FROM stock_check),false) AS enough,
             (SELECT status FROM target) AS status`,
-    [id,paymentCurrency,paymentCurrency === 'USD' ? null : exchangeRate],
+    [id,snapshot.currency,snapshot.exchangeRate,snapshot.paidTotal,paymentRowsJson(payments)],
   );
-  if (!result?.sale_id) {
-    if (result?.status === 'confirmed') return null;
-    if (result && result.enough === false && result.status === 'pending') {
-      throw Object.assign(new Error('No hay stock suficiente para confirmar este pedido. Ajusta el inventario y vuelve a intentarlo.'), { status: 409 });
+  if(!result?.sale_id) {
+    if(result?.status==='confirmed') return null;
+    if(result&&result.enough===false&&result.status==='pending') {
+      throw Object.assign(new Error('No hay stock suficiente para confirmar este pedido. Ajusta el inventario y vuelve a intentarlo.'),{status:409});
     }
-    throw Object.assign(new Error('El pedido no existe o ya no está pendiente.'), { status: 404 });
+    throw Object.assign(new Error('El pedido no existe o ya no está pendiente.'),{status:404});
   }
-  const [sale] = await query('SELECT id,total,source,payment_currency AS "paymentCurrency",exchange_rate AS "exchangeRate",paid_total AS "paidTotal",created_at AS "createdAt" FROM sales WHERE id=$1::uuid', [result.sale_id]);
-  return sale ? { ...sale, total: safeNumber(sale.total), ...(copRateInfo ? { rateSource: copRateInfo.source, rateUpdatedAt: copRateInfo.updatedAt, rateStale: copRateInfo.stale } : {}) } : null;
+  const [sale]=await query(
+    'SELECT id,total,source,payment_currency AS "paymentCurrency",exchange_rate AS "exchangeRate",paid_total AS "paidTotal",created_at AS "createdAt" FROM sales WHERE id=$1::uuid',
+    [result.sale_id],
+  );
+  return sale?{
+    ...sale,total:safeNumber(sale.total),paidTotal:safeNumber(sale.paidTotal),payments,
+  }:null;
 }
 
 async function manualSale(body) {
-  const paymentCurrency = String(body.paymentCurrency || 'USD').toUpperCase();
-  let exchangeRate = Number(body.exchangeRate);
-  let copRateInfo = null;
-  if (paymentCurrency === 'COP') { copRateInfo = await getCopSpotRate(); exchangeRate = copRateInfo.rate; }
-  if (!['USD', 'VES', 'COP'].includes(paymentCurrency)) throw Object.assign(new Error('Selecciona una moneda de pago válida.'), { status: 400 });
-  if (paymentCurrency !== 'USD' && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) throw Object.assign(new Error('Ingresa una tasa válida para calcular el importe.'), { status: 400 });
   const items = Array.isArray(body.items) ? body.items : [];
   if (!items.length) throw Object.assign(new Error('Agrega al menos un producto a la venta.'), { status: 400 });
   const payloadItems = items.map((item) => ({ product_id: String(item.productId || ''), qty: Math.floor(Number(item.qty) || 0), variant_name: String(item.variantName || '') }));
   if (payloadItems.some((item) => !/^[0-9a-f-]{36}$/i.test(item.product_id) || item.qty <= 0)) throw Object.assign(new Error('La venta contiene un producto o una cantidad inválida.'), { status: 400 });
-
+  const [priceCheck]=await query(
+    `SELECT COUNT(*)::int AS matched,ROUND(COALESCE(SUM(p.price*x.qty),0),2) AS total
+       FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int)
+       JOIN products p ON p.id=x.product_id`,
+    [JSON.stringify(payloadItems)],
+  );
+  if(safeNumber(priceCheck?.matched)!==payloadItems.length||safeNumber(priceCheck?.total)<=0) {
+    throw Object.assign(new Error('No se pudieron validar los productos de la venta.'),{status:409});
+  }
+  const totalUsd=safeNumber(priceCheck.total);
+  let rawPayments=Array.isArray(body.payments)?body.payments:null;
+  if(!rawPayments) {
+    const legacyCurrency=String(body.paymentCurrency||'USD').toUpperCase();
+    const legacyRate=Number(body.exchangeRate);
+    rawPayments=[{
+      currency:legacyCurrency,
+      amount:legacyCurrency==='USD'?totalUsd:totalUsd*legacyRate,
+      exchangeRate:legacyCurrency==='USD'?null:legacyRate,
+      paymentMethod:String(asObject(body.customer).payment||'No especificado'),
+    }];
+  }
+  const payments=await normalizePaymentSplits(rawPayments,totalUsd);
+  const paymentFields=paymentSnapshot(payments,totalUsd);
   const customer = asObject(body.customer);
   const customerName = String(customer.name || '').trim();
   const phone = String(customer.phone || '').trim();
@@ -820,7 +1276,7 @@ async function manualSale(body) {
     `WITH incoming AS (
        SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int,variant_name text)
      ), catalog_items AS (
-       SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,p.name AS product_name,p.price
+       SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,p.name AS product_name,p.price,p.average_cost_usd,p.cost_basis_status
          FROM incoming i JOIN products p ON p.id=i.product_id WHERE i.qty>0
      ), validation AS (
        SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS valid FROM catalog_items
@@ -885,19 +1341,22 @@ async function manualSale(body) {
         GROUP BY ci.product_id
      ), new_sale AS (
        INSERT INTO sales (customer_id,total,source,payment_currency,exchange_rate,paid_total)
-       SELECT (SELECT id FROM customer_row),(SELECT SUM(price*qty) FROM catalog_items),'manual',$12,
-         CASE WHEN $12 IN ('VES','COP') THEN $13::numeric ELSE NULL END,
-         CASE WHEN $12 IN ('VES','COP') THEN ROUND((SELECT SUM(price*qty) FROM catalog_items)*$13::numeric,2)
-              ELSE (SELECT SUM(price*qty) FROM catalog_items) END
+       SELECT (SELECT id FROM customer_row),(SELECT SUM(price*qty) FROM catalog_items),'manual',$12,$13,$16
         WHERE (SELECT valid FROM validation) RETURNING id,total,customer_id,payment_currency,exchange_rate,paid_total
      ), updated_products AS (
        UPDATE products p SET stock=GREATEST(0,p.stock-sl.qty),updated_at=now()
          FROM stock_lines sl,new_sale ns WHERE p.id=sl.product_id
        RETURNING p.id
      ), new_sale_items AS (
-       INSERT INTO sale_items (sale_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total)
-       SELECT ns.id,ci.product_id,CASE WHEN ci.variant_name<>'' THEN ci.product_name || ' (' || ci.variant_name || ')' ELSE ci.product_name END,ci.variant_name,ci.qty,ci.price,ci.qty*ci.price
+       INSERT INTO sale_items (sale_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total,unit_cost_usd,unit_cost_status)
+       SELECT ns.id,ci.product_id,CASE WHEN ci.variant_name<>'' THEN ci.product_name || ' (' || ci.variant_name || ')' ELSE ci.product_name END,
+              ci.variant_name,ci.qty,ci.price,ci.qty*ci.price,ci.average_cost_usd,COALESCE(ci.cost_basis_status,'unknown')
          FROM new_sale ns CROSS JOIN catalog_items ci RETURNING id
+     ), new_payments AS (
+       INSERT INTO sale_payments (sale_id,currency,amount,exchange_rate,amount_usd,payment_method)
+       SELECT ns.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+         FROM new_sale ns CROSS JOIN jsonb_to_recordset($15::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+       RETURNING id
      ), movements AS (
        INSERT INTO inventory_movements (product_id,product_name_snapshot,quantity_change,movement_type,source_type,source_id)
        SELECT p.id,p.name,-sl.applied,'manual_sale','sale',ns.id
@@ -910,59 +1369,143 @@ async function manualSale(body) {
             (SELECT payment_currency FROM new_sale) AS payment_currency,
             (SELECT exchange_rate FROM new_sale) AS exchange_rate,
             (SELECT paid_total FROM new_sale) AS paid_total`,
-    [JSON.stringify(payloadItems),customerName,customerName || 'Venta manual',String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),paymentCurrency,paymentCurrency !== 'USD' ? exchangeRate : null,customerId || null],
+    [JSON.stringify(payloadItems),customerName,customerName || 'Venta manual',String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || ''),paymentFields.currency,paymentFields.exchangeRate,customerId || null,paymentRowsJson(payments),paymentFields.paidTotal],
   );
   if (!row?.valid || !row.id) throw Object.assign(new Error('No se pudo registrar la venta. Comprueba los productos.'), { status: 409 });
-  return { id: row.id, customerId: row.customer_id || null, total: safeNumber(row.total), source: 'manual', paymentCurrency: row.payment_currency, exchangeRate: row.exchange_rate == null ? null : safeNumber(row.exchange_rate), paidTotal: safeNumber(row.paid_total), ...(copRateInfo ? { rateSource: copRateInfo.source, rateUpdatedAt: copRateInfo.updatedAt, rateStale: copRateInfo.stale } : {}) };
+  return { id: row.id, customerId: row.customer_id || null, total: safeNumber(row.total), source: 'manual', paymentCurrency: row.payment_currency, exchangeRate: row.exchange_rate == null ? null : safeNumber(row.exchange_rate), paidTotal: safeNumber(row.paid_total), payments };
 }
 
 async function updatePendingOrder(id, body) {
-  const customer = asObject(body.customer);
-  const items = Array.isArray(body.items) ? body.items : [];
-  if (!items.length) throw Object.assign(new Error('El pedido no puede quedar vacío.'), { status: 400 });
-  const name = String(customer.name || `${customer.firstName || ''} ${customer.lastName || ''}`).trim();
-  const phone = String(customer.phone || '').trim();
-  const normalized = digits(phone);
-  if (!name || normalized.length < 7) throw Object.assign(new Error('Completa el nombre y celular del cliente.'), { status: 400 });
-  const values = items.map((item) => ({ product_id: String(item.productId || ''), qty: Math.floor(Number(item.qty) || 0), variant_name: String(item.variantName || '') }));
-  if (values.some((item) => !/^[0-9a-f-]{36}$/i.test(item.product_id) || item.qty <= 0)) throw Object.assign(new Error('Hay productos o cantidades inválidas.'), { status: 400 });
-  const [row] = await query(
-    `WITH target AS (SELECT id FROM orders WHERE id=$1::uuid AND status='pending' FOR UPDATE),
-     incoming AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(product_id uuid,qty int,variant_name text)),
-     valid_items AS (SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,p.name,p.price FROM incoming i JOIN products p ON p.id=i.product_id AND p.active=true WHERE i.qty>0),
-     valid AS (SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS ok FROM valid_items),
-     customer_row AS (
+  const customer=asObject(body.customer);
+  const incomingItems=Array.isArray(body.items)?body.items:[];
+  if(!incomingItems.length)throw Object.assign(new Error('El pedido no puede quedar vacío.'),{status:400});
+  const name=String(customer.name||`${customer.firstName||''} ${customer.lastName||''}`).trim();
+  const phone=String(customer.phone||'').trim();
+  const normalized=digits(phone);
+  if(!name||normalized.length<7)throw Object.assign(new Error('Completa el nombre y celular del cliente.'),{status:400});
+  const values=incomingItems.map(item=>({
+    product_id:String(item.productId||''),
+    qty:Math.floor(Number(item.qty)||0),
+    variant_name:String(item.variantName||''),
+  }));
+  if(values.some(item=>!/^[0-9a-f-]{36}$/i.test(item.product_id)||item.qty<=0)) {
+    throw Object.assign(new Error('Hay productos o cantidades inválidas.'),{status:400});
+  }
+  const [priceCheck]=await query(
+    `SELECT COUNT(*)::int AS matched,ROUND(COALESCE(SUM(p.price*x.qty),0),2) AS total
+       FROM jsonb_to_recordset($1::jsonb) AS x(product_id uuid,qty int)
+       JOIN products p ON p.id=x.product_id AND p.active=true`,
+    [JSON.stringify(values)],
+  );
+  if(safeNumber(priceCheck?.matched)!==values.length||safeNumber(priceCheck?.total)<=0) {
+    throw Object.assign(new Error('Hay productos que ya no están disponibles. Actualiza el pedido.'),{status:409});
+  }
+  const totalUsd=safeNumber(priceCheck.total);
+  let rawPayments=Array.isArray(body.payments)?body.payments:null;
+  if(!rawPayments) {
+    const stored=await query(
+      `SELECT currency,amount,exchange_rate AS "exchangeRate",payment_method AS "paymentMethod"
+         FROM order_payments WHERE order_id=$1::uuid ORDER BY created_at,id`,
+      [id],
+    );
+    rawPayments=stored.length?stored:[{
+      currency:'USD',amount:totalUsd,paymentMethod:String(customer.payment||'No especificado')
+    }];
+  }
+  const payments=await normalizePaymentSplits(rawPayments,totalUsd);
+  const paymentSummary=[...new Set(payments.map(item=>item.paymentMethod))].join(' + ');
+  const [row]=await query(
+    `WITH target AS MATERIALIZED (
+       SELECT id FROM orders WHERE id=$1::uuid AND status='pending' FOR UPDATE
+     ), incoming AS (
+       SELECT * FROM jsonb_to_recordset($2::jsonb) AS x(product_id uuid,qty int,variant_name text)
+     ), valid_items AS (
+       SELECT i.product_id,i.qty,COALESCE(i.variant_name,'') AS variant_name,p.name,p.price
+         FROM incoming i JOIN products p ON p.id=i.product_id AND p.active=true WHERE i.qty>0
+     ), validation AS (
+       SELECT COUNT(*)=(SELECT COUNT(*) FROM incoming) AND COUNT(*)>0 AS ok FROM valid_items
+     ), customer_row AS (
        INSERT INTO customers(name,first_name,last_name,phone,phone_normalized,address,delivery,delivery_time,payment,last_order_submitted_at)
-       SELECT $3,$4,$5,$6,$7,$8,$9,$10,$11,now() WHERE EXISTS(SELECT 1 FROM target) AND (SELECT ok FROM valid)
-       ON CONFLICT(phone_normalized) DO UPDATE SET name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,delivery_time=EXCLUDED.delivery_time,payment=EXCLUDED.payment,updated_at=now()
+       SELECT $3,$4,$5,$6,$7,$8,$9,$10,$11,now()
+        WHERE EXISTS(SELECT 1 FROM target) AND (SELECT ok FROM validation)
+       ON CONFLICT(phone_normalized) DO UPDATE SET
+         name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.name ELSE customers.name END,
+         first_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.first_name ELSE customers.first_name END,
+         last_name=CASE WHEN COALESCE(customers.name,'')='' THEN EXCLUDED.last_name ELSE customers.last_name END,
+         phone=EXCLUDED.phone,address=EXCLUDED.address,delivery=EXCLUDED.delivery,
+         delivery_time=EXCLUDED.delivery_time,payment=EXCLUDED.payment,updated_at=now()
        RETURNING id
      ), changed AS (
-       UPDATE orders o SET customer_id=(SELECT id FROM customer_row),total=(SELECT SUM(price*qty) FROM valid_items),payment=$11,delivery=$9,address=$8,delivery_time=$10,customer_name_snapshot=$3,customer_phone_snapshot=$6,updated_at=now()
-        WHERE o.id=$1::uuid AND o.status='pending' AND EXISTS(SELECT 1 FROM customer_row) RETURNING o.id
-     ), removed AS (DELETE FROM order_items WHERE order_id IN (SELECT id FROM changed) RETURNING id), added AS (
+       UPDATE orders o SET customer_id=(SELECT id FROM customer_row),
+         total=$12,payment=$11,delivery=$9,address=$8,delivery_time=$10,
+         customer_name_snapshot=$3,customer_phone_snapshot=$6,updated_at=now()
+        WHERE o.id=$1::uuid AND o.status='pending' AND EXISTS(SELECT 1 FROM customer_row)
+       RETURNING o.id
+     ), removed_items AS (
+       DELETE FROM order_items WHERE order_id IN (SELECT id FROM changed) RETURNING id
+     ), added_items AS (
        INSERT INTO order_items(order_id,product_id,product_name_snapshot,variant_name,quantity,unit_price,line_total)
-       SELECT c.id,v.product_id,CASE WHEN v.variant_name<>'' THEN v.name || ' (' || v.variant_name || ')' ELSE v.name END,v.variant_name,v.qty,v.price,v.qty*v.price FROM changed c CROSS JOIN valid_items v RETURNING id
-     ) SELECT (SELECT id FROM changed) AS id,(SELECT ok FROM valid) AS valid`,
-    [id,JSON.stringify(values),name,String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),String(customer.payment || '')],
+       SELECT c.id,v.product_id,
+         CASE WHEN v.variant_name<>'' THEN v.name || ' (' || v.variant_name || ')' ELSE v.name END,
+         v.variant_name,v.qty,v.price,v.qty*v.price
+        FROM changed c CROSS JOIN valid_items v
+       RETURNING id
+     ), removed_payments AS (
+       DELETE FROM order_payments WHERE order_id IN (SELECT id FROM changed) RETURNING id
+     ), payment_input AS (
+       SELECT * FROM jsonb_to_recordset($13::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+     ), added_payments AS (
+       INSERT INTO order_payments(order_id,currency,amount,exchange_rate,amount_usd,payment_method)
+       SELECT c.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+        FROM changed c CROSS JOIN payment_input p
+       RETURNING id
+     )
+     SELECT (SELECT id FROM changed) AS id,(SELECT ok FROM validation) AS valid`,
+    [id,JSON.stringify(values),name,String(customer.firstName||''),String(customer.lastName||''),phone,normalized,
+      String(customer.address||''),String(customer.delivery||''),String(customer.deliveryTime||''),paymentSummary,
+      totalUsd,paymentRowsJson(payments)],
   );
-  if (!row?.id) throw Object.assign(new Error(row?.valid === false ? 'Hay productos que ya no están disponibles.' : 'El pedido no existe o ya no está pendiente.'), { status: 409 });
-  return { id: row.id };
+  if(!row?.id)throw Object.assign(new Error(row?.valid===false?'Hay productos que ya no están disponibles.':'El pedido no existe o ya no está pendiente.'),{status:409});
+  return {id:row.id,total:totalUsd,payments};
 }
 
 async function updateSale(id, body) {
-  const [refundLock]=await query("SELECT EXISTS(SELECT 1 FROM sale_refunds WHERE sale_id=$1::uuid AND status IN('pending','completed')) AS has_refunds",[id]);
+  const [refundLock]=await query(
+    "SELECT EXISTS(SELECT 1 FROM sale_refunds WHERE sale_id=$1::uuid AND status IN('pending','completed')) AS has_refunds",
+    [id],
+  );
   if(refundLock?.has_refunds) throw Object.assign(new Error('Esta venta tiene reembolsos registrados. No se puede editar su importe o productos.'),{status:409});
   const customer=asObject(body.customer);
-  const paymentCurrency=body.paymentCurrency===undefined?null:String(body.paymentCurrency||'').toUpperCase();
-  const exchangeRate=body.exchangeRate===undefined?null:Number(body.exchangeRate);
-  if(paymentCurrency!==null&&!['USD','VES','COP'].includes(paymentCurrency))throw Object.assign(new Error('Selecciona una moneda de pago válida.'),{status:400});
-  if(paymentCurrency!==null&&paymentCurrency!=='USD'&&(!Number.isFinite(exchangeRate)||exchangeRate<=0))throw Object.assign(new Error('Ingresa una tasa válida para calcular el importe.'),{status:400});
-  if(paymentCurrency===null&&exchangeRate!==null&&(!Number.isFinite(exchangeRate)||exchangeRate<=0))throw Object.assign(new Error('Ingresa una tasa válida.'),{status:400});
   const incomingItems=Array.isArray(body.items)?body.items:[];
   if(!incomingItems.length)throw Object.assign(new Error('La venta debe conservar al menos un producto.'),{status:400});
   const items=incomingItems.map(item=>({item_id:String(item.itemId||''),qty:Number(item.qty)}));
-  if(items.some(item=>!/^[0-9a-f-]{36}$/i.test(item.item_id)||!Number.isInteger(item.qty)||item.qty<0))throw Object.assign(new Error('Las cantidades de la venta no son válidas.'),{status:400});
+  if(items.some(item=>!/^[0-9a-f-]{36}$/i.test(item.item_id)||!Number.isInteger(item.qty)||item.qty<0)) {
+    throw Object.assign(new Error('Las cantidades de la venta no son válidas.'),{status:400});
+  }
   if(!items.some(item=>item.qty>0))throw Object.assign(new Error('La venta debe conservar al menos un producto.'),{status:400});
+  const [priceCheck]=await query(
+    `SELECT ROUND(COALESCE(SUM(i.qty*si.unit_price),0),2) AS total
+       FROM jsonb_to_recordset($1::jsonb) AS i(item_id uuid,qty int)
+       JOIN sale_items si ON si.id=i.item_id
+      WHERE i.qty>0`,
+    [JSON.stringify(items)],
+  );
+  const totalUsd=safeNumber(priceCheck?.total);
+  if(totalUsd<=0)throw Object.assign(new Error('La venta debe conservar al menos un producto con importe válido.'),{status:400});
+  let rawPaymentList=Array.isArray(body.payments)&&body.payments.length?body.payments:null;
+  if(!rawPaymentList) {
+    const currency=String(body.paymentCurrency||'USD').toUpperCase();
+    const rate=Number(body.exchangeRate);
+    const customerPayment=String(customer.payment||'No especificado');
+    rawPaymentList=[{
+      currency,
+      amount:currency==='USD'?totalUsd:totalUsd*rate,
+      exchangeRate:currency==='USD'?null:rate,
+      paymentMethod:customerPayment,
+    }];
+  }
+  const paymentList=await normalizePaymentSplits(rawPaymentList,totalUsd);
+  const paymentFields=paymentSnapshot(paymentList,totalUsd);
   const name=String(customer.name||`${customer.firstName||''} ${customer.lastName||''}`).trim();
   const phone=String(customer.phone||'').trim();
   const normalized=digits(phone);
@@ -1028,13 +1571,20 @@ async function updateSale(id, body) {
       ON CONFLICT(source_type,source_id,product_id) DO NOTHING RETURNING id
     ), changed_sale AS (
       UPDATE sales s SET customer_id=(SELECT id FROM customer_row),total=(SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas),
-        payment_currency=COALESCE($12,s.payment_currency),
-        exchange_rate=CASE WHEN COALESCE($12,s.payment_currency) IN ('VES','COP') THEN COALESCE($13,s.exchange_rate) ELSE NULL END,
-        paid_total=CASE WHEN COALESCE($12,s.payment_currency) IN ('VES','COP')
-          THEN ROUND((SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas)*COALESCE($13,s.exchange_rate),2)
-          ELSE (SELECT COALESCE(SUM(new_qty*unit_price),0) FROM deltas) END
+        payment_currency=$12,
+        exchange_rate=$13,
+        paid_total=$14
        WHERE s.id=$1::uuid AND s.status='confirmed' AND EXISTS(SELECT 1 FROM customer_row) AND (SELECT ok FROM validation)
       RETURNING s.id,s.customer_id
+    ), payment_input AS (
+      SELECT * FROM jsonb_to_recordset($15::jsonb) AS p(currency text,amount numeric,exchange_rate numeric,amount_usd numeric,payment_method text)
+    ), removed_payment_rows AS (
+      DELETE FROM sale_payments WHERE sale_id=$1::uuid AND EXISTS(SELECT 1 FROM changed_sale) RETURNING id
+    ), inserted_payment_rows AS (
+      INSERT INTO sale_payments(sale_id,currency,amount,exchange_rate,amount_usd,payment_method)
+      SELECT cs.id,p.currency,p.amount,p.exchange_rate,p.amount_usd,p.payment_method
+        FROM changed_sale cs CROSS JOIN payment_input p
+      RETURNING id
     ), stats AS (
       UPDATE customers c SET
        total_spent=COALESCE((SELECT SUM(s.total-COALESCE((SELECT SUM(rf.refund_amount_usd) FROM sale_refunds rf WHERE rf.sale_id=s.id AND rf.status='completed'),0)) FROM sales s WHERE s.customer_id=c.id AND s.status='confirmed' AND s.id<>$1::uuid),0)
@@ -1051,7 +1601,7 @@ async function updateSale(id, body) {
     SELECT (SELECT id FROM changed_sale) AS id,(SELECT ok FROM validation) AS valid,
       (SELECT items_ok FROM validation) AS items_ok,(SELECT stock_ok FROM validation) AS stock_ok,
       (SELECT sale_status FROM validation) AS sale_status`,
-    [id,JSON.stringify(items),name,String(customer.firstName||''),String(customer.lastName||''),phone,normalized,String(customer.address||''),String(customer.delivery||''),String(customer.deliveryTime||''),String(customer.payment||''),paymentCurrency,exchangeRate],
+    [id,JSON.stringify(items),name,String(customer.firstName||''),String(customer.lastName||''),phone,normalized,String(customer.address||''),String(customer.delivery||''),String(customer.deliveryTime||''),String(customer.payment||''),paymentFields.currency,paymentFields.exchangeRate,paymentFields.paidTotal,paymentRowsJson(paymentList)],
   );
   if(!row?.id){
     if(!row?.sale_status)throw Object.assign(new Error('No se encontró la venta.'),{status:404});
@@ -1336,6 +1886,10 @@ async function route(request) {
     const [config, products] = await Promise.all([getConfig(),getProducts({ activeOnly: false })]);
     return json({ config, products });
   }
+  if (method === 'GET' && path === '/api/exchange-rates/cop') {
+    const rate = await getCopSpotRate();
+    return json({ currency:'COP',rate:rate.rate,source:rate.source,updatedAt:rate.updatedAt,stale:rate.stale });
+  }
   if (method === 'POST' && path === '/api/auth/login') {
     const body = await request.json().catch(() => ({}));
     const credentials = await getAdminCredentials();
@@ -1437,6 +1991,11 @@ async function route(request) {
     return json({ config: configFromRow(row) });
   }
   if (method === 'POST' && path === '/api/admin/sales/manual') return json(await manualSale(await request.json()),201);
+  if (method === 'POST' && path === '/api/admin/purchases') return json(await createPurchase(await request.json()),201);
+  if (method === 'POST' && path === '/api/admin/expenses') return json(await createExpense(await request.json()),201);
+  if (method === 'GET' && path === '/api/admin/finance/report') {
+    return json(await getFinancialReport(url.searchParams.get('from'),url.searchParams.get('to')));
+  }
   const cancelSaleMatch = path.match(/^\/api\/admin\/sales\/([0-9a-f-]{36})\/cancel$/i);
   if (cancelSaleMatch && method === 'POST') return json(await cancelSale(cancelSaleMatch[1]));
   const refundCreateMatch=path.match(/^\/api\/admin\/sales\/([0-9a-f-]{36})\/refunds$/i);

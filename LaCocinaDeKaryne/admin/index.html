@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <link rel="icon" type="image/jpeg" href="../img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="../img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="../styles.css?v=20261217-pos6" />
+  <link rel="stylesheet" href="../styles.css?v=20261217-multipay3" />
   <meta name="robots" content="noindex,nofollow" />
 </head>
 <body>
@@ -43,6 +43,9 @@
         <button data-view="productos"><span class="nav-icon">🍲</span><span>Productos</span></button>
         <button data-view="ventas"><span class="nav-icon">💰</span><span>Ventas</span></button>
         <button data-view="clientes"><span class="nav-icon">👥</span><span>Clientes</span></button>
+        <button data-view="compras"><span class="nav-icon">🧺</span><span>Compras</span></button>
+        <button data-view="reportes"><span class="nav-icon">📊</span><span>Reportes</span></button>
+        <button data-view="finanzas"><span class="nav-icon">💹</span><span>Finanzas</span></button>
         <button data-view="config"><span class="nav-icon">⚙️</span><span>Configuración</span></button>
       </nav>
       <button class="admin-logout" id="logoutBtn"><span class="nav-icon">🚪</span><span>Cerrar sesión</span></button>
@@ -88,8 +91,12 @@
               <label class="full">Nombre del producto
                 <input name="name" required placeholder="Ej: Hamburguesa" />
               </label>
-              <label>Precio (USD)
+              <label>Precio de venta (USD)
                 <input name="price" type="number" min="0" step="0.01" required placeholder="3.50" />
+              </label>
+              <label>Costo unitario (USD)
+                <input name="averageCostUsd" type="number" min="0" step="0.0001" placeholder="Opcional si aún no lo conoces" />
+                <span class="field-help">Sirve para calcular la utilidad. Las compras registradas actualizarán el costo promedio automáticamente.</span>
               </label>
               <label>Stock / cantidad
                 <input name="stock" type="number" min="0" step="1" required placeholder="40" />
@@ -287,6 +294,142 @@
         </div>
       </section>
 
+      <section class="admin-view" data-view="compras">
+        <div class="admin-card">
+          <h2>🧺 Registrar compra</h2>
+          <p class="card-sub">Registra productos comprados, proveedor, costos y uno o varios medios de pago. Al guardar, aumenta el inventario y actualiza el costo promedio.</p>
+          <form id="purchaseForm" class="admin-form">
+            <div class="form-grid">
+              <label>Proveedor
+                <input id="purchaseSupplier" maxlength="180" placeholder="Nombre del proveedor" />
+              </label>
+              <label>Referencia / factura
+                <input id="purchaseReference" maxlength="120" placeholder="Número de factura (opcional)" />
+              </label>
+              <label>Fecha de compra
+                <input id="purchaseDate" type="date" required />
+              </label>
+              <label>Moneda de los costos unitarios
+                <select id="purchaseCostCurrency">
+                  <option value="USD">USD · Dólares</option>
+                  <option value="VES">VES · Bolívares</option>
+                  <option value="COP">COP · Pesos</option>
+                </select>
+              </label>
+              <label id="purchaseCostRateWrap" hidden>Tasa de compra (por USD)
+                <input id="purchaseCostRate" type="number" min="0.000001" step="any" inputmode="decimal" />
+                <span id="purchaseCostRateStatus" class="field-help"></span>
+              </label>
+              <label class="full">Buscar producto para agregar
+                <input id="purchaseProductSearch" type="search" placeholder="Escribe el nombre del producto…" autocomplete="off" />
+              </label>
+              <div class="full purchase-search-results" id="purchaseProductResults"></div>
+              <div class="full">
+                <strong>Productos de esta compra</strong>
+                <div id="purchaseItems" class="purchase-items"><div class="admin-empty">Aún no agregas productos.</div></div>
+              </div>
+              <label class="full">Notas
+                <textarea id="purchaseNotes" rows="2" placeholder="Detalles, condiciones, proveedor…"></textarea>
+              </label>
+            </div>
+            <div class="purchase-total-row"><span>Total de compra (base USD)</span><strong id="purchaseTotal">$0.00 USD</strong></div>
+            <div class="admin-payment-split-wrap">
+              <h3>Pagos de la compra</h3>
+              <div id="purchasePaymentRows" class="admin-payment-rows"></div>
+              <button type="button" class="btn-secondary small" id="purchaseAddPaymentBtn">＋ Agregar otro componente</button>
+              <div id="purchasePaymentSummary" class="pos-payment-preview">Distribuye el total de la compra.</div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="savePurchaseBtn">Registrar compra y actualizar inventario</button>
+            </div>
+          </form>
+        </div>
+        <div class="admin-card">
+          <h2>📚 Historial de compras</h2>
+          <div class="admin-list-toolbar">
+            <label class="admin-toolbar-search">Buscar compra
+              <input id="purchasesSearch" type="search" placeholder="Proveedor, referencia o producto…" />
+            </label>
+            <label>Ordenar
+              <select id="purchasesSort"><option value="newest">Más recientes</option><option value="oldest">Más antiguas</option><option value="total-high">Mayor importe</option><option value="total-low">Menor importe</option><option value="supplier">Proveedor A–Z</option></select>
+            </label>
+          </div>
+          <div id="purchasesList"></div>
+          <div class="admin-pagination" id="purchasesPagination"></div>
+        </div>
+      </section>
+
+      <section class="admin-view" data-view="reportes">
+        <div class="admin-card">
+          <h2>📊 Reporte de ventas por período</h2>
+          <p class="card-sub">Ventas y cobros separados por moneda, con desglose de cuánto aportó cada cliente.</p>
+          <div class="admin-list-toolbar admin-report-toolbar">
+            <label>Desde<input id="salesReportFrom" type="date" /></label>
+            <label>Hasta<input id="salesReportTo" type="date" /></label>
+            <button type="button" class="btn-primary small" id="loadSalesReportBtn">Consultar reporte</button>
+          </div>
+          <div class="stats-grid" id="salesReportStats"></div>
+          <h3>Recaudación por moneda</h3>
+          <div id="salesReportCurrencies"></div>
+          <h3>Desglose por cliente</h3>
+          <div id="salesReportCustomers"></div>
+          <div id="salesReportStatus" class="field-help"></div>
+        </div>
+      </section>
+
+      <section class="admin-view" data-view="finanzas">
+        <div class="admin-card">
+          <h2>💹 Finanzas del negocio</h2>
+          <p class="card-sub">Calcula utilidad estimada y flujo de caja de un período. Las compras de mercancía son salidas de caja e inventario, no gasto operativo inmediato.</p>
+          <div class="admin-list-toolbar admin-report-toolbar">
+            <label>Desde<input id="financeFrom" type="date" /></label>
+            <label>Hasta<input id="financeTo" type="date" /></label>
+            <button type="button" class="btn-primary small" id="loadFinanceBtn">Calcular período</button>
+          </div>
+          <div class="stats-grid" id="financeStats"></div>
+          <div id="financeCostWarning" class="finance-warning" hidden></div>
+          <div class="finance-breakdown" id="financeBreakdown"></div>
+        </div>
+        <div class="admin-card">
+          <h2>➕ Registrar gasto operativo</h2>
+          <form id="expenseForm" class="admin-form">
+            <div class="form-grid">
+              <label>Concepto
+                <input id="expenseTitle" maxlength="180" required placeholder="Ej. Gas, transporte, servicios…" />
+              </label>
+              <label>Categoría
+                <select id="expenseCategory">
+                  <option>Servicios</option><option>Transporte</option><option>Personal</option><option>Empaque</option><option>Alquiler</option><option>Mantenimiento</option><option>Publicidad</option><option>Otros</option>
+                </select>
+              </label>
+              <label>Fecha
+                <input id="expenseDate" type="date" required />
+              </label>
+              <label class="full">Notas
+                <textarea id="expenseNotes" rows="2" placeholder="Opcional"></textarea>
+              </label>
+            </div>
+            <div class="admin-payment-split-wrap">
+              <h3>Cómo se pagó el gasto</h3>
+              <div id="expensePaymentRows" class="admin-payment-rows"></div>
+              <button type="button" class="btn-secondary small" id="expenseAddPaymentBtn">＋ Agregar otro componente</button>
+              <div id="expensePaymentSummary" class="pos-payment-preview">Distribuye el total del gasto.</div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="saveExpenseBtn">Registrar gasto</button>
+            </div>
+          </form>
+        </div>
+        <div class="admin-card">
+          <h2>📚 Historial de gastos operativos</h2>
+          <label class="admin-toolbar-search">Buscar gasto
+            <input id="expensesSearch" type="search" placeholder="Concepto, categoría o nota…" />
+          </label>
+          <div id="expensesList"></div>
+          <div class="admin-pagination" id="expensesPagination"></div>
+        </div>
+      </section>
+
       <section class="admin-view" data-view="config">
         <div class="admin-card">
           <h2>🏪 Datos del negocio</h2>
@@ -389,19 +532,9 @@
     <div class="edit-order-content admin-form">
       <h3>Confirmar pago del pedido</h3>
       <p id="confirmPaymentOrderTotal" class="field-help" style="font-size:14px;font-weight:800;"></p>
-      <div class="form-grid">
-        <label>Moneda recibida
-          <select id="confirmPaymentCurrency">
-            <option value="USD">Dólares (USD)</option>
-            <option value="VES">Bolívares (VES)</option>
-            <option value="COP">Pesos colombianos (COP)</option>
-          </select>
-        </label>
-        <label id="confirmPaymentRateWrap" hidden>
-          <span id="confirmPaymentRateLabel">Tasa del momento</span>
-          <input type="number" id="confirmPaymentRate" min="0.000001" step="any" inputmode="decimal" />
-        <span class="field-help" id="confirmPaymentRateStatus"></span>
-        </label>
+      <div class="admin-payment-split-wrap">
+        <div id="confirmPaymentRows" class="admin-payment-rows"></div>
+        <button type="button" class="btn-secondary small" id="confirmAddPaymentBtn">＋ Agregar otro componente</button>
       </div>
       <p id="confirmPaymentPreview" style="font-size:14px;font-weight:800;margin:10px 0;color:var(--text);"></p>
       <div class="form-actions">
@@ -468,10 +601,10 @@
 
         <section class="pos-payment-panel">
           <div class="pos-section-heading"><strong>4. Pago</strong><span>La venta conserva la moneda y tasa aplicadas.</span></div>
-          <div class="pos-form-grid">
-            <label>Moneda recibida<select id="posPaymentCurrency"><option value="USD">Dólares (USD)</option><option value="VES">Bolívares (VES)</option><option value="COP">Pesos colombianos (COP)</option></select></label>
-            <label id="posRateWrap" hidden><span id="posRateLabel">Tasa del momento</span><input id="posExchangeRate" type="number" min="0.000001" step="any" inputmode="decimal" /><span id="posRateStatus" class="field-help"></span></label>
-            <div class="pos-payment-preview" id="posPaymentPreview">Total recibido: $0.00 USD</div>
+          <div class="admin-payment-split-wrap">
+            <div id="posPaymentRows" class="admin-payment-rows"></div>
+            <button type="button" class="btn-secondary small" id="posAddPaymentBtn">＋ Agregar otro componente</button>
+            <div class="pos-payment-preview" id="posPaymentPreview">Total por distribuir: $0.00 USD</div>
           </div>
         </section>
       </main>
@@ -577,21 +710,16 @@
         </div>
       </div>
 
+      <div class="modal-section" id="editOrderPaymentSection" hidden>
+        <h4 style="margin: 0 0 10px 0; font-size: 14px;">Desglose del pago del pedido</h4>
+        <div id="editOrderPaymentRows" class="admin-payment-rows"></div>
+        <button type="button" class="btn-secondary small" id="editOrderAddPaymentBtn">＋ Agregar otro componente</button>
+        <p id="editOrderPaymentPreview" style="font-size:14px;font-weight:800;margin:8px 0 0;color:var(--text);"></p>
+      </div>
       <div class="modal-section" id="editSalePaymentSection" hidden>
         <h4 style="margin: 0 0 10px 0; font-size: 14px;">Pago registrado</h4>
-        <div class="form-grid">
-          <label>Moneda recibida
-            <select id="editSalePaymentCurrency">
-              <option value="USD">Dólares (USD)</option>
-              <option value="VES">Bolívares (VES)</option>
-              <option value="COP">Pesos colombianos (COP)</option>
-            </select>
-          </label>
-          <label id="editSaleRateWrap" hidden><span id="editSaleRateLabel">Tasa aplicada (Bs. por USD)</span>
-            <input type="number" id="editSaleExchangeRate" min="0.000001" step="any" inputmode="decimal" />
-            <span class="field-help" id="editSaleRateStatus"></span>
-          </label>
-        </div>
+        <div id="editSalePaymentRows" class="admin-payment-rows"></div>
+        <button type="button" class="btn-secondary small" id="editSaleAddPaymentBtn">＋ Agregar otro componente</button>
         <p id="editSalePaymentPreview" style="font-size:14px;font-weight:800;margin:8px 0 0;color:var(--text);"></p>
       </div>
 
@@ -657,7 +785,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="../db.js?v=20261214-9"></script>
-  <script src="../cloud.js?v=20261217-contacts2"></script>
-  <script src="admin.js?v=20261217-pos6"></script>
+  <script src="../cloud.js?v=20261217-multipay3"></script>
+  <script src="admin.js?v=20261217-multipay3"></script>
 </body>
 </html>
