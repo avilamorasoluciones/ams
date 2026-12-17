@@ -57,6 +57,9 @@ UPDATE public.expense_payments SET verified_at=created_at
 CREATE INDEX IF NOT EXISTS expense_payments_status_created_idx
   ON public.expense_payments(payment_status,created_at DESC);
 
-INSERT INTO public.system_migrations(name)
-VALUES ('20261217_payment_reconciliation_traceability')
-ON CONFLICT (name) DO NOTHING;
+INSERT INTO public.system_migrations(key,details)
+VALUES (
+  '20261217_payment_reconciliation_traceability',
+  jsonb_build_object('version',1,'features',jsonb_build_array('per_component_payment_status','bank_and_reference_metadata','verified_at','admin_audit_trail'))
+)
+ON CONFLICT (key) DO NOTHING;
