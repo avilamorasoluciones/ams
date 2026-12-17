@@ -1834,6 +1834,11 @@ async function route(request) {
     return json({ config: configFromRow(row) });
   }
   if (method === 'POST' && path === '/api/admin/sales/manual') return json(await manualSale(await request.json()),201);
+  if (method === 'POST' && path === '/api/admin/purchases') return json(await createPurchase(await request.json()),201);
+  if (method === 'POST' && path === '/api/admin/expenses') return json(await createExpense(await request.json()),201);
+  if (method === 'GET' && path === '/api/admin/finance/report') {
+    return json(await getFinancialReport(url.searchParams.get('from'),url.searchParams.get('to')));
+  }
   const cancelSaleMatch = path.match(/^\/api\/admin\/sales\/([0-9a-f-]{36})\/cancel$/i);
   if (cancelSaleMatch && method === 'POST') return json(await cancelSale(cancelSaleMatch[1]));
   const refundCreateMatch=path.match(/^\/api\/admin\/sales\/([0-9a-f-]{36})\/refunds$/i);
