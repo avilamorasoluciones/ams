@@ -171,6 +171,21 @@
               <button class="btn-primary small" id="exportSalesPdf" style="background: #ef4444;">📄 PDF</button>
             </div>
           </div>
+          <div class="admin-list-toolbar" aria-label="Filtros del historial de ventas">
+            <label class="admin-toolbar-search">Buscar venta
+              <input id="salesSearch" type="search" placeholder="Cliente, producto o número de venta…" />
+            </label>
+            <label>Estado
+              <select id="salesStatusFilter"><option value="all">Todos</option><option value="completed">Confirmadas</option><option value="cancelled">Anuladas</option></select>
+            </label>
+            <label>Origen
+              <select id="salesSourceFilter"><option value="all">Todos</option><option value="manual">Manual</option><option value="web">Tienda pública</option></select>
+            </label>
+            <label>Ordenar
+              <select id="salesSort"><option value="newest">Más recientes</option><option value="oldest">Más antiguas</option><option value="total-high">Mayor importe</option><option value="total-low">Menor importe</option><option value="customer-az">Cliente A–Z</option><option value="customer-za">Cliente Z–A</option></select>
+            </label>
+          </div>
+          <div id="salesResultCount" class="admin-result-count" aria-live="polite"></div>
           <div id="salesList"></div>
         </div>
 
@@ -234,6 +249,27 @@
               <button class="btn-primary small" id="exportClientsPdf" style="background: #ef4444;">📄 PDF</button>
             </div>
           </div>
+          <div class="admin-list-toolbar" aria-label="Filtros del directorio de clientes">
+            <label class="admin-toolbar-search">Buscar cliente
+              <input id="clientsSearch" type="search" placeholder="Nombre, teléfono o dirección…" />
+            </label>
+            <label>Ordenar
+              <select id="clientsSort">
+                <option value="recent">Actividad reciente</option>
+                <option value="spent-high">Mayor gasto acumulado</option>
+                <option value="spent-low">Menor gasto acumulado</option>
+                <option value="orders-high">Más compras</option>
+                <option value="orders-low">Menos compras</option>
+                <option value="units-high">Más unidades compradas</option>
+                <option value="units-low">Menos unidades compradas</option>
+                <option value="az">Nombre A–Z</option>
+                <option value="za">Nombre Z–A</option>
+                <option value="last-high">Compra más reciente</option>
+                <option value="last-low">Compra más antigua</option>
+              </select>
+            </label>
+          </div>
+          <div id="clientsResultCount" class="admin-result-count" aria-live="polite"></div>
           <div id="clientsList"></div>
         </div>
       </section>
@@ -371,10 +407,10 @@
       </header>
       <main class="pos-content">
         <section class="pos-customer-panel">
-          <div class="pos-section-heading"><strong>1. Cliente</strong><span>Reutiliza una ficha existente o crea una nueva.</span></div>
+          <div class="pos-section-heading"><strong>1. Cliente</strong><span>Primero identifica al comprador; sus datos no se vuelven a pedir si ya existe.</span></div>
           <div class="pos-customer-controls">
             <label>Buscar cliente<input id="posCustomerSearch" type="search" placeholder="Nombre, apellido o teléfono..." autocomplete="off" /></label>
-            <label>Cliente guardado<select id="posCustomerSelect"><option value="">Venta sin cliente guardado</option></select></label>
+            <label>Cliente existente<select id="posCustomerSelect"><option value="">Sin cliente identificado</option></select></label>
             <button type="button" class="btn-secondary" id="posNewCustomerBtn">＋ Nuevo cliente</button>
           </div>
           <div id="posNewCustomerFields" class="pos-new-customer" hidden>
