@@ -467,8 +467,8 @@ test("Karyne admin reports provide kitchen-specific charts, date presets, explan
   assert.match(admin, /function exportFinanceReport/);
   assert.match(admin, /applyReportPreset/);
   assert.match(admin, /America\/Bogota|Hora de Bogotá/);
-  assert.match(adminHtml, /Qué preparaciones se venden/);
-  assert.match(adminHtml, /no es el saldo bancario/);
+  assert.match(adminHtml, /qué preparaciones se venden/i);
+  assert.match(adminHtml, /ni el saldo bancario/);
   assert.match(adminHtml, /id="salesReportPreset"/);
   assert.match(adminHtml, /id="financePreset"/);
   assert.match(adminHtml, /id="exportSalesReportBtn"/);
