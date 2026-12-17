@@ -373,7 +373,9 @@
           const paymentDetails=(o.payments||[]).map(payment=>{
             const amount=formatReceivedAmount(payment.currency,payment.amount);
             const metadata=[payment.bankName,payment.reference?'Ref. '+payment.reference:'',payment.payerName?'Titular '+payment.payerName:''].filter(Boolean).join(' · ');
-            return '<div class="pending-payment-detail"><strong>'+esc(amount)+'</strong> · '+esc(payment.paymentMethod||'Método no especificado')+(metadata?' · '+esc(metadata):'')+' <span class="payment-status-pill is-reported">DECLARADO · POR VERIFICAR</span></div>';
+            const paymentStatus=payment.paymentStatus||'reported';
+            const paymentStatusClass=paymentStatus==='verified'?'is-verified':paymentStatus==='rejected'?'is-rejected':paymentStatus==='pending'?'is-pending':'is-reported';
+            return '<div class="pending-payment-detail"><strong>'+esc(amount)+'</strong> · '+esc(payment.paymentMethod||'Método no especificado')+(metadata?' · '+esc(metadata):'')+' <span class="payment-status-pill '+paymentStatusClass+'">'+esc(reconciliationStatusLabel(paymentStatus).toUpperCase())+'</span></div>';
           }).join('');
           return `
             <div class="pending-order">
@@ -2179,7 +2181,7 @@ function paymentStatusSelect(kind,payment) {
     const push=(kind,parentId,payment,record)=>{
       rows.push({
         kind,paymentId:payment.id,parentId:String(parentId||''),date:record.date||payment.createdAt||null,
-        record:record.label||'',counterparty:record.counterparty||'',method:payment.paymentMethod||'No especificado',
+        record:record.label||'',counterparty:record.counterparty||'',isCancelled:!!record.isCancelled,method:payment.paymentMethod||'No especificado',
         currency:payment.currency||'USD',amount:Number(payment.amount)||0,amountUsd:Number(payment.amountUsd)||0,
         paymentStatus:payment.paymentStatus||(kind==='order'?'reported':'verified'),
         bankName:payment.bankName||'',reference:payment.reference||'',payerName:payment.payerName||'',note:payment.note||''
@@ -2190,7 +2192,7 @@ function paymentStatusSelect(kind,payment) {
     })));
     DB.getSales().forEach(sale=>(sale.payments||[]).forEach(payment=>push('sale',sale.id,payment,{
       date:sale.createdAt,label:(sale.status==='cancelled'?'Venta anulada #':'Venta #')+String(sale.id).slice(-6).toUpperCase(),
-      counterparty:sale.customer?.name||'Venta sin cliente'
+      counterparty:sale.customer?.name||'Venta sin cliente',isCancelled:sale.status==='cancelled'
     })));
     DB.getPurchases().forEach(purchase=>(purchase.payments||[]).forEach(payment=>push('purchase',purchase.id,payment,{
       date:purchase.purchasedAt,label:'Compra #'+String(purchase.id).slice(-6).toUpperCase(),
@@ -2238,6 +2240,7 @@ function paymentStatusSelect(kind,payment) {
       out:{verified:0,pending:0,rejected:0}
     };
     rows.forEach(row=>{
+      if(row.isCancelled)return;
       const direction=['sale','order'].includes(row.kind)?'in':'out';
       const status=['reported','pending'].includes(row.paymentStatus)?'pending':row.paymentStatus;
       if(Object.prototype.hasOwnProperty.call(flows[direction],status))flows[direction][status]+=row.amountUsd;
@@ -2252,6 +2255,7 @@ function paymentStatusSelect(kind,payment) {
       '<div class="stat-card"><div class="stat-label">Movimientos rechazados</div><div class="stat-value">'+reportUsd(flows.in.rejected+flows.out.rejected)+' USD</div><div class="stat-help">No se cuentan como dinero recibido ni pagado</div></div>';
     const byCurrency=new Map();
     rows.forEach(row=>{
+      if(row.isCancelled)return;
       if(!byCurrency.has(row.currency))byCurrency.set(row.currency,{currency:row.currency,inVerified:0,inPending:0,inRejected:0,outVerified:0,outPending:0,outRejected:0});
       const item=byCurrency.get(row.currency);
       const direction=['sale','order'].includes(row.kind)?'in':'out';
@@ -2271,7 +2275,10 @@ function paymentStatusSelect(kind,payment) {
       matches.map(row=>{
         const date=row.date?new Date(row.date).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'}):'Sin fecha';
         const details=[row.bankName,row.reference?'Ref. '+row.reference:'',row.payerName?'Titular '+row.payerName:'',row.note].filter(Boolean).join(' · ');
-        return '<tr><td>'+esc(date)+'</td><td><strong>'+esc(row.record)+'</strong><small>'+esc(row.counterparty)+'</small></td><td>'+esc(row.method)+(details?'<small>'+esc(details)+'</small>':'')+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+paymentStatusSelect(row.kind,{id:row.paymentId,paymentStatus:row.paymentStatus})+'</td></tr>';
+        const stateControl=row.isCancelled
+          ? '<span class="payment-status-pill is-rejected">VENTA ANULADA · HISTÓRICO</span><small>Se conserva para consulta; no se incluye en los totales activos.</small>'
+          : paymentStatusSelect(row.kind,{id:row.paymentId,paymentStatus:row.paymentStatus});
+        return '<tr><td>'+esc(date)+'</td><td><strong>'+esc(row.record)+'</strong><small>'+esc(row.counterparty)+'</small></td><td>'+esc(row.method)+(details?'<small>'+esc(details)+'</small>':'')+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+stateControl+'</td></tr>';
       }).join('')+
       '</tbody></table></div><p class="field-help">'+reportCount(matches.length)+' componente(s) visibles de '+reportCount(rows.length)+'. Cambiar el estado registra quién/qué cambió y actualiza los reportes financieros.</p>';
   }
