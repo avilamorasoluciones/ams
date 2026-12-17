@@ -243,9 +243,16 @@
     const container=$('#checkoutPaymentSplits');
     if(!summary||!container)return;
     const total=checkoutCartTotalUsd();
+    const rows=Array.from(container.querySelectorAll('[data-checkout-payment-row]'));
+    if(rows.length===1&&rows[0].dataset.autoAmount==='true') {
+      const row=rows[0];
+      const currency=row.querySelector('[data-checkout-currency]')?.value||'USD';
+      const rate=currency==='USD'?1:Number(row.dataset.rate)||0;
+      if(rate>0)row.querySelector('[data-checkout-amount]').value=(total*rate).toFixed(2);
+    }
     let receivedUsd=0;
     let valid=true;
-    container.querySelectorAll('[data-checkout-payment-row]').forEach(row=>{
+    rows.forEach(row=>{
       const currency=row.querySelector('[data-checkout-currency]')?.value||'USD';
       const amount=Number(row.querySelector('[data-checkout-amount]')?.value);
       const rate=Number(row.dataset.rate)||0;
