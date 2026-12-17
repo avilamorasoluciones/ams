@@ -2029,6 +2029,63 @@ async function mergeCustomers(primaryId, secondaryIds) {
   return { id: row.id, mergedCount: uniqueSecondaryIds.length };
 }
 
+async function updatePaymentComponent(kind,paymentId,body) {
+  const id=String(paymentId||'').trim();
+  if(!/^[0-9a-f-]{36}$/i.test(id))throw Object.assign(new Error('El componente de pago no es válido.'),{status:400});
+  const definitions={
+    sale:{table:'sale_payments',parentColumn:'sale_id',parentTable:'sales',parentStatus:'confirmed',entityType:'sale_payment',statuses:['pending','verified','rejected']},
+    order:{table:'order_payments',parentColumn:'order_id',parentTable:'orders',parentStatus:'pending',entityType:'order_payment',statuses:['reported','pending','verified','rejected']},
+    purchase:{table:'purchase_payments',parentColumn:'purchase_id',parentTable:'purchases',parentStatus:'confirmed',entityType:'purchase_payment',statuses:['pending','verified','rejected']},
+    expense:{table:'expense_payments',parentColumn:'expense_id',parentTable:'expenses',parentStatus:'confirmed',entityType:'expense_payment',statuses:['pending','verified','rejected']},
+  };
+  const definition=definitions[kind];
+  if(!definition)throw Object.assign(new Error('Tipo de pago no reconocido.'),{status:400});
+  const [current]=await query(
+    `SELECT p.*,p.${definition.parentColumn} AS parent_id
+       FROM ${definition.table} p
+       JOIN ${definition.parentTable} owner ON owner.id=p.${definition.parentColumn}
+      WHERE p.id=$1::uuid AND owner.status=$2
+      LIMIT 1`,
+    [id,definition.parentStatus],
+  );
+  if(!current)throw Object.assign(new Error(kind==='order'?'El pedido ya no está pendiente. Actualiza el estado del cobro desde la venta confirmada.':'No se encontró el pago o su registro asociado ya no está activo.'),{status:409});
+  const paymentStatus=String(body.paymentStatus??body.status??current.payment_status).toLowerCase();
+  if(!definition.statuses.includes(paymentStatus))throw Object.assign(new Error('El estado de pago seleccionado no es válido.'),{status:400});
+  const reference=body.reference===undefined?current.payment_reference:String(body.reference||'').trim().slice(0,160);
+  const bankName=body.bankName===undefined?current.bank_name:String(body.bankName||'').trim().slice(0,120);
+  const payerName=body.payerName===undefined?current.payer_name:String(body.payerName||'').trim().slice(0,120);
+  const note=body.note===undefined?current.note:String(body.note||'').trim().slice(0,500);
+  const [updated]=await query(
+    `WITH old AS MATERIALIZED (
+       SELECT p.* FROM ${definition.table} p
+        JOIN ${definition.parentTable} owner ON owner.id=p.${definition.parentColumn}
+       WHERE p.id=$1::uuid AND owner.status=$7
+       FOR UPDATE OF p
+     ), changed AS (
+       UPDATE ${definition.table} p SET
+         payment_status=$2,payment_reference=$3,bank_name=$4,payer_name=$5,note=$6,
+         verified_at=CASE WHEN $2='verified' THEN COALESCE(old.verified_at,now()) ELSE NULL END
+        FROM old WHERE p.id=old.id
+       RETURNING p.*
+     ), audit AS (
+       INSERT INTO admin_audit_log(action,entity_type,entity_id,details)
+       SELECT 'payment_component_updated',$8,old.${definition.parentColumn},
+         jsonb_build_object('paymentId',old.id,'before',to_jsonb(old),'after',to_jsonb(changed))
+         FROM old JOIN changed ON changed.id=old.id
+       RETURNING id
+     )
+     SELECT changed.* FROM changed`,
+    [id,paymentStatus,reference,bankName,payerName,note,definition.parentStatus,definition.entityType],
+  );
+  if(!updated)throw Object.assign(new Error('No se pudo actualizar el componente de pago. Refresca el panel e inténtalo nuevamente.'),{status:409});
+  return {
+    id:updated.id,parentId:updated[definition.parentColumn],currency:updated.currency,amount:safeNumber(updated.amount),
+    amountUsd:safeNumber(updated.amount_usd),exchangeRate:updated.exchange_rate==null?null:safeNumber(updated.exchange_rate),
+    paymentMethod:updated.payment_method,paymentStatus:updated.payment_status,reference:updated.payment_reference,
+    bankName:updated.bank_name,payerName:updated.payer_name,note:updated.note,verifiedAt:updated.verified_at||null,
+  };
+}
+
 async function route(request) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
@@ -2164,6 +2221,10 @@ async function route(request) {
   if (saleMatch && method === 'PATCH') return json(await updateSale(saleMatch[1],await request.json()));
   const customerMatch = path.match(/^\/api\/admin\/customers\/([0-9a-f-]{36})$/i);
   if (customerMatch && method === 'PATCH') return json(await updateCustomer(customerMatch[1],await request.json()));
+  const paymentComponentMatch=path.match(/^\\/api\\/admin\\/payments\\/(sale|order|purchase|expense)\\/([0-9a-f-]{36})$/i);
+  if(paymentComponentMatch&&method==='PATCH') {
+    return json(await updatePaymentComponent(paymentComponentMatch[1].toLowerCase(),paymentComponentMatch[2],asObject(await request.json())));
+  }
   if (method === 'POST' && path === '/api/admin/customers/merge') {
     const body = await request.json();
     return json(await mergeCustomers(String(body.primaryId || ''), body.secondaryIds || body.secondaryId || []));
