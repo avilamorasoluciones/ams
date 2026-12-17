@@ -380,7 +380,7 @@ test("Karyne purchases preserve quoted currency, increase stock and update weigh
   assert.match(api, /average_cost_usd=CASE[\s\S]*lp\.weighted_cost/);
   assert.match(api, /stock=p\.stock\+lp\.qty/);
   assert.match(api, /unit_cost_currency,unit_cost_amount,unit_cost_exchange_rate/);
-  assert.match(api, /movement_type.*'purchase'/);
+  assert.match(api, /up\.qty,'purchase','purchase'/);
   assert.match(adminHtml, /id="purchaseCostCurrency"/);
   assert.match(adminHtml, /id="purchaseProductSearch"/);
   assert.match(admin, /DB\.createPurchase\(/);
