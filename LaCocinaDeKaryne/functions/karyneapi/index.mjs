@@ -58,6 +58,65 @@ async function getCopSpotRate() {
   }
 }
 
+const roundMoney = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+
+async function normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes=false,allowEmpty=false}={}) {
+  const entries=Array.isArray(rawPayments)?rawPayments:[];
+  if(!entries.length) {
+    if(allowEmpty) return [];
+    throw Object.assign(new Error('Registra al menos un componente de pago.'),{status:400});
+  }
+  const [settings]=await query('SELECT ves_rate FROM business_settings WHERE id=1 LIMIT 1');
+  const configuredVesRate=safeNumber(settings?.ves_rate);
+  let copRateInfo=null;
+  const hasCop=entries.some(item=>String(item?.currency||'').toUpperCase()==='COP');
+  if(hasCop) copRateInfo=await getCopSpotRate();
+  const normalized=[];
+  for(const entry of entries) {
+    const currency=String(entry?.currency||'').toUpperCase();
+    const amount=Number(entry?.amount);
+    const method=String(entry?.paymentMethod||entry?.method||'').trim().slice(0,120);
+    if(!['USD','VES','COP'].includes(currency)||!Number.isFinite(amount)||amount<=0||!method) {
+      throw Object.assign(new Error('Revisa la moneda, el importe y el método de cada componente de pago.'),{status:400});
+    }
+    let exchangeRate=null;
+    if(currency==='VES') {
+      exchangeRate=useConfiguredVes?configuredVesRate:(Number(entry?.exchangeRate)>0?Number(entry.exchangeRate):configuredVesRate);
+      if(!Number.isFinite(exchangeRate)||exchangeRate<=0) throw Object.assign(new Error('Configura una tasa VES válida antes de registrar este pago.'),{status:400});
+    } else if(currency==='COP') {
+      exchangeRate=copRateInfo?.rate||0;
+      if(!Number.isFinite(exchangeRate)||exchangeRate<=0) throw Object.assign(new Error('No se pudo obtener una tasa COP válida.'),{status:503});
+    }
+    const amountUsd=roundMoney(currency==='USD'?amount:amount/exchangeRate);
+    if(amountUsd<=0) throw Object.assign(new Error('Uno de los componentes es demasiado pequeño para convertirse a USD.'),{status:400});
+    normalized.push({
+      currency,amount:roundMoney(amount),exchangeRate,
+      amountUsd,paymentMethod:method,
+    });
+  }
+  const sum=roundMoney(normalized.reduce((total,item)=>total+item.amountUsd,0));
+  if(Math.abs(sum-roundMoney(totalUsd))>0.02) {
+    throw Object.assign(new Error('Los componentes de pago equivalen a '+sum.toFixed(2)+' USD, pero el total debe ser '+roundMoney(totalUsd).toFixed(2)+' USD. Ajusta los importes o las tasas.'),{status:400});
+  }
+  return normalized;
+}
+
+function paymentSnapshot(payments,totalUsd) {
+  if(payments.length===1) {
+    const payment=payments[0];
+    return {currency:payment.currency,exchangeRate:payment.exchangeRate,paidTotal:payment.amount};
+  }
+  return {currency:'MIXED',exchangeRate:null,paidTotal:roundMoney(totalUsd)};
+}
+
+function paymentRowsJson(payments) {
+  return JSON.stringify(payments.map(item=>({
+    currency:item.currency,amount:item.amount,exchange_rate:item.exchangeRate,
+    amount_usd:item.amountUsd,payment_method:item.paymentMethod,
+  })));
+}
+
+
 const DEFAULT_CONFIG = {
   businessName: 'La Cocina de Karyne',
   whatsapp: '',
