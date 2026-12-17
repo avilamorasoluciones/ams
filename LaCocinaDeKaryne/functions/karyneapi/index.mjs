@@ -328,6 +328,7 @@ function mapItem(row) {
     name: row.product_name_snapshot || '',
     qty: safeNumber(row.quantity),
     price: safeNumber(row.unit_price),
+    unitCostUsd: row.unitCostUsd == null ? null : safeNumber(row.unitCostUsd),
     variantName: row.variant_name || '',
   };
 }
@@ -545,16 +546,24 @@ async function getFinancialReport(fromDate,toDate) {
 async function getAdminBootstrap() {
   const results = await transaction([
     { query: 'SELECT *,to_json(payment_methods) AS payment_methods_json FROM business_settings WHERE id = 1 LIMIT 1' },
-    { query: `SELECT id, name, description, price, stock, category, active, has_variants AS "hasVariants", created_at AS "createdAt" FROM products ORDER BY created_at DESC` },
+    { query: `SELECT id, name, description, price, stock, category, active, has_variants AS "hasVariants", average_cost_usd AS "averageCostUsd", cost_basis_status AS "costBasisStatus", created_at AS "createdAt" FROM products ORDER BY created_at DESC` },
     { query: `SELECT product_id AS "productId", object_key AS key, variant_name AS "variantName", mime_type AS "mimeType", size_bytes AS size, sort_order AS "sortOrder" FROM product_images ORDER BY sort_order, created_at` },
     { query: `SELECT o.id, o.customer_id, o.status, o.total, o.source, o.payment, o.delivery, o.address, o.delivery_time AS "deliveryTime", o.customer_name_snapshot AS "customerName", o.customer_phone_snapshot AS "customerPhone", o.created_at AS "createdAt", o.confirmed_at AS "confirmedAt", c.first_name AS "firstName", c.last_name AS "lastName" FROM orders o LEFT JOIN customers c ON c.id=o.customer_id WHERE o.status='pending' ORDER BY o.created_at DESC` },
     { query: `SELECT id, order_id AS "orderId", product_id AS "productId", product_name_snapshot AS name, variant_name AS "variantName", quantity AS qty, unit_price AS price, line_total AS "lineTotal" FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE status='pending') ORDER BY id` },
     { query: `SELECT * FROM customers ORDER BY COALESCE(last_order_submitted_at,last_order_at,created_at) DESC` },
     { query: `SELECT s.id, s.order_id AS "orderId", s.customer_id AS "customerId", s.total, s.source, s.status, s.payment_currency AS "paymentCurrency", s.exchange_rate AS "exchangeRate", s.paid_total AS "paidTotal", s.cancelled_at AS "cancelledAt", s.created_at AS "createdAt", COALESCE(c.name,CASE WHEN s.source='manual' THEN 'Venta manual' ELSE '' END) AS "customerName", c.first_name AS "firstName", c.last_name AS "lastName", c.phone AS "customerPhone", c.address, c.delivery, c.delivery_time AS "deliveryTime", c.payment FROM sales s LEFT JOIN customers c ON c.id=s.customer_id ORDER BY s.created_at DESC` },
-    { query: `SELECT si.id AS "itemId", si.sale_id AS "saleId", si.product_id AS "productId", si.product_name_snapshot AS name, si.variant_name AS "variantName", si.quantity AS qty, si.unit_price AS price, si.line_total AS "lineTotal" FROM sale_items si ORDER BY si.id` },
+    { query: `SELECT si.id AS "itemId", si.sale_id AS "saleId", si.product_id AS "productId", si.product_name_snapshot AS name, si.variant_name AS "variantName", si.quantity AS qty, si.unit_price AS price, si.line_total AS "lineTotal", si.unit_cost_usd AS "unitCostUsd" FROM sale_items si ORDER BY si.id` },
     { query: `SELECT id, sale_id AS "saleId", refund_currency AS "refundCurrency", refund_amount AS "refundAmount", exchange_rate AS "exchangeRate", refund_amount_usd AS "refundAmountUsd", payment_method AS "paymentMethod", reason, notes, status, restore_inventory AS "restoreInventory", created_at AS "createdAt", completed_at AS "completedAt" FROM sale_refunds ORDER BY created_at DESC` },
+    { query: `SELECT id,sale_id AS "saleId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM sale_payments ORDER BY created_at,id` },
+    { query: `SELECT id,order_id AS "orderId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM order_payments ORDER BY created_at,id` },
+    { query: `SELECT id,supplier_id AS "supplierId",supplier_name_snapshot AS "supplierName",reference,notes,total_usd AS "totalUsd",status,purchased_at AS "purchasedAt",created_at AS "createdAt" FROM purchases ORDER BY purchased_at DESC` },
+    { query: `SELECT id,purchase_id AS "purchaseId",product_id AS "productId",product_name_snapshot AS name,quantity AS qty,unit_cost_usd AS "unitCostUsd",line_total_usd AS "lineTotalUsd" FROM purchase_items ORDER BY created_at,id` },
+    { query: `SELECT id,purchase_id AS "purchaseId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM purchase_payments ORDER BY created_at,id` },
+    { query: `SELECT id,title,category,notes,total_usd AS "totalUsd",status,spent_at AS "spentAt",created_at AS "createdAt" FROM expenses ORDER BY spent_at DESC` },
+    { query: `SELECT id,expense_id AS "expenseId",currency,amount,exchange_rate AS "exchangeRate",amount_usd AS "amountUsd",payment_method AS "paymentMethod",created_at AS "createdAt" FROM expense_payments ORDER BY created_at,id` },
+    { query: `SELECT id,name,phone,notes,created_at AS "createdAt" FROM suppliers ORDER BY lower(name)` },
   ],);
-  const [settingsRows, productRows, imageRows, orderRows, orderItemRows, customerRows, saleRows, saleItemRows, refundRows] = results;
+  const [settingsRows, productRows, imageRows, orderRows, orderItemRows, customerRows, saleRows, saleItemRows, refundRows, salePaymentRows, orderPaymentRows, purchaseRows, purchaseItemRows, purchasePaymentRows, expenseRows, expensePaymentRows, supplierRows] = results;
   const productImages = new Map();
   for (const image of imageRows) {
     if (!productImages.has(image.productId)) productImages.set(image.productId, []);
@@ -566,6 +575,8 @@ async function getAdminBootstrap() {
   const products = productRows.map((row) => ({
     id: row.id, name: row.name, description: row.description || '', price: safeNumber(row.price),
     stock: safeNumber(row.stock), category: row.category || '', active: !!row.active,
+    averageCostUsd: row.averageCostUsd == null ? null : safeNumber(row.averageCostUsd),
+    costBasisStatus: row.costBasisStatus || 'unknown',
     createdAt: epoch(row.createdAt),
     hasVariants: !!row.hasVariants, images: productImages.get(row.id) || [],
   }));
@@ -581,10 +592,31 @@ async function getAdminBootstrap() {
   }
   const customers = customerRows.map(mapCustomer);
   const customerById = new Map(customerRows.map((row) => [row.id, mapCustomer(row)]));
+  const salePaymentsBy = new Map();
+  for (const row of salePaymentRows) {
+    if (!salePaymentsBy.has(row.saleId)) salePaymentsBy.set(row.saleId, []);
+    salePaymentsBy.get(row.saleId).push({
+      id:row.id,currency:row.currency,amount:safeNumber(row.amount),
+      exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
+      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'No especificado',
+      createdAt:row.createdAt,
+    });
+  }
+  const orderPaymentsBy = new Map();
+  for (const row of orderPaymentRows) {
+    if (!orderPaymentsBy.has(row.orderId)) orderPaymentsBy.set(row.orderId, []);
+    orderPaymentsBy.get(row.orderId).push({
+      id:row.id,currency:row.currency,amount:safeNumber(row.amount),
+      exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
+      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'No especificado',
+      createdAt:row.createdAt,
+    });
+  }
   const pendingOrders = orderRows.map((row) => ({
     id: row.id, status: row.status, total: safeNumber(row.total), source: row.source,
     createdAt: row.createdAt, confirmedAt: row.confirmedAt,
     items: orderItems.get(row.id) || [],
+    payments:orderPaymentsBy.get(row.id)||[],
     customer: {
       ...(customerById.get(row.customer_id) || {}),
       id: row.customer_id || null,
@@ -618,6 +650,7 @@ async function getAdminBootstrap() {
       total: safeNumber(row.total), source: row.source, status: row.status || 'confirmed',
       paymentCurrency: row.paymentCurrency || 'USD', exchangeRate: row.exchangeRate == null ? null : safeNumber(row.exchangeRate),
       paidTotal: row.paidTotal == null ? safeNumber(row.total) : safeNumber(row.paidTotal),
+      payments:salePaymentsBy.get(row.id)||[],
       refundedTotalUsd, reservedRefundUsd, refunds: saleRefunds,
       cancelledAt: row.cancelledAt || null, createdAt: row.createdAt,
       items: saleItems.get(row.id) || [],
@@ -628,6 +661,46 @@ async function getAdminBootstrap() {
       },
     };
   });
+  const purchaseItemsBy=new Map();
+  for(const row of purchaseItemRows){
+    if(!purchaseItemsBy.has(row.purchaseId))purchaseItemsBy.set(row.purchaseId,[]);
+    purchaseItemsBy.get(row.purchaseId).push({
+      id:row.id,productId:row.productId||null,name:row.name,qty:safeNumber(row.qty),
+      unitCostUsd:safeNumber(row.unitCostUsd),lineTotalUsd:safeNumber(row.lineTotalUsd),
+    });
+  }
+  const purchasePaymentsBy=new Map();
+  for(const row of purchasePaymentRows){
+    if(!purchasePaymentsBy.has(row.purchaseId))purchasePaymentsBy.set(row.purchaseId,[]);
+    purchasePaymentsBy.get(row.purchaseId).push({
+      id:row.id,currency:row.currency,amount:safeNumber(row.amount),
+      exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
+      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'',
+      createdAt:row.createdAt,
+    });
+  }
+  const purchases=purchaseRows.map(row=>({
+    id:row.id,supplierId:row.supplierId||null,supplierName:row.supplierName||'',
+    reference:row.reference||'',notes:row.notes||'',totalUsd:safeNumber(row.totalUsd),
+    status:row.status,purchasedAt:row.purchasedAt,createdAt:row.createdAt,
+    items:purchaseItemsBy.get(row.id)||[],payments:purchasePaymentsBy.get(row.id)||[],
+  }));
+  const expensePaymentsBy=new Map();
+  for(const row of expensePaymentRows){
+    if(!expensePaymentsBy.has(row.expenseId))expensePaymentsBy.set(row.expenseId,[]);
+    expensePaymentsBy.get(row.expenseId).push({
+      id:row.id,currency:row.currency,amount:safeNumber(row.amount),
+      exchangeRate:row.exchangeRate==null?null:safeNumber(row.exchangeRate),
+      amountUsd:safeNumber(row.amountUsd),paymentMethod:row.paymentMethod||'',
+      createdAt:row.createdAt,
+    });
+  }
+  const expenses=expenseRows.map(row=>({
+    id:row.id,title:row.title,category:row.category,notes:row.notes||'',
+    totalUsd:safeNumber(row.totalUsd),status:row.status,spentAt:row.spentAt,
+    createdAt:row.createdAt,payments:expensePaymentsBy.get(row.id)||[],
+  }));
+  const suppliers=supplierRows.map(row=>({id:row.id,name:row.name,phone:row.phone||'',notes:row.notes||'',createdAt:row.createdAt}));
   const histories = {};
   for (const order of pendingOrders) {
     const id = order.customer?.id;
@@ -651,7 +724,7 @@ async function getAdminBootstrap() {
   }
   for (const rows of Object.values(histories)) rows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const credentials = await getAdminCredentials();
-  return { config: configFromRow(settingsRows[0]), products, customers, pendingOrders, sales, refunds, histories, credentials: { username: credentials.username } };
+  return { config: configFromRow(settingsRows[0]), products, customers, pendingOrders, sales, refunds, purchases, expenses, suppliers, histories, credentials: { username: credentials.username } };
 }
 
 async function getAdminCredentials() {
