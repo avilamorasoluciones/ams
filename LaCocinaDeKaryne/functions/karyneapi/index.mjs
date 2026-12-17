@@ -1364,9 +1364,19 @@ async function updatePendingOrder(id, body) {
 }
 
 async function updateSale(id, body) {
-  const [refundLock]=await query("SELECT EXISTS(SELECT 1 FROM sale_refunds WHERE sale_id=$1::uuid AND status IN('pending','completed')) AS has_refunds",[id]);
+  const [refundLock]=await query(
+    "SELECT EXISTS(SELECT 1 FROM sale_refunds WHERE sale_id=$1::uuid AND status IN('pending','completed')) AS has_refunds",
+    [id],
+  );
   if(refundLock?.has_refunds) throw Object.assign(new Error('Esta venta tiene reembolsos registrados. No se puede editar su importe o productos.'),{status:409});
   const customer=asObject(body.customer);
+  const incomingItems=Array.isArray(body.items)?body.items:[];
+  if(!incomingItems.length)throw Object.assign(new Error('La venta debe conservar al menos un producto.'),{status:400});
+  const items=incomingItems.map(item=>({item_id:String(item.itemId||''),qty:Number(item.qty)}));
+  if(items.some(item=>!/^[0-9a-f-]{36}$/i.test(item.item_id)||!Number.isInteger(item.qty)||item.qty<0)) {
+    throw Object.assign(new Error('Las cantidades de la venta no son válidas.'),{status:400});
+  }
+  if(!items.some(item=>item.qty>0))throw Object.assign(new Error('La venta debe conservar al menos un producto.'),{status:400});
   const [priceCheck]=await query(
     `SELECT ROUND(COALESCE(SUM(i.qty*si.unit_price),0),2) AS total
        FROM jsonb_to_recordset($1::jsonb) AS i(item_id uuid,qty int)
@@ -1378,11 +1388,6 @@ async function updateSale(id, body) {
   if(totalUsd<=0)throw Object.assign(new Error('La venta debe conservar al menos un producto con importe válido.'),{status:400});
   const paymentList=await normalizePaymentSplits(body.payments,totalUsd);
   const paymentFields=paymentSnapshot(paymentList,totalUsd);
-  const incomingItems=Array.isArray(body.items)?body.items:[];
-  if(!incomingItems.length)throw Object.assign(new Error('La venta debe conservar al menos un producto.'),{status:400});
-  const items=incomingItems.map(item=>({item_id:String(item.itemId||''),qty:Number(item.qty)}));
-  if(items.some(item=>!/^[0-9a-f-]{36}$/i.test(item.item_id)||!Number.isInteger(item.qty)||item.qty<0))throw Object.assign(new Error('Las cantidades de la venta no son válidas.'),{status:400});
-  if(!items.some(item=>item.qty>0))throw Object.assign(new Error('La venta debe conservar al menos un producto.'),{status:400});
   const name=String(customer.name||`${customer.firstName||''} ${customer.lastName||''}`).trim();
   const phone=String(customer.phone||'').trim();
   const normalized=digits(phone);
