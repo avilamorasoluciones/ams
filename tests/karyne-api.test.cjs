@@ -497,6 +497,8 @@ test("Karyne payment reconciliation tracks bank references and independent settl
   assert.match(cloud, /DB\.updatePayment = async/);
   assert.match(publicScripts, /data-checkout-reference/);
   assert.match(publicScripts, /data-checkout-bank/);
+  assert.match(publicScripts, /Pago Móvil VES/);
+  assert.match(admin, /Transferencia bancaria VES/);
   assert.match(admin, /function paymentReconciliationRows/);
   assert.match(admin, /function renderPaymentReconciliation/);
   assert.match(admin, /function exportPaymentReconciliation/);
