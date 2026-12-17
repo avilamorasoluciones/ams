@@ -299,6 +299,7 @@
       dashboard: ['Inicio rápido', 'Activa, ajusta precio y stock en un solo lugar.'],
       productos: ['Productos', 'Gestiona tu catálogo, precios e inventario.'],
       ventas: ['Ventas', 'Consulta ingresos y registra ventas manuales.'],
+      conciliacion: ['Conciliación de pagos', 'Revisa referencias y estados de cada componente de cobro o desembolso.'],
       clientes: ['Clientes', 'Directorio de clientes guardados automáticamente.'],
       compras: ['Compras', 'Registra entradas de inventario, proveedores y pagos.'],
       reportes: ['Reportes de ventas', 'Qué preparaciones se venden, cómo se cobran y quién compra.'],
@@ -312,6 +313,7 @@
     if (view === 'dashboard') renderDashboard();
     if (view === 'productos') { renderProductsList(); resetProductForm(); }
     if (view === 'ventas') renderSales();
+    if (view === 'conciliacion') renderPaymentReconciliation();
     if (view === 'clientes') { selectedClients.clear(); renderClients(); }
     if (view === 'compras') {
       setReportDateDefaults();
@@ -368,6 +370,13 @@
       $('#pendingList').innerHTML = pagePending
         .map((o) => {
           const items = (o.items || []).map((it) => `<li>${it.qty}x ${esc(it.name)}</li>`).join('');
+          const paymentDetails=(o.payments||[]).map(payment=>{
+            const amount=formatReceivedAmount(payment.currency,payment.amount);
+            const metadata=[payment.bankName,payment.reference?'Ref. '+payment.reference:'',payment.payerName?'Titular '+payment.payerName:''].filter(Boolean).join(' · ');
+            const paymentStatus=payment.paymentStatus||'reported';
+            const paymentStatusClass=paymentStatus==='verified'?'is-verified':paymentStatus==='rejected'?'is-rejected':paymentStatus==='pending'?'is-pending':'is-reported';
+            return '<div class="pending-payment-detail"><strong>'+esc(amount)+'</strong> · '+esc(payment.paymentMethod||'Método no especificado')+(metadata?' · '+esc(metadata):'')+' <span class="payment-status-pill '+paymentStatusClass+'">'+esc(reconciliationStatusLabel(paymentStatus).toUpperCase())+'</span></div>';
+          }).join('');
           return `
             <div class="pending-order">
               <div class="po-header">
@@ -377,7 +386,8 @@
               <ul>${items}</ul>
               ${o.customer?.name ? `<div style="font-size:12px;"><strong>Cliente:</strong> ${esc(o.customer.name)}</div>` : ''}
               ${o.customer?.phone ? `<div style="font-size:12px;"><strong>Cel:</strong> ${esc(o.customer.phone)}</div>` : ''}
-              ${o.customer?.payment ? `<div style="font-size:12px;"><strong>Pago:</strong> ${esc(o.customer.payment)}</div>` : ''}
+              ${o.customer?.payment ? `<div style="font-size:12px;"><strong>Pago declarado:</strong> ${esc(o.customer.payment)}</div>` : ''}
+              ${paymentDetails ? `<div class="pending-payment-details"><strong>Desglose comunicado por el cliente</strong>${paymentDetails}<small>No se considera dinero recibido hasta comprobar el abono.</small></div>` : ''}
               ${o.customer?.delivery ? `<div style="font-size:12px;"><strong>Entrega:</strong> ${esc(o.customer.delivery)}</div>` : ''}
               ${o.customer?.address ? `<div style="font-size:12px;"><strong>Dirección:</strong> ${esc(o.customer.address)}</div>` : ''}
               ${o.customer?.deliveryTime ? `<div style="font-size:12px;"><strong>Hora:</strong> ${esc(o.customer.deliveryTime)}</div>` : ''}
@@ -633,7 +643,7 @@
           ? ' · tasa '+Number(item.unitCostExchangeRate).toLocaleString('es-CO')+' '+item.unitCostCurrency+'/USD' : '';
         return item.qty+' × '+esc(item.name)+' · '+esc(amount)+' c/u'+esc(rate)+' · '+fmt(item.unitCostUsd)+' USD c/u';
       }).join('<br>');
-      const payments=(purchase.payments||[]).map(payment=>esc(formatReceivedAmount(payment.currency,payment.amount))+' · '+esc(payment.paymentMethod||'')).join('<br>');
+      const payments=(purchase.payments||[]).map(payment=>'<div class="saved-payment-row"><span>'+esc(formatReceivedAmount(payment.currency,payment.amount))+' · '+esc(payment.paymentMethod||'')+(payment.reference?' · Ref. '+esc(payment.reference):'')+(payment.bankName?' · '+esc(payment.bankName):'')+'</span>'+paymentStatusSelect('purchase',payment)+'</div>').join('');
       const date=new Date(purchase.purchasedAt).toLocaleDateString('es-CO');
       return `<div class="sale-row purchase-history-row">
         <div style="min-width:0;flex:1;">
@@ -720,8 +730,8 @@
     }
     list.innerHTML=page.map(expense=>{
       const payments=(expense.payments||[]).map(payment=>
-        esc(formatReceivedAmount(payment.currency,payment.amount))+' · '+esc(payment.paymentMethod||'')
-      ).join('<br>');
+        '<div class="saved-payment-row"><span>'+esc(formatReceivedAmount(payment.currency,payment.amount))+' · '+esc(payment.paymentMethod||'')+(payment.reference?' · Ref. '+esc(payment.reference):'')+(payment.bankName?' · '+esc(payment.bankName):'')+'</span>'+paymentStatusSelect('expense',payment)+'</div>'
+      ).join('');
       return `<div class="sale-row">
         <div style="min-width:0;flex:1;">
           <strong>${esc(expense.title)}</strong>
@@ -784,12 +794,16 @@
   function renderCurrencyBreakdown(report,targetId){
     const target=$('#'+targetId);if(!target)return;
     const values=Array.isArray(report?.byCurrency)?report.byCurrency:[];
-    if(!values.length){target.innerHTML='<div class="admin-empty">No hay cobros registrados en el período.</div>';return;}
+    if(!values.length){target.innerHTML='<div class="admin-empty">No hay componentes de pago registrados en el período.</div>';return;}
     const labels={USD:'Dólares (USD)',VES:'Bolívares (VES)',COP:'Pesos colombianos (COP)'};
-    const charts=values.map(row=>({label:labels[row.currency]||row.currency,value:Number(row.amountUsd)||0}));
-    target.innerHTML='<div id="salesCurrencyChart"></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Moneda recibida</th><th>Importe original</th><th>Equivalente USD</th><th>Ventas asociadas</th></tr></thead><tbody>'+
-      values.map(row=>'<tr><td>'+esc(labels[row.currency]||row.currency)+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+reportCount(row.salesCount)+'</td></tr>').join('')+
-      '</tbody></table></div>';
+    const statuses={verified:'Verificado / recibido',pending:'Pendiente de verificar',rejected:'Rechazado / no recibido',reported:'Declarado por cliente'};
+    const charts=values.map(row=>({
+      label:(labels[row.currency]||row.currency)+' · '+(statuses[row.paymentStatus]||row.paymentStatus||'Sin estado'),
+      value:Number(row.amountUsd)||0
+    }));
+    target.innerHTML='<div id="salesCurrencyChart"></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Moneda</th><th>Estado</th><th>Importe original</th><th>Equivalente USD</th><th>Ventas asociadas</th></tr></thead><tbody>'+
+      values.map(row=>'<tr><td>'+esc(labels[row.currency]||row.currency)+'</td><td>'+esc(statuses[row.paymentStatus]||row.paymentStatus||'No especificado')+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+reportCount(row.salesCount)+'</td></tr>').join('')+
+      '</tbody></table></div><p class="field-help">Solo los componentes verificados cuentan como dinero recibido. Los pendientes y rechazados se muestran por separado.</p>';
     renderHorizontalBars('salesCurrencyChart',charts,'label','value',value=>reportUsd(value));
   }
 
@@ -797,19 +811,24 @@
     const target=$('#'+targetId);if(!target)return;
     const rows=Array.isArray(report?.byCustomer)?report.byCustomer:[];
     if(!rows.length){target.innerHTML='<div class="admin-empty">No hay clientes ni devoluciones asociadas a este período.</div>';return;}
-    target.innerHTML='<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Cliente</th><th>Ventas</th><th>Venta bruta USD</th><th>Devoluciones USD</th><th>Venta neta USD</th><th>Cobrado USD eq.</th><th>Recibido USD</th><th>Recibido VES</th><th>Recibido COP</th></tr></thead><tbody>'+
-      rows.map(row=>'<tr><td>'+esc(row.customerName)+'</td><td>'+reportCount(row.salesCount)+'</td><td>'+reportUsd(row.grossSalesUsd)+'</td><td>'+reportUsd(row.refundedUsd)+'</td><td><strong>'+reportUsd(row.netSalesUsd)+'</strong></td><td>'+reportUsd(row.collectedUsd)+'</td><td>'+reportUsd(row.receivedUsd)+'</td><td>'+esc(formatReceivedAmount('VES',row.receivedVes))+'</td><td>'+esc(formatReceivedAmount('COP',row.receivedCop))+'</td></tr>').join('')+
-      '</tbody></table></div><p class="field-help">Los importes USD/VES/COP son los recibidos originalmente. “Cobrado USD eq.” usa la tasa guardada en cada pago.</p>';
+    target.innerHTML='<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Cliente</th><th>Ventas</th><th>Venta bruta USD</th><th>Devoluciones USD</th><th>Venta neta USD</th><th>Cobrado verificado USD eq.</th><th>Pendiente USD eq.</th><th>Rechazado USD eq.</th><th>Recibido USD</th><th>Recibido VES</th><th>Recibido COP</th></tr></thead><tbody>'+
+      rows.map(row=>'<tr><td>'+esc(row.customerName)+'</td><td>'+reportCount(row.salesCount)+'</td><td>'+reportUsd(row.grossSalesUsd)+'</td><td>'+reportUsd(row.refundedUsd)+'</td><td><strong>'+reportUsd(row.netSalesUsd)+'</strong></td><td>'+reportUsd(row.collectedUsd)+'</td><td>'+reportUsd(row.pendingCollectedUsd)+'</td><td>'+reportUsd(row.rejectedCollectedUsd)+'</td><td>'+reportUsd(row.receivedUsd)+'</td><td>'+esc(formatReceivedAmount('VES',row.receivedVes))+'</td><td>'+esc(formatReceivedAmount('COP',row.receivedCop))+'</td></tr>').join('')+
+      '</tbody></table></div><p class="field-help">Las columnas recibidas incluyen solo pagos verificados. Los importes en USD equivalente usan la tasa guardada en cada componente de pago.</p>';
   }
 
   function renderSalesPaymentReport(report){
     const rows=Array.isArray(report?.byPaymentMethod)?report.byPaymentMethod:[];
+    const statuses={verified:'Verificado / recibido',pending:'Pendiente',rejected:'Rechazado',reported:'Declarado'};
     const totals=new Map();
-    rows.forEach(row=>{const key=String(row.paymentMethod||'No especificado');if(!totals.has(key))totals.set(key,{label:key,value:0});totals.get(key).value+=Number(row.amountUsd)||0;});
+    rows.forEach(row=>{
+      const key=String(row.paymentMethod||'No especificado')+' · '+(statuses[row.paymentStatus]||row.paymentStatus||'Sin estado');
+      if(!totals.has(key))totals.set(key,{label:key,value:0});
+      totals.get(key).value+=Number(row.amountUsd)||0;
+    });
     renderHorizontalBars('salesPaymentMethods',Array.from(totals.values()).sort((a,b)=>b.value-a.value),'label','value',value=>reportUsd(value));
     const target=$('#salesPaymentMethodTable');if(!target)return;
-    target.innerHTML=rows.length?'<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Medio</th><th>Moneda</th><th>Importe original</th><th>Equivalente USD</th><th>Ventas</th></tr></thead><tbody>'+
-      rows.map(row=>'<tr><td>'+esc(row.paymentMethod)+'</td><td>'+esc(row.currency)+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+reportCount(row.salesCount)+'</td></tr>').join('')+
+    target.innerHTML=rows.length?'<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Medio</th><th>Estado</th><th>Moneda</th><th>Importe original</th><th>Equivalente USD</th><th>Ventas</th></tr></thead><tbody>'+
+      rows.map(row=>'<tr><td>'+esc(row.paymentMethod)+'</td><td>'+esc(statuses[row.paymentStatus]||row.paymentStatus||'No especificado')+'</td><td>'+esc(row.currency)+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+reportCount(row.salesCount)+'</td></tr>').join('')+
       '</tbody></table></div>':'<div class="admin-empty">Aún no hay medios de pago registrados.</div>';
   }
 
@@ -829,12 +848,19 @@
     try{
       const report=await fetchPeriodReport('salesReportFrom','salesReportTo');cachedSalesReport=report;
       const average=report.salesCount?report.grossSalesUsd/report.salesCount:0;
+      const paymentRows=Array.isArray(report.byPaymentMethod)?report.byPaymentMethod:[];
+      const verifiedUsd=paymentRows.filter(row=>row.paymentStatus==='verified').reduce((sum,row)=>sum+Number(row.amountUsd||0),0);
+      const pendingUsd=paymentRows.filter(row=>row.paymentStatus==='pending').reduce((sum,row)=>sum+Number(row.amountUsd||0),0);
+      const rejectedUsd=paymentRows.filter(row=>row.paymentStatus==='rejected').reduce((sum,row)=>sum+Number(row.amountUsd||0),0);
       $('#salesReportStats').innerHTML=
         '<div class="stat-card"><div class="stat-label">Ventas confirmadas</div><div class="stat-value">'+reportCount(report.salesCount)+'</div><div class="stat-help">Pedidos web y ventas manuales</div></div>'+
         '<div class="stat-card"><div class="stat-label">Venta bruta</div><div class="stat-value">'+reportUsd(report.grossSalesUsd)+' USD</div><div class="stat-help">Antes de descontar devoluciones</div></div>'+
         '<div class="stat-card"><div class="stat-label">Devoluciones completadas</div><div class="stat-value">'+reportUsd(report.refundsUsd)+' USD</div><div class="stat-help">'+reportCount(report.refundsCount)+' devoluciones en el período</div></div>'+
         '<div class="stat-card"><div class="stat-label">Venta neta del período</div><div class="stat-value">'+reportUsd(report.revenueUsd)+' USD</div><div class="stat-help">Venta bruta menos devoluciones completadas</div></div>'+
-        '<div class="stat-card"><div class="stat-label">Ticket promedio</div><div class="stat-value">'+reportUsd(average)+' USD</div><div class="stat-help">Venta bruta ÷ ventas confirmadas</div></div>';
+        '<div class="stat-card"><div class="stat-label">Ticket promedio</div><div class="stat-value">'+reportUsd(average)+' USD</div><div class="stat-help">Venta bruta ÷ ventas confirmadas</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Cobros verificados</div><div class="stat-value">'+reportUsd(verifiedUsd)+' USD</div><div class="stat-help">Dinero confirmado como recibido</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Cobros pendientes</div><div class="stat-value">'+reportUsd(pendingUsd)+' USD</div><div class="stat-help">No cuentan como caja hasta verificar</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Cobros rechazados</div><div class="stat-value">'+reportUsd(rejectedUsd)+' USD</div><div class="stat-help">Referencias no confirmadas o pagos fallidos</div></div>';
       renderLineTrendChart('salesTrendChart',report.daily||[],[{key:'grossSalesUsd',label:'Ventas brutas',color:'var(--pink-500)'},{key:'refundsUsd',label:'Devoluciones completadas',color:'var(--danger)'}]);
       renderHorizontalBars('salesTopProducts',(report.topProducts||[]).map(row=>({label:row.productName+(row.variantName?' · '+row.variantName:''),value:Number(row.quantitySold)||0,detail:(row.category?row.category+' · ':'')+reportUsd(row.grossSalesUsd)+' USD vendido'})),'label','value',value=>reportCount(value)+' unidades');
       renderCurrencyBreakdown(report,'salesReportCurrencies');renderSalesPaymentReport(report);
@@ -852,6 +878,7 @@
     try{
       const report=await fetchPeriodReport('financeFrom','financeTo');cachedFinanceReport=report;
       const cashOut=Number(report.cashOutPurchasesUsd||0)+Number(report.cashOutExpensesUsd||0)+Number(report.cashOutRefundsUsd||0);
+      const cashOutPending=Number(report.cashOutPurchasesPendingUsd||0)+Number(report.cashOutExpensesPendingUsd||0);
       $('#financeStats').innerHTML=
         '<div class="stat-card"><div class="stat-label">Venta neta</div><div class="stat-value">'+reportUsd(report.revenueUsd)+' USD</div><div class="stat-help">Ventas menos devoluciones del período</div></div>'+
         '<div class="stat-card"><div class="stat-label">Costo de productos vendidos</div><div class="stat-value">'+reportUsd(report.costOfGoodsSoldUsd)+' USD</div><div class="stat-help">Costo guardado al momento de vender</div></div>'+
@@ -860,7 +887,9 @@
         '<div class="stat-card"><div class="stat-label">Dinero recibido</div><div class="stat-value">'+reportUsd(report.cashInUsd)+' USD</div><div class="stat-help">Equivalente de cobros registrados</div></div>'+
         '<div class="stat-card"><div class="stat-label">Dinero desembolsado</div><div class="stat-value">'+reportUsd(cashOut)+' USD</div><div class="stat-help">Compras, gastos y devoluciones pagadas</div></div>'+
         '<div class="stat-card"><div class="stat-label">Flujo neto de caja</div><div class="stat-value '+(report.cashFlowUsd<0?'negative-value':'')+'>'+reportUsd(report.cashFlowUsd)+' USD</div><div class="stat-help">Recibido menos desembolsado</div></div>'+
-        '<div class="stat-card"><div class="stat-label">Compras de inventario</div><div class="stat-value">'+reportUsd(report.purchasesUsd)+' USD</div><div class="stat-help">'+reportCount(report.purchaseCount)+' compras; no es gasto inmediato</div></div>';
+        '<div class="stat-card"><div class="stat-label">Compras de inventario</div><div class="stat-value">'+reportUsd(report.purchasesUsd)+' USD</div><div class="stat-help">'+reportCount(report.purchaseCount)+' compras; no es gasto inmediato</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Cobros por verificar</div><div class="stat-value">'+reportUsd(report.cashInPendingUsd)+' USD</div><div class="stat-help">No forman parte del dinero recibido ni del flujo</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Pagos pendientes de salida</div><div class="stat-value">'+reportUsd(cashOutPending)+' USD</div><div class="stat-help">Compras y gastos aún no marcados como pagados</div></div>';
       const warning=$('#financeCostWarning'),notices=[];
       if(report.estimatedCostLines)notices.push(reportCount(report.estimatedCostLines)+' línea(s) de venta usa(n) costo estimado.');
       if(report.unknownCostLines)notices.push(reportCount(report.unknownCostLines)+' línea(s) no tiene(n) costo registrado; no se descuenta ese costo.');
@@ -887,7 +916,9 @@
       ]);
       $('#financeBreakdown').innerHTML=
         '<div class="finance-breakdown-card"><h3>💰 Movimiento de dinero</h3><p>Son cobros y pagos registrados en el panel. No representa el saldo bancario ni incluye movimientos no registrados.</p>'+
-        '<div><span>Cobros de ventas</span><strong>'+reportUsd(report.cashInUsd)+' USD</strong></div>'+
+        '<div><span>Cobros verificados</span><strong>'+reportUsd(report.cashInUsd)+' USD</strong></div>'+
+        '<div><span>Cobros pendientes de verificación</span><strong>'+reportUsd(report.cashInPendingUsd)+' USD</strong></div>'+
+        '<div><span>Cobros rechazados</span><strong>'+reportUsd(report.cashInRejectedUsd)+' USD</strong></div>'+
         '<div><span>Compras de inventario pagadas</span><strong>− '+reportUsd(report.cashOutPurchasesUsd)+' USD</strong></div>'+
         '<div><span>Gastos operativos pagados</span><strong>− '+reportUsd(report.cashOutExpensesUsd)+' USD</strong></div>'+
         '<div><span>Devoluciones pagadas</span><strong>− '+reportUsd(report.cashOutRefundsUsd)+' USD</strong></div>'+
@@ -1394,7 +1425,10 @@
 
   function paymentMethodOptions(selected='') {
     const methods=Array.isArray(DB.getConfig().paymentMethods)?DB.getConfig().paymentMethods:[];
-    const values=[...new Set([...methods,'Efectivo','Transferencia','Zelle'].map(value=>String(value||'').trim()).filter(Boolean))];
+    const configured=methods.map(value=>String(value||'').trim()).filter(Boolean);
+    const hasCombinedVes=configured.some(value=>categoryKey(value)==='transferencia y/o pago movil en bolivares');
+    const granularVes=hasCombinedVes?['Transferencia bancaria VES','Pago Móvil VES']:[];
+    const values=[...new Set([...configured,...granularVes,'Efectivo','Transferencia','Zelle'].map(value=>String(value||'').trim()).filter(Boolean))];
     if(selected&&!values.includes(selected))values.unshift(selected);
     return values.map(method=>'<option value="'+esc(method)+'" '+(method===selected?'selected':'')+'>'+esc(method)+'</option>').join('');
   }
@@ -1409,9 +1443,12 @@
     const rows=Array.isArray(entries)&&entries.length?entries:[{
       currency:'USD',amount:'',exchangeRate:null,paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'
     }];
+    const initialStatus=containerId==='confirmPaymentRows'||containerId==='editOrderPaymentRows'?'pending':'verified';
     container.innerHTML=rows.map(entry=>{
       const currency=String(entry.currency||'USD').toUpperCase();
       const rate=entry.exchangeRate==null?'':String(entry.exchangeRate);
+      const incomingStatus=String(entry.paymentStatus||entry.status||'').toLowerCase();
+      const paymentStatus=incomingStatus==='reported'?'pending':(['pending','verified','rejected'].includes(incomingStatus)?incomingStatus:initialStatus);
       return `
         <div class="admin-payment-row" data-admin-payment-row data-auto-amount="${entry.autoAmount?'true':'false'}">
           <label>Moneda
@@ -1429,6 +1466,25 @@
           </label>
           <label class="admin-payment-rate">Tasa / USD
             <input data-admin-payment-rate type="number" min="0.000001" step="any" inputmode="decimal" value="${esc(rate)}" ${currency==='USD'||currency==='COP'?'readonly':''} />
+          </label>
+          <label>Estado del pago
+            <select data-admin-payment-status>
+              <option value="pending" ${paymentStatus==='pending'?'selected':''}>Pendiente de verificar</option>
+              <option value="verified" ${paymentStatus==='verified'?'selected':''}>Verificado / recibido</option>
+              <option value="rejected" ${paymentStatus==='rejected'?'selected':''}>Rechazado / no recibido</option>
+            </select>
+          </label>
+          <label>Banco / plataforma
+            <input data-admin-payment-bank type="text" maxlength="120" value="${esc(entry.bankName||'')}" placeholder="Banesco, Mercantil, Zelle…" />
+          </label>
+          <label>Referencia / operación
+            <input data-admin-payment-reference type="text" maxlength="160" value="${esc(entry.reference||entry.paymentReference||'')}" placeholder="Número de referencia" />
+          </label>
+          <label>Pagador (opcional)
+            <input data-admin-payment-payer type="text" maxlength="120" value="${esc(entry.payerName||'')}" placeholder="Nombre del titular" />
+          </label>
+          <label class="full">Observación del pago
+            <input data-admin-payment-note type="text" maxlength="500" value="${esc(entry.note||'')}" placeholder="Detalle para conciliación interna (opcional)" />
           </label>
           <button type="button" class="btn-danger small" data-admin-payment-remove aria-label="Quitar pago" ${rows.length===1?'disabled':''}>×</button>
           <small class="admin-payment-rate-status" data-admin-payment-rate-status></small>
@@ -1472,10 +1528,16 @@
       currency:row.querySelector('[data-admin-payment-currency]').value,
       amount:row.querySelector('[data-admin-payment-amount]').value,
       exchangeRate:Number(row.querySelector('[data-admin-payment-rate]').value)||null,
-      paymentMethod:row.querySelector('[data-admin-payment-method]').value
+      paymentMethod:row.querySelector('[data-admin-payment-method]').value,
+      paymentStatus:row.querySelector('[data-admin-payment-status]')?.value||'verified',
+      bankName:row.querySelector('[data-admin-payment-bank]')?.value||'',
+      reference:row.querySelector('[data-admin-payment-reference]')?.value||'',
+      payerName:row.querySelector('[data-admin-payment-payer]')?.value||'',
+      note:row.querySelector('[data-admin-payment-note]')?.value||''
     }));
     if(rows.length>=6)return toast('Puedes combinar hasta seis componentes de pago.','error');
-    rows.push({currency:'USD',amount:'',paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'});
+    rows.push({currency:'USD',amount:'',paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo',
+      paymentStatus:containerId==='confirmPaymentRows'?'pending':'verified'});
     renderAdminPaymentRows(containerId,rows);
   }
 
@@ -1485,16 +1547,27 @@
       const amount=Number(row.querySelector('[data-admin-payment-amount]').value);
       const rate=currency==='USD'?null:Number(row.querySelector('[data-admin-payment-rate]').value);
       const paymentMethod=row.querySelector('[data-admin-payment-method]').value.trim();
-      return {currency,amount,exchangeRate:rate,paymentMethod};
+      const paymentStatus=row.querySelector('[data-admin-payment-status]')?.value||'verified';
+      return {
+        currency,amount,exchangeRate:rate,paymentMethod,paymentStatus,
+        bankName:row.querySelector('[data-admin-payment-bank]')?.value.trim()||'',
+        reference:row.querySelector('[data-admin-payment-reference]')?.value.trim()||'',
+        payerName:row.querySelector('[data-admin-payment-payer]')?.value.trim()||'',
+        note:row.querySelector('[data-admin-payment-note]')?.value.trim()||''
+      };
     });
     if(!components.length)throw new Error('Agrega al menos un componente de pago.');
     for(const payment of components) {
       if(!Number.isFinite(payment.amount)||payment.amount<=0)throw new Error('Completa el importe de cada componente de pago.');
       if(!payment.paymentMethod)throw new Error('Selecciona un medio de pago para cada componente.');
+      if(!['pending','verified','rejected'].includes(payment.paymentStatus))throw new Error('Selecciona un estado válido para cada pago.');
       if(payment.currency!=='USD'&&(!Number.isFinite(payment.exchangeRate)||payment.exchangeRate<=0))throw new Error('Ingresa una tasa válida para cada pago en moneda distinta de USD.');
     }
     const totalUsd=components.reduce((sum,payment)=>sum+(payment.currency==='USD'?payment.amount:payment.amount/payment.exchangeRate),0);
-    return {payments:components,totalUsd:Number(totalUsd.toFixed(2))};
+    const verifiedUsd=components.filter(payment=>payment.paymentStatus==='verified').reduce((sum,payment)=>sum+(payment.currency==='USD'?payment.amount:payment.amount/payment.exchangeRate),0);
+    const pendingUsd=components.filter(payment=>payment.paymentStatus==='pending').reduce((sum,payment)=>sum+(payment.currency==='USD'?payment.amount:payment.amount/payment.exchangeRate),0);
+    const rejectedUsd=components.filter(payment=>payment.paymentStatus==='rejected').reduce((sum,payment)=>sum+(payment.currency==='USD'?payment.amount:payment.amount/payment.exchangeRate),0);
+    return {payments:components,totalUsd:Number(totalUsd.toFixed(2)),verifiedUsd:Number(verifiedUsd.toFixed(2)),pendingUsd:Number(pendingUsd.toFixed(2)),rejectedUsd:Number(rejectedUsd.toFixed(2))};
   }
 
   function updateAdminPaymentSummary(containerId,summaryId,expectedUsd=null) {
@@ -1513,13 +1586,13 @@
     try { result=getAdminPaymentComponents(containerId); }
     catch(error) { summary.textContent=error.message;summary.classList.remove('is-valid');summary.classList.add('is-invalid');return; }
     if(expectedUsd==null) {
-      summary.textContent='Total del gasto: '+fmt(result.totalUsd)+' USD equivalente.';
+      summary.textContent='Total: '+fmt(result.totalUsd)+' USD eq. · Verificado: '+fmt(result.verifiedUsd)+' · Pendiente: '+fmt(result.pendingUsd)+' · Rechazado: '+fmt(result.rejectedUsd)+'.';
       summary.classList.add('is-valid');summary.classList.remove('is-invalid');
       return;
     }
     const delta=result.totalUsd-Number(expectedUsd||0);
     if(Math.abs(delta)<=0.02) {
-      summary.textContent='Pago distribuido correctamente · '+fmt(result.totalUsd)+' de '+fmt(expectedUsd)+' USD.';
+      summary.textContent='Distribuido: '+fmt(result.totalUsd)+' de '+fmt(expectedUsd)+' USD · Verificado: '+fmt(result.verifiedUsd)+' · Pendiente: '+fmt(result.pendingUsd)+' · Rechazado: '+fmt(result.rejectedUsd)+'.';
       summary.classList.add('is-valid');summary.classList.remove('is-invalid');
     } else {
       summary.textContent=delta<0?'Faltan '+fmt(Math.abs(delta))+' USD por distribuir.':'Hay un excedente de '+fmt(delta)+' USD.';
@@ -1860,7 +1933,7 @@
 
 function openConfirmPaymentModal(order) {
     confirmingOrderId = order.id;
-    $('#confirmPaymentOrderTotal').textContent = 'Pedido de ' + (order.customer?.name || 'cliente') + ' · Total base: ' + fmt(order.total) + ' USD';
+    $('#confirmPaymentOrderTotal').textContent = 'Pedido de ' + (order.customer?.name || 'cliente') + ' · Total base: ' + fmt(order.total) + ' USD. El desglose y las referencias fueron declarados por el cliente; verifica cada abono antes de marcarlo como recibido.';
     const stored=Array.isArray(order.payments)&&order.payments.length?order.payments:[{
       currency:'USD',amount:order.total,exchangeRate:null,paymentMethod:order.customer?.payment||'No especificado'
     }];
@@ -2094,7 +2167,145 @@ function openConfirmPaymentModal(order) {
     }
   }
 
-  function renderSales() {
+function paymentStatusSelect(kind,payment) {
+    if(!payment?.id)return '<span class="payment-status-pill is-reported">SIN TRAZABILIDAD</span>';
+    const options=kind==='order'
+      ? [['reported','Declarado por cliente'],['pending','Pendiente de verificar'],['verified','Verificado / recibido'],['rejected','Rechazado / no recibido']]
+      : [['pending','Pendiente de verificar'],['verified','Verificado / recibido'],['rejected','Rechazado / no recibido']];
+    const initial=String(payment.paymentStatus|| (kind==='order'?'reported':'verified')).toLowerCase();
+    const status=options.some(option=>option[0]===initial)?initial:(kind==='order'?'reported':'pending');
+    return '<label class="payment-status-control"><span>Estado del abono</span><select data-payment-component-status data-payment-kind="'+kind+'" data-payment-id="'+esc(payment.id)+'" data-current-status="'+status+'">'+
+      options.map(([value,label])=>'<option value="'+value+'" '+(status===value?'selected':'')+'>'+label+'</option>').join('')+
+      '</select></label>';
+  }
+
+  function paymentReconciliationRows() {
+    const rows=[];
+    const push=(kind,parentId,payment,record)=>{
+      rows.push({
+        kind,paymentId:payment.id,parentId:String(parentId||''),date:record.date||payment.createdAt||null,
+        record:record.label||'',counterparty:record.counterparty||'',isCancelled:!!record.isCancelled,method:payment.paymentMethod||'No especificado',
+        currency:payment.currency||'USD',amount:Number(payment.amount)||0,amountUsd:Number(payment.amountUsd)||0,
+        paymentStatus:payment.paymentStatus||(kind==='order'?'reported':'verified'),
+        bankName:payment.bankName||'',reference:payment.reference||'',payerName:payment.payerName||'',note:payment.note||''
+      });
+    };
+    DB.getPendingOrders().forEach(order=>(order.payments||[]).forEach(payment=>push('order',order.id,payment,{
+      date:order.createdAt,label:'Pedido web #'+String(order.id).slice(-6).toUpperCase(),counterparty:order.customer?.name||'Cliente no identificado'
+    })));
+    DB.getSales().forEach(sale=>(sale.payments||[]).forEach(payment=>push('sale',sale.id,payment,{
+      date:sale.createdAt,label:(sale.status==='cancelled'?'Venta anulada #':'Venta #')+String(sale.id).slice(-6).toUpperCase(),
+      counterparty:sale.customer?.name||'Venta sin cliente',isCancelled:sale.status==='cancelled'
+    })));
+    DB.getPurchases().forEach(purchase=>(purchase.payments||[]).forEach(payment=>push('purchase',purchase.id,payment,{
+      date:purchase.purchasedAt,label:'Compra #'+String(purchase.id).slice(-6).toUpperCase(),
+      counterparty:purchase.supplierName||'Proveedor no indicado'
+    })));
+    DB.getExpenses().forEach(expense=>(expense.payments||[]).forEach(payment=>push('expense',expense.id,payment,{
+      date:expense.spentAt,label:'Gasto #'+String(expense.id).slice(-6).toUpperCase(),
+      counterparty:expense.title||'Gasto operativo'
+    })));
+    return rows.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  }
+
+  function reconciliationStatusLabel(status) {
+    return ({reported:'Declarado por cliente',pending:'Pendiente de verificar',verified:'Verificado / recibido',rejected:'Rechazado / no recibido'})[status]||'Sin estado';
+  }
+
+  function filterPaymentReconciliationRows(rows) {
+    const search=posSearchKey($('#paymentReconciliationSearch')?.value||'');
+    const kindFilter=$('#paymentReconciliationKind')?.value||'all';
+    const statusFilter=$('#paymentReconciliationStatus')?.value||'all';
+    const currencyFilter=$('#paymentReconciliationCurrency')?.value||'all';
+    const methodFilter=$('#paymentReconciliationMethod')?.value||'all';
+    return rows.filter(row=>{
+      if(kindFilter!=='all'&&row.kind!==kindFilter)return false;
+      if(currencyFilter!=='all'&&row.currency!==currencyFilter)return false;
+      if(methodFilter!=='all'&&row.method!==methodFilter)return false;
+      if(statusFilter==='pending'&&!['reported','pending'].includes(row.paymentStatus))return false;
+      if(statusFilter==='verified'&&row.paymentStatus!=='verified')return false;
+      if(statusFilter==='rejected'&&row.paymentStatus!=='rejected')return false;
+      const haystack=posSearchKey([row.record,row.counterparty,row.method,row.bankName,row.reference,row.payerName,row.note,row.parentId].join(' '));
+      return !search||haystack.includes(search);
+    });
+  }
+
+  function renderPaymentReconciliation() {
+    const stats=$('#paymentReconciliationStats'),list=$('#paymentReconciliationList'),summary=$('#paymentReconciliationSummary');
+    if(!stats||!list||!summary)return;
+    const rows=paymentReconciliationRows();
+    const methodSelect=$('#paymentReconciliationMethod');
+    const chosenMethod=methodSelect?.value||'all';
+    if(methodSelect) {
+      const methods=Array.from(new Set(rows.map(row=>row.method).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'es'));
+      methodSelect.innerHTML='<option value="all">Todos</option>'+methods.map(method=>'<option value="'+esc(method)+'">'+esc(method)+'</option>').join('');
+      methodSelect.value=methods.includes(chosenMethod)?chosenMethod:'all';
+    }
+    const matches=filterPaymentReconciliationRows(rows);
+    const flows={
+      in:{verified:0,pending:0,rejected:0},
+      out:{verified:0,pending:0,rejected:0}
+    };
+    rows.forEach(row=>{
+      if(row.isCancelled)return;
+      const direction=['sale','order'].includes(row.kind)?'in':'out';
+      const status=['reported','pending'].includes(row.paymentStatus)?'pending':row.paymentStatus;
+      if(Object.prototype.hasOwnProperty.call(flows[direction],status))flows[direction][status]+=row.amountUsd;
+    });
+    const pendingCount=rows.filter(row=>['reported','pending'].includes(row.paymentStatus)).length;
+    stats.innerHTML=
+      '<div class="stat-card"><div class="stat-label">Componentes registrados</div><div class="stat-value">'+reportCount(rows.length)+'</div><div class="stat-help">Pedidos, ventas, compras y gastos</div></div>'+
+      '<div class="stat-card"><div class="stat-label">Cobros verificados</div><div class="stat-value">'+reportUsd(flows.in.verified)+' USD</div><div class="stat-help">Dinero recibido por ventas</div></div>'+
+      '<div class="stat-card"><div class="stat-label">Cobros por verificar</div><div class="stat-value">'+reportUsd(flows.in.pending)+' USD</div><div class="stat-help">Incluye '+reportCount(pendingCount)+' movimientos pendientes en total</div></div>'+
+      '<div class="stat-card"><div class="stat-label">Desembolsos verificados</div><div class="stat-value">'+reportUsd(flows.out.verified)+' USD</div><div class="stat-help">Compras y gastos pagados</div></div>'+
+      '<div class="stat-card"><div class="stat-label">Desembolsos pendientes</div><div class="stat-value">'+reportUsd(flows.out.pending)+' USD</div><div class="stat-help">Compras y gastos por pagar</div></div>'+
+      '<div class="stat-card"><div class="stat-label">Movimientos rechazados</div><div class="stat-value">'+reportUsd(flows.in.rejected+flows.out.rejected)+' USD</div><div class="stat-help">No se cuentan como dinero recibido ni pagado</div></div>';
+    const byCurrency=new Map();
+    rows.forEach(row=>{
+      if(row.isCancelled)return;
+      if(!byCurrency.has(row.currency))byCurrency.set(row.currency,{currency:row.currency,inVerified:0,inPending:0,inRejected:0,outVerified:0,outPending:0,outRejected:0});
+      const item=byCurrency.get(row.currency);
+      const direction=['sale','order'].includes(row.kind)?'in':'out';
+      const status=['reported','pending'].includes(row.paymentStatus)?'pending':row.paymentStatus;
+      const key=direction+(status==='verified'?'Verified':status==='pending'?'Pending':'Rejected');
+      if(Object.prototype.hasOwnProperty.call(item,key))item[key]+=row.amount;
+    });
+    const fmtOriginal=(currency,amount)=>formatReceivedAmount(currency,amount);
+    summary.innerHTML='<div class="payment-currency-summary"><strong>Totales originales por moneda · entradas y salidas separadas</strong><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Moneda</th><th>Cobrado verificado</th><th>Cobro pendiente</th><th>Cobro rechazado</th><th>Pagado verificado</th><th>Pago pendiente</th><th>Pago rechazado</th></tr></thead><tbody>'+
+      Array.from(byCurrency.values()).map(item=>'<tr><td>'+esc(item.currency)+'</td><td>'+esc(fmtOriginal(item.currency,item.inVerified))+'</td><td>'+esc(fmtOriginal(item.currency,item.inPending))+'</td><td>'+esc(fmtOriginal(item.currency,item.inRejected))+'</td><td>'+esc(fmtOriginal(item.currency,item.outVerified))+'</td><td>'+esc(fmtOriginal(item.currency,item.outPending))+'</td><td>'+esc(fmtOriginal(item.currency,item.outRejected))+'</td></tr>').join('')+
+      '</tbody></table></div></div>';
+    if(!matches.length) {
+      list.innerHTML='<div class="admin-empty">No hay componentes de pago para estos filtros.</div>';
+      return;
+    }
+    list.innerHTML='<div class="report-table-wrap"><table class="report-table payment-reconciliation-table"><thead><tr><th>Fecha</th><th>Movimiento / contraparte</th><th>Método y referencia</th><th>Importe original</th><th>Equivalente USD</th><th>Estado / acción</th></tr></thead><tbody>'+
+      matches.map(row=>{
+        const date=row.date?new Date(row.date).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'}):'Sin fecha';
+        const details=[row.bankName,row.reference?'Ref. '+row.reference:'',row.payerName?'Titular '+row.payerName:'',row.note].filter(Boolean).join(' · ');
+        const stateControl=row.isCancelled
+          ? '<span class="payment-status-pill is-rejected">VENTA ANULADA · HISTÓRICO</span><small>Se conserva para consulta; no se incluye en los totales activos.</small>'
+          : paymentStatusSelect(row.kind,{id:row.paymentId,paymentStatus:row.paymentStatus});
+        return '<tr><td>'+esc(date)+'</td><td><strong>'+esc(row.record)+'</strong><small>'+esc(row.counterparty)+'</small></td><td>'+esc(row.method)+(details?'<small>'+esc(details)+'</small>':'')+'</td><td>'+esc(formatReceivedAmount(row.currency,row.amount))+'</td><td>'+reportUsd(row.amountUsd)+'</td><td>'+stateControl+'</td></tr>';
+      }).join('')+
+      '</tbody></table></div><p class="field-help">'+reportCount(matches.length)+' componente(s) visibles de '+reportCount(rows.length)+'. Cambiar el estado registra quién/qué cambió y actualiza los reportes financieros.</p>';
+  }
+
+  function exportPaymentReconciliation() {
+    const rows=filterPaymentReconciliationRows(paymentReconciliationRows());
+    const headers=['Fecha','Tipo','Registro','Contraparte','Medio','Moneda','Importe original','Equivalente USD','Estado','Banco/plataforma','Referencia','Pagador','Observación','ID movimiento'];
+    const csvCell=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
+    const lines=[headers.map(csvCell).join(';'),...rows.map(row=>[
+      row.date||'',row.isCancelled?'Venta anulada / histórico':row.kind,row.record,row.counterparty,row.method,row.currency,
+      row.amount,row.amountUsd,row.isCancelled?'Venta anulada · excluida de totales':reconciliationStatusLabel(row.paymentStatus),row.bankName,row.reference,row.payerName,row.note,row.paymentId
+    ].map(csvCell).join(';'))];
+    const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');link.href=url;link.download='conciliacion-pagos-'+adminDateInputValue()+'.csv';
+    document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+    toast('Conciliación exportada en CSV.');
+  }
+
+    function renderSales() {
     const rateInput = $('#manualSaleExchangeRate');
     if (rateInput) {
       const currency = $('#manualSalePaymentCurrency').value || 'USD';
@@ -2162,11 +2373,16 @@ function openConfirmPaymentModal(order) {
         const paymentRows = Array.isArray(s.payments) && s.payments.length
           ? s.payments
           : [{currency:s.paymentCurrency||'USD',amount:s.paidTotal==null?s.total:s.paidTotal,exchangeRate:s.exchangeRate,paymentMethod:s.customer?.payment||'No especificado'}];
+        const paymentStatusLabel={verified:'VERIFICADO',pending:'PENDIENTE',rejected:'RECHAZADO',reported:'DECLARADO'};
+        const verifiedPaymentsUsd=paymentRows.filter(payment=>(payment.paymentStatus||'verified')==='verified').reduce((sum,payment)=>sum+Number(payment.amountUsd||0),0);
+        const pendingPaymentsUsd=paymentRows.filter(payment=>['pending','reported'].includes(payment.paymentStatus||'verified')).reduce((sum,payment)=>sum+Number(payment.amountUsd||0),0);
         const paymentSummary = `<div class="sale-payment-breakdown">${paymentRows.map(payment => {
           const amount=formatReceivedAmount(payment.currency,payment.amount);
           const rate=payment.currency==='USD'?'':(payment.exchangeRate?' · tasa '+Number(payment.exchangeRate).toLocaleString(payment.currency==='VES'?'es-VE':'es-CO')+' '+payment.currency+'/USD':'');
-          return '<span>'+esc(amount)+' · '+esc(payment.paymentMethod||'No especificado')+esc(rate)+'</span>';
-        }).join('')}</div><div style="font-size:11px;color:var(--text-muted);">Equivalente total: ${fmt(paymentRows.reduce((sum,payment)=>sum+Number(payment.amountUsd||0),0) || s.total)} USD</div>`;
+          const status=paymentStatusLabel[payment.paymentStatus||'verified']||'PENDIENTE';
+          const details=[payment.bankName,payment.reference?'Ref. '+payment.reference:'',payment.payerName?'Titular '+payment.payerName:''].filter(Boolean).join(' · ');
+          return '<div class="sale-payment-component"><span><strong>'+esc(status)+'</strong> · '+esc(amount)+' · '+esc(payment.paymentMethod||'No especificado')+esc(rate)+(details?' · '+esc(details):'')+'</span>'+paymentStatusSelect('sale',payment)+'</div>';
+        }).join('')}</div><div style="font-size:11px;color:var(--text-muted);">Distribuido: ${fmt(paymentRows.reduce((sum,payment)=>sum+Number(payment.amountUsd||0),0) || s.total)} USD · Verificado: ${fmt(verifiedPaymentsUsd)} · Pendiente: ${fmt(pendingPaymentsUsd)}</div>`;
         const refunded = Number(s.refundedTotalUsd || 0), reserved = Number(s.reservedRefundUsd || 0);
         const hasRefunds = (s.refunds || []).some(item => item.status === 'pending' || item.status === 'completed');
         const balance = Math.max(0,Number(s.total || 0)-refunded-reserved);
@@ -2660,7 +2876,7 @@ function openConfirmPaymentModal(order) {
     const stockMessage = overStock.length
       ? '\n\nATENCIÓN: ' + overStock.map(item => DB.getProduct(item.productId).name).join(', ') + ' supera las existencias y el stock quedará en cero.'
       : '';
-    const paymentLabel = payments.map(payment=>payment.amount.toLocaleString('es-CO')+' '+payment.currency+' · '+payment.paymentMethod+(payment.exchangeRate?' · tasa '+payment.exchangeRate.toLocaleString('es-CO'):'')).join('\n');
+    const paymentLabel = payments.map(payment=>payment.amount.toLocaleString('es-CO')+' '+payment.currency+' · '+payment.paymentMethod+' · '+({verified:'VERIFICADO',pending:'PENDIENTE',rejected:'RECHAZADO'}[payment.paymentStatus]||'VERIFICADO')+(payment.exchangeRate?' · tasa '+payment.exchangeRate.toLocaleString('es-CO'):'')+(payment.reference?' · Ref. '+payment.reference:'')+(payment.bankName?' · '+payment.bankName:'')).join('\n');
     const itemSummary = items.map(item => {
       const product = DB.getProduct(item.productId);
       return item.qty + ' × ' + product.name + (item.variantName ? ' (' + item.variantName + ')' : '');
@@ -2806,7 +3022,32 @@ function openConfirmPaymentModal(order) {
         updateAdminPaymentRowEquivalent(row);updateAdminPaymentSummaryForContainer(row.parentElement?.id);
       }
     });
-    document.addEventListener('change',event=>{
+    document.addEventListener('change',async event=>{
+      const paymentControl=event.target.closest('[data-payment-component-status]');
+      if(paymentControl) {
+        const kind=paymentControl.dataset.paymentKind;
+        const paymentId=paymentControl.dataset.paymentId;
+        const previous=paymentControl.dataset.currentStatus||'pending';
+        const next=paymentControl.value;
+        paymentControl.disabled=true;
+        try {
+          const saved=await DB.updatePayment(kind,paymentId,{paymentStatus:next});
+          paymentControl.dataset.currentStatus=saved.paymentStatus||next;
+          toast(saved.paymentStatus==='verified'?'Abono verificado y conciliado.':'Estado del abono actualizado.');
+          renderDashboard();
+          renderSales();
+          renderPurchases();
+          renderExpenses();
+          const activeView=$('.admin-view.active')?.dataset.view||'';
+          if(activeView==='conciliacion')renderPaymentReconciliation();
+          if(activeView==='reportes')renderSalesReport();
+          if(activeView==='finanzas')renderFinanceReport();
+        } catch(error) {
+          paymentControl.value=previous;
+          toast(error?.message||'No se pudo actualizar el estado del pago.','error');
+        } finally { paymentControl.disabled=false; }
+        return;
+      }
       const row=event.target.closest('[data-admin-payment-row]');
       if(!row)return;
       if(event.target.matches('[data-admin-payment-currency]')) {
@@ -2818,6 +3059,17 @@ function openConfirmPaymentModal(order) {
         else {rate.value='';refreshAdminPaymentRow(row);}
       } else updateAdminPaymentSummaryForContainer(row.parentElement?.id);
     });
+    ['paymentReconciliationSearch','paymentReconciliationKind','paymentReconciliationStatus','paymentReconciliationCurrency','paymentReconciliationMethod'].forEach(id=>{
+      const control=$('#'+id);
+      control?.addEventListener(id==='paymentReconciliationSearch'?'input':'change',renderPaymentReconciliation);
+    });
+    $('#refreshPaymentReconciliationBtn')?.addEventListener('click',async event=>{
+      const button=event.currentTarget;button.disabled=true;
+      try { await DB.refreshAdmin();renderPaymentReconciliation();toast('Conciliación actualizada.'); }
+      catch(error){toast(error?.message||'No se pudo actualizar la conciliación.','error');}
+      finally{button.disabled=false;}
+    });
+    $('#exportPaymentReconciliationBtn')?.addEventListener('click',exportPaymentReconciliation);
     $('#posSubmitSaleBtn')?.addEventListener('click',submitPosSale);
     $('#posClearCartBtn')?.addEventListener('click',() => { posCart = []; renderPosCart(); });
     $('#purchaseForm')?.addEventListener('submit',submitPurchase);

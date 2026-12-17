@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <link rel="icon" type="image/jpeg" href="../img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="../img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="../styles.css?v=20261217-karyne-reports1" />
+  <link rel="stylesheet" href="../styles.css?v=20261217-payment-control2" />
   <meta name="robots" content="noindex,nofollow" />
 </head>
 <body>
@@ -42,6 +42,7 @@
         <button data-view="dashboard" class="active"><span class="nav-icon">📊</span><span>Inicio</span></button>
         <button data-view="productos"><span class="nav-icon">🍲</span><span>Productos</span></button>
         <button data-view="ventas"><span class="nav-icon">💰</span><span>Ventas</span></button>
+        <button data-view="conciliacion"><span class="nav-icon">🧾</span><span>Conciliación de pagos</span></button>
         <button data-view="clientes"><span class="nav-icon">👥</span><span>Clientes</span></button>
         <button data-view="compras"><span class="nav-icon">🧺</span><span>Compras</span></button>
         <button data-view="reportes"><span class="nav-icon">📊</span><span>Reportes</span></button>
@@ -359,6 +360,60 @@
         </div>
       </section>
 
+      <section class="admin-view" data-view="conciliacion">
+        <div class="admin-card">
+          <div class="karyne-report-heading">
+            <div>
+              <h2>🧾 Conciliación de pagos</h2>
+              <p class="card-sub">Controla cada abono por separado. Un pago declarado no se considera recibido hasta que lo compruebes. Los estados actualizan ventas, compras, gastos y flujo de caja.</p>
+            </div>
+            <div class="export-actions">
+              <button type="button" class="btn-refresh" id="refreshPaymentReconciliationBtn">🔄 Actualizar</button>
+              <button type="button" class="btn-secondary small" id="exportPaymentReconciliationBtn">⬇ Exportar CSV</button>
+            </div>
+          </div>
+          <div class="stats-grid" id="paymentReconciliationStats"></div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-list-toolbar admin-report-toolbar">
+            <label>Buscar<input id="paymentReconciliationSearch" type="search" placeholder="Referencia, banco, cliente, proveedor…" /></label>
+            <label>Movimiento
+              <select id="paymentReconciliationKind">
+                <option value="all">Todos</option>
+                <option value="order">Pedidos web pendientes</option>
+                <option value="sale">Ventas confirmadas</option>
+                <option value="purchase">Compras</option>
+                <option value="expense">Gastos</option>
+              </select>
+            </label>
+            <label>Estado
+              <select id="paymentReconciliationStatus">
+                <option value="all">Todos</option>
+                <option value="pending">Por verificar / pendientes</option>
+                <option value="verified">Verificados / recibidos</option>
+                <option value="rejected">Rechazados</option>
+              </select>
+            </label>
+            <label>Moneda
+              <select id="paymentReconciliationCurrency">
+                <option value="all">Todas</option>
+                <option value="USD">USD</option>
+                <option value="VES">VES</option>
+                <option value="COP">COP</option>
+              </select>
+            </label>
+            <label>Medio de pago
+              <select id="paymentReconciliationMethod">
+                <option value="all">Todos</option>
+              </select>
+            </label>
+          </div>
+          <div class="payment-reconciliation-summary" id="paymentReconciliationSummary"></div>
+          <div id="paymentReconciliationList"></div>
+          <p class="field-help">Las tasas y equivalencias son una fotografía de la operación. Verifica las referencias directamente en el banco, billetera o comprobante; el sistema no consulta automáticamente saldos bancarios.</p>
+        </div>
+      </section>
+
       <section class="admin-view" data-view="reportes">
         <div class="admin-card">
           <div class="karyne-report-heading">
@@ -631,6 +686,7 @@
     <div class="edit-order-content admin-form">
       <h3>Confirmar pago del pedido</h3>
       <p id="confirmPaymentOrderTotal" class="field-help" style="font-size:14px;font-weight:800;"></p>
+      <div class="payment-verification-notice">El cliente puede declarar pagos o enviar referencias, pero eso no confirma que el dinero llegó. Marca <strong>Verificado / recibido</strong> solo después de comprobar el efectivo o el abono en la cuenta. Los pendientes no suman al dinero recibido ni al flujo de caja.</div>
       <div class="admin-payment-split-wrap">
         <div id="confirmPaymentRows" class="admin-payment-rows"></div>
         <button type="button" class="btn-secondary small" id="confirmAddPaymentBtn">＋ Agregar otro componente</button>
@@ -639,7 +695,7 @@
       <div class="form-actions">
         <button type="button" class="btn-secondary" id="cancelConfirmPayment">Cancelar</button>
         <button type="button" class="btn-secondary" id="copyConfirmPaymentAmount">Copiar importe</button>
-        <button type="button" class="btn-primary" id="confirmPendingPayment">Confirmar venta</button>
+        <button type="button" class="btn-primary" id="confirmPendingPayment">Registrar venta y estados de pago</button>
       </div>
     </div>
   </div>
@@ -884,7 +940,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="../db.js?v=20261214-9"></script>
-  <script src="../cloud.js?v=20261217-multipay3"></script>
-  <script src="admin.js?v=20261217-karyne-reports1"></script>
+  <script src="../cloud.js?v=20261217-payment-control2"></script>
+  <script src="admin.js?v=20261217-payment-control4"></script>
 </body>
 </html>

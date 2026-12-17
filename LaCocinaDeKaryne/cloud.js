@@ -380,6 +380,16 @@
     true
   );
 
+  DB.updatePayment = async (kind,id,patch) => {
+    const allowed=['sale','order','purchase','expense'];
+    if(!allowed.includes(kind))throw new Error('Tipo de pago no válido.');
+    const result=await api('/api/admin/payments/'+kind+'/'+encodeURIComponent(id),{
+      method:'PATCH',body:JSON.stringify(patch)
+    },true);
+    await refreshAdmin();
+    return result;
+  };
+
   DB.updateSale = async (id, patch) => {
     const result = await api('/api/admin/sales/' + encodeURIComponent(id), {
       method: 'PATCH',

@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <link rel="icon" type="image/jpeg" href="img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="styles.css?v=20261217-multipay3" />
+  <link rel="stylesheet" href="styles.css?v=20261217-payment-control2" />
   <meta name="author" content="Avila Mora Soluciones" />
   <script src="/assets/js/ams-analytics.js?v=20261214-2" defer></script>
 </head>
@@ -184,11 +184,11 @@
         <div class="checkout-phone-field"><label>País<select name="customerCountry" id="customerCountry" required><option value="57">🇨🇴 Colombia (+57)</option><option value="58">🇻🇪 Venezuela (+58)</option><option value="1">🇺🇸 Estados Unidos (+1)</option><option value="593">🇪🇨 Ecuador (+593)</option></select></label><label>Celular / WhatsApp<input type="tel" name="customerPhone" required inputmode="tel" autocomplete="tel-national" placeholder="Número sin indicativo" /></label></div>
         <div class="checkout-payment-section">
           <div class="checkout-payment-heading">
-            <div><strong>¿Cómo vas a pagar?</strong><small>Puedes combinar dólares, bolívares y pesos en un mismo pedido.</small></div>
+            <div><strong>¿Cómo vas a pagar?</strong><small>Puedes dividir el pedido entre varias monedas y métodos. Indica banco y referencia si ya hiciste una transferencia.</small><small class="checkout-payment-disclaimer">El pedido no confirma el pago: el negocio verificará cada abono. Puedes enviar el comprobante por este mismo WhatsApp.</small></div>
             <button type="button" class="btn-secondary small" id="addCheckoutPayment">＋ Agregar otro pago</button>
           </div>
           <div id="checkoutPaymentSplits"></div>
-          <div id="checkoutPaymentSummary" class="checkout-payment-summary" aria-live="polite">Distribuye el total entre uno o varios pagos.</div>
+          <div id="checkoutPaymentSummary" class="checkout-payment-summary" aria-live="polite">Distribuye el total entre uno o varios pagos; cada importe se revisará antes de registrarlo como recibido.</div>
         </div>
         <label>Tipo de entrega
           <select name="deliveryType" id="deliveryType">
@@ -213,6 +213,6 @@
 
   <script src="db.js?v=20261214-7"></script>
   <script src="cloud.js?v=20261217-multipay3"></script>
-  <script src="scripts.js?v=20261217-multipay3"></script>
+  <script src="scripts.js?v=20261217-payment-control2"></script>
 </body>
 </html>

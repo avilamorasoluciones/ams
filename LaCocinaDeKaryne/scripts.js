@@ -187,6 +187,9 @@
       currency:row.querySelector('[data-checkout-currency]')?.value||'USD',
       amount:row.querySelector('[data-checkout-amount]')?.value||'',
       paymentMethod:row.querySelector('[data-checkout-method]')?.value||checkoutPaymentMethods[0]||'Efectivo',
+      bankName:row.querySelector('[data-checkout-bank]')?.value||'',
+      reference:row.querySelector('[data-checkout-reference]')?.value||'',
+      payerName:row.querySelector('[data-checkout-payer]')?.value||'',
       auto:row.dataset.autoAmount==='true',
     }));
   }
@@ -195,7 +198,7 @@
     const container=$('#checkoutPaymentSplits');
     if(!container) return;
     const source=Array.isArray(rows)&&rows.length?rows:[{currency:'USD',amount:'',paymentMethod:checkoutPaymentMethods[0]||'Efectivo',auto:true}];
-    container.innerHTML=source.map((row,index)=>`
+    container.innerHTML=source.map(row=>`
       <div class="checkout-payment-row" data-checkout-payment-row data-auto-amount="${row.auto?'true':'false'}">
         <label>Moneda
           <select data-checkout-currency aria-label="Moneda del pago">
@@ -211,6 +214,15 @@
           <select data-checkout-method aria-label="Medio de pago">
             ${checkoutPaymentMethods.map(method=>'<option value="'+esc(method)+'" '+(method===row.paymentMethod?'selected':'')+'>'+esc(method)+'</option>').join('')}
           </select>
+        </label>
+        <label>Banco / plataforma (opcional)
+          <input data-checkout-bank type="text" maxlength="120" value="${esc(row.bankName||'')}" placeholder="Banesco, Mercantil, Zelle…" />
+        </label>
+        <label>Referencia (si ya pagaste)
+          <input data-checkout-reference type="text" maxlength="160" value="${esc(row.reference||'')}" placeholder="Número de operación" />
+        </label>
+        <label>Titular pagador (opcional)
+          <input data-checkout-payer type="text" maxlength="120" value="${esc(row.payerName||'')}" placeholder="Nombre del titular" />
         </label>
         <div class="checkout-payment-rate" data-checkout-rate-display></div>
         <div class="checkout-payment-equivalent" data-checkout-equivalent></div>
@@ -266,7 +278,7 @@
     const remaining=total-receivedUsd;
     if(!total) summary.textContent='Agrega productos para calcular el pago.';
     else if(!valid) summary.textContent='Completa los importes y verifica las tasas de cada componente.';
-    else if(Math.abs(delta)<=0.02) summary.textContent='Pago distribuido correctamente · '+fmt(receivedUsd)+' de '+fmt(total)+' USD.';
+    else if(Math.abs(delta)<=0.02) summary.textContent='Desglose completo · '+fmt(receivedUsd)+' USD equivalente. El negocio verificará cada pago antes de marcarlo como recibido.';
     else if(remaining>0) summary.textContent='Faltan '+fmt(remaining)+' USD por distribuir.';
     else summary.textContent='Hay un excedente de '+fmt(Math.abs(remaining))+' USD. Ajusta los importes.';
     summary.classList.toggle('is-valid',valid&&Math.abs(delta)<=0.02&&total>0);
@@ -281,10 +293,13 @@
       const currency=row.querySelector('[data-checkout-currency]').value||'USD';
       const amount=Number(row.querySelector('[data-checkout-amount]').value);
       const paymentMethod=row.querySelector('[data-checkout-method]').value||'';
+      const bankName=row.querySelector('[data-checkout-bank]')?.value.trim()||'';
+      const reference=row.querySelector('[data-checkout-reference]')?.value.trim()||'';
+      const payerName=row.querySelector('[data-checkout-payer]')?.value.trim()||'';
       const rate=currency==='USD'?null:await checkoutRate(currency);
       if(!Number.isFinite(amount)||amount<=0||!paymentMethod) throw new Error('Completa el importe y el medio de cada pago.');
       if(currency!=='USD'&&(!Number.isFinite(rate)||rate<=0)) throw new Error('No hay una tasa válida para '+currency+'.');
-      payments.push({currency,amount,paymentMethod,exchangeRate:rate});
+      payments.push({currency,amount,paymentMethod,exchangeRate:rate,bankName,reference,payerName});
     }
     const equivalent=payments.reduce((sum,payment)=>sum+(payment.currency==='USD'?payment.amount:payment.amount/payment.exchangeRate),0);
     if(Math.abs(equivalent-totalUsd)>0.02) throw new Error('Los pagos equivalen a '+fmt(equivalent)+' USD y el pedido suma '+fmt(totalUsd)+' USD. Ajusta los componentes.');
@@ -348,10 +363,12 @@
       }
       if ($('#year')) $('#year').textContent = new Date().getFullYear();
 
+      const configuredMethods=(Array.isArray(config.paymentMethods)?config.paymentMethods:[]).map(method=>String(method||'').trim()).filter(Boolean);
+      const granularVesMethods=configuredMethods.some(method=>normalizeCatalogText(method)==='transferencia y/o pago movil en bolivares')
+        ? ['Transferencia bancaria VES','Pago Móvil VES'] : [];
       checkoutPaymentMethods = Array.from(new Set([
-        ...(Array.isArray(config.paymentMethods)?config.paymentMethods:[]),
-        'Efectivo','Transferencia','Zelle'
-      ].map(method=>String(method||'').trim()).filter(Boolean)));
+        ...configuredMethods,...granularVesMethods,'Efectivo','Transferencia','Zelle'
+      ].filter(Boolean)));
       const existingRows=currentCheckoutRows();
       renderCheckoutPaymentRows(existingRows.length?existingRows:undefined);
 
@@ -773,11 +790,15 @@
 
     if (!items.length) return toast('Los productos del pedido ya no están disponibles. Actualiza la página.');
     lines.push('', '*TOTAL DEL PEDIDO: ' + fmt(total) + ' USD*', '', '*DESGLOSE DEL PAGO*');
-    payments.forEach(paymentRow=>{
+    lines.push('Estado de los pagos: declarados por el cliente; pendientes de verificación por el negocio.','');
+    payments.forEach((paymentRow,index)=>{
       const rate=paymentRow.exchangeRate;
       const equivalent=paymentRow.currency==='USD'?paymentRow.amount:paymentRow.amount/rate;
-      lines.push(checkoutFormatAmount(paymentRow.currency,paymentRow.amount)+' · '+paymentRow.paymentMethod);
+      lines.push('Componente '+(index+1)+': '+checkoutFormatAmount(paymentRow.currency,paymentRow.amount)+' · '+paymentRow.paymentMethod);
       if(paymentRow.currency!=='USD') lines.push('Tasa aplicada: '+Number(rate).toLocaleString(paymentRow.currency==='VES'?'es-VE':'es-CO')+' '+checkoutCurrencyLabel(paymentRow.currency)+'/USD');
+      if(paymentRow.bankName) lines.push('Banco / plataforma: '+paymentRow.bankName);
+      if(paymentRow.reference) lines.push('Referencia: '+paymentRow.reference);
+      if(paymentRow.payerName) lines.push('Titular pagador: '+paymentRow.payerName);
       lines.push('Equivalente: '+fmt(equivalent)+' USD','');
     });
     lines.push('', 'Datos del cliente');
