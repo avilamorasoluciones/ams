@@ -462,7 +462,8 @@ test("Karyne admin reports provide kitchen-specific charts, date presets, explan
     assert.ok(admin.includes("renderHorizontalBars") || admin.includes("renderLineTrendChart"));
     assert.ok(adminHtml.includes('id="' + id + '"'), "Missing report visualization: " + id);
   }
-  assert.match(admin, /salesCurrencyChart/);\n  assert.match(admin, /function exportSalesReport/);
+  assert.match(admin, /salesCurrencyChart/);
+  assert.match(admin, /function exportSalesReport/);
   assert.match(admin, /function exportFinanceReport/);
   assert.match(admin, /applyReportPreset/);
   assert.match(admin, /America\/Bogota|Hora de Bogotá/);
