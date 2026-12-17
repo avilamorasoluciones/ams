@@ -1823,3 +1823,33 @@ body.pos-modal-open { overflow: hidden; }
   .karyne-horizontal-track { grid-column:1 / 2;grid-row:2; }
   .karyne-horizontal-value { grid-column:2;grid-row:2; }
 }
+
+
+/* Split payments: references and settlement state remain usable on desktop and mobile. */
+.checkout-payment-row { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.checkout-payment-row label,.admin-payment-row label { min-width:0; }
+.checkout-payment-row .checkout-payment-rate,.checkout-payment-row .checkout-payment-equivalent { min-width:0; }
+.checkout-payment-remove { grid-column:auto; justify-self:end; }
+.admin-payment-row { grid-template-columns:repeat(4,minmax(0,1fr)) auto; align-items:end; }
+.admin-payment-row .full { grid-column:1 / -2; }
+.payment-verification-notice,.checkout-payment-disclaimer {
+  display:block;margin:10px 0;padding:10px 12px;border:1px solid var(--border);
+  border-radius:9px;background:var(--surface-muted,var(--card));color:var(--text-muted);
+  font-size:12px;line-height:1.5;
+}
+.checkout-payment-disclaimer { padding:0;border:0;background:transparent; }
+.pending-payment-details { margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--surface-muted,var(--card));font-size:12px; }
+.pending-payment-details small { display:block;margin-top:5px;color:var(--text-muted); }
+.pending-payment-detail { margin-top:6px;line-height:1.5; }
+.payment-status-pill { display:inline-block;padding:2px 6px;border-radius:999px;font-size:9px;font-weight:900;letter-spacing:.02em; }
+.payment-status-pill.is-reported,.payment-status-pill.is-pending { background:#fff3d6;color:#875500; }
+.payment-status-pill.is-verified { background:#e5f5eb;color:#17643a; }
+.payment-status-pill.is-rejected { background:#fde8e8;color:#9f2828; }
+.sale-payment-breakdown { display:grid;gap:4px; }
+.sale-payment-breakdown > span { line-height:1.45; }
+.sale-payment-totals { margin-top:3px;line-height:1.45; }
+@media (max-width:760px) {
+  .checkout-payment-row,.admin-payment-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .admin-payment-row .full { grid-column:1 / -1; }
+  .checkout-payment-remove { grid-column:1 / -1; }
+}
