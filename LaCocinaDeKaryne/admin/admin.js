@@ -1976,7 +1976,15 @@
       const firstName = $('#posCustomerFirstName').value.trim();
       const lastName = $('#posCustomerLastName').value.trim();
       const phoneRaw = $('#posCustomerPhone').value.trim();
-      const phone = phoneRaw ? buildInternationalPhone(phoneRaw,$('#posCustomerCountry').value) : '';
+      const countryCode = $('#posCustomerCountry').value || '57';
+      const duplicateMatches = phoneRaw ? findPosCustomersByPhone(phoneRaw,countryCode) : [];
+      if (duplicateMatches.length) {
+        if (duplicateMatches.length === 1) selectPosCustomer(duplicateMatches[0].id,true,false);
+        else renderPosDuplicateCandidates(duplicateMatches,'Este teléfono aparece en varias fichas. Selecciona la correcta para no crear otro registro.',true);
+        toast('Ese teléfono ya está registrado. Selecciona el cliente existente antes de continuar.','error');
+        return;
+      }
+      const phone = phoneRaw ? buildInternationalPhone(phoneRaw,countryCode) : '';
       if (!firstName && !lastName && !phone) return toast('Ingresa al menos un nombre o un teléfono para guardar al cliente.', 'error');
       if (phone && (phoneDigits(phone).length < 7 || phoneDigits(phone).length > 15)) return toast('Ingresa un teléfono válido.', 'error');
       customer = {
