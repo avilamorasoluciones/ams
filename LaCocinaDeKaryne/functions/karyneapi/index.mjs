@@ -69,7 +69,7 @@ async function normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes=fal
   const [settings]=await query('SELECT ves_rate FROM business_settings WHERE id=1 LIMIT 1');
   const configuredVesRate=safeNumber(settings?.ves_rate);
   let copRateInfo=null;
-  const hasCop=entries.some(item=>String(item?.currency||'').toUpperCase()==='COP'&&!(Number(item?.exchangeRate)>0));
+  const hasCop=entries.some(item=>String(item?.currency||'').toUpperCase()==='COP');
   if(hasCop) copRateInfo=await getCopSpotRate();
   const normalized=[];
   for(const entry of entries) {
@@ -84,12 +84,13 @@ async function normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes=fal
       exchangeRate=useConfiguredVes?configuredVesRate:(Number(entry?.exchangeRate)>0?Number(entry.exchangeRate):configuredVesRate);
       if(!Number.isFinite(exchangeRate)||exchangeRate<=0) throw Object.assign(new Error('Configura una tasa VES válida antes de registrar este pago.'),{status:400});
     } else if(currency==='COP') {
-      exchangeRate=Number(entry?.exchangeRate)>0?Number(entry.exchangeRate):(copRateInfo?.rate||0);
+      exchangeRate=copRateInfo?.rate||0;
       if(!Number.isFinite(exchangeRate)||exchangeRate<=0) throw Object.assign(new Error('No se pudo obtener una tasa COP válida.'),{status:503});
     }
     const amountUsd=roundMoney(currency==='USD'?amount:amount/exchangeRate);
     if(amountUsd<=0) throw Object.assign(new Error('Uno de los componentes es demasiado pequeño para convertirse a USD.'),{status:400});
-    const paymentStatus=forceStatus||String(entry?.paymentStatus||entry?.status||defaultStatus).toLowerCase();
+    const requestedStatus=String(entry?.paymentStatus||entry?.status||defaultStatus).toLowerCase();
+    const paymentStatus=forceStatus||(requestedStatus==='reported'&&defaultStatus!=='reported'?'pending':requestedStatus);
     if(!['reported','pending','verified','rejected'].includes(paymentStatus)) throw Object.assign(new Error('El estado de uno de los pagos no es válido.'),{status:400});
     normalized.push({
       currency,amount:roundMoney(amount),exchangeRate,amountUsd,paymentMethod:method,paymentStatus,
@@ -544,11 +545,11 @@ async function getFinancialReport(fromDate,toDate) {
        FROM purchases
       WHERE status='confirmed'
         AND purchased_at >= ${startAt} AND purchased_at < ${endAt}`,params:range},
-    {query:`SELECT sp.currency,SUM(sp.amount) AS amount,SUM(sp.amount_usd) AS amount_usd,
+    {query:`SELECT sp.currency,sp.payment_status,SUM(sp.amount) AS amount,SUM(sp.amount_usd) AS amount_usd,
                    COUNT(DISTINCT sp.sale_id)::int AS sales_count
        FROM sale_payments sp JOIN sales s ON s.id=sp.sale_id
       WHERE s.status='confirmed' AND ${salePeriod}
-      GROUP BY sp.currency ORDER BY sp.currency`,params:range},
+      GROUP BY sp.currency,sp.payment_status ORDER BY sp.currency,sp.payment_status`,params:range},
     {query:`WITH period_sales AS (
          SELECT s.id,s.customer_id,s.source,s.total
            FROM sales s
@@ -713,7 +714,7 @@ async function getFinancialReport(fromDate,toDate) {
     cashOutExpensesUsd:expenseCash,cashOutExpensesPendingUsd:expenseCashPending,cashOutRefundsUsd:refundCash,
     outstandingReceivablesUsd:salesCashPending,
     cashFlowUsd:roundMoney(salesCash-purchaseCash-expenseCash-refundCash),
-    byCurrency:results[4].map(row=>({currency:row.currency,amount:safeNumber(row.amount),amountUsd:safeNumber(row.amount_usd),salesCount:safeNumber(row.sales_count)})),
+    byCurrency:results[4].map(row=>({currency:row.currency,paymentStatus:row.payment_status,amount:safeNumber(row.amount),amountUsd:safeNumber(row.amount_usd),salesCount:safeNumber(row.sales_count)})),
     byCustomer:results[5].map(row=>({
       customerId:row.customer_id,customerName:row.customer_name,salesCount:safeNumber(row.sales_count),
       grossSalesUsd:safeNumber(row.gross_sales_usd),refundedUsd:safeNumber(row.refunded_usd),
@@ -1567,7 +1568,7 @@ async function updatePendingOrder(id, body) {
       currency:'USD',amount:totalUsd,paymentMethod:String(customer.payment||'No especificado')
     }];
   }
-  const payments=await normalizePaymentSplits(rawPayments,totalUsd,{defaultStatus:'verified'});
+  const payments=await normalizePaymentSplits(rawPayments,totalUsd,{forceStatus:'reported'});
   const paymentSummary=[...new Set(payments.map(item=>item.paymentMethod))].join(' + ');
   const [row]=await query(
     `WITH target AS MATERIALIZED (
