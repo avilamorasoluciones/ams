@@ -482,7 +482,7 @@
         return;
       }
 
-      $('.carousel-track').forEach(track => {
+      $( '.carousel-track' ).forEach(track => {
         const initialIndex = Math.max(0, Number(track.dataset.initialIndex) || 0);
         if (initialIndex && track.clientWidth) track.scrollLeft = initialIndex * track.clientWidth;
         const card = track.closest('.product-card');
@@ -515,6 +515,13 @@
 
     } catch (err) {
       console.error("Error crítico renderizando productos:", err);
+      const grid = $('#productsGrid');
+      const empty = $('#emptyProducts');
+      if (grid && empty && !grid.innerHTML) {
+        empty.hidden = false;
+        const message = empty.querySelector('p');
+        if (message) message.textContent = 'No se pudo mostrar el catálogo. Pulsa «Actualizar catálogo» para volver a intentarlo.';
+      }
     }
   }
 
