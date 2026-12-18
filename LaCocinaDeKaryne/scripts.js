@@ -353,6 +353,7 @@
       if ($('#catalogResultCount')) $('#catalogResultCount').textContent = sorted.length + ' producto' + (sorted.length === 1 ? '' : 's');
       if (!sorted.length) {
         grid.innerHTML = '';
+        empty.hidden = false;
         return;
       }
 
