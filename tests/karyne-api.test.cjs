@@ -350,7 +350,7 @@ test("Karyne puts manual POS before the sales history and keeps all page sizes s
 });
 
 
-test("Karyne split payments are stored as separate currency, amount, rate and method rows", () => {
+test("Karyne public checkout selects methods while admin records the payment split", () => {
   const paymentMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261217_multipay_purchases_finance.sql");
   assert.match(paymentMigration, /CREATE TABLE IF NOT EXISTS public\.sale_payments/);
   assert.match(paymentMigration, /CREATE TABLE IF NOT EXISTS public\.order_payments/);
@@ -358,15 +358,16 @@ test("Karyne split payments are stored as separate currency, amount, rate and me
   assert.match(paymentMigration, /amount_usd numeric/);
   assert.match(api, /async function normalizePaymentSplits/);
   assert.match(api, /paymentSnapshot\(payments,totalUsd\)/);
-  assert.match(api, /async function createOrder\(body\)[\s\S]*normalizePaymentSplits\(rawPayments,totalUsd/);
-  assert.match(api, /Array\.isArray\(body\.payments\)&&body\.payments\.length/);
+  assert.match(api, /async function createOrder\(body\)[\s\S]*const legacyPayments = Array\.isArray\(body\.payments\)/);
+  assert.match(api, /selectedPaymentMethods\.join\(' \\+ '\)/);
   assert.match(api, /async function manualSale\(body\)[\s\S]*normalizePaymentSplits\(rawPayments,totalUsd/);
   assert.match(api, /INSERT INTO sale_payments/);
   assert.match(api, /INSERT INTO order_payments/);
   assert.match(cloud, /DB\.createPendingOrder[\s\S]*payments: order\.payments \|\| \[\]/);
   assert.match(publicHtml, /id="checkoutPaymentSplits"/);
-  assert.match(publicScripts, /async function collectCheckoutPayments/);
-  assert.match(publicScripts, /payments,/);
+  assert.match(publicScripts, /function collectCheckoutPaymentMethods/);
+  assert.match(publicScripts, /paymentMethods: selectedPaymentMethods/);
+  assert.doesNotMatch(publicScripts, /async function collectCheckoutPayments/);
   assert.match(adminHtml, /id="posPaymentRows"/);
   assert.match(admin, /getAdminPaymentComponents\('posPaymentRows'\)/);
   assert.match(adminHtml, /id="confirmPaymentRows"/);
@@ -495,9 +496,9 @@ test("Karyne payment reconciliation tracks bank references and independent settl
   assert.match(api, /cashOutPurchasesPendingUsd/);
   assert.match(api, /paymentComponentMatch=path\.match/);
   assert.match(cloud, /DB\.updatePayment = async/);
-  assert.match(publicScripts, /data-checkout-reference/);
-  assert.match(publicScripts, /data-checkout-bank/);
-  assert.match(publicScripts, /Pago Móvil VES/);
+  assert.match(publicScripts, /function collectCheckoutPaymentMethods/);
+  assert.match(publicScripts, /checkoutPaymentMethods = Array\.from\(new Set\(configuredMethods\)\)/);
+  assert.doesNotMatch(publicScripts, /data-checkout-reference|data-checkout-bank|Pago Móvil VES/);
   assert.match(admin, /Transferencia bancaria VES/);
   assert.match(admin, /function paymentReconciliationRows/);
   assert.match(admin, /function renderPaymentReconciliation/);
