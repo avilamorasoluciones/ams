@@ -538,3 +538,26 @@ test("Karyne theme and responsive grids are available in public and admin", () =
   assert.match(publicCss, /:root\[data-theme="dark"\]/);
   assert.match(publicCss, /admin-sidebar \.brand-logo/);
 });
+
+
+test("Karyne catalogue offers four columns and list on desktop, all three views on compact screens", () => {
+  assert.match(publicScripts, /window\.matchMedia\('\(min-width: 901px\)'\)/);
+  assert.match(publicScripts, /isDesktop && catalogLayout === 'one' \? 'grid' : catalogLayout/);
+  assert.match(publicScripts, /button\.hidden = !visible/);
+  assert.match(publicScripts, /window\.addEventListener\('resize', applyCatalogLayout/);
+  assert.match(publicCss, /@media \(min-width: 901px\)[\s\S]*data-catalog-layout="one"\] \{ display: none/);
+  assert.match(publicCss, /products-grid\.layout-grid \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
+  assert.match(publicHtml, /data-catalog-layout="grid"/);
+  assert.match(publicHtml, /data-catalog-layout="one"/);
+  assert.match(publicHtml, /data-catalog-layout="list"/);
+});
+
+test("Karyne dark theme improves contrast for the hero badge, controls and admin status surfaces", () => {
+  assert.match(publicCss, /:root\[data-theme="dark"\] \.hero-badge[\s\S]*background:#fce7f3[\s\S]*color:#831843/);
+  assert.match(publicCss, /:root\[data-theme="dark"\] \.btn-primary[\s\S]*color:#fff/);
+  assert.match(publicCss, /:root\[data-theme="dark"\] \.btn-secondary[\s\S]*color:#f0c1d9/);
+  assert.match(publicCss, /:root\[data-theme="dark"\] \.finance-warning[\s\S]*color:#ffe2a8/);
+  assert.match(publicCss, /:root\[data-theme="dark"\] \.pos-footer[\s\S]*background:#201c25/);
+  assert.match(publicCss, /:root\[data-theme="dark"\] \.payment-status-pill\.is-verified/);
+  assert.match(publicCss, /:root\[data-theme="dark"\] \.pending-order[\s\S]*color:#f5eadc/);
+});

@@ -23,12 +23,15 @@
     return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
   }
   function applyCatalogLayout() {
+    const isDesktop = window.matchMedia('(min-width: 901px)').matches;
+    const activeLayout = isDesktop && catalogLayout === 'one' ? 'grid' : catalogLayout;
     const grid = $('#productsGrid');
-    if (grid) grid.className = 'products-grid layout-' + catalogLayout;
-    $$('[data-catalog-layout]').forEach(button => {
-      const active = button.dataset.catalogLayout === catalogLayout;
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', String(active));
+    if (grid) grid.className = 'products-grid layout-' + activeLayout;
+    $('[data-catalog-layout]').forEach(button => {
+      const visible = !(isDesktop && button.dataset.catalogLayout === 'one');
+      button.hidden = !visible;
+      button.classList.toggle('active', visible && button.dataset.catalogLayout === activeLayout);
+      button.setAttribute('aria-pressed', String(visible && button.dataset.catalogLayout === activeLayout));
     });
   }
   function updateCatalogToolbar(allProducts) {
@@ -776,6 +779,7 @@
 
   function bindEvents() {
     bindThemeToggle();
+    window.addEventListener('resize', applyCatalogLayout, { passive: true });
 
     document.addEventListener('click', (event) => {
       const target = event.target instanceof Element ? event.target : event.target?.parentElement;
