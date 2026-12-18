@@ -2106,3 +2106,54 @@ body.pos-modal-open { overflow: hidden; }
 :root[data-theme="dark"] .payment-status-pill.is-verified { background:#1e4233;color:#8de0b5; }
 :root[data-theme="dark"] .payment-status-pill.is-rejected { background:#4c292c;color:#ffabab; }
 :root[data-theme="dark"] .stat-card .stat-value { color:var(--pink-600); }
+
+
+/* Complete dark treatment for internal POS and transaction surfaces. */
+:root[data-theme="dark"] .edit-order-content,
+:root[data-theme="dark"] .edit-order-content .modal-section,
+:root[data-theme="dark"] .pos-shell,
+:root[data-theme="dark"] .pos-header,
+:root[data-theme="dark"] .pos-customer-panel,
+:root[data-theme="dark"] .pos-catalog-panel,
+:root[data-theme="dark"] .pos-cart-panel,
+:root[data-theme="dark"] .pos-payment-panel,
+:root[data-theme="dark"] .pos-product-card,
+:root[data-theme="dark"] .pos-variant-label select,
+:root[data-theme="dark"] .pos-cart-item-controls button {
+  background:var(--card);
+  color:var(--text);
+  border-color:var(--border);
+}
+:root[data-theme="dark"] .pending-order {
+  background:#30271f;
+  border-color:#614a32;
+  color:var(--text);
+}
+:root[data-theme="dark"] .pending-order .po-total { color:#f4c56a; }
+:root[data-theme="dark"] .sale-row {
+  background:var(--card)!important;
+  border-color:var(--border);
+  color:var(--text);
+}
+:root[data-theme="dark"] .pos-header { box-shadow:0 2px 10px rgba(0,0,0,.22); }
+:root[data-theme="dark"] .pos-section-heading strong,
+:root[data-theme="dark"] .pos-product-price,
+:root[data-theme="dark"] .pos-grand-total { color:var(--pink-600); }
+:root[data-theme="dark"] .pos-stock-warning {
+  background:#3b2c20;color:#f2c48a;border:1px solid #63482d;
+}
+:root[data-theme="dark"] .pos-selected-customer,
+:root[data-theme="dark"] .pos-payment-preview,
+:root[data-theme="dark"] .pos-empty,
+:root[data-theme="dark"] .pending-payment-details {
+  background:#2a2330;color:var(--text-muted);border-color:var(--border);
+}
+:root[data-theme="dark"] .edit-order-content h3,
+:root[data-theme="dark"] .edit-order-content h4 { color:var(--pink-600); }
+:root[data-theme="dark"] .edit-order-item,
+:root[data-theme="dark"] .quick-row,
+:root[data-theme="dark"] .pos-cart-item { background:#29232f;color:var(--text);border-color:var(--border); }
+:root[data-theme="dark"] .edit-order-item input,
+:root[data-theme="dark"] .quick-row input,
+:root[data-theme="dark"] .pos-variant-label select,
+:root[data-theme="dark"] .pos-cart-item-controls button { background:#302837;color:var(--text); }
