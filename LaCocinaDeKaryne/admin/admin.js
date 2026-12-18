@@ -1954,11 +1954,12 @@
 function openConfirmPaymentModal(order) {
     confirmingOrderId = order.id;
     $('#confirmPaymentOrderTotal').textContent = 'Pedido de ' + (order.customer?.name || 'cliente') + ' · Total base: ' + fmt(order.total) + ' USD. El cliente eligió los medios de pago; registra aquí los importes y monedas acordados antes de confirmar.';
+    const selectedMethods = String(order.customer?.payment || '').split(/\s*\+\s*/).filter(Boolean);
     const stored = Array.isArray(order.payments) && order.payments.length
       ? order.payments
-      : String(order.customer?.payment || '').split(/\s*\+\s*/).filter(Boolean).map(method => ({
+      : selectedMethods.map(method => ({
           currency: 'USD',
-          amount: 0,
+          amount: selectedMethods.length === 1 ? order.total : '',
           exchangeRate: null,
           paymentMethod: method
         }));
