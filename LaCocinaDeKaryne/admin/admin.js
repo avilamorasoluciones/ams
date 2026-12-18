@@ -1943,6 +1943,7 @@
     currentImages = [{ url: '', variantName: '' }];
     const form = $('#productForm');
     form.reset();
+    form.dataset.dirty = 'false';
     form.elements.id.value = '';
     syncCategoryOptions('');
     form.elements.active.checked = true;
@@ -1971,6 +1972,7 @@
     form.elements.description.value = p.description || '';
     form.elements.active.checked = !!p.active;
     form.elements.hasVariants.checked = !!p.hasVariants;
+    form.dataset.dirty = 'false';
 
     $('#productFormTitle').textContent = '✏️ Editar producto';
     $('#cancelEdit').hidden = false;
@@ -3485,7 +3487,12 @@ function paymentStatusSelect(kind,payment) {
       toast('El logo se quitará cuando guardes los cambios.');
     });
 
-    $('#productForm').addEventListener('submit', handleProductSubmit);
+    const productForm = $('#productForm');
+    productForm.dataset.dirty = 'false';
+    productForm.addEventListener('input', () => { productForm.dataset.dirty = 'true'; });
+    productForm.addEventListener('change', () => { productForm.dataset.dirty = 'true'; });
+    productForm.addEventListener('click', () => { productForm.dataset.dirty = 'true'; });
+    productForm.addEventListener('submit', handleProductSubmit);
     $('#addCategoryBtn').addEventListener('click', () => { const raw = window.prompt('Nombre de la nueva categoría:'); const label = String(raw || '').trim().replace(/\s+/g, ' '); if (!label) return; const key = categoryKey(label); const options = Array.from($('#productForm').elements.category.options); const existing = options.find(option => categoryKey(option.value) === key); syncCategoryOptions(existing ? existing.value : label); $('#productForm').elements.category.value = existing ? existing.value : label; });
     fillCountrySelect($('#manualCustomerCountry')); fillCountrySelect($('#editClientCountry')); fillCountrySelect($('#editCustCountry'));
     $('#cancelEdit').addEventListener('click', resetProductForm);
@@ -3807,7 +3814,9 @@ function paymentStatusSelect(kind,payment) {
         renderDashboard();
         const currentView = document.querySelector('.admin-view.active')?.dataset.view;
         if (currentView === 'ventas') renderSales();
-        if (currentView === 'productos' && !$('#productForm')?.contains(document.activeElement)) renderProductsList();
+        if (currentView === 'productos' &&
+            !$('#productForm')?.contains(document.activeElement) &&
+            $('#productForm')?.dataset.dirty !== 'true') renderProductsList();
         if (currentView === 'clientes') renderClients();
       });
     });
