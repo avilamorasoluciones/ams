@@ -31,7 +31,7 @@
       grid.classList.remove('layout-grid', 'layout-one', 'layout-list');
       grid.classList.add('layout-' + activeLayout);
     }
-    $('[data-catalog-layout]').forEach(button => {
+    document.querySelectorAll('[data-catalog-layout]').forEach(button => {
       const visible = !(isDesktop && button.dataset.catalogLayout === 'one');
       button.hidden = !visible;
       button.classList.toggle('active', visible && button.dataset.catalogLayout === activeLayout);
@@ -482,7 +482,7 @@
         return;
       }
 
-      $( '.carousel-track' ).forEach(track => {
+      document.querySelectorAll('.carousel-track').forEach(track => {
         const initialIndex = Math.max(0, Number(track.dataset.initialIndex) || 0);
         if (initialIndex && track.clientWidth) track.scrollLeft = initialIndex * track.clientWidth;
         const card = track.closest('.product-card');
