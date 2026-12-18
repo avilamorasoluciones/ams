@@ -1879,3 +1879,22 @@ body.pos-modal-open { overflow: hidden; }
   .payment-status-control,.payment-status-control select { width:100%;min-width:0; }
   .payment-reconciliation-table { min-width:1040px; }
 }
+
+
+/* Short, consistent instructions shown inside store and admin sections. */
+.section-instruction {
+  margin:9px 0 13px;
+  padding:8px 11px;
+  border-left:3px solid var(--pink-300);
+  border-radius:7px;
+  background:var(--pink-50);
+  color:var(--text-muted);
+  font-size:12px;
+  line-height:1.5;
+}
+.section-instruction strong { color:var(--text);font-weight:800; }
+.admin-view > .section-instruction { margin-top:0; }
+.cart-drawer .section-instruction { margin:9px 0 12px; }
+@media (max-width:600px) {
+  .section-instruction { padding:8px 9px;font-size:11.5px; }
+}
