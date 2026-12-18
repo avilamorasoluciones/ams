@@ -64,7 +64,7 @@ test("Karyne split payments validate currency, rates, methods and reconcile to U
   assert.match(adminHtml, /id="editSalePaymentRows"/);
   assert.match(adminHtml, /id="editOrderPaymentRows"/);
   assert.match(publicHtml, /id="checkoutPaymentSplits"/);
-  assert.match(publicScripts, /async function collectCheckoutPayments/);
+  assert.match(publicScripts, /function collectCheckoutPaymentMethods/);
   assert.ok(cloud.includes('DB.getPublicCopSpotRate = async'));
 });
 
@@ -98,13 +98,13 @@ test("Karyne refunds are auditable, multi-currency, capped, and integrated with 
   assert.match(adminHtml, /id="refundsList"/);
 });
 
-test("Karyne COP spot rate endpoint is available to public and admin split payments", () => {
+test("Karyne COP spot rate remains available to admin operations", () => {
   assert.ok(api.includes("https://api.dolarencolombia.co/v1/spot/latest"));
   assert.match(api, /async function getCopSpotRate/);
   assert.ok(api.includes("path === '/api/exchange-rates/cop'"));
   assert.ok(cloud.includes('DB.getPublicCopSpotRate = async'));
   assert.ok(cloud.includes('DB.getCopSpotRate = async'));
-  assert.ok(publicScripts.includes('DB.getPublicCopSpotRate()'));
+  assert.doesNotMatch(publicScripts, /DB\.getPublicCopSpotRate\(\)/);
   assert.match(admin, /loadCopRateInto/);
 });
 
@@ -184,7 +184,7 @@ test("Karyne retries an unchanged checkout with the same idempotency key", () =>
   assert.match(checkout, /Precio por unidad:/);
   assert.match(checkout, /Subtotal del producto:/);
   assert.doesNotMatch(checkout, /c\.qty \+ ' x '/);
-  assert.ok(publicHtml.includes('scripts.js?v=20261217-payment-control2'));
+  assert.ok(publicHtml.includes('scripts.js?v=20261218-store-rework1'));
 });
 
 
