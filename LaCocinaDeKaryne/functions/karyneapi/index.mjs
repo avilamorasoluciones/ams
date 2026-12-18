@@ -506,7 +506,7 @@ async function createExpense(body) {
 
 async function getFinancialReport(fromDate,toDate) {
   const from=String(fromDate||'').trim(),to=String(toDate||'').trim();
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to) {
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to) {
     throw Object.assign(new Error('Selecciona un período de fechas válido.'),{status:400});
   }
   // Los filtros se calculan con días calendario de Bogotá, no con la zona horaria del servidor.
@@ -1149,12 +1149,20 @@ async function createOrder(body) {
     throw Object.assign(new Error('Uno o más productos ya no están disponibles. Actualiza el catálogo e inténtalo de nuevo.'), { status: 409 });
   }
   const totalUsd = safeNumber(priceCheck.total);
-  const legacyMethod=String(customer.payment||'No especificado').trim()||'No especificado';
-  const rawPayments=Array.isArray(body.payments)&&body.payments.length
-    ? body.payments
-    : [{currency:'USD',amount:totalUsd,paymentMethod:legacyMethod}];
-  const payments = await normalizePaymentSplits(rawPayments,totalUsd,{useConfiguredVes:true,forceStatus:'reported'});
-  const paymentSummary = [...new Set(payments.map(item=>item.paymentMethod))].join(' + ');
+  const legacyPayments = Array.isArray(body.payments) && body.payments.length > 0;
+  const selectedPaymentMethods = legacyPayments
+    ? [...new Set(body.payments.map(item => String(item?.paymentMethod || item?.method || '').trim()).filter(Boolean))]
+    : [...new Set((Array.isArray(body.paymentMethods) ? body.paymentMethods : String(customer.payment || '').split('+'))
+        .map(method => String(method || '').trim()).filter(Boolean))];
+  if (!selectedPaymentMethods.length) {
+    throw Object.assign(new Error('Selecciona al menos un medio de pago.'), { status: 400 });
+  }
+  const payments = legacyPayments
+    ? await normalizePaymentSplits(body.payments,totalUsd,{useConfiguredVes:true,forceStatus:'reported'})
+    : [];
+  const paymentSummary = legacyPayments
+    ? [...new Set(payments.map(item=>item.paymentMethod))].join(' + ')
+    : selectedPaymentMethods.join(' + ');
 
   const [matchedCustomer] = await query(
     `SELECT c.id FROM customers c
@@ -1237,7 +1245,7 @@ async function createOrder(body) {
     [JSON.stringify(payloadItems),name,String(customer.firstName || ''),String(customer.lastName || ''),phone,normalized,String(customer.address || ''),String(customer.delivery || ''),String(customer.deliveryTime || ''),paymentSummary,requestId,existingCustomerId || null,paymentRowsJson(payments)],
   );
   if (!row?.valid) throw Object.assign(new Error('Uno o más productos ya no están disponibles. Actualiza el catálogo e inténtalo de nuevo.'), { status: 409 });
-  if (row.id) return { id: row.id, total: safeNumber(row.total), status: 'pending', payments };
+  if (row.id) return { id: row.id, total: safeNumber(row.total), status: 'pending', payments, paymentMethods: selectedPaymentMethods };
   const [existing] = await query('SELECT id,total,status FROM orders WHERE client_request_id=$1 LIMIT 1', [requestId]);
   if (existing) return { id: existing.id, total: safeNumber(existing.total), status: existing.status };
   throw new Error('No se pudo registrar el pedido. Inténtalo nuevamente.');

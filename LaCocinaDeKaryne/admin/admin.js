@@ -272,6 +272,26 @@
     }
   }
 
+  function bindThemeToggle() {
+    const apply = theme => {
+      const selected = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = selected;
+      try { localStorage.setItem('karyne_theme', selected); } catch (_) {}
+      document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+        const dark = selected === 'dark';
+        button.textContent = dark ? '☀️' : '🌙';
+        button.setAttribute('aria-label', dark ? 'Activar tema claro' : 'Activar tema oscuro');
+        button.title = dark ? 'Activar tema claro' : 'Activar tema oscuro';
+      });
+    };
+    let saved = 'light';
+    try { saved = localStorage.getItem('karyne_theme') || 'light'; } catch (_) {}
+    apply(saved);
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => apply(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+    });
+  }
+
   function bindNav() {
     $$('.admin-nav button').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -386,7 +406,7 @@
               <ul>${items}</ul>
               ${o.customer?.name ? `<div style="font-size:12px;"><strong>Cliente:</strong> ${esc(o.customer.name)}</div>` : ''}
               ${o.customer?.phone ? `<div style="font-size:12px;"><strong>Cel:</strong> ${esc(o.customer.phone)}</div>` : ''}
-              ${o.customer?.payment ? `<div style="font-size:12px;"><strong>Pago declarado:</strong> ${esc(o.customer.payment)}</div>` : ''}
+              ${o.customer?.payment ? `<div style="font-size:12px;"><strong>Medios elegidos:</strong> ${esc(o.customer.payment)}</div>` : ''}
               ${paymentDetails ? `<div class="pending-payment-details"><strong>Desglose comunicado por el cliente</strong>${paymentDetails}<small>No se considera dinero recibido hasta comprobar el abono.</small></div>` : ''}
               ${o.customer?.delivery ? `<div style="font-size:12px;"><strong>Entrega:</strong> ${esc(o.customer.delivery)}</div>` : ''}
               ${o.customer?.address ? `<div style="font-size:12px;"><strong>Dirección:</strong> ${esc(o.customer.address)}</div>` : ''}
@@ -1933,11 +1953,20 @@
 
 function openConfirmPaymentModal(order) {
     confirmingOrderId = order.id;
-    $('#confirmPaymentOrderTotal').textContent = 'Pedido de ' + (order.customer?.name || 'cliente') + ' · Total base: ' + fmt(order.total) + ' USD. El desglose y las referencias fueron declarados por el cliente; verifica cada abono antes de marcarlo como recibido.';
-    const stored=Array.isArray(order.payments)&&order.payments.length?order.payments:[{
-      currency:'USD',amount:order.total,exchangeRate:null,paymentMethod:order.customer?.payment||'No especificado'
-    }];
-    renderAdminPaymentRows('confirmPaymentRows',stored);
+    $('#confirmPaymentOrderTotal').textContent = 'Pedido de ' + (order.customer?.name || 'cliente') + ' · Total base: ' + fmt(order.total) + ' USD. El cliente eligió los medios de pago; registra aquí los importes y monedas acordados antes de confirmar.';
+    const stored = Array.isArray(order.payments) && order.payments.length
+      ? order.payments
+      : String(order.customer?.payment || '').split(/\s*\+\s*/).filter(Boolean).map(method => ({
+          currency: 'USD',
+          amount: 0,
+          exchangeRate: null,
+          paymentMethod: method
+        }));
+    if (!stored.length) stored.push({
+      currency: 'USD', amount: order.total, exchangeRate: null,
+      paymentMethod: DB.getConfig().paymentMethods?.[0] || 'Efectivo'
+    });
+    renderAdminPaymentRows('confirmPaymentRows', stored);
     $('#confirmPaymentModal').classList.add('open');
     updateConfirmPaymentPreview();
   }
@@ -3849,6 +3878,7 @@ function paymentStatusSelect(kind,payment) {
   }
 
   function init() {
+    bindThemeToggle();
     bindNav();
     bindEvents();
     initPosModule();

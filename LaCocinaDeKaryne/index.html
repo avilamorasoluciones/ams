@@ -6,6 +6,7 @@
   <!-- End Google Tag Manager -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem('karyne_theme')==='dark'?'dark':'light';}catch(_){}})();</script>
   <meta name="description" content="En La Cocina de Karyne preparamos comida casera con sazón de familia, ingredientes frescos y pedidos sencillos por WhatsApp. Consulta nuestro menú y haz tu pedido." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <meta name="theme-color" content="#fbcfe8" />
@@ -31,7 +32,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <link rel="icon" type="image/jpeg" href="img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="styles.css?v=20261218-section-guides1" />
+  <link rel="stylesheet" href="styles.css?v=20261218-store-rework1" />
   <meta name="author" content="Avila Mora Soluciones" />
   <script src="/assets/js/ams-analytics.js?v=20261214-2" defer></script>
 </head>
@@ -60,6 +61,7 @@
           <a href="#" class="btn-wa-nav" id="navWhatsapp" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
         </nav>
 
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Activar tema oscuro" title="Activar tema oscuro">🌙</button>
         <button class="cart-btn" id="cartBtn" aria-label="Ver pedido" aria-controls="cartDrawer" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
           <span class="cart-count" id="cartCount">0</span>
@@ -77,7 +79,6 @@
       <span class="hero-badge">🍲 Hecho en casa</span>
       <h1 id="heroTitle">Bienvenido a La Cocina de Karyne</h1>
       <p id="heroSub">Comida casera preparada con amor, directo a tu mesa.</p>
-      <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Pulsa Ver productos para explorar el menú o Escríbenos para contactar directamente por WhatsApp.</p>
       <div class="hero-cta">
         <a href="#productos" class="btn-primary">Ver productos</a>
         <a href="#" class="btn-secondary" id="heroWa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Escríbenos</a>
@@ -89,7 +90,6 @@
     <div class="section-header">
       <h2>Nuestros productos</h2>
       <p>Preparados el día, con ingredientes frescos.</p>
-      <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Busca por nombre, filtra por categoría y ordena por precio. Elige opciones y cantidades y agrega cada producto a tu pedido.</p>
       <button type="button" class="btn-refresh" id="refreshCatalogBtn">🔄 Actualizar catálogo</button>
     </div>
     <div class="catalog-toolbar" id="catalogToolbar">
@@ -110,7 +110,7 @@
         </select>
       </label>
       <div class="catalog-view-controls" role="group" aria-label="Visualización del catálogo">
-        <button type="button" class="active" data-catalog-layout="grid" aria-label="Dos columnas" aria-pressed="true" title="Dos columnas">▦</button>
+        <button type="button" class="active" data-catalog-layout="grid" aria-label="Cuadrícula" aria-pressed="true" title="Cuadrícula">▦</button>
         <button type="button" data-catalog-layout="one" aria-label="Una columna" aria-pressed="false" title="Una columna">▤</button>
         <button type="button" data-catalog-layout="list" aria-label="Lista horizontal" aria-pressed="false" title="Vista en lista">☷</button>
       </div>
@@ -134,7 +134,6 @@
       <div class="about-text">
         <h2>Sobre nosotros</h2>
         <p id="aboutText">En La Cocina de Karyne preparamos cada plato como en casa. Ingredientes frescos, sazón de familia y entrega con cariño.</p>
-        <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Aquí puedes conocer el negocio y cómo se preparan y entregan los pedidos.</p>
         <ul class="about-features">
           <li>✅ Ingredientes frescos del día</li>
           <li>✅ Pedidos directos por WhatsApp</li>
@@ -148,7 +147,6 @@
     <div class="contact-inner">
       <h2>¿Hacemos tu pedido?</h2>
       <p>Escríbenos por WhatsApp y coordinamos la entrega.</p>
-      <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Pulsa el botón para abrir WhatsApp y consultar disponibilidad, entrega o cualquier duda.</p>
       <a href="#" class="btn-primary big" id="contactWa" target="_blank" rel="noopener">
         <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Escríbenos por WhatsApp
       </a>
@@ -175,7 +173,6 @@
       <button class="icon-btn" id="closeCart" aria-label="Cerrar">✕</button>
     </div>
     <div class="cart-items" id="cartItems"></div>
-    <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Revisa productos y cantidades; puedes ajustarlos antes de continuar.</p>
 
     <div class="cart-footer">
       <div class="cart-total">
@@ -184,17 +181,16 @@
       </div>
 
       <form id="checkoutForm">
-        <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Completa tus datos, elige domicilio o recoger y distribuye el total entre los medios que usarás. Al enviar se abrirá WhatsApp para coordinar el pedido.</p>
         <label>Nombre <input type="text" name="customerName" required placeholder="Tu nombre" /></label>
         <label>Apellido <input type="text" name="customerLastName" required placeholder="Tu apellido" /></label>
         <div class="checkout-phone-field"><label>País<select name="customerCountry" id="customerCountry" required><option value="57">🇨🇴 Colombia (+57)</option><option value="58">🇻🇪 Venezuela (+58)</option><option value="1">🇺🇸 Estados Unidos (+1)</option><option value="593">🇪🇨 Ecuador (+593)</option></select></label><label>Celular / WhatsApp<input type="tel" name="customerPhone" required inputmode="tel" autocomplete="tel-national" placeholder="Número sin indicativo" /></label></div>
         <div class="checkout-payment-section">
           <div class="checkout-payment-heading">
-            <div><strong>¿Cómo vas a pagar?</strong><small>Puedes dividir el pedido entre varias monedas y métodos. Indica banco y referencia si ya hiciste una transferencia.</small><small class="checkout-payment-disclaimer">El pedido no confirma el pago: el negocio verificará cada abono. Puedes enviar el comprobante por este mismo WhatsApp.</small></div>
-            <button type="button" class="btn-secondary small" id="addCheckoutPayment">＋ Agregar otro pago</button>
+            <div><strong>Medios de pago</strong><small>Selecciona uno o varios medios. Los importes se coordinan directamente por WhatsApp.</small></div>
+            <button type="button" class="btn-secondary small" id="addCheckoutPayment">＋ Agregar otro medio</button>
           </div>
           <div id="checkoutPaymentSplits"></div>
-          <div id="checkoutPaymentSummary" class="checkout-payment-summary" aria-live="polite">Distribuye el total entre uno o varios pagos; cada importe se revisará antes de registrarlo como recibido.</div>
+          <small id="checkoutPaymentSummary" class="checkout-payment-summary" aria-live="polite">Elige cómo prefieres pagar tu pedido.</small>
         </div>
         <label>Tipo de entrega
           <select name="deliveryType" id="deliveryType">
@@ -220,6 +216,6 @@
 
   <script src="db.js?v=20261214-7"></script>
   <script src="cloud.js?v=20261217-multipay3"></script>
-  <script src="scripts.js?v=20261217-payment-control2"></script>
+  <script src="scripts.js?v=20261218-store-rework1"></script>
 </body>
 </html>

@@ -506,3 +506,33 @@ test("Karyne payment reconciliation tracks bank references and independent settl
   assert.match(adminHtml, /data-view="conciliacion"/);
   assert.match(adminHtml, /id="paymentReconciliationList"/);
 });
+
+
+test("Karyne reports accept yyyy-mm-dd date input values", () => {
+  const reportStart = api.indexOf("async function getFinancialReport(");
+  const reportEnd = api.indexOf("async function getAdminBootstrap()", reportStart);
+  const report = api.slice(reportStart, reportEnd);
+  assert.ok(report.includes("if(!/^\\d{4}-\\d{2}-\\d{2}$/"), "Report date validation must match HTML date inputs.");
+  assert.ok(!report.includes("if(!/^\\\\d{4}"), "Report date validation must not look for a literal backslash.");
+});
+
+test("Karyne public checkout selects configured payment methods without collecting payment amounts", () => {
+  assert.match(publicScripts, /function currentCheckoutMethods\(\)/);
+  assert.match(publicScripts, /function collectCheckoutPaymentMethods\(\)/);
+  assert.match(publicScripts, /const nextMethod = checkoutPaymentMethods\.find/);
+  assert.match(publicScripts, /paymentMethods: selectedPaymentMethods/);
+  assert.doesNotMatch(publicScripts, /data-checkout-amount|data-checkout-currency|checkoutRate\(/);
+  assert.doesNotMatch(publicHtml, /section-instruction|Guía rápida|Guía/);
+  assert.match(publicHtml, /Agregar otro medio/);
+  assert.match(admin, /const selectedMethods = String\(order\.customer\?\.payment/);
+  assert.match(api, /const legacyPayments = Array\.isArray\(body\.payments\)/);
+});
+
+test("Karyne theme and responsive grids are available in public and admin", () => {
+  assert.match(publicHtml, /data-theme-toggle/);
+  assert.match(adminHtml, /data-theme-toggle/);
+  assert.match(publicCss, /products-grid\.layout-grid \{ grid-template-columns: repeat\(4/);
+  assert.match(publicCss, /grid-auto-flow: column/);
+  assert.match(publicCss, /:root\[data-theme="dark"\]/);
+  assert.match(publicCss, /admin-sidebar \.brand-logo/);
+});

@@ -159,155 +159,75 @@
     },0);
   }
 
-  function checkoutCurrencyLabel(currency) {
-    return currency==='VES'?'Bs.':currency==='COP'?'COP':'USD';
+  function currentCheckoutMethods() {
+    return Array.from($('#checkoutPaymentSplits')?.querySelectorAll('[data-checkout-payment-row]') || [])
+      .map(row => row.querySelector('[data-checkout-method]')?.value || '')
+      .filter(Boolean);
   }
 
-  function checkoutFormatAmount(currency,amount) {
-    const locale=currency==='VES'?'es-VE':currency==='COP'?'es-CO':'en-US';
-    const value=Number(amount)||0;
-    return new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(value)+' '+checkoutCurrencyLabel(currency);
-  }
+  function renderCheckoutPaymentRows(methods) {
+    const container = $('#checkoutPaymentSplits');
+    if (!container) return;
+    const available = checkoutPaymentMethods.length ? checkoutPaymentMethods : ['Efectivo'];
+    const requested = Array.isArray(methods) ? methods : [];
+    const selected = Array.from(new Set(requested.map(method => String(method || '').trim()).filter(method => available.includes(method))))
+      .slice(0, available.length);
+    if (!selected.length) selected.push(available[0]);
 
-  async function checkoutRate(currency) {
-    if(currency==='USD') return 1;
-    if(currency==='VES') return Number(config.vesRate)||0;
-    if(currency==='COP') {
-      if(!checkoutCopRate||Date.now()-checkoutCopRate.loadedAt>30000) {
-        const result=await DB.getPublicCopSpotRate();
-        checkoutCopRate={rate:Number(result.rate)||0,source:result.source||'Dólar en Colombia',updatedAt:result.updatedAt||null,loadedAt:Date.now()};
-      }
-      return checkoutCopRate.rate;
+    container.innerHTML = selected.map((method, index) => {
+      const options = available.filter(option => option === method || !selected.includes(option));
+      return `
+        <div class="checkout-payment-row" data-checkout-payment-row>
+          <label>${index === 0 ? 'Medio de pago' : 'Otro medio de pago'}
+            <select data-checkout-method aria-label="${index === 0 ? 'Medio de pago' : 'Otro medio de pago'}">
+              ${options.map(option => '<option value="' + esc(option) + '" ' + (option === method ? 'selected' : '') + '>' + esc(option) + '</option>').join('')}
+            </select>
+          </label>
+          ${index > 0 ? '<button type="button" class="btn-danger small checkout-payment-remove" data-remove-checkout-payment aria-label="Quitar medio de pago">×</button>' : ''}
+        </div>`;
+    }).join('');
+
+    const addButton = $('#addCheckoutPayment');
+    if (addButton) {
+      const canAdd = selected.length < available.length;
+      addButton.hidden = !canAdd;
+      addButton.disabled = !canAdd;
     }
-    return 0;
+    const summary = $('#checkoutPaymentSummary');
+    if (summary) summary.textContent = selected.length > 1
+      ? 'Se enviarán los ' + selected.length + ' medios seleccionados junto con tu pedido.'
+      : 'Puedes añadir otro medio de pago con el botón +.';
   }
 
-  function currentCheckoutRows() {
-    return Array.from($('#checkoutPaymentSplits')?.querySelectorAll('[data-checkout-payment-row]')||[]).map(row=>({
-      currency:row.querySelector('[data-checkout-currency]')?.value||'USD',
-      amount:row.querySelector('[data-checkout-amount]')?.value||'',
-      paymentMethod:row.querySelector('[data-checkout-method]')?.value||checkoutPaymentMethods[0]||'Efectivo',
-      bankName:row.querySelector('[data-checkout-bank]')?.value||'',
-      reference:row.querySelector('[data-checkout-reference]')?.value||'',
-      payerName:row.querySelector('[data-checkout-payer]')?.value||'',
-      auto:row.dataset.autoAmount==='true',
-    }));
+  function collectCheckoutPaymentMethods() {
+    const methods = currentCheckoutMethods();
+    if (!methods.length) throw new Error('Selecciona al menos un medio de pago.');
+    if (new Set(methods).size !== methods.length) throw new Error('Cada medio de pago debe ser diferente.');
+    return methods;
   }
 
-  function renderCheckoutPaymentRows(rows) {
-    const container=$('#checkoutPaymentSplits');
-    if(!container) return;
-    const source=Array.isArray(rows)&&rows.length?rows:[{currency:'USD',amount:'',paymentMethod:checkoutPaymentMethods[0]||'Efectivo',auto:true}];
-    container.innerHTML=source.map(row=>`
-      <div class="checkout-payment-row" data-checkout-payment-row data-auto-amount="${row.auto?'true':'false'}">
-        <label>Moneda
-          <select data-checkout-currency aria-label="Moneda del pago">
-            <option value="USD" ${row.currency==='USD'?'selected':''}>USD · Dólares</option>
-            <option value="VES" ${row.currency==='VES'?'selected':''}>VES · Bolívares</option>
-            <option value="COP" ${row.currency==='COP'?'selected':''}>COP · Pesos</option>
-          </select>
-        </label>
-        <label>Importe
-          <input data-checkout-amount type="number" min="0.01" step="0.01" inputmode="decimal" value="${esc(row.amount)}" placeholder="0.00" aria-label="Importe del pago" />
-        </label>
-        <label>Medio de pago
-          <select data-checkout-method aria-label="Medio de pago">
-            ${checkoutPaymentMethods.map(method=>'<option value="'+esc(method)+'" '+(method===row.paymentMethod?'selected':'')+'>'+esc(method)+'</option>').join('')}
-          </select>
-        </label>
-        <label>Banco / plataforma (opcional)
-          <input data-checkout-bank type="text" maxlength="120" value="${esc(row.bankName||'')}" placeholder="Banesco, Mercantil, Zelle…" />
-        </label>
-        <label>Referencia (si ya pagaste)
-          <input data-checkout-reference type="text" maxlength="160" value="${esc(row.reference||'')}" placeholder="Número de operación" />
-        </label>
-        <label>Titular pagador (opcional)
-          <input data-checkout-payer type="text" maxlength="120" value="${esc(row.payerName||'')}" placeholder="Nombre del titular" />
-        </label>
-        <div class="checkout-payment-rate" data-checkout-rate-display></div>
-        <div class="checkout-payment-equivalent" data-checkout-equivalent></div>
-        <button type="button" class="btn-danger small checkout-payment-remove" data-remove-checkout-payment aria-label="Quitar componente de pago" ${source.length===1?'disabled':''}>×</button>
-      </div>`).join('');
-    container.querySelectorAll('[data-checkout-payment-row]').forEach(row=>refreshCheckoutPaymentRow(row));
-    updateCheckoutPaymentSummary();
+  function checkoutPaymentDescription(methods) {
+    return methods.join(' + ');
   }
 
-  async function refreshCheckoutPaymentRow(row) {
-    const currency=row.querySelector('[data-checkout-currency]')?.value||'USD';
-    const rateDisplay=row.querySelector('[data-checkout-rate-display]');
-    const amountInput=row.querySelector('[data-checkout-amount]');
-    const rate=await checkoutRate(currency).catch(()=>0);
-    row.dataset.rate=String(rate||0);
-    if(rateDisplay) {
-      rateDisplay.textContent=currency==='USD'?'Sin conversión':rate>0
-        ? '1 USD = '+Number(rate).toLocaleString(currency==='VES'?'es-VE':'es-CO')+' '+checkoutCurrencyLabel(currency)
-        : 'No se pudo obtener una tasa. Inténtalo nuevamente.';
-    }
-    if(row.dataset.autoAmount==='true'&&amountInput) {
-      const total=checkoutCartTotalUsd();
-      amountInput.value=total>0&&rate>0?(total*rate).toFixed(2):'';
-    }
-    updateCheckoutPaymentSummary();
-  }
-
-  function updateCheckoutPaymentSummary() {
-    const summary=$('#checkoutPaymentSummary');
-    const container=$('#checkoutPaymentSplits');
-    if(!summary||!container)return;
-    const total=checkoutCartTotalUsd();
-    const rows=Array.from(container.querySelectorAll('[data-checkout-payment-row]'));
-    if(rows.length===1&&rows[0].dataset.autoAmount==='true') {
-      const row=rows[0];
-      const currency=row.querySelector('[data-checkout-currency]')?.value||'USD';
-      const rate=currency==='USD'?1:Number(row.dataset.rate)||0;
-      if(rate>0)row.querySelector('[data-checkout-amount]').value=(total*rate).toFixed(2);
-    }
-    let receivedUsd=0;
-    let valid=true;
-    rows.forEach(row=>{
-      const currency=row.querySelector('[data-checkout-currency]')?.value||'USD';
-      const amount=Number(row.querySelector('[data-checkout-amount]')?.value);
-      const rate=Number(row.dataset.rate)||0;
-      const equivalent=currency==='USD'?amount:rate>0?amount/rate:0;
-      const display=row.querySelector('[data-checkout-equivalent]');
-      if(display) display.textContent=Number.isFinite(equivalent)&&equivalent>0?'Equivale a '+fmt(equivalent)+' USD':'';
-      if(!Number.isFinite(amount)||amount<=0||!Number.isFinite(equivalent)||equivalent<=0) valid=false;
-      else receivedUsd+=equivalent;
+  function bindThemeToggle() {
+    const apply = theme => {
+      const selected = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = selected;
+      try { localStorage.setItem('karyne_theme', selected); } catch (_) {}
+      document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+        const dark = selected === 'dark';
+        button.textContent = dark ? '☀️' : '🌙';
+        button.setAttribute('aria-label', dark ? 'Activar tema claro' : 'Activar tema oscuro');
+        button.title = dark ? 'Activar tema claro' : 'Activar tema oscuro';
+      });
+    };
+    let saved = 'light';
+    try { saved = localStorage.getItem('karyne_theme') || 'light'; } catch (_) {}
+    apply(saved);
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => apply(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
     });
-    const delta=receivedUsd-total;
-    const remaining=total-receivedUsd;
-    if(!total) summary.textContent='Agrega productos para calcular el pago.';
-    else if(!valid) summary.textContent='Completa los importes y verifica las tasas de cada componente.';
-    else if(Math.abs(delta)<=0.02) summary.textContent='Desglose completo · '+fmt(receivedUsd)+' USD equivalente. El negocio verificará cada pago antes de marcarlo como recibido.';
-    else if(remaining>0) summary.textContent='Faltan '+fmt(remaining)+' USD por distribuir.';
-    else summary.textContent='Hay un excedente de '+fmt(Math.abs(remaining))+' USD. Ajusta los importes.';
-    summary.classList.toggle('is-valid',valid&&Math.abs(delta)<=0.02&&total>0);
-    summary.classList.toggle('is-invalid',total>0&&(!valid||Math.abs(delta)>0.02));
-  }
-
-  async function collectCheckoutPayments(totalUsd) {
-    const rows=Array.from($('#checkoutPaymentSplits')?.querySelectorAll('[data-checkout-payment-row]')||[]);
-    if(!rows.length) throw new Error('Agrega al menos un componente de pago.');
-    const payments=[];
-    for(const row of rows) {
-      const currency=row.querySelector('[data-checkout-currency]').value||'USD';
-      const amount=Number(row.querySelector('[data-checkout-amount]').value);
-      const paymentMethod=row.querySelector('[data-checkout-method]').value||'';
-      const bankName=row.querySelector('[data-checkout-bank]')?.value.trim()||'';
-      const reference=row.querySelector('[data-checkout-reference]')?.value.trim()||'';
-      const payerName=row.querySelector('[data-checkout-payer]')?.value.trim()||'';
-      const rate=currency==='USD'?null:await checkoutRate(currency);
-      if(!Number.isFinite(amount)||amount<=0||!paymentMethod) throw new Error('Completa el importe y el medio de cada pago.');
-      if(currency!=='USD'&&(!Number.isFinite(rate)||rate<=0)) throw new Error('No hay una tasa válida para '+currency+'.');
-      payments.push({currency,amount,paymentMethod,exchangeRate:rate,bankName,reference,payerName});
-    }
-    const equivalent=payments.reduce((sum,payment)=>sum+(payment.currency==='USD'?payment.amount:payment.amount/payment.exchangeRate),0);
-    if(Math.abs(equivalent-totalUsd)>0.02) throw new Error('Los pagos equivalen a '+fmt(equivalent)+' USD y el pedido suma '+fmt(totalUsd)+' USD. Ajusta los componentes.');
-    return payments;
-  }
-
-  function checkoutPaymentDescription(payments) {
-    return payments.map(payment=>payment.paymentMethod+' · '+payment.currency).join(' + ');
   }
 
   function applyConfig() {
@@ -364,13 +284,10 @@
       if ($('#year')) $('#year').textContent = new Date().getFullYear();
 
       const configuredMethods=(Array.isArray(config.paymentMethods)?config.paymentMethods:[]).map(method=>String(method||'').trim()).filter(Boolean);
-      const granularVesMethods=configuredMethods.some(method=>normalizeCatalogText(method)==='transferencia y/o pago movil en bolivares')
-        ? ['Transferencia bancaria VES','Pago Móvil VES'] : [];
-      checkoutPaymentMethods = Array.from(new Set([
-        ...configuredMethods,...granularVesMethods,'Efectivo','Transferencia','Zelle'
-      ].filter(Boolean)));
-      const existingRows=currentCheckoutRows();
-      renderCheckoutPaymentRows(existingRows.length?existingRows:undefined);
+      checkoutPaymentMethods = Array.from(new Set(configuredMethods));
+      if (!checkoutPaymentMethods.length) checkoutPaymentMethods = ['Efectivo'];
+      const existingRows = currentCheckoutMethods();
+      renderCheckoutPaymentRows(existingRows);
 
     } catch (e) {
       console.error("Error aplicando configuración:", e);
@@ -651,11 +568,17 @@
       const itemsEl = $('#cartItems');
       if (!itemsEl) return;
 
+      const drawer = $('#cartDrawer');
+      const footer = $('.cart-footer');
       if (cart.length === 0) {
-        itemsEl.innerHTML = `<div class="cart-empty"><span>🍲</span><p>Tu pedido está vacío</p></div>`;
+        drawer?.classList.add('is-empty');
+        if (footer) footer.hidden = true;
+        itemsEl.innerHTML = '<div class="cart-empty"><p>Añade productos para continuar con tu pedido.</p></div>';
         if ($('#cartTotal')) $('#cartTotal').textContent = '$0.00';
         return;
       }
+      drawer?.classList.remove('is-empty');
+      if (footer) footer.hidden = false;
 
       let total = 0;
       itemsEl.innerHTML = cart
@@ -748,10 +671,10 @@
     if (delivery === 'Domicilio' && !address) return toast('Por favor completa la dirección de entrega');
 
     const total = checkoutCartTotalUsd();
-    let payments;
-    try { payments=await collectCheckoutPayments(total); }
+    let selectedPaymentMethods;
+    try { selectedPaymentMethods = collectCheckoutPaymentMethods(); }
     catch(error) { return toast(error.message); }
-    const payment = checkoutPaymentDescription(payments);
+    const payment = checkoutPaymentDescription(selectedPaymentMethods);
     const customer = {
       firstName: name,
       lastName,
@@ -789,18 +712,8 @@
     });
 
     if (!items.length) return toast('Los productos del pedido ya no están disponibles. Actualiza la página.');
-    lines.push('', '*TOTAL DEL PEDIDO: ' + fmt(total) + ' USD*', '', '*DESGLOSE DEL PAGO*');
-    lines.push('Estado de los pagos: declarados por el cliente; pendientes de verificación por el negocio.','');
-    payments.forEach((paymentRow,index)=>{
-      const rate=paymentRow.exchangeRate;
-      const equivalent=paymentRow.currency==='USD'?paymentRow.amount:paymentRow.amount/rate;
-      lines.push('Componente '+(index+1)+': '+checkoutFormatAmount(paymentRow.currency,paymentRow.amount)+' · '+paymentRow.paymentMethod);
-      if(paymentRow.currency!=='USD') lines.push('Tasa aplicada: '+Number(rate).toLocaleString(paymentRow.currency==='VES'?'es-VE':'es-CO')+' '+checkoutCurrencyLabel(paymentRow.currency)+'/USD');
-      if(paymentRow.bankName) lines.push('Banco / plataforma: '+paymentRow.bankName);
-      if(paymentRow.reference) lines.push('Referencia: '+paymentRow.reference);
-      if(paymentRow.payerName) lines.push('Titular pagador: '+paymentRow.payerName);
-      lines.push('Equivalente: '+fmt(equivalent)+' USD','');
-    });
+    lines.push('', '*TOTAL DEL PEDIDO: ' + fmt(total) + ' USD*', '', '*MEDIOS DE PAGO ELEGIDOS*');
+    lines.push(customer.payment, 'El importe y la distribución del pago se coordinarán directamente por este WhatsApp.');
     lines.push('', 'Datos del cliente');
     lines.push('Nombre: ' + customer.name);
     lines.push('Celular: ' + customer.phone);
@@ -815,7 +728,7 @@
 
     const requestSignature = JSON.stringify({
       customer,
-      payments,
+      paymentMethods: selectedPaymentMethods,
       items: items.map(item => ({ productId: item.productId, qty: item.qty, variantName: item.variantName || '' }))
     });
     if (f.dataset.orderRequestSignature !== requestSignature || !f.dataset.orderRequestId) {
@@ -835,7 +748,7 @@
         items,
         total,
         customer,
-        payments
+        paymentMethods: selectedPaymentMethods
       });
 
       delete f.dataset.orderRequestSignature;
@@ -862,6 +775,7 @@
   }
 
   function bindEvents() {
+    bindThemeToggle();
 
     document.addEventListener('click', (event) => {
       const target = event.target instanceof Element ? event.target : event.target?.parentElement;
@@ -947,33 +861,28 @@
     if ($('#cartOverlay')) $('#cartOverlay').addEventListener('click', closeCart);
     if ($('#closeCart')) $('#closeCart').addEventListener('click', closeCart);
     if ($('#checkoutForm')) $('#checkoutForm').addEventListener('submit', submitCheckout);
-    $('#addCheckoutPayment')?.addEventListener('click',()=>{
-      const rows=currentCheckoutRows();
-      if(rows.length>=6)return toast('Puedes combinar hasta seis componentes de pago.');
-      rows.push({currency:'USD',amount:'',paymentMethod:checkoutPaymentMethods[0]||'Efectivo',auto:false});
-      renderCheckoutPaymentRows(rows);
+    $('#addCheckoutPayment')?.addEventListener('click', () => {
+      const methods = currentCheckoutMethods();
+      const nextMethod = checkoutPaymentMethods.find(method => !methods.includes(method));
+      if (!nextMethod) return;
+      renderCheckoutPaymentRows([...methods, nextMethod]);
     });
-    $('#checkoutPaymentSplits')?.addEventListener('input',event=>{
-      const row=event.target.closest('[data-checkout-payment-row]');
-      if(!row)return;
-      if(event.target.matches('[data-checkout-amount]')) row.dataset.autoAmount='false';
-      updateCheckoutPaymentSummary();
+    $('#checkoutPaymentSplits')?.addEventListener('change', event => {
+      if (!event.target.matches('[data-checkout-method]')) return;
+      const rows = Array.from($('#checkoutPaymentSplits').querySelectorAll('[data-checkout-payment-row]'));
+      const changedIndex = rows.indexOf(event.target.closest('[data-checkout-payment-row]'));
+      const methods = currentCheckoutMethods();
+      if (changedIndex >= 0) methods[changedIndex] = event.target.value;
+      renderCheckoutPaymentRows(methods);
     });
-    $('#checkoutPaymentSplits')?.addEventListener('change',event=>{
-      const row=event.target.closest('[data-checkout-payment-row]');
-      if(!row)return;
-      if(event.target.matches('[data-checkout-currency]')) {
-        row.dataset.autoAmount='true';
-        refreshCheckoutPaymentRow(row);
-      } else updateCheckoutPaymentSummary();
-    });
-    $('#checkoutPaymentSplits')?.addEventListener('click',event=>{
-      const button=event.target.closest('[data-remove-checkout-payment]');
-      if(!button)return;
-      const rows=currentCheckoutRows();
-      const index=Array.from($('#checkoutPaymentSplits').querySelectorAll('[data-checkout-payment-row]')).indexOf(button.closest('[data-checkout-payment-row]'));
-      if(index>=0) rows.splice(index,1);
-      renderCheckoutPaymentRows(rows.length?rows:undefined);
+    $('#checkoutPaymentSplits')?.addEventListener('click', event => {
+      const button = event.target.closest('[data-remove-checkout-payment]');
+      if (!button) return;
+      const rows = Array.from($('#checkoutPaymentSplits').querySelectorAll('[data-checkout-payment-row]'));
+      const index = rows.indexOf(button.closest('[data-checkout-payment-row]'));
+      const methods = currentCheckoutMethods();
+      if (index > 0) methods.splice(index, 1);
+      renderCheckoutPaymentRows(methods);
     });
 
     const deliveryType = $('#deliveryType');
