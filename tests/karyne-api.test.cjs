@@ -109,10 +109,15 @@ test("Karyne COP spot rate remains available to admin operations", () => {
   assert.match(admin, /loadCopRateInto/);
 });
 
-test("Karyne background sync does not interrupt active form editing", () => {
+test("Karyne background sync preserves product drafts even after focus leaves the form", () => {
   assert.match(cloud, /const editingField = activeElement && \/\^\(INPUT\|TEXTAREA\|SELECT\)\$\//);
-  assert.match(cloud, /refreshInFlight \|\| editingField/);
-  assert.match(admin, /currentView === 'productos' && !\$\('#productForm'\)\?\.contains\(document\.activeElement\)/);
+  assert.match(cloud, /const unsavedProduct = currentView === 'productos' && productForm\?\.dataset\.dirty === 'true'/);
+  assert.match(cloud, /refreshInFlight \|\| editingField \|\| unsavedProduct/);
+  assert.match(admin, /productForm\.addEventListener\('input'/);
+  assert.match(admin, /productForm\.addEventListener\('change'/);
+  assert.match(admin, /productForm\.addEventListener\('click'/);
+  assert.match(admin, /form\.dataset\.dirty = 'false'/);
+  assert.match(admin, /\$\('#productForm'\)\?\.dataset\.dirty !== 'true'/);
 });
 
 test("Karyne product edits replace image rows sequentially inside one transaction", () => {
