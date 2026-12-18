@@ -364,6 +364,7 @@ test("Karyne public checkout selects methods while admin records the payment spl
   assert.match(api, /INSERT INTO sale_payments/);
   assert.match(api, /INSERT INTO order_payments/);
   assert.match(cloud, /DB\.createPendingOrder[\s\S]*payments: order\.payments \|\| \[\]/);
+  assert.match(cloud, /paymentMethods: order\.paymentMethods \|\| \[\]/);
   assert.match(publicHtml, /id="checkoutPaymentSplits"/);
   assert.match(publicScripts, /function collectCheckoutPaymentMethods/);
   assert.match(publicScripts, /paymentMethods: selectedPaymentMethods/);

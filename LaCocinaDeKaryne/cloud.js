@@ -266,7 +266,8 @@
       requestId: order.requestId || (crypto.randomUUID ? crypto.randomUUID() : (Date.now() + '-' + Math.random())),
       customer: order.customer || {},
       items: order.items || [],
-      payments: order.payments || []
+      payments: order.payments || [],
+      paymentMethods: order.paymentMethods || []
     })
   });
 

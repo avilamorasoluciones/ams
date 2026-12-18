@@ -1152,7 +1152,8 @@ async function createOrder(body) {
   const legacyPayments = Array.isArray(body.payments) && body.payments.length > 0;
   const selectedPaymentMethods = legacyPayments
     ? [...new Set(body.payments.map(item => String(item?.paymentMethod || item?.method || '').trim()).filter(Boolean))]
-    : [...new Set((Array.isArray(body.paymentMethods) ? body.paymentMethods : String(customer.payment || '').split('+'))
+    : [...new Set((Array.isArray(body.paymentMethods) && body.paymentMethods.length
+        ? body.paymentMethods : String(customer.payment || '').split('+'))
         .map(method => String(method || '').trim()).filter(Boolean))];
   if (!selectedPaymentMethods.length) {
     throw Object.assign(new Error('Selecciona al menos un medio de pago.'), { status: 400 });
