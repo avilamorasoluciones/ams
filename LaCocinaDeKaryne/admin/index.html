@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <link rel="icon" type="image/jpeg" href="../img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="../img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="../styles.css?v=20261217-payment-control2" />
+  <link rel="stylesheet" href="../styles.css?v=20261218-section-guides1" />
   <meta name="robots" content="noindex,nofollow" />
 </head>
 <body>
@@ -65,11 +65,13 @@
         <div class="admin-view-toolbar">
           <button type="button" class="btn-refresh" id="refreshDashboardBtn">🔄 Actualizar</button>
         </div>
+        <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Revisa los indicadores y usa los bloques inferiores para atender pedidos o ajustar productos.</p>
         <div class="stats-grid" id="statsGrid"></div>
 
         <div class="admin-card" id="pendingSection" hidden>
           <h2>🔔 Pedidos pendientes de confirmar</h2>
           <p class="card-sub">Clientes que ya mandaron mensaje por WhatsApp. Confirma para descontar stock y registrar la venta.</p>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Abre el pedido y revisa productos, entrega y pagos. Confirma solo cuando aceptes el pedido; se registrará la venta y se descontará el stock.</p>
           <div id="pendingList"></div>
           <div class="admin-pagination" id="pendingPagination"></div>
         </div>
@@ -77,6 +79,7 @@
         <div class="admin-card">
           <h2>⚡ Edición rápida</h2>
           <p class="card-sub">Activa, cambia precio y stock al instante. Los cambios se reflejan en el catálogo.</p>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Ajusta precio o existencias y usa el interruptor para mostrar u ocultar un producto.</p>
           <div class="quick-list" id="quickList"></div>
           <div class="admin-pagination" id="quickPagination"></div>
         </div>
@@ -86,6 +89,7 @@
         <div class="admin-card">
           <h2 id="productFormTitle">➕ Nuevo producto</h2>
           <p class="card-sub">Agrega platos, precios, inventario e imágenes.</p>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Completa nombre, precio, stock y categoría; añade fotos y guarda. El costo es opcional, pero mejora el cálculo de utilidad.</p>
           <form class="admin-form" id="productForm">
             <input type="hidden" name="id" />
             <div class="form-grid">
@@ -142,6 +146,7 @@
         <div class="admin-card">
           <h2>📦 Inventario</h2>
           <p class="card-sub">Todos tus productos. Toca el switch para activar/desactivar.</p>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Busca por nombre, filtra por disponibilidad y ordena la lista. Abre un producto para editar sus datos.</p>
           <div class="admin-product-toolbar">
             <label class="admin-product-search">Buscar producto
               <input id="adminProductSearch" type="search" placeholder="Nombre o categoría…" />
@@ -167,12 +172,14 @@
       <section class="admin-view" data-view="ventas">
         <div class="admin-card">
           <h2>📈 Resumen</h2>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Consulta las cifras generales. Para comparar fechas, productos o medios de pago entra en Reportes.</p>
           <div class="stats-grid" id="salesStats"></div>
         </div>
 
         <div class="admin-card">
           <h2>🛒 Punto de venta</h2>
           <p class="card-sub">Crea una venta inmediata con varios productos y un cliente guardado.</p>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Pulsa Nueva venta manual, identifica al cliente, agrega productos y distribuye el pago. Revisa el total antes de registrar.</p>
           <button type="button" class="btn-primary" id="openManualSaleBtn">＋ Nueva venta manual</button>
         </div>
         <div class="admin-card">
@@ -180,6 +187,7 @@
             <div>
               <h2>🧾 Historial de ventas</h2>
               <p class="card-sub" style="margin-bottom:0;">Ventas confirmadas. Edita cantidades y datos del cliente; el inventario se ajusta automáticamente.</p>
+              <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Busca por cliente, producto o número; filtra por estado y origen. Abre una venta para revisar o editarla. Excel y PDF exportan el historial.</p>
             </div>
             <div class="export-actions">
               <button type="button" class="btn-refresh" id="refreshSalesBtn">🔄 Actualizar</button>
@@ -209,6 +217,7 @@
 
         <div class="admin-card" id="refundsCard">
           <h2>↩️ Cancelaciones y reembolsos</h2>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Busca la venta original y registra solo la devolución acordada. Indica el importe y los productos o cantidades que correspondan.</p>
           <div class="stats-grid" id="refundStats"></div>
           <div id="refundsList"></div>
           <div class="admin-pagination" id="refundsPagination"></div>
@@ -260,6 +269,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
             <div>
               <h2>👥 Directorio de Clientes</h2>
+              <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Busca por nombre o teléfono y ordena por actividad o compras. Abre un cliente para ver su historial; combina registros solo si son la misma persona.</p>
               
             </div>
             <div class="export-actions">
@@ -299,6 +309,7 @@
         <div class="admin-card">
           <h2>🧺 Registrar compra</h2>
           <p class="card-sub">Registra productos comprados, proveedor, costos y uno o varios medios de pago. Al guardar, aumenta el inventario y actualiza el costo promedio.</p>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Indica fecha y proveedor; agrega productos, cantidades y costos unitarios. Registra cómo pagaste y guarda para actualizar stock y costo promedio.</p>
           <form id="purchaseForm" class="admin-form">
             <div class="form-grid">
               <label>Proveedor
@@ -347,6 +358,7 @@
         </div>
         <div class="admin-card">
           <h2>📚 Historial de compras</h2>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Busca por proveedor, factura o producto para revisar compras anteriores. Los pagos pendientes se controlan en Conciliación de pagos.</p>
           <div class="admin-list-toolbar">
             <label class="admin-toolbar-search">Buscar compra
               <input id="purchasesSearch" type="search" placeholder="Proveedor, referencia o producto…" />
@@ -366,6 +378,7 @@
             <div>
               <h2>🧾 Conciliación de pagos</h2>
               <p class="card-sub">Controla cada abono por separado. Un pago declarado no se considera recibido hasta que lo compruebes. Los estados actualizan ventas, compras, gastos y flujo de caja.</p>
+              <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Filtra y busca el movimiento. Comprueba el efectivo o el abono en la cuenta y entonces cambia su estado. El CSV descarga solo los resultados filtrados.</p>
             </div>
             <div class="export-actions">
               <button type="button" class="btn-refresh" id="refreshPaymentReconciliationBtn">🔄 Actualizar</button>
@@ -426,6 +439,7 @@
           <div class="karyne-report-help">
             <strong>Cómo leer este reporte:</strong> las ventas y los cobros se comparan en USD usando la tasa guardada en cada pago. Los importes originales en bolívares y pesos colombianos se muestran por separado. Una venta confirmada no significa necesariamente que el dinero ya esté en una cuenta bancaria.
           </div>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Elige las fechas o un período rápido y pulsa Consultar ventas. Usa el CSV para abrir los resultados en Excel.</p>
           <div class="admin-list-toolbar admin-report-toolbar">
             <label>Desde<input id="salesReportFrom" type="date" /></label>
             <label>Hasta<input id="salesReportTo" type="date" /></label>
@@ -491,6 +505,7 @@
           <div class="karyne-report-help">
             <strong>Importante:</strong> comprar ingredientes o mercancía aumenta el inventario y reduce el efectivo, pero no se registra otra vez como gasto operativo. El costo de esa mercancía se descuenta cuando se vende. El resultado es una estimación de gestión, no un estado contable certificado ni el saldo bancario.
           </div>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Selecciona el período y pulsa Calcular resultado. Para mejorar la utilidad estimada, completa los costos de los productos y registra compras y gastos.</p>
           <div class="admin-list-toolbar admin-report-toolbar">
             <label>Desde<input id="financeFrom" type="date" /></label>
             <label>Hasta<input id="financeTo" type="date" /></label>
@@ -536,6 +551,7 @@
         <div class="admin-card">
           <h2>➕ Registrar gasto operativo</h2>
           <p class="card-sub">Registra costos del funcionamiento diario que no forman parte de la compra de inventario.</p>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Registra servicios, personal, transporte y otros costos operativos. Ingredientes o mercancía que entra al inventario se registran en Compras.</p>
           <form id="expenseForm" class="admin-form">
             <div class="form-grid">
               <label>Concepto
@@ -576,6 +592,7 @@
         <div class="admin-card">
           <h2>📚 Historial de gastos operativos</h2>
           <p class="card-sub">Busca gastos ya registrados para revisar conceptos, fechas, categorías y valores.</p>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Busca por concepto o categoría para consultar movimientos anteriores. Revisa el estado de sus pagos en Conciliación de pagos.</p>
           <label class="admin-toolbar-search">Buscar gasto
             <input id="expensesSearch" type="search" placeholder="Concepto, categoría o nota…" />
           </label>
@@ -588,6 +605,7 @@
         <div class="admin-card">
           <h2>🏪 Datos del negocio</h2>
           <p class="card-sub">Esta información aparece en el catálogo público.</p>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Actualiza nombre, WhatsApp, textos, fecha de entrega, tasa VES y métodos aceptados. Guarda para reflejar los cambios en la tienda.</p>
           <form class="admin-form" id="configForm">
             <div class="form-grid config-grid">
               <label>Nombre del negocio
@@ -627,6 +645,7 @@
                 <div class="config-logo-heading">
                   <h3>Logo del negocio</h3>
                   <p>Sube una imagen para reemplazar la inicial que aparece en el catálogo y en el panel.</p>
+                  <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Elige una imagen clara y revisa la vista previa. Usa Quitar logo para volver a mostrar la inicial del negocio.</p>
                 </div>
                 <div class="img-upload">
                   <div class="img-preview logo-preview" id="logoPreview" role="img" aria-label="Vista previa del logo">
@@ -655,6 +674,7 @@
         <div class="admin-card security-card">
           <h2>🔐 Seguridad y acceso</h2>
           <p class="card-sub">Cambia el usuario y la contraseña para entrar al panel. Se te pedirá la contraseña actual para confirmar el cambio.</p>
+          <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Para cambiar el acceso, escribe la contraseña actual. La nueva contraseña debe tener al menos 12 caracteres y debes confirmarla antes de guardar.</p>
           <form class="admin-form" id="credentialsForm">
             <div class="form-grid config-grid">
               <label>Nombre de usuario
@@ -708,7 +728,7 @@
       </header>
       <main class="pos-content">
         <section class="pos-customer-panel">
-          <div class="pos-section-heading"><strong>1. Cliente</strong><span>Primero identifica al comprador; sus datos no se vuelven a pedir si ya existe.</span></div>
+          <div class="pos-section-heading"><strong>1. Cliente</strong><span>Busca por nombre o teléfono; selecciona un registro o crea uno nuevo si no existe.</span></div>
           <div class="pos-customer-controls pos-customer-controls-combo">
             <label class="pos-customer-combo-label">Cliente existente
               <div class="pos-customer-combobox">
@@ -734,7 +754,7 @@
 
         <div class="pos-workspace">
           <section class="pos-catalog-panel">
-            <div class="pos-section-heading"><strong>2. Catálogo privado</strong><span>Agrega los artículos al carrito.</span></div>
+            <div class="pos-section-heading"><strong>2. Catálogo privado</strong><span>Busca, filtra y agrega cada artículo; ajusta sus cantidades en el carrito.</span></div>
             <div class="pos-catalog-controls">
               <label class="pos-search"><span>Buscar producto</span><input id="posProductSearch" type="search" placeholder="Buscar por nombre o categoría..." /></label>
               <label>Categoría<select id="posCategoryFilter"><option value="">Todas las categorías</option></select></label>
@@ -755,7 +775,7 @@
         </div>
 
         <section class="pos-payment-panel">
-          <div class="pos-section-heading"><strong>4. Pago</strong><span>La venta conserva la moneda y tasa aplicadas.</span></div>
+          <div class="pos-section-heading"><strong>4. Pago</strong><span>Distribuye el total entre monedas y métodos. Marca como verificado solo el dinero comprobado.</span></div>
           <div class="admin-payment-split-wrap">
             <div id="posPaymentRows" class="admin-payment-rows"></div>
             <button type="button" class="btn-secondary small" id="posAddPaymentBtn">＋ Agregar otro componente</button>
@@ -773,6 +793,7 @@
   <div class="edit-order-modal" id="historyModal">
     <div class="edit-order-content">
       <h3 id="historyTitle">Historial del Cliente</h3>
+      <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Consulta las compras anteriores del cliente y cierra esta ventana para volver al directorio.</p>
       <div id="historyList" style="margin-bottom: 20px;"></div>
       <div class="form-actions">
         <button class="btn-secondary" id="closeHistory">Cerrar</button>
@@ -827,6 +848,7 @@
   <div class="edit-order-modal" id="mergeClientModal">
     <div class="edit-order-content admin-form">
       <h3>Combinar clientes</h3>
+      <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Selecciona el registro principal y los duplicados de la misma persona. Verifica los nombres antes de confirmar.</p>
       <div id="mergePrimaryOptions" class="merge-primary-options"></div>
       <div class="form-actions">
         <button class="btn-secondary" id="cancelMergeClients">Cancelar</button>
@@ -838,6 +860,7 @@
   <div class="edit-order-modal" id="editOrderModal">
     <div class="edit-order-content admin-form">
       <h3 id="editModalTitle">✏️ Editar Pedido</h3>
+      <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Corrige los datos del cliente, entrega o productos. Revisa el total y guarda; el inventario se ajustará con los cambios.</p>
 
       <div class="modal-section">
         <h4 style="margin: 0 0 10px 0; font-size: 14px;">Datos del Cliente</h4>
@@ -891,6 +914,7 @@
   <div class="edit-order-modal" id="refundModal">
     <div class="edit-order-content admin-form">
       <h3>Registrar reembolso</h3>
+      <p class="section-instruction" role="note"><strong>Guía rápida:</strong> Registra el importe que realmente vas a devolver y el medio utilizado. No marques una devolución como pagada antes de ejecutarla.</p>
       <p id="refundSaleSummary" class="field-help" style="font-size:13px;font-weight:800;"></p>
       <form id="refundForm">
         <input type="hidden" id="refundSaleId" />
@@ -941,6 +965,6 @@
 
   <script src="../db.js?v=20261214-9"></script>
   <script src="../cloud.js?v=20261217-payment-control2"></script>
-  <script src="admin.js?v=20261217-payment-control4"></script>
+  <script src="admin.js?v=20261218-section-guides1"></script>
 </body>
 </html>
