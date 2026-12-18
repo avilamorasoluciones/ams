@@ -541,13 +541,14 @@ test("Karyne theme and responsive grids are available in public and admin", () =
 
 
 test("Karyne catalogue offers four columns and list on desktop, all three views on compact screens", () => {
-  assert.match(publicScripts, /window\\.matchMedia\\?\\.\\('\(min-width: 901px\)'\)/);
-  assert.match(publicScripts, /isDesktop && catalogLayout === 'one' \\? 'grid' : catalogLayout/);
-  assert.match(publicScripts, /\\$\\$\\('\[data-catalog-layout\]'\)\\.forEach/);
-  assert.match(publicScripts, /loadedProducts\\.filter\\(product => product && typeof product === 'object'\\)/);
-  assert.match(publicScripts, /image => image\\?\\.variantName/);
-  assert.match(publicScripts, /catch \\(cardError\\)/);
-  assert.match(publicScripts, /No se pudo renderizar una tarjeta; se muestra una versión simple/);
+  assert.ok(publicScripts.includes("window.matchMedia?.('(min-width: 901px)')"));
+  assert.ok(publicScripts.includes("isDesktop && catalogLayout === 'one' ? 'grid' : catalogLayout"));
+  assert.ok(publicScripts.includes("document.querySelectorAll('[data-catalog-layout]').forEach"));
+  assert.ok(publicScripts.includes("loadedProducts.filter(product => product && typeof product === 'object')"));
+  assert.ok(publicScripts.includes("image => image?.variantName"));
+  assert.ok(publicScripts.includes("catch (cardError)"));
+  assert.ok(publicScripts.includes("No se pudo renderizar una tarjeta; se muestra una versión simple"));
+  assert.ok(publicScripts.includes("document.querySelectorAll('.carousel-track').forEach"));
   assert.match(publicScripts, /button\.hidden = !visible/);
   assert.match(publicScripts, /window\.addEventListener\('resize', applyCatalogLayout/);
   assert.match(publicCss, /@media \(min-width: 901px\)[\s\S]*data-catalog-layout="one"\] \{ display: none/);
