@@ -547,6 +547,7 @@ test("Karyne catalogue offers four columns and list on desktop, all three views 
   assert.ok(publicScripts.includes("loadedProducts.filter(product => product && typeof product === 'object')"));
   assert.ok(publicScripts.includes("image => image?.variantName"));
   assert.ok(publicScripts.includes("catch (cardError)"));
+  assert.ok(publicScripts.includes("grid.innerHTML = '';\n        empty.hidden = false;"));
   assert.ok(publicScripts.includes("No se pudo renderizar una tarjeta; se muestra una versión simple"));
   assert.ok(publicScripts.includes("document.querySelectorAll('.carousel-track').forEach"));
   assert.match(publicScripts, /button\.hidden = !visible/);
