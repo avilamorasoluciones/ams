@@ -339,6 +339,7 @@
       setReportDateDefaults();
       if(!adminPaymentRows('purchasePaymentRows').length)renderAdminPaymentRows('purchasePaymentRows',[{currency:'USD',amount:'',autoAmount:true,paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'}]);
       if(!$('#purchaseCostRate').dataset.currency)updatePurchaseCostCurrency(false);
+      if(!$('#purchaseExtraChargeRate').dataset.currency)updatePurchaseExtraChargeCurrency();
       renderPurchaseItems();renderPurchases();
     }
     if (view === 'reportes') renderSalesReport();
@@ -513,6 +514,12 @@
       const address = client.address || latestDetails.address || '';
       const delivery = client.delivery || latestDetails.delivery || '';
       const payment = client.payment || latestDetails.payment || '';
+      const paymentPreferences=Array.isArray(client.paymentPreferences)?client.paymentPreferences:[];
+      const preferredCurrencies=Array.isArray(client.preferredCurrencies)?client.preferredCurrencies:[];
+      const configuredPaymentMethods=Array.isArray(DB.getConfig().paymentMethods)?DB.getConfig().paymentMethods:[];
+      const legacyPaymentMethods=String(payment||'').split(/[;,|+\n]+/).map(value=>value.trim()).filter(Boolean);
+      const shownPaymentPreferences=paymentPreferences.length?paymentPreferences:legacyPaymentMethods.filter(method=>configuredPaymentMethods.includes(method));
+      const paymentNote=shownPaymentPreferences.length===legacyPaymentMethods.length&&legacyPaymentMethods.length?'':payment;
       const deliveryTime = client.deliveryTime || latestDetails.deliveryTime || '';
       const pendingCount = history.filter(order => order.type === 'pending').length;
       const confirmedCount = history.filter(order => order.type === 'sale').length;
@@ -554,7 +561,9 @@
               📱 Teléfonos:<br>${phoneDetails}<br>
               📍 Dirección: ${esc(address || 'Sin dirección registrada')}
               ${delivery ? `<br>🚚 Entrega: ${esc(delivery)}` : ''}
-              ${payment ? `<br>💳 Pago: ${esc(payment)}` : ''}
+              ${shownPaymentPreferences.length ? `<br>💳 Medios habituales: ${esc(shownPaymentPreferences.join(' · '))}` : ''}
+              ${preferredCurrencies.length ? `<br>💱 Monedas habituales: ${esc(preferredCurrencies.join(' · '))}` : ''}
+              ${paymentNote ? `<br>📝 Nota de pago: ${esc(paymentNote)}` : ''}
               ${deliveryTime ? `<br>🕒 Hora solicitada: ${esc(deliveryTime)}` : ''}
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
@@ -629,8 +638,7 @@
           </div>`;
       }).join('');
     }
-    $('#purchaseTotal').textContent=fmt(getPurchaseTotal())+' USD';
-    updateAdminPaymentSummary('purchasePaymentRows','purchasePaymentSummary',getPurchaseTotal());
+    renderPurchaseTotalSummary();
   }
 
   function renderPurchases() {
@@ -638,7 +646,7 @@
     const sort=$('#purchasesSort')?.value||'newest';
     const purchases=DB.getPurchases().filter(purchase=>{
       const searchable=posSearchKey([
-        purchase.supplierName,purchase.reference,purchase.notes,
+        purchase.supplierName,purchase.reference,purchase.notes,purchase.extraChargeLabel,
         ...(purchase.items||[]).map(item=>item.name)
       ].join(' '));
       return !query||searchable.includes(query);
@@ -663,6 +671,11 @@
           ? ' · tasa '+Number(item.unitCostExchangeRate).toLocaleString('es-CO')+' '+item.unitCostCurrency+'/USD' : '';
         return item.qty+' × '+esc(item.name)+' · '+esc(amount)+' c/u'+esc(rate)+' · '+fmt(item.unitCostUsd)+' USD c/u';
       }).join('<br>');
+      const extraChargeRate=purchase.extraChargeCurrency&&purchase.extraChargeCurrency!=='USD'&&purchase.extraChargeExchangeRate
+        ? ' · tasa '+Number(purchase.extraChargeExchangeRate).toLocaleString('es-CO')+' '+esc(purchase.extraChargeCurrency)+'/USD' : '';
+      const extraCharge=Number(purchase.extraChargeAmount)>0
+        ? '<div class="purchase-extra-charge-history">Cargo adicional · '+esc(purchase.extraChargeLabel||'Cargo')+': '+esc(formatReceivedAmount(purchase.extraChargeCurrency||'USD',purchase.extraChargeAmount))+' ('+fmt(purchase.extraChargeUsd||0)+' USD)'+extraChargeRate+'</div>'
+        : '';
       const payments=(purchase.payments||[]).map(payment=>'<div class="saved-payment-row"><span>'+esc(formatReceivedAmount(payment.currency,payment.amount))+' · '+esc(payment.paymentMethod||'')+(payment.reference?' · Ref. '+esc(payment.reference):'')+(payment.bankName?' · '+esc(payment.bankName):'')+'</span>'+paymentStatusSelect('purchase',payment)+'</div>').join('');
       const date=new Date(purchase.purchasedAt).toLocaleDateString('es-CO');
       return `<div class="sale-row purchase-history-row">
@@ -670,6 +683,7 @@
           <strong>${esc(purchase.supplierName||'Proveedor no indicado')}</strong>
           <div class="sale-date">${date}${purchase.reference?' · '+esc(purchase.reference):''}</div>
           <div class="sale-items">${items}</div>
+          ${extraCharge}
           <div class="sale-date">Pagos: ${payments||'No indicados'}</div>
         </div>
         <strong class="sale-total">${fmt(purchase.totalUsd)} USD</strong>
@@ -696,6 +710,15 @@
        (costCurrency!=='USD'&&(!Number.isFinite(costExchangeRate)||costExchangeRate<=0))) {
       return toast('Revisa las cantidades, costos y tasa de la compra.','error');
     }
+    const rawExtraChargeAmount=$('#purchaseExtraChargeAmount').value.trim();
+    const extraChargeAmount=rawExtraChargeAmount===''?0:Number(rawExtraChargeAmount);
+    if(!Number.isFinite(extraChargeAmount)||extraChargeAmount<0)return toast('Ingresa un importe de cargo adicional válido.','error');
+    const extraChargeCurrency=getPurchaseExtraChargeCurrency();
+    const extraChargeExchangeRate=getPurchaseExtraChargeRate();
+    const extraChargeLabel=$('#purchaseExtraChargeLabel').value.trim();
+    if(extraChargeAmount>0&&(!extraChargeLabel||(extraChargeCurrency!=='USD'&&(!Number.isFinite(extraChargeExchangeRate)||extraChargeExchangeRate<=0)))) {
+      return toast('Completa el concepto y la tasa del cargo adicional.','error');
+    }
     const total=getPurchaseTotal();
     if(total<=0)return toast('El total de la compra debe ser mayor que cero.','error');
     let payments;
@@ -713,6 +736,8 @@
         purchasedAt:$('#purchaseDate').value,
         notes:$('#purchaseNotes').value.trim(),
         costCurrency,costExchangeRate,
+        extraChargeLabel,extraChargeAmount,extraChargeCurrency,
+        extraChargeExchangeRate:extraChargeCurrency==='USD'?null:extraChargeExchangeRate,
         items,payments
       });
       purchaseDraftItems=[];
@@ -721,7 +746,13 @@
       $('#purchaseCostCurrency').value='USD';
       $('#purchaseCostRate').dataset.currency='USD';
       $('#purchaseCostRate').dataset.rate='1';
+      $('#purchaseExtraChargeLabel').value='';
+      $('#purchaseExtraChargeAmount').value='';
+      $('#purchaseExtraChargeCurrency').value='USD';
+      $('#purchaseExtraChargeRate').dataset.currency='USD';
+      $('#purchaseExtraChargeRate').dataset.rate='1';
       await updatePurchaseCostCurrency(false);
+      await updatePurchaseExtraChargeCurrency();
       renderAdminPaymentRows('purchasePaymentRows',[{currency:'USD',amount:'',autoAmount:true,paymentMethod:DB.getConfig().paymentMethods?.[0]||'Efectivo'}]);
       renderPurchaseItems();
       renderPurchaseProductSearch('');
@@ -887,7 +918,7 @@
       const channelRows=(report.bySource||[]).map(row=>({label:reportSourceLabel(row.source),value:Number(row.grossSalesUsd)||0,detail:reportCount(row.salesCount)+' ventas'}));
       renderHorizontalBars('salesChannels',channelRows,'label','value',value=>reportUsd(value));
       renderCustomerSalesReport(report,'salesReportCustomers');
-      if(status)status.textContent='Período '+report.from+' a '+report.to+' · Hora de Bogotá. Productos: unidades vendidas; importe por producto bruto, sin asignación de devoluciones por artículo.';
+      if(status)status.textContent='';
     }catch(error){if(status)status.textContent=error?.message||'No se pudo cargar el reporte.';toast(error?.message||'No se pudo cargar el reporte.','error');}
     finally{if(button){button.disabled=false;button.textContent='Consultar reporte';}}
   }
@@ -903,11 +934,11 @@
         '<div class="stat-card"><div class="stat-label">Venta neta</div><div class="stat-value">'+reportUsd(report.revenueUsd)+' USD</div><div class="stat-help">Ventas menos devoluciones del período</div></div>'+
         '<div class="stat-card"><div class="stat-label">Costo de productos vendidos</div><div class="stat-value">'+reportUsd(report.costOfGoodsSoldUsd)+' USD</div><div class="stat-help">Costo guardado al momento de vender</div></div>'+
         '<div class="stat-card"><div class="stat-label">Gastos operativos</div><div class="stat-value">'+reportUsd(report.expensesUsd)+' USD</div><div class="stat-help">Servicios, transporte, empaques y otros</div></div>'+
-        '<div class="stat-card"><div class="stat-label">Resultado operativo estimado</div><div class="stat-value '+(report.profitUsd<0?'negative-value':'')+'>'+reportUsd(report.profitUsd)+' USD</div><div class="stat-help">Venta neta − costo vendido − gastos</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Resultado operativo estimado</div><div class="stat-value '+(report.profitUsd<0?'negative-value':'')+'>'+reportUsd(report.profitUsd)+' USD</div><div class="stat-help">Neta − costo vendido − gastos.</div></div>'+
         '<div class="stat-card"><div class="stat-label">Dinero recibido</div><div class="stat-value">'+reportUsd(report.cashInUsd)+' USD</div><div class="stat-help">Equivalente de cobros registrados</div></div>'+
         '<div class="stat-card"><div class="stat-label">Dinero desembolsado</div><div class="stat-value">'+reportUsd(cashOut)+' USD</div><div class="stat-help">Compras, gastos y devoluciones pagadas</div></div>'+
-        '<div class="stat-card"><div class="stat-label">Flujo neto de caja</div><div class="stat-value '+(report.cashFlowUsd<0?'negative-value':'')+'>'+reportUsd(report.cashFlowUsd)+' USD</div><div class="stat-help">Recibido menos desembolsado</div></div>'+
-        '<div class="stat-card"><div class="stat-label">Compras de inventario</div><div class="stat-value">'+reportUsd(report.purchasesUsd)+' USD</div><div class="stat-help">'+reportCount(report.purchaseCount)+' compras; no es gasto inmediato</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Flujo neto de caja</div><div class="stat-value '+(report.cashFlowUsd<0?'negative-value':'')+'>'+reportUsd(report.cashFlowUsd)+' USD</div><div class="stat-help">Cobros verificados − pagos.</div></div>'+
+        '<div class="stat-card"><div class="stat-label">Compras de inventario</div><div class="stat-value">'+reportUsd(report.purchasesUsd)+' USD</div><div class="stat-help">'+reportCount(report.purchaseCount)+' compras; incluye cargos registrados.</div></div>'+
         '<div class="stat-card"><div class="stat-label">Cobros por verificar</div><div class="stat-value">'+reportUsd(report.cashInPendingUsd)+' USD</div><div class="stat-help">No forman parte del dinero recibido ni del flujo</div></div>'+
         '<div class="stat-card"><div class="stat-label">Pagos pendientes de salida</div><div class="stat-value">'+reportUsd(cashOutPending)+' USD</div><div class="stat-help">Compras y gastos aún no marcados como pagados</div></div>';
       const warning=$('#financeCostWarning'),notices=[];
@@ -940,6 +971,7 @@
         '<div><span>Cobros pendientes de verificación</span><strong>'+reportUsd(report.cashInPendingUsd)+' USD</strong></div>'+
         '<div><span>Cobros rechazados</span><strong>'+reportUsd(report.cashInRejectedUsd)+' USD</strong></div>'+
         '<div><span>Compras de inventario pagadas</span><strong>− '+reportUsd(report.cashOutPurchasesUsd)+' USD</strong></div>'+
+         '<div><span>Cargos adicionales incluidos en compras</span><strong>'+reportUsd(report.purchaseExtraChargesUsd||0)+' USD</strong></div>'+
         '<div><span>Gastos operativos pagados</span><strong>− '+reportUsd(report.cashOutExpensesUsd)+' USD</strong></div>'+
         '<div><span>Devoluciones pagadas</span><strong>− '+reportUsd(report.cashOutRefundsUsd)+' USD</strong></div>'+
         '<div class="finance-breakdown-total"><span>Flujo neto</span><strong>'+reportUsd(report.cashFlowUsd)+' USD</strong></div></div>'+
@@ -951,7 +983,7 @@
         '<div><span>Costo estimado de productos vendidos</span><strong>− '+reportUsd(report.estimatedCostOfGoodsSoldUsd)+' USD</strong></div>'+
         '<div><span>Gastos operativos</span><strong>− '+reportUsd(report.expensesUsd)+' USD</strong></div>'+
         '<div class="finance-breakdown-total"><span>Resultado operativo estimado</span><strong>'+reportUsd(report.profitUsd)+' USD</strong></div></div>';
-      const status=$('#financeReportStatus');if(status)status.textContent='Período '+report.from+' a '+report.to+' · Hora de Bogotá. Importes comparables convertidos a USD con la tasa guardada en cada pago.';
+      const status=$('#financeReportStatus');if(status)status.textContent='';
     }catch(error){
       $('#financeStats').innerHTML='<div class="admin-empty">'+esc(error?.message||'No se pudo calcular el período.')+'</div>';
       $('#financeBreakdown').innerHTML='';if($('#financeCostWarning'))$('#financeCostWarning').hidden=true;
@@ -981,6 +1013,7 @@
     const rows=[['LA COCINA DE KARYNE · REPORTE FINANCIERO'],['Desde',r.from],['Hasta',r.to],['Zona horaria','America/Bogota'],[],
       ['RESULTADO OPERATIVO'],['Indicador','Valor USD'],['Ventas brutas',r.grossSalesUsd],['Devoluciones',r.refundsUsd],['Ventas netas',r.revenueUsd],
       ['Costo conocido de productos vendidos',r.knownCostOfGoodsSoldUsd],['Costo estimado de productos vendidos',r.estimatedCostOfGoodsSoldUsd],['Gastos operativos',r.expensesUsd],['Resultado operativo estimado',r.profitUsd],[],
+      ['COMPRAS Y CARGOS DE ADQUISICIÓN'],['Total de compras de inventario',r.purchasesUsd],['Cargos adicionales incluidos en compras',r.purchaseExtraChargesUsd||0],[],
       ['FLUJO DE CAJA'],['Cobros de ventas',r.cashInUsd],['Compras de inventario pagadas',r.cashOutPurchasesUsd],['Gastos operativos pagados',r.cashOutExpensesUsd],['Devoluciones pagadas',r.cashOutRefundsUsd],['Flujo neto',r.cashFlowUsd],[],
       ['MOVIMIENTO DIARIO'],['Fecha','Venta bruta USD','Devoluciones USD','Venta neta USD','Costo de venta USD','Gastos USD','Compras USD','Ventas'],...(r.daily||[]).map(x=>[x.day,x.grossSalesUsd,x.refundsUsd,x.netSalesUsd,x.costOfGoodsSoldUsd,x.expensesUsd,x.purchasesUsd,x.salesCount]),[],
       ['GASTOS POR CATEGORÍA'],['Categoría','Total USD','Registros'],...(r.expensesByCategory||[]).map(x=>[x.category,x.amountUsd,x.expensesCount])];
@@ -1040,6 +1073,22 @@
     }).join('');
   }
 
+  function renderCustomerPaymentPreferences(customer) {
+    const configuredMethods=Array.isArray(DB.getConfig().paymentMethods)?DB.getConfig().paymentMethods:[];
+    const savedMethods=Array.isArray(customer?.paymentPreferences)?customer.paymentPreferences:[];
+    const legacyMethods=String(customer.payment||'').split(/[;,|+\n]+/).map(value=>value.trim()).filter(Boolean);
+    const methods=[...new Set([...configuredMethods,...savedMethods,...legacyMethods])].filter(Boolean);
+    const selectedMethods=new Set([...savedMethods,...legacyMethods]);
+    $('#editClientPaymentPreferences').innerHTML=methods.length?methods.map(method=>`
+      <label class="customer-preference-option"><input type="checkbox" value="${esc(method)}" ${selectedMethods.has(method)?'checked':''}><span>${esc(method)}</span></label>
+    `).join(''):'<p class="field-help">Configura primero los medios de pago en Configuración.</p>';
+    const currencies=['USD','VES','COP'];
+    const selectedCurrencies=new Set(Array.isArray(customer?.preferredCurrencies)?customer.preferredCurrencies:[]);
+    $('#editClientPreferredCurrencies').innerHTML=currencies.map(currency=>`
+      <label class="customer-preference-option"><input type="checkbox" value="${currency}" ${selectedCurrencies.has(currency)?'checked':''}><span>${currency}</span></label>
+    `).join('');
+  }
+
   function openEditCustomerModal(id) {
     const customer = DB.getCustomers().find(item => item.id === id);
     if (!customer) return toast('No se encontró el cliente.', 'error');
@@ -1058,7 +1107,11 @@
     $('#editClientAddress').value = customer.address || '';
     $('#editClientDelivery').value = customer.delivery || '';
     $('#editClientTime').value = normalizeTimeInput(customer.deliveryTime || '');
-    $('#editClientPayment').value = customer.payment || '';
+    const configuredMethods=Array.isArray(DB.getConfig().paymentMethods)?DB.getConfig().paymentMethods:[];
+    const legacyPaymentMethods=String(customer.payment||'').split(/[;,|+\n]+/).map(value=>value.trim()).filter(Boolean);
+    const legacyPaymentIsMethods=legacyPaymentMethods.length>0&&legacyPaymentMethods.every(method=>configuredMethods.includes(method));
+    $('#editClientPayment').value = legacyPaymentIsMethods ? '' : (customer.payment || '');
+    renderCustomerPaymentPreferences(customer);
     $('#editClientModal').classList.add('open');
   }
 
@@ -1107,7 +1160,9 @@
       address: $('#editClientAddress').value.trim(),
       delivery: $('#editClientDelivery').value,
       deliveryTime: normalizeTimeInput($('#editClientTime').value),
-      payment: $('#editClientPayment').value.trim()
+      payment: $('#editClientPayment').value.trim(),
+      paymentPreferences: Array.from($('#editClientPaymentPreferences').querySelectorAll('input:checked')).map(input=>input.value),
+      preferredCurrencies: Array.from($('#editClientPreferredCurrencies').querySelectorAll('input:checked')).map(input=>input.value)
     };
 
     try {
@@ -1643,13 +1698,66 @@
     return currency==='USD'?1:Number($('#purchaseCostRate')?.value)||0;
   }
 
-  function getPurchaseTotal() {
+  function getPurchaseItemsSubtotalUsd() {
     const currency=getPurchaseCostCurrency(),rate=getPurchaseCostRate();
     if(currency!=='USD'&&(!Number.isFinite(rate)||rate<=0))return 0;
     return purchaseDraftItems.reduce((sum,item)=>{
       const amount=Number(item.unitCostAmount)||0;
       return sum+(Number(item.qty)||0)*(currency==='USD'?amount:amount/rate);
     },0);
+  }
+
+  function getPurchaseExtraChargeCurrency() {
+    return $('#purchaseExtraChargeCurrency')?.value||'USD';
+  }
+
+  function getPurchaseExtraChargeRate() {
+    const currency=getPurchaseExtraChargeCurrency();
+    return currency==='USD'?1:Number($('#purchaseExtraChargeRate')?.value)||0;
+  }
+
+  function getPurchaseExtraChargeUsd() {
+    const amount=Number($('#purchaseExtraChargeAmount')?.value)||0;
+    if(amount<=0)return 0;
+    const currency=getPurchaseExtraChargeCurrency(),rate=getPurchaseExtraChargeRate();
+    if(currency!=='USD'&&(!Number.isFinite(rate)||rate<=0))return 0;
+    return currency==='USD'?amount:amount/rate;
+  }
+
+  function getPurchaseTotal() {
+    return Number((getPurchaseItemsSubtotalUsd()+getPurchaseExtraChargeUsd()).toFixed(2));
+  }
+
+  function renderPurchaseTotalSummary() {
+    const subtotal=getPurchaseItemsSubtotalUsd(),charge=getPurchaseExtraChargeUsd(),total=getPurchaseTotal();
+    const subtotalTarget=$('#purchaseItemsSubtotal'),chargeTarget=$('#purchaseExtraChargeSummary');
+    if(subtotalTarget)subtotalTarget.textContent=fmt(subtotal)+' USD';
+    if(chargeTarget)chargeTarget.textContent=charge>0?'+'+fmt(charge)+' USD':'—';
+    $('#purchaseTotal').textContent=fmt(total)+' USD';
+    updateAdminPaymentSummary('purchasePaymentRows','purchasePaymentSummary',total);
+  }
+
+  async function updatePurchaseExtraChargeCurrency() {
+    const currency=getPurchaseExtraChargeCurrency();
+    const wrap=$('#purchaseExtraChargeRateWrap'),rateInput=$('#purchaseExtraChargeRate');
+    const status=$('#purchaseExtraChargeRateStatus');
+    let rate=1;
+    if(currency==='VES') {
+      wrap.hidden=false;rateInput.readOnly=false;
+      rate=Number(DB.getConfig().vesRate)||0;
+      if(!(rate>0)&&rateInput.dataset.currency==='VES')rate=Number(rateInput.value)||0;
+      rateInput.value=rate>0?String(rate):'';
+      status.textContent=rate>0?'Tasa editable para este cargo.':'Configura la tasa VES en Configuración.';
+    } else if(currency==='COP') {
+      wrap.hidden=false;rateInput.readOnly=true;status.textContent='Consultando tasa COP…';rateInput.value='';
+      try { await loadCopRateInto(rateInput,status); } catch(error) { status.textContent='No se pudo consultar la tasa COP.'; }
+      rate=Number(rateInput.value)||0;
+    } else {
+      wrap.hidden=true;rateInput.readOnly=true;rateInput.value='1';
+    }
+    rateInput.dataset.currency=currency;
+    rateInput.dataset.rate=String(rate||0);
+    renderPurchaseItems();
   }
 
   async function updatePurchaseCostCurrency(convertExisting=true) {
@@ -1955,16 +2063,23 @@ function openConfirmPaymentModal(order) {
     confirmingOrderId = order.id;
     $('#confirmPaymentOrderTotal').textContent = 'Pedido de ' + (order.customer?.name || 'cliente') + ' · Total base: ' + fmt(order.total) + ' USD. El cliente eligió los medios de pago; registra aquí los importes y monedas acordados antes de confirmar.';
     const selectedMethods = String(order.customer?.payment || '').split(/\s*\+\s*/).filter(Boolean);
+    const preferredCurrencies=(Array.isArray(order.customer?.preferredCurrencies)?order.customer.preferredCurrencies:[])
+      .filter(currency=>['USD','VES','COP'].includes(currency));
+    const defaultCurrency=preferredCurrencies[0]||'USD';
     const stored = Array.isArray(order.payments) && order.payments.length
       ? order.payments
-      : selectedMethods.map(method => ({
-          currency: 'USD',
-          amount: selectedMethods.length === 1 ? order.total : '',
-          exchangeRate: null,
+      : selectedMethods.map((method,index) => ({
+          currency: preferredCurrencies[index]||defaultCurrency,
+          amount: selectedMethods.length === 1 && (preferredCurrencies[index]||defaultCurrency)==='USD' ? order.total : '',
+          autoAmount: selectedMethods.length===1,
+          exchangeRate: (preferredCurrencies[index]||defaultCurrency)==='VES' ? (Number(DB.getConfig().vesRate)||null) : null,
           paymentMethod: method
         }));
     if (!stored.length) stored.push({
-      currency: 'USD', amount: order.total, exchangeRate: null,
+      currency: defaultCurrency,
+      amount: defaultCurrency==='USD'?order.total:'',
+      autoAmount:true,
+      exchangeRate: defaultCurrency==='VES'?(Number(DB.getConfig().vesRate)||null):null,
       paymentMethod: DB.getConfig().paymentMethods?.[0] || 'Efectivo'
     });
     renderAdminPaymentRows('confirmPaymentRows', stored);
@@ -2598,6 +2713,34 @@ function paymentStatusSelect(kind,payment) {
     const fields = $('#posNewCustomerFields');
     if (fields) fields.hidden = true;
     updatePosCustomerSelection({matchedByPhone});
+    applyPosCustomerPaymentPreferences(customer);
+  }
+
+  function applyPosCustomerPaymentPreferences(customer) {
+    const configured=Array.isArray(DB.getConfig().paymentMethods)?DB.getConfig().paymentMethods:[];
+    const savedMethods=(Array.isArray(customer.paymentPreferences)?customer.paymentPreferences:[])
+      .filter(method=>configured.includes(method));
+    const savedCurrencies=(Array.isArray(customer.preferredCurrencies)?customer.preferredCurrencies:[])
+      .filter(currency=>['USD','VES','COP'].includes(currency));
+    const count=Math.min(6,Math.max(savedMethods.length,savedCurrencies.length));
+    const existing=adminPaymentRows('posPaymentRows');
+    const edited=existing.some(row=>{
+      const amount=row.querySelector('[data-admin-payment-amount]')?.value;
+      return row.dataset.autoAmount!=='true'&&String(amount||'').trim()!=='';
+    });
+    if(edited)return;
+    const defaultMethod=configured[0]||'Efectivo';
+    const rows=count
+      ? Array.from({length:count},(_,index)=>({
+          currency:savedCurrencies[index]||savedCurrencies[0]||'USD',
+          amount:'',
+          autoAmount:count===1,
+          paymentMethod:savedMethods[index]||savedMethods[0]||defaultMethod,
+          paymentStatus:'verified'
+        }))
+      : [{currency:'USD',amount:'',autoAmount:true,paymentMethod:defaultMethod,paymentStatus:'verified'}];
+    renderAdminPaymentRows('posPaymentRows',rows);
+    updatePosPaymentPreview();
   }
 
   function updatePosCustomerSelection({matchedByPhone = false} = {}) {
@@ -2620,11 +2763,15 @@ function paymentStatusSelect(kind,payment) {
     }
     const phones = posCustomerPhones(customer);
     info.hidden = false;
+    const paymentPreferences=Array.isArray(customer.paymentPreferences)?customer.paymentPreferences:[];
+    const preferredCurrencies=Array.isArray(customer.preferredCurrencies)?customer.preferredCurrencies:[];
     info.innerHTML = `
       <strong>${esc(posCustomerDisplayName(customer))}</strong>
       ${matchedByPhone ? '<span>Este teléfono ya estaba registrado. La venta se vinculará a esta ficha y no se creará un cliente duplicado.</span>' : ''}
       <span>${esc(phones.join(' · ') || 'Sin teléfono registrado')}</span>
       ${customer.address ? '<span>' + esc(customer.address) + '</span>' : ''}
+      ${paymentPreferences.length ? '<span>Medios habituales: '+esc(paymentPreferences.join(' · '))+'</span>' : ''}
+      ${preferredCurrencies.length ? '<span>Monedas habituales: '+esc(preferredCurrencies.join(' · '))+'</span>' : ''}
       <button type="button" class="btn-secondary small" data-pos-change-customer>Cambiar cliente</button>`;
   }
 
@@ -3105,11 +3252,17 @@ function paymentStatusSelect(kind,payment) {
     $('#purchaseForm')?.addEventListener('submit',submitPurchase);
     $('#expenseForm')?.addEventListener('submit',submitExpense);
     $('#purchaseCostCurrency')?.addEventListener('change',()=>updatePurchaseCostCurrency(true));
+    $('#purchaseExtraChargeCurrency')?.addEventListener('change',updatePurchaseExtraChargeCurrency);
+    $('#purchaseExtraChargeAmount')?.addEventListener('input',renderPurchaseTotalSummary);
+    $('#purchaseExtraChargeRate')?.addEventListener('input',()=>{
+      const rate=Number($('#purchaseExtraChargeRate').value)||0;
+      $('#purchaseExtraChargeRate').dataset.rate=String(rate);
+      renderPurchaseTotalSummary();
+    });
     $('#purchaseCostRate')?.addEventListener('input',()=>{
       const rate=Number($('#purchaseCostRate').value)||0;
       $('#purchaseCostRate').dataset.rate=String(rate);
-      $('#purchaseTotal').textContent=fmt(getPurchaseTotal())+' USD';
-      updateAdminPaymentSummary('purchasePaymentRows','purchasePaymentSummary',getPurchaseTotal());
+      renderPurchaseTotalSummary();
     });
     $('#purchaseProductSearch')?.addEventListener('input',event=>renderPurchaseProductSearch(event.target.value));
     $('#purchaseProductResults')?.addEventListener('click',event=>{

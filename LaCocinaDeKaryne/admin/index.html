@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <link rel="icon" type="image/jpeg" href="../img/logo.jpeg?v=20261214-2" sizes="any" />
   <link rel="apple-touch-icon" href="../img/logo.jpeg?v=20261214-1" />
-  <link rel="stylesheet" href="../styles.css?v=20261218-theme-contrast1" />
+  <link rel="stylesheet" href="../styles.css?v=20261218-ops-consistency1" />
   <meta name="robots" content="noindex,nofollow" />
 </head>
 <body>
@@ -346,7 +346,31 @@
                 <textarea id="purchaseNotes" rows="2" placeholder="Detalles, condiciones, proveedor…"></textarea>
               </label>
             </div>
-            <div class="purchase-total-row"><span>Total de compra (base USD)</span><strong id="purchaseTotal">$0.00 USD</strong></div>
+            <div class="purchase-extra-charge">
+              <strong>Cargo adicional de la compra (opcional)</strong>
+              <p class="field-help">Registra el importe real del comprobante: IGTF, recargo del proveedor u otro costo directo de adquisición. No se aplica un porcentaje automático ni se supone que todo pago en dólares causa este impuesto. Los gastos bancarios o generales no vinculados a esta compra se registran en Gastos.</p>
+              <div class="form-grid purchase-extra-charge-fields">
+                <label>Concepto
+                  <input id="purchaseExtraChargeLabel" maxlength="120" placeholder="IGTF, comisión, flete…" />
+                </label>
+                <label>Importe adicional
+                  <input id="purchaseExtraChargeAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+                </label>
+                <label>Moneda del cargo
+                  <select id="purchaseExtraChargeCurrency">
+                    <option value="USD">USD · Dólares</option>
+                    <option value="VES">VES · Bolívares</option>
+                    <option value="COP">COP · Pesos</option>
+                  </select>
+                </label>
+                <label id="purchaseExtraChargeRateWrap" hidden>Tasa del cargo (por USD)
+                  <input id="purchaseExtraChargeRate" type="number" min="0.000001" step="any" inputmode="decimal" />
+                  <span id="purchaseExtraChargeRateStatus" class="field-help"></span>
+                </label>
+              </div>
+              <div class="purchase-extra-charge-summary"><span>Productos: <strong id="purchaseItemsSubtotal">$0.00 USD</strong></span><span>Cargo: <strong id="purchaseExtraChargeSummary">—</strong></span></div>
+            </div>
+            <div class="purchase-total-row"><span>Total a pagar (incluye cargo adicional)</span><strong id="purchaseTotal">$0.00 USD</strong></div>
             <div class="admin-payment-split-wrap">
               <h3>Pagos de la compra</h3>
               <div id="purchasePaymentRows" class="admin-payment-rows"></div>
@@ -466,7 +490,7 @@
             </section>
             <section class="karyne-report-card">
               <h3>🍲 Preparaciones más vendidas</h3>
-              <p>Clasificación por unidades vendidas. El importe mostrado junto a cada preparación es venta bruta.</p>
+              <p>Ranking de preparaciones por unidades vendidas durante el período consultado.</p>
               <div id="salesTopProducts"></div>
             </section>
             <section class="karyne-report-card">
@@ -523,7 +547,7 @@
             </label>
             <button type="button" class="btn-primary small" id="loadFinanceBtn">Calcular resultado</button>
           </div>
-          <div class="stats-grid" id="financeStats"></div>
+          <div class="stats-grid finance-stats-grid" id="financeStats"></div>
           <div id="financeCostWarning" class="finance-warning" hidden></div>
           <div class="karyne-report-grid">
             <section class="karyne-report-card">
@@ -837,8 +861,15 @@
           <label>Hora habitual
             <input type="time" id="editClientTime" step="60" />
           </label>
-          <label class="full">Método de pago habitual
-            <input type="text" id="editClientPayment" />
+          <div class="full customer-payment-preferences">
+            <strong>Medios de pago habituales</strong>
+            <p class="field-help">Son preferencias para futuras operaciones; no reemplazan los importes, monedas ni pagos registrados en cada venta.</p>
+            <div id="editClientPaymentPreferences" class="customer-preference-options"></div>
+            <strong>Monedas habituales</strong>
+            <div id="editClientPreferredCurrencies" class="customer-preference-options"></div>
+          </div>
+          <label class="full">Nota de pago (opcional)
+            <input type="text" id="editClientPayment" maxlength="240" placeholder="Referencia o indicación habitual" />
           </label>
         </div>
       </div>
@@ -969,6 +1000,6 @@
 
   <script src="../db.js?v=20261214-9"></script>
   <script src="../cloud.js?v=20261218-store-rework2"></script>
-  <script src="admin.js?v=20261218-theme-contrast1"></script>
+  <script src="admin.js?v=20261218-ops-consistency1"></script>
 </body>
 </html>

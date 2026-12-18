@@ -11,6 +11,7 @@ const credentialMigration = read("LaCocinaDeKaryne/functions/karyneapi/migration
 const currencyMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261215_ves_sales_currency.sql");
 const refundMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261216_sale_refunds.sql");
 const customerContactsMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261217_customer_contacts.sql");
+const customerPaymentPurchaseChargeMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261218_customer_payment_purchase_extra_charge.sql");
 const paymentReconciliationMigration = read("LaCocinaDeKaryne/functions/karyneapi/migrations/20261217_payment_reconciliation_traceability.sql");
 const admin = read("LaCocinaDeKaryne/admin/admin.js");
 const adminHtml = read("LaCocinaDeKaryne/admin/index.html");
@@ -567,4 +568,49 @@ test("Karyne dark theme improves contrast for the hero badge, controls and admin
   assert.match(publicCss, /:root\[data-theme="dark"\] \.pos-footer[\s\S]*background:#201c25/);
   assert.match(publicCss, /:root\[data-theme="dark"\] \.payment-status-pill\.is-verified/);
   assert.match(publicCss, /:root\[data-theme="dark"\] \.pending-order[\s\S]*color:#f5eadc/);
+});
+
+
+test("Karyne customer payment and currency preferences remain separate from transaction payment ledgers", () => {
+  assert.match(customerPaymentPurchaseChargeMigration, /payment_preferences jsonb NOT NULL DEFAULT '\[\]'::jsonb/);
+  assert.match(customerPaymentPurchaseChargeMigration, /preferred_currencies text\[\]/);
+  assert.match(api, /paymentPreferences: Array\.isArray\(row\.payment_preferences\)/);
+  assert.match(api, /preferredCurrencies: Array\.isArray\(row\.preferred_currencies\)/);
+  assert.match(api, /payment_preferences=\$12::jsonb/);
+  assert.match(api, /preferred_currencies=\$13::text\[\]/);
+  assert.match(api, /payment_preferences=\([\s\S]*jsonb_agg\(DISTINCT pref\.value\)/);
+  assert.match(admin, /function renderCustomerPaymentPreferences\(customer\)/);
+  assert.match(admin, /paymentPreferences: Array\.from\(\$\('#editClientPaymentPreferences'\)/);
+  assert.match(admin, /applyPosCustomerPaymentPreferences\(customer\)/);
+  assert.match(adminHtml, /id="editClientPaymentPreferences"/);
+  assert.match(adminHtml, /id="editClientPreferredCurrencies"/);
+});
+
+test("Karyne purchase extra charges are optional, recorded in original currency and included once in inventory cost", () => {
+  assert.match(customerPaymentPurchaseChargeMigration, /extra_charge_label text NOT NULL DEFAULT ''/);
+  assert.match(customerPaymentPurchaseChargeMigration, /extra_charge_amount numeric/);
+  assert.match(customerPaymentPurchaseChargeMigration, /extra_charge_currency text/);
+  assert.match(customerPaymentPurchaseChargeMigration, /extra_charge_exchange_rate numeric/);
+  assert.match(customerPaymentPurchaseChargeMigration, /extra_charge_usd numeric/);
+  assert.match(api, /extraChargeLabel=String\(body\.extraChargeLabel/);
+  assert.match(api, /const totalUsd=roundMoney\(itemsSubtotalUsd\+extraChargeUsd\)/);
+  assert.match(api, /gb\.base_cost_total\+CASE WHEN \$12::numeric>0/);
+  assert.match(api, /extra_charge_label,extra_charge_amount,extra_charge_currency,extra_charge_exchange_rate,extra_charge_usd/);
+  assert.match(api, /purchaseExtraChargesUsd:safeNumber\(purchases\.extra_charges_usd\)/);
+  assert.match(admin, /function getPurchaseExtraChargeUsd\(\)/);
+  assert.match(admin, /extraChargeExchangeRate:extraChargeCurrency==='USD'\?null:extraChargeExchangeRate/);
+  assert.match(admin, /Cargos adicionales incluidos en compras/);
+  assert.match(adminHtml, /id="purchaseExtraChargeAmount"/);
+  assert.match(adminHtml, /id="purchaseExtraChargeCurrency"/);
+  assert.match(adminHtml, /no se aplica un porcentaje automático/i);
+});
+
+test("Karyne finance summaries wrap help text and sales report no longer shows the period metadata paragraph", () => {
+  assert.match(admin, /Neta − costo vendido − gastos\./);
+  assert.match(admin, /Cobros verificados − pagos\./);
+  assert.match(admin, /if\(status\)status\.textContent='';/);
+  assert.match(admin, /const status=\$\('#financeReportStatus'\);if\(status\)status\.textContent='';/);
+  assert.match(adminHtml, /class="stats-grid finance-stats-grid" id="financeStats"/);
+  assert.match(publicCss, /\.finance-stats-grid \.stat-help[\s\S]*overflow-wrap:anywhere/);
+  assert.doesNotMatch(admin, /Productos: unidades vendidas; importe por producto bruto, sin asignación de devoluciones por artículo/);
 });

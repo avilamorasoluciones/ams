@@ -2269,3 +2269,57 @@ body.pos-modal-open { overflow: hidden; }
 :root[data-theme="dark"] input:focus,
 :root[data-theme="dark"] textarea:focus,
 :root[data-theme="dark"] select:focus { outline-color:#d59ab9; }
+
+
+/* Consistencia operativa: preferencias separadas de pagos reales. */
+.customer-payment-preferences { display:grid;gap:8px; }
+.customer-payment-preferences > strong { font-size:12px;color:var(--text); }
+.customer-preference-options {
+  display:flex;flex-wrap:wrap;gap:7px;min-width:0;margin-bottom:5px;
+}
+.customer-preference-option {
+  display:inline-flex;align-items:center;gap:7px;max-width:100%;
+  padding:7px 10px;border:1px solid var(--border);border-radius:9px;
+  background:var(--pink-50);font-size:11px;font-weight:700;color:var(--text);
+}
+.customer-preference-option input { width:15px;height:15px;flex:0 0 auto;accent-color:var(--pink-500); }
+.finance-stats-grid {
+  display:grid;grid-auto-flow:row;grid-auto-columns:initial;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));
+  overflow:visible;overscroll-behavior:auto;scrollbar-width:auto;
+}
+.finance-stats-grid .stat-help {
+  display:block;max-width:100%;min-width:0;white-space:normal;
+  overflow-wrap:anywhere;word-break:normal;line-height:1.45;
+}
+.purchase-extra-charge {
+  margin:14px 0;padding:13px;border:1px solid var(--border);
+  border-radius:11px;background:var(--pink-50);
+}
+.purchase-extra-charge > strong { display:block;font-size:13px;margin-bottom:4px; }
+.purchase-extra-charge > .field-help { display:block;margin-bottom:10px;line-height:1.5; }
+.purchase-extra-charge-fields { gap:10px; }
+.purchase-extra-charge-fields label { min-width:0; }
+.purchase-extra-charge-fields input,.purchase-extra-charge-fields select { width:100%;min-width:0; }
+.purchase-extra-charge-summary {
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;
+  margin-top:10px;font-size:11px;color:var(--text-muted);
+}
+.purchase-extra-charge-summary strong { color:var(--text);font-variant-numeric:tabular-nums; }
+.purchase-extra-charge-history {
+  margin-top:5px;padding:6px 8px;border-radius:7px;
+  background:var(--pink-50);color:var(--text-muted);font-size:11px;overflow-wrap:anywhere;
+}
+@media (max-width:680px) {
+  .finance-stats-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:9px; }
+  .finance-stats-grid .stat-card { min-width:0;padding:11px; }
+  .finance-stats-grid .stat-card .stat-value { font-size:19px;overflow-wrap:anywhere; }
+  .purchase-extra-charge-fields { grid-template-columns:minmax(0,1fr); }
+  .purchase-extra-charge-summary { flex-direction:column; }
+}
+:root[data-theme="dark"] .customer-preference-option,
+:root[data-theme="dark"] .purchase-extra-charge {
+  background:#302638;border-color:var(--border);color:var(--text);
+}
+:root[data-theme="dark"] .purchase-extra-charge-summary strong,
+:root[data-theme="dark"] .customer-payment-preferences > strong { color:var(--text); }

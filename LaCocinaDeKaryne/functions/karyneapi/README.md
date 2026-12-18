@@ -21,6 +21,7 @@ Función de backend `karyneapi`, desplegada en Neon.
 - `migrations/20261217_multipay_purchases_finance.sql` crea libros de componentes de pago para pedidos y ventas, proveedores, compras, gastos operativos, costo promedio de inventario y campos de costo por línea de venta.
 - `migrations/20261217_purchase_cost_original_currency.sql` conserva el importe, moneda y tasa de cada costo unitario de compra (USD/VES/COP), además del equivalente contable USD.
 - `migrations/20261217_sales_cost_basis_status.sql` guarda si cada costo de venta era conocido, estimado o desconocido cuando se registró la operación.
+- `migrations/20261218_customer_payment_purchase_extra_charge.sql` separa preferencias multimoneda del cliente de los pagos reales y registra cargos adicionales efectivamente cobrados en compras.
 
 ## Operación multimoneda y contabilidad
 
@@ -34,7 +35,7 @@ Función de backend `karyneapi`, desplegada en Neon.
 Los archivos `build-source.part*.b64` contienen el paquete de despliegue. Deben concatenarse en orden antes de decodificarlos:
 
 ```bash
-cat build-source.part*.b64 | base64 -d > karyneapi-source.zip
+cat build-source.part1.b64 build-source.part2.b64 build-source.part3.b64 build-source.part4.b64 build-source.part5.b64 build-source.part6.b64 build-source.part7.b64 build-source.part8.b64 build-source.part9.b64 build-source.part10.b64 build-source.part11.b64 build-source.part12.b64 | base64 -d > karyneapi-source.zip
 ```
 
 El archivo ZIP generado se puede utilizar para desplegar la función en Neon.
