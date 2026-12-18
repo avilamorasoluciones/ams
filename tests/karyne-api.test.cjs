@@ -359,7 +359,7 @@ test("Karyne public checkout selects methods while admin records the payment spl
   assert.match(api, /async function normalizePaymentSplits/);
   assert.match(api, /paymentSnapshot\(payments,totalUsd\)/);
   assert.match(api, /async function createOrder\(body\)[\s\S]*const legacyPayments = Array\.isArray\(body\.payments\)/);
-  assert.match(api, /selectedPaymentMethods\.join\(' \\+ '\)/);
+  assert.ok(api.includes("selectedPaymentMethods.join(' + ')"));
   assert.match(api, /async function manualSale\(body\)[\s\S]*normalizePaymentSplits\(rawPayments,totalUsd/);
   assert.match(api, /INSERT INTO sale_payments/);
   assert.match(api, /INSERT INTO order_payments/);
