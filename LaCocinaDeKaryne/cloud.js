@@ -448,7 +448,10 @@
     setInterval(async () => {
       const activeElement = document.activeElement;
       const editingField = activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(activeElement.tagName);
-      if (!token || document.visibilityState !== 'visible' || refreshInFlight || editingField) return;
+      const currentView = document.querySelector('.admin-view.active')?.dataset.view;
+      const productForm = document.getElementById('productForm');
+      const unsavedProduct = currentView === 'productos' && productForm?.dataset.dirty === 'true';
+      if (!token || document.visibilityState !== 'visible' || refreshInFlight || editingField || unsavedProduct) return;
       refreshInFlight = true;
       try { await refreshAdmin(); }
       catch (error) { console.warn('No se pudo sincronizar el panel:', error); }
