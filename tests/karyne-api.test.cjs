@@ -524,7 +524,7 @@ test("Karyne public checkout selects configured payment methods without collecti
   assert.doesNotMatch(publicScripts, /data-checkout-amount|data-checkout-currency|checkoutRate\(/);
   assert.doesNotMatch(publicHtml, /section-instruction|Guía rápida|Guía/);
   assert.match(publicHtml, /Agregar otro medio/);
-  assert.match(admin, /const selectedMethods = String\(order\.customer\?\.payment/);
+  assert.match(admin, /String\(order\.customer\?\.payment \|\| ''\)\.split/);
   assert.match(api, /const legacyPayments = Array\.isArray\(body\.payments\)/);
 });
 
