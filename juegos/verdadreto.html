@@ -38,7 +38,7 @@
   <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml" />
   <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=25";document.head.appendChild(m);}</script>
   <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=20261215-5" />
+  <link rel="stylesheet" href="styles.css?v=20261223-01-player-roster" />
 <meta name="description" content="Verdad o Reto es un juego gratuito de preguntas y retos para grupos y amigos desde el navegador.">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://avilamorasoluciones.com/juegos/verdadreto.html">
@@ -79,10 +79,25 @@
               <div id="vr-scr-lobby" class="im-screen active">
                 <div class="box stack">
                   <div class="inline-input-group">
-                    <input type="text" id="vr-inpName" placeholder="Añadir víctima..." autocomplete="off" maxlength="18" />
+                    <input type="text" id="vr-inpName" placeholder="Añadir víctima..." autocomplete="off" maxlength="40" />
                     <button type="button" class="btn btn-inline-square" id="vr-btnAddPlayer"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#plus"></use></svg><span>Agregar</span></button>
                   </div>
-                  <div class="player-list" id="vr-uiPlayerList"></div>
+                  
+                  <div class="player-roster-toolbar">
+                    <strong class="player-roster-count" id="vr-uiPlayerCount">0 participantes</strong>
+                    <button type="button" class="btn ghost player-bulk-toggle" id="vr-btnBulkToggle" aria-expanded="false" aria-controls="vr-bulkPanel"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#plus"></use></svg><span>Agregar varios</span></button>
+                  </div>
+                  <div class="player-bulk-panel" id="vr-bulkPanel" hidden>
+                    <label for="vr-bulkInput">Pega los nombres, uno por línea</label>
+                    <textarea id="vr-bulkInput" rows="5" spellcheck="false" placeholder="María José&#10;Diego Andrés&#10;Camila&#10;Andrés Felipe"></textarea>
+                    <p class="player-bulk-status" id="vr-bulkStatus" role="status" aria-live="polite"></p>
+                    <div class="player-bulk-actions">
+                      <button type="button" class="btn ghost" id="vr-btnBulkCancel">Cerrar</button>
+                      <button type="button" class="btn primary" id="vr-btnBulkAdd">Agregar participantes</button>
+                    </div>
+                  </div>
+                  <div class="player-roster-warning" id="vr-rosterWarning" role="alert" hidden></div>
+<div class="player-list" id="vr-uiPlayerList"></div>
                 </div>
 
                 <div class="row">
@@ -125,8 +140,8 @@
     <button type="button" class="fab-btn" onclick="Tools.openModal('cards')" title="Sacar carta" aria-label="Sacar carta"><img src="tool-cards.svg" alt=""></button>
   </div>
   <script src="datos.js?v=20261215-01" defer></script>
-  <script src="scripts.js?v=20261215-01" defer></script>
-  <script src="verdadreto.js?v=20261215-01" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
+  <script src="scripts.js?v=20261223-01-player-roster" defer></script>
+  <script src="verdadreto.js?v=20261223-01-player-roster" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
 </body>
