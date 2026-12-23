@@ -52,6 +52,104 @@ const Utils = (() => {
 })();
 window.Utils = Utils;
 
+const PlayerRosterTools = (() => {
+  function cleanName(value) {
+    return String(value ?? "").trim().replace(/\\s+/g, " ").toLocaleUpperCase("es");
+  }
+  function normalizeName(value) {
+    return cleanName(value).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("es");
+  }
+  function findDuplicates(values) {
+    const groups = new Map();
+    values.forEach(value => {
+      const name = cleanName(value);
+      const key = normalizeName(name);
+      if (!key) return;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(name);
+    });
+    return [...groups.values()].filter(group => group.length > 1);
+  }
+  function duplicateMessage(groups) {
+    const summary = groups.map(group => `${group[0]} (${group.length} personas)`).join("; ");
+    return `Hay nombres repetidos: ${summary}. Para distinguir a todos, agrega segundo nombre o apellido a cada persona que coincida. Ejemplo: MARÍA JOSÉ y MARÍA GABRIELA. Puedes editar los nombres ya agregados con el botón de lápiz.`;
+  }
+  function validateName(name, players, exceptIndex = -1) {
+    const rest = players.filter((_, index) => index !== exceptIndex);
+    const groups = findDuplicates([...rest, name]);
+    return { valid: groups.length === 0, groups };
+  }
+  function ensureUnique(players) {
+    const groups = findDuplicates(players);
+    if (!groups.length) return true;
+    alert(duplicateMessage(groups));
+    return false;
+  }
+  function refresh(prefix, players) {
+    const count = document.getElementById(`${prefix}-uiPlayerCount`);
+    const warning = document.getElementById(`${prefix}-rosterWarning`);
+    const groups = findDuplicates(players);
+    if (count) count.textContent = `${players.length} ${players.length === 1 ? "participante" : "participantes"}`;
+    if (warning) {
+      warning.hidden = groups.length === 0;
+      warning.textContent = groups.length ? duplicateMessage(groups) : "";
+    }
+  }
+  function setStatus(element, message, type = "") {
+    if (!element) return;
+    element.textContent = message;
+    element.classList.toggle("is-error", type === "error");
+    element.classList.toggle("is-success", type === "success");
+  }
+  function bindBulk({ prefix, getPlayers, addPlayers }) {
+    const toggle = document.getElementById(`${prefix}-btnBulkToggle`);
+    const panel = document.getElementById(`${prefix}-bulkPanel`);
+    const input = document.getElementById(`${prefix}-bulkInput`);
+    const status = document.getElementById(`${prefix}-bulkStatus`);
+    const cancel = document.getElementById(`${prefix}-btnBulkCancel`);
+    const add = document.getElementById(`${prefix}-btnBulkAdd`);
+    if (!toggle || !panel || !input || !add) return;
+    toggle.addEventListener("click", () => {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute("aria-expanded", String(!panel.hidden));
+      if (!panel.hidden) input.focus();
+    });
+    input.addEventListener("input", () => {
+      const count = input.value.split(/\\r?\\n/).map(value => value.trim()).filter(Boolean).length;
+      setStatus(status, count ? `${count} nombres detectados. Uno por línea.` : "");
+    });
+    cancel?.addEventListener("click", () => {
+      input.value = "";
+      panel.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+      setStatus(status, "");
+    });
+    add.addEventListener("click", () => {
+      const names = input.value.split(/\\r?\\n/).map(cleanName).filter(Boolean);
+      if (!names.length) {
+        setStatus(status, "Escribe o pega al menos un nombre.", "error");
+        input.focus();
+        return;
+      }
+      const tooLong = names.filter(name => name.length > 40);
+      if (tooLong.length) {
+        setStatus(status, `Cada nombre admite hasta 40 caracteres. Revisa: ${tooLong.slice(0, 4).join(", ")}.`, "error");
+        return;
+      }
+      const groups = findDuplicates([...getPlayers(), ...names]);
+      if (groups.length) {
+        setStatus(status, duplicateMessage(groups), "error");
+        return;
+      }
+      addPlayers(names);
+      input.value = "";
+      setStatus(status, `Se agregaron ${names.length} ${names.length === 1 ? "participante" : "participantes"} correctamente.`, "success");
+    });
+  }
+  return { cleanName, normalizeName, findDuplicates, duplicateMessage, validateName, ensureUnique, refresh, bindBulk };
+})();
+window.PlayerRosterTools = PlayerRosterTools;
+
 function uiIcon(name, extraClass = "") {
   const cls = ["ui-icon", extraClass].filter(Boolean).join(" ");
   return '<svg class="' + cls + '" aria-hidden="true" focusable="false"><use href="ui-icons.svg#' + name + '"></use></svg>';
@@ -143,7 +241,7 @@ const PWA = (() => {
     if ("serviceWorker" in navigator &&
         (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=20261005-49", {
+        navigator.serviceWorker.register("./sw.js?v=20261223-03-player-roster", {
           scope: "./",
           updateViaCache: "none"
         }).catch(() => {});
