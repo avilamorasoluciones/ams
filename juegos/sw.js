@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261223-05-roster-transfer";
+const CACHE_NAME = "ams-games-20261223-06-review";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -12,18 +12,18 @@ const APP_SHELL = [
   "./index.html",
   "./manifest.webmanifest?v=25",
   "./styles.css?v=20261223-02-roster-transfer",
-  "./scripts.js?v=20261223-03-roster-transfer",
+  "./scripts.js?v=20261223-04-review",
   "./datos.js?v=20261215-01",
   "./impostor.html",
   "./impostor.js?v=20261223-02-roster-transfer",
   "./bomba.html",
-  "./bomba.js?v=20261215-01",
+  "./bomba.js?v=20261223-01-review",
   "./nosconocemos.html",
   "./nosconocemos.js?v=20261223-02-roster-transfer",
   "./rompehielo.html",
   "./rompehielo.js?v=20261004-03",
   "./tabu.html",
-  "./tabu.js?v=20261223-03-roster-transfer",
+  "./tabu.js?v=20261223-04-review",
   "./verdadreto.html",
   "./verdadreto.js?v=20261223-02-roster-transfer",
   "./yonunca.html",
