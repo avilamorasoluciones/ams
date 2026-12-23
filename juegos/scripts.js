@@ -329,7 +329,7 @@ const PWA = (() => {
     if ("serviceWorker" in navigator &&
         (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=20261223-11-review", {
+        navigator.serviceWorker.register("./sw.js?v=20261223-12-review", {
           scope: "./",
           updateViaCache: "none"
         }).catch(() => {});
