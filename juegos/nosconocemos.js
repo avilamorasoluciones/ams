@@ -78,7 +78,7 @@ const NosConocemosGame = (() => {
   }
 
   function clearPlayers() {
-    if (!confirm("¿Limpiar los " + players.length + " participantes de ¿Nos conocemos?? Esto no afectará a los demás juegos.")) return;
+    if (!confirm("¿Limpiar los " + players.length + " participantes de este juego (¿Nos conocemos?)? Esto no afectará a los demás juegos.")) return;
     players = []; 
     savePlayers();
     renderPlayers();
