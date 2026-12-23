@@ -1,5 +1,5 @@
 const NosConocemosGame = (() => {
-  const STORAGE_KEY = "avila_mora_players"; // Llave compartida
+  const STORAGE_KEY = "ams_players_nosconocemos_v1";
   let players = [];
   let pool = [];
   let currentMainIndex = 0;
@@ -14,13 +14,12 @@ const NosConocemosGame = (() => {
 
   function loadPlayers() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) { const parsed = JSON.parse(raw); players = Array.isArray(parsed) ? parsed : []; }
+      players = window.PlayerRosterTools.loadForGame("nosconocemos", "avila_mora_players");
     } catch(e) { players = []; }
   }
 
   function savePlayers() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(players)); } catch(e) {}
+    try { window.PlayerRosterTools.saveForGame("nosconocemos", players); } catch(e) {}
   }
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "nc-scr-lobby") {
@@ -79,7 +78,7 @@ const NosConocemosGame = (() => {
   }
 
   function clearPlayers() {
-    if (!confirm("¿Seguro que deseas borrar todos los jugadores? Esto afectará a los demás juegos.")) return;
+    if (!confirm("¿Limpiar los " + players.length + " participantes de ¿Nos conocemos?? Esto no afectará a los demás juegos.")) return;
     players = []; 
     savePlayers();
     renderPlayers();
@@ -234,7 +233,9 @@ const NosConocemosGame = (() => {
         renderPlayers();
         window.emitSound(560, 0.08, "triangle");
       }
-    });
+    });    window.PlayerRosterTools.bindTransfer({ prefix: "nc", game: "nosconocemos", getPlayers: () => players, setPlayers: next => { players = next; savePlayers(); renderPlayers(); } });
+
+
 
     $("nc-btnStart").onclick = startGame;
     $("nc-btnSeeOptions").onclick = showMainSecret;
