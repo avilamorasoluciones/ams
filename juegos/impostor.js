@@ -1,5 +1,5 @@
 const ImpostorGame = (() => {
-  const STORAGE_PLAYERS = "impostor_players_v1";
+  const STORAGE_PLAYERS = "ams_players_impostor_v1";
   const STORAGE_USED = "impostor_used_words_final_ok";
 
   let players = [];
@@ -715,16 +715,13 @@ const ImpostorGame = (() => {
 
   function savePlayers() {
     try {
-      localStorage.setItem(STORAGE_PLAYERS, JSON.stringify(players));
+      window.PlayerRosterTools.saveForGame("impostor", players);
     } catch (error) {}
   }
 
   function loadPlayers() {
     try {
-      const raw = localStorage.getItem(STORAGE_PLAYERS);
-      const parsed = raw ? JSON.parse(raw) : [];
-
-      players = Array.isArray(parsed) ? parsed : [];
+      players = window.PlayerRosterTools.loadForGame("impostor", "impostor_players_v1");
     } catch (error) {
       players = [];
     }
@@ -843,15 +840,13 @@ const ImpostorGame = (() => {
   }
 
   function clearPlayers() {
-    if (!confirm("¿Borrar jugadores?")) {
+    if (!confirm("¿Limpiar los " + players.length + " participantes de Impostor? Esto no afectará a los demás juegos.")) {
       return;
     }
 
     players = [];
 
-    try {
-      localStorage.removeItem(STORAGE_PLAYERS);
-    } catch (error) {}
+    savePlayers();
 
     renderPlayers();
     safeSound(250, 0.12, "sawtooth");
@@ -1595,6 +1590,7 @@ const ImpostorGame = (() => {
     loadUsedWords();
     renderPlayers();
     bindEvents();
+    window.PlayerRosterTools.bindTransfer({ prefix: "i", game: "impostor", getPlayers: () => players, setPlayers: next => { players = next; savePlayers(); renderPlayers(); } });
 
     window.GameSession?.register(saveSession);
     const saved = window.GameSession?.load("impostor");
