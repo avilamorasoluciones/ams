@@ -760,13 +760,16 @@ const ImpostorGame = (() => {
     try { savedDate = localStorage.getItem(STORAGE_USED_DATE); } catch (error) {}
     try { sessionDate = sessionStorage.getItem(STORAGE_USED_DATE); } catch (error) {}
 
-    if (!savedDate || savedDate === today) {
+    // Solo se recuperan historiales con fecha explícita del día actual.
+    // Los datos heredados sin fecha se descartan una sola vez para evitar
+    // que palabras usadas hace días bloqueen el catálogo indefinidamente.
+    if (savedDate === today) {
       try {
         const local = JSON.parse(localStorage.getItem(STORAGE_USED) || "[]");
         if (Array.isArray(local)) stored.push(...local);
       } catch (error) {}
     }
-    if ((!sessionDate || sessionDate === today) && (!savedDate || savedDate === today)) {
+    if (sessionDate === today) {
       try {
         const session = JSON.parse(sessionStorage.getItem(STORAGE_USED) || "[]");
         if (Array.isArray(session)) stored.push(...session);
@@ -774,9 +777,6 @@ const ImpostorGame = (() => {
     }
 
     usedWords = [...new Set(stored.map(normalizeWord).filter(Boolean))];
-    // Compatibilidad con el historial antiguo, que no guardaba fecha.
-    const totalCards = getAllCards().length;
-    if (!savedDate && totalCards > 0 && usedWords.length >= totalCards) usedWords = [];
     usedWordsDate = today;
     saveUsedWords();
   }
