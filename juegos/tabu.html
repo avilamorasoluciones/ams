@@ -188,6 +188,9 @@
       }
       body.tabu-live-round .tabu-live-turn p { justify-content:center; text-align:center; }
     }
+    .tabu-undo-btn { min-height:42px !important; opacity:.9; border:1px dashed var(--border-light) !important; }
+    .tabu-undo-btn:disabled { opacity:.42; cursor:not-allowed; filter:saturate(.4); }
+    .tabu-undo-btn:not(:disabled):active { transform:scale(.98); }
     .tabu-confirm-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     @media (max-width: 520px) {
       .tabu-controls { gap: 8px; }
@@ -367,6 +370,7 @@
                   <button type="button" class="btn success" id="t-btnCorrect"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#check"></use></svg><span>Acierto</span></button>
                   <button type="button" class="btn danger" id="t-btnTaboo"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Tabú</span></button>
                   <button type="button" class="btn ghost btn-full" id="t-btnSkip"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#next"></use></svg><span>Saltar</span></button>
+                  <button type="button" class="btn ghost btn-full tabu-undo-btn" id="t-btnUndo" disabled><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#refresh"></use></svg><span>Deshacer última acción</span></button>
                 </div>
                   <div class="timer-text" id="t-uiTimer">01:00</div>
                   <div class="row row-tight" style="margin-bottom: 8px;">
