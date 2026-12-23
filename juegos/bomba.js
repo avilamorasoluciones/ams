@@ -7,6 +7,7 @@ const BombaGame = (() => {
   let roundTotalTime = 0;
   let halfWarningPlayed = false;
   let nextCategoryChangeAt = 0;
+  let roundExploded = false;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "b-scr-lobby") {
     window.GameSession?.save("bomba", { pool, word: $("b-txtWord")?.textContent || "", screen, timeRemaining, roundEndsAt, roundTotalTime, halfWarningPlayed, nextCategoryChangeAt });
@@ -114,6 +115,7 @@ const BombaGame = (() => {
       return;
     }
 
+    roundExploded = false;
     $("b-txtWord").textContent = pool.pop();
     $("b-bombEmoji").innerHTML = window.uiIcon("bomb");
     $("b-bombEmoji").style.transform = "scale(1)";
@@ -137,7 +139,13 @@ const BombaGame = (() => {
   }
 
   function explode() {
+    if (roundExploded) return;
+    roundExploded = true;
     clearInterval(tickInterval);
+    clearTimeout(bombTimer);
+    tickInterval = null;
+    bombTimer = null;
+    timeRemaining = 0;
     nextCategoryChangeAt = 0;
     window.emitSound(150, 0.5, "sawtooth", 0.8);
     setTimeout(() => window.emitSound(100, 0.8, "sawtooth", 1), 100);
@@ -147,6 +155,12 @@ const BombaGame = (() => {
   function stopGame() {
     clearTimeout(bombTimer);
     clearInterval(tickInterval);
+    bombTimer = null;
+    tickInterval = null;
+    roundExploded = false;
+    timeRemaining = 0;
+    roundEndsAt = 0;
+    nextCategoryChangeAt = 0;
     window.GameSession?.clear("bomba");
     changeScreen("b-scr-lobby");
   }
@@ -156,9 +170,11 @@ const BombaGame = (() => {
     pool = Array.isArray(saved.pool) ? saved.pool : [];
     $("b-txtWord").textContent = saved.word;
     if (saved.screen === "b-scr-boom") {
+      roundExploded = true;
       changeScreen("b-scr-boom");
       return true;
     }
+    roundExploded = false;
     roundTotalTime = Number(saved.roundTotalTime || 0);
     halfWarningPlayed = Boolean(saved.halfWarningPlayed);
     nextCategoryChangeAt = Number(saved.nextCategoryChangeAt || 0);
