@@ -469,7 +469,10 @@ const TabuGame = (() => {
   }
 
   function recordAction(type) {
-    if (timerEndsAt && Date.now() >= timerEndsAt) {
+    // Ignorar clics tardíos o eventos que lleguen después de cerrar el turno.
+    if (!$("t-scr-game")?.classList.contains("active") || !timerEndsAt) return;
+
+    if (Date.now() >= timerEndsAt) {
       clearInterval(timerId);
       timerId = null;
       secondsLeft = 0;
