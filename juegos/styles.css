@@ -4816,3 +4816,24 @@ main#mainContent .game-seo-copy p {
     min-height:58px;
   }
 }
+
+
+/* Registro práctico y validación de participantes compartidos entre juegos. */
+.player-roster-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:10px 0}
+.player-roster-count{color:var(--muted);font-size:.9rem;font-weight:900}
+.player-bulk-toggle{min-height:42px;white-space:normal}
+.player-bulk-panel{display:grid;gap:10px;width:100%;min-width:0;margin:8px 0 12px;padding:14px;box-sizing:border-box;border:1px solid var(--border-light);border-radius:14px;background:var(--card2)}
+.player-bulk-panel[hidden],.player-roster-warning[hidden]{display:none!important}
+.player-bulk-panel label{font-size:.92rem;font-weight:900}
+.player-bulk-panel textarea{display:block;width:100%;min-height:124px;padding:12px;box-sizing:border-box;border:1px solid var(--border-light);border-radius:10px;background:var(--player-bg);color:var(--text);font:inherit;line-height:1.5;resize:vertical}
+.player-bulk-panel textarea:focus{outline:2px solid var(--primary);outline-offset:2px}
+.player-bulk-status{min-height:0;margin:0;color:var(--muted);font-size:.86rem;line-height:1.45;overflow-wrap:anywhere}
+.player-bulk-status.is-error{color:var(--danger);font-weight:800}
+.player-bulk-status.is-success{color:var(--primary);font-weight:800}
+.player-bulk-actions{display:flex;gap:10px;flex-wrap:wrap}
+.player-bulk-actions .btn{flex:1 1 140px;min-height:44px}
+.player-roster-warning{margin:8px 0 12px;padding:11px 13px;border:1px solid var(--danger);border-radius:12px;background:var(--card2);color:var(--text);font-size:.88rem;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.player-tag-name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.player-edit-btn{appearance:none;display:inline-grid;place-items:center;flex:0 0 32px;width:32px;min-height:32px;padding:0;border:1px solid var(--border-light);border-radius:50%;background:transparent;color:var(--primary);cursor:pointer;font-size:1rem;font-weight:900}
+.player-edit-btn:focus-visible,.player-bulk-toggle:focus-visible,.player-bulk-actions .btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media(max-width:520px){.player-roster-toolbar{align-items:stretch}.player-bulk-toggle{width:100%}.player-bulk-actions{display:grid;grid-template-columns:1fr 1fr}}
