@@ -35,16 +35,39 @@ const VerdadRetoGame = (() => {
     const list = $("vr-uiPlayerList");
     if (players.length === 0) {
       list.innerHTML = '<div class="muted center full-width">Añade al menos dos jugadores.</div>';
+      window.PlayerRosterTools.refresh("vr", players);
       return;
     }
     list.innerHTML = players.map((p, i) => `
-      <div class="player-tag">${window.uiIcon("user")} ${window.Utils.escapeHTML(p)} <button type="button" class="delete-btn" data-remove="${i}" aria-label="Eliminar ${window.Utils.escapeHTML(p)}">×</button></div>
+      <div class="player-tag"><span class="player-tag-name">${window.uiIcon("user")} ${window.Utils.escapeHTML(p)}</span><button type="button" class="player-edit-btn" data-edit="${i}" aria-label="Editar ${window.Utils.escapeHTML(p)}" title="Editar nombre">✎</button><button type="button" class="delete-btn" data-remove="${i}" aria-label="Eliminar ${window.Utils.escapeHTML(p)}">×</button></div>
     `).join("");
+    window.PlayerRosterTools.refresh("vr", players);
+  }
+
+  function editPlayer(index) {
+    const realIndex = Number(index);
+    if (!Number.isInteger(realIndex) || !players[realIndex]) return;
+    const entered = prompt("Edita el nombre para distinguir a esta persona:", players[realIndex]);
+    if (entered === null) return;
+    const name = window.PlayerRosterTools.cleanName(entered);
+    if (!name) return alert("El nombre no puede quedar vacío.");
+    const validation = window.PlayerRosterTools.validateName(name, players, realIndex);
+    if (!validation.valid) return alert(window.PlayerRosterTools.duplicateMessage(validation.groups));
+    players[realIndex] = name;
+    savePlayers();
+    renderPlayers();
   }
 
   function addPlayer() {
-    const name = $("vr-inpName").value.trim().toUpperCase();
-    if (!name || players.includes(name)) return;
+    const input = $("vr-inpName");
+    const name = window.PlayerRosterTools.cleanName(input.value);
+    if (!name) return;
+    const validation = window.PlayerRosterTools.validateName(name, players);
+    if (!validation.valid) {
+      alert(window.PlayerRosterTools.duplicateMessage(validation.groups));
+      input.select();
+      return;
+    }
     players.push(name);
     $("vr-inpName").value = "";
     savePlayers();
@@ -61,6 +84,7 @@ const VerdadRetoGame = (() => {
   }
 
   function startGame() {
+    if (!window.PlayerRosterTools.ensureUnique(players)) return;
     if (players.length < 2) return alert("Se necesitan al menos 2 jugadores.");
     
     maxTurns = 9999;
@@ -119,12 +143,28 @@ const VerdadRetoGame = (() => {
     $("vr-inpName").onkeydown = (e) => { if (e.key === "Enter") addPlayer(); };
     
     $("vr-uiPlayerList").onclick = (e) => {
-      if (e.target.closest("[data-remove]")) {
-        players.splice(e.target.dataset.remove, 1);
+      const editButton = e.target.closest("[data-edit]");
+      if (editButton) {
+        editPlayer(editButton.dataset.edit);
+        return;
+      }
+      const removeButton = e.target.closest("[data-remove]");
+      if (removeButton) {
+        players.splice(removeButton.dataset.remove, 1);
         savePlayers();
         renderPlayers();
       }
     };
+    window.PlayerRosterTools.bindBulk({
+      prefix: "vr",
+      getPlayers: () => players,
+      addPlayers: names => {
+        players.push(...names);
+        savePlayers();
+        renderPlayers();
+        window.emitSound(560, 0.08, "triangle");
+      }
+    });
 
     $("vr-btnStart").onclick = startGame;
     $("vr-btnEndChoose").onclick = () => { window.GameSession?.clear("verdadreto"); changeScreen("vr-scr-lobby"); };
