@@ -5,6 +5,7 @@ const ImpostorGame = (() => {
 
   let players = [];
   let usedWords = [];
+  let usedWordsDate = "";
   let roles = [];
   let selectedCard = null;
   let impostorCounts = {};
@@ -26,7 +27,7 @@ const ImpostorGame = (() => {
   let voteWinnerIndex = null;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "i-scr-lobby") {
-    window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: getLocalDateKey(), roles, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
+    window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: usedWordsDate || getLocalDateKey(), roles, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
   }
 
   function $(id) {
@@ -738,9 +739,11 @@ const ImpostorGame = (() => {
   }
 
   function saveUsedWords() {
+    const today = getLocalDateKey();
+    if (usedWordsDate && usedWordsDate !== today) usedWords = [];
+    usedWordsDate = today;
     const unique = [...new Set(usedWords.map(normalizeWord).filter(Boolean))];
     usedWords = unique;
-    const today = getLocalDateKey();
     try {
       localStorage.setItem(STORAGE_USED, JSON.stringify(usedWords));
       localStorage.setItem(STORAGE_USED_DATE, today);
@@ -774,7 +777,17 @@ const ImpostorGame = (() => {
     // Compatibilidad con el historial antiguo, que no guardaba fecha.
     const totalCards = getAllCards().length;
     if (!savedDate && totalCards > 0 && usedWords.length >= totalCards) usedWords = [];
+    usedWordsDate = today;
     saveUsedWords();
+  }
+
+  function ensureUsedWordsCurrentDay() {
+    const today = getLocalDateKey();
+    if (usedWordsDate !== today) {
+      usedWords = [];
+      usedWordsDate = today;
+      saveUsedWords();
+    }
   }
 
   function renderPlayers() {
@@ -893,6 +906,7 @@ const ImpostorGame = (() => {
   }
 
   function pickCard() {
+    ensureUsedWordsCurrentDay();
     const allCards = getAllCards();
 
     if (allCards.length === 0) {
@@ -1623,6 +1637,7 @@ const ImpostorGame = (() => {
         ? saved.usedWords
         : [saved.selectedCard.word];
       usedWords = [...new Set([...usedWords, ...sessionWords].map(normalizeWord).filter(Boolean))];
+      usedWordsDate = getLocalDateKey();
       saveUsedWords();
       roles = Array.isArray(saved.roles) ? saved.roles : [];
       impostorCounts = saved.impostorCounts && typeof saved.impostorCounts === "object" ? saved.impostorCounts : {};
