@@ -497,9 +497,9 @@ const TabuGame = (() => {
       window.emitSound(400, 0.1, "sine");
     }
     updateLiveStats();
-    loadWord();
+    const hasNextWord = loadWord();
     updateUndoButton();
-    saveSession("t-scr-game");
+    saveSession(hasNextWord ? "t-scr-game" : "t-scr-turn-summary");
   }
 
   function finishTurn() {
@@ -552,13 +552,21 @@ const TabuGame = (() => {
   }
 
   function keepGame() {
-    const screen = currentWord && timerEndsAt && Date.now() < timerEndsAt ? "t-scr-game" : "t-scr-preturn";
-    if (screen === "t-scr-game") {
-      secondsLeft = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
-      startTimer(true);
-    } else {
-      setupTurn();
+    if (currentWord && timerEndsAt) {
+      const remaining = timerEndsAt - Date.now();
+      if (remaining > 0) {
+        secondsLeft = Math.max(0, Math.ceil(remaining / 1000));
+        startTimer(true);
+      } else {
+        // El tiempo pudo agotarse mientras se mostraba la confirmación.
+        // Se cierra y contabiliza el turno actual en vez de reiniciarlo.
+        secondsLeft = 0;
+        finishTurn();
+      }
+      return;
     }
+
+    setupTurn();
   }
 
   function confirmCancelGame() {
