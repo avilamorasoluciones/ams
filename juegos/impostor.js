@@ -1,6 +1,7 @@
 const ImpostorGame = (() => {
   const STORAGE_PLAYERS = "ams_players_impostor_v1";
   const STORAGE_USED = "impostor_used_words_final_ok";
+  const STORAGE_USED_DATE = "impostor_used_words_date_v1";
 
   let players = [];
   let usedWords = [];
@@ -25,7 +26,7 @@ const ImpostorGame = (() => {
   let voteWinnerIndex = null;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "i-scr-lobby") {
-    window.GameSession?.save("impostor", { players, usedWords, roles, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
+    window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: getLocalDateKey(), roles, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
   }
 
   function $(id) {
@@ -731,27 +732,48 @@ const ImpostorGame = (() => {
     return String(word || "").trim().toLocaleLowerCase("es");
   }
 
+  function getLocalDateKey() {
+    const now = new Date();
+    return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  }
+
   function saveUsedWords() {
     const unique = [...new Set(usedWords.map(normalizeWord).filter(Boolean))];
     usedWords = unique;
+    const today = getLocalDateKey();
     try {
-
       localStorage.setItem(STORAGE_USED, JSON.stringify(usedWords));
+      localStorage.setItem(STORAGE_USED_DATE, today);
       sessionStorage.setItem(STORAGE_USED, JSON.stringify(usedWords));
+      sessionStorage.setItem(STORAGE_USED_DATE, today);
     } catch (error) {}
   }
 
   function loadUsedWords() {
+    const today = getLocalDateKey();
     const stored = [];
-    try {
-      const local = JSON.parse(localStorage.getItem(STORAGE_USED) || "[]");
-      if (Array.isArray(local)) stored.push(...local);
-    } catch (error) {}
-    try {
-      const session = JSON.parse(sessionStorage.getItem(STORAGE_USED) || "[]");
-      if (Array.isArray(session)) stored.push(...session);
-    } catch (error) {}
+    let savedDate = null;
+    let sessionDate = null;
+    try { savedDate = localStorage.getItem(STORAGE_USED_DATE); } catch (error) {}
+    try { sessionDate = sessionStorage.getItem(STORAGE_USED_DATE); } catch (error) {}
+
+    if (!savedDate || savedDate === today) {
+      try {
+        const local = JSON.parse(localStorage.getItem(STORAGE_USED) || "[]");
+        if (Array.isArray(local)) stored.push(...local);
+      } catch (error) {}
+    }
+    if ((!sessionDate || sessionDate === today) && (!savedDate || savedDate === today)) {
+      try {
+        const session = JSON.parse(sessionStorage.getItem(STORAGE_USED) || "[]");
+        if (Array.isArray(session)) stored.push(...session);
+      } catch (error) {}
+    }
+
     usedWords = [...new Set(stored.map(normalizeWord).filter(Boolean))];
+    // Compatibilidad con el historial antiguo, que no guardaba fecha.
+    const totalCards = getAllCards().length;
+    if (!savedDate && totalCards > 0 && usedWords.length >= totalCards) usedWords = [];
     saveUsedWords();
   }
 
@@ -1596,10 +1618,11 @@ const ImpostorGame = (() => {
     const saved = window.GameSession?.load("impostor");
     if (saved && saved.screen !== "i-scr-lobby" && Array.isArray(saved.players) && saved.selectedCard) {
       players = saved.players;
-      usedWords = [...new Set([
-        ...usedWords,
-        ...(Array.isArray(saved.usedWords) ? saved.usedWords : [])
-      ].map(normalizeWord).filter(Boolean))];
+      const savedDay = saved.usedWordsDate || (saved.savedAt ? new Date(saved.savedAt).getFullYear() + "-" + String(new Date(saved.savedAt).getMonth() + 1).padStart(2, "0") + "-" + String(new Date(saved.savedAt).getDate()).padStart(2, "0") : getLocalDateKey());
+      const sessionWords = savedDay === getLocalDateKey() && Array.isArray(saved.usedWords)
+        ? saved.usedWords
+        : [saved.selectedCard.word];
+      usedWords = [...new Set([...usedWords, ...sessionWords].map(normalizeWord).filter(Boolean))];
       saveUsedWords();
       roles = Array.isArray(saved.roles) ? saved.roles : [];
       impostorCounts = saved.impostorCounts && typeof saved.impostorCounts === "object" ? saved.impostorCounts : {};
