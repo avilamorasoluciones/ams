@@ -1,5 +1,5 @@
 const TabuGame = (() => {
-  const STORAGE_KEY = "avila_mora_players"; // Llave compartida
+  const STORAGE_KEY = "ams_players_tabu_v1";
   const STORAGE_DECK_PREFIX = "ams_tabu_deck_v2:";
   let persistentDeckKey = "";
   let players = [];
@@ -27,13 +27,12 @@ const TabuGame = (() => {
 
   function loadPlayers() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) { const parsed = JSON.parse(raw); players = Array.isArray(parsed) ? parsed : []; }
+      players = window.PlayerRosterTools.loadForGame("tabu", "avila_mora_players");
     } catch(e) { players = []; }
   }
 
   function savePlayers() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(players)); } catch(e) {}
+    try { window.PlayerRosterTools.saveForGame("tabu", players); } catch(e) {}
   }
 
   function normalizeWord(word) {
@@ -131,7 +130,7 @@ const TabuGame = (() => {
   }
 
   function clearPlayers() {
-    if (!confirm("¿Seguro que deseas borrar todos los jugadores? Esto afectará a los demás juegos.")) return;
+    if (!confirm("¿Limpiar los " + players.length + " participantes de Tabú? Esto no afectará a los demás juegos.")) return;
     players = [];
     savePlayers();
     renderPlayers();
@@ -634,7 +633,9 @@ const TabuGame = (() => {
         renderPlayers();
         window.emitSound(560, 0.08, "triangle");
       }
-    });
+    });    window.PlayerRosterTools.bindTransfer({ prefix: "t", game: "tabu", getPlayers: () => players, setPlayers: next => { players = next; savePlayers(); renderPlayers(); } });
+
+
 
     renderCategories();
     $("t-categories")?.addEventListener("change", () => {
