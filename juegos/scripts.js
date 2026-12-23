@@ -75,9 +75,10 @@ const PlayerRosterTools = (() => {
     return "Hay nombres repetidos: " + summary + ". Para distinguir a todos, agrega segundo nombre o apellido a cada persona que coincida. Ejemplo: MARÍA JOSÉ y MARÍA GABRIELA. Puedes editar los nombres ya agregados con el botón de lápiz.";
   }
   function validateName(name, players, exceptIndex = -1) {
-    const rest = players.filter((_, index) => index !== exceptIndex);
-    const groups = findDuplicates([...rest, name]);
-    return { valid: groups.length === 0, groups };
+    const key = normalizeName(name);
+    const conflicts = players.filter((value, index) => index !== exceptIndex && normalizeName(value) === key);
+    const groups = conflicts.length ? [[...conflicts, cleanName(name)]] : [];
+    return { valid: conflicts.length === 0, groups };
   }
   function ensureUnique(players) {
     const groups = findDuplicates(players);
@@ -241,7 +242,7 @@ const PWA = (() => {
     if ("serviceWorker" in navigator &&
         (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=20261223-03-player-roster", {
+        navigator.serviceWorker.register("./sw.js?v=20261223-04-player-roster", {
           scope: "./",
           updateViaCache: "none"
         }).catch(() => {});
