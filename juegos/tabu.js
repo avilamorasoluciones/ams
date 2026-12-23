@@ -22,6 +22,8 @@ const TabuGame = (() => {
   let turnStats = { correct: 0, taboo: 0, skip: 0 };
   let actionHistory = [];
   let countdownTimerId = null;
+  let countdownTimeoutId = null;
+  let countdownStartTimeoutId = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -296,10 +298,24 @@ const TabuGame = (() => {
     changeScreen("t-scr-preturn");
   }
 
-  function startCountdown() {
+  function clearCountdownTimers(hideOverlay = true) {
     clearInterval(countdownTimerId);
+    clearTimeout(countdownTimeoutId);
+    clearTimeout(countdownStartTimeoutId);
+    countdownTimerId = null;
+    countdownTimeoutId = null;
+    countdownStartTimeoutId = null;
+    if (hideOverlay) {
+      const overlay = $("t-countdown");
+      if (overlay) overlay.hidden = true;
+    }
+  }
+
+  function startCountdown() {
+    clearCountdownTimers(true);
     const overlay = $("t-countdown");
     const number = $("t-countdownNumber");
+    if (!overlay || !number) return;
     let count = 5;
 
     overlay.hidden = false;
@@ -311,30 +327,33 @@ const TabuGame = (() => {
 
     countdownTimerId = setInterval(() => {
       count--;
-      if (count >= 1) {
-        number.textContent = count;
+      if (count < 1) return;
+
+      number.textContent = count;
+      number.style.animation = "none";
+      void number.offsetWidth;
+      number.style.animation = "tabu-count-pop .7s ease both";
+      window.emitSound(count === 1 ? 700 : 520, 0.08, "sine");
+      if (count > 1) return;
+
+      clearInterval(countdownTimerId);
+      countdownTimerId = null;
+      countdownTimeoutId = setTimeout(() => {
+        countdownTimeoutId = null;
+        if (!document.getElementById("t-scr-preturn")?.classList.contains("active")) return;
+        number.textContent = "¡YA!";
         number.style.animation = "none";
         void number.offsetWidth;
         number.style.animation = "tabu-count-pop .7s ease both";
-        window.emitSound(count === 1 ? 700 : 520, 0.08, "sine");
-        if (count > 1) return;
+        window.emitSound(900, 0.16, "triangle");
 
-        setTimeout(() => {
-          clearInterval(countdownTimerId);
-          countdownTimerId = null;
-          number.textContent = "¡YA!";
-          number.style.animation = "none";
-          void number.offsetWidth;
-          number.style.animation = "tabu-count-pop .7s ease both";
-          window.emitSound(900, 0.16, "triangle");
-
-          setTimeout(() => {
-            overlay.hidden = true;
-            startTimer();
-          }, 450);
-        }, 1000);
-        return;
-      }
+        countdownStartTimeoutId = setTimeout(() => {
+          countdownStartTimeoutId = null;
+          if (!document.getElementById("t-scr-preturn")?.classList.contains("active")) return;
+          overlay.hidden = true;
+          startTimer();
+        }, 450);
+      }, 1000);
     }, 1000);
   }
 
@@ -527,8 +546,7 @@ const TabuGame = (() => {
   function requestCancelGame() {
     clearInterval(timerId);
     timerId = null;
-    clearInterval(countdownTimerId);
-    countdownTimerId = null;
+    clearCountdownTimers(true);
     $("t-countdown").hidden = true;
     changeScreen("t-scr-cancel");
   }
@@ -545,9 +563,8 @@ const TabuGame = (() => {
 
   function confirmCancelGame() {
     clearInterval(timerId);
-    clearInterval(countdownTimerId);
     timerId = null;
-    countdownTimerId = null;
+    clearCountdownTimers(true);
     timerEndsAt = 0;
     secondsLeft = 0;
     currentWord = null;
@@ -594,9 +611,8 @@ const TabuGame = (() => {
   function returnToLobby() {
     window.GameSession?.clear("tabu");
     clearInterval(timerId);
-    clearInterval(countdownTimerId);
     timerId = null;
-    countdownTimerId = null;
+    clearCountdownTimers(true);
     timerEndsAt = 0;
     secondsLeft = 0;
     currentWord = null;
@@ -656,7 +672,7 @@ const TabuGame = (() => {
     $("t-btnUndo").onclick = undoLastAction;
 
     $("t-btnNextTurn").onclick = advanceNextTurn;
-    $("t-btnRestart").onclick = () => { clearInterval(timerId); clearInterval(countdownTimerId); $("t-countdown").hidden = true; window.GameSession?.clear("tabu"); changeScreen("t-scr-lobby"); };
+    $("t-btnRestart").onclick = () => { clearInterval(timerId); timerId = null; clearCountdownTimers(true); timerEndsAt = 0; secondsLeft = 0; window.GameSession?.clear("tabu"); changeScreen("t-scr-lobby"); };
     $("t-btnBackLobby").onclick = returnToLobby;
 
     renderPlayers();
