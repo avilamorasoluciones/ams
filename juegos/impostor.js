@@ -1646,6 +1646,17 @@ const ImpostorGame = (() => {
 
     window.GameSession?.register(saveSession);
     const saved = window.GameSession?.load("impostor");
+    if (saved && Array.isArray(saved.usedWords)) {
+      // También se conserva el historial cuando "Nueva ronda" dejó el juego
+      // en la pantalla de participantes antes de que se recargara la página.
+      const restoredWords = [
+        ...saved.usedWords,
+        ...(saved.selectedCard?.word ? [saved.selectedCard.word] : [])
+      ];
+      usedWords = [...new Set([...usedWords, ...restoredWords].map(normalizeWord).filter(Boolean))];
+      usedWordsDate = getLocalDateKey();
+      saveUsedWords();
+    }
     if (saved && saved.screen !== "i-scr-lobby" && Array.isArray(saved.players) && saved.selectedCard) {
       players = saved.players;
       const sessionWords = [
