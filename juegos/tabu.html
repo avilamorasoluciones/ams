@@ -297,7 +297,7 @@
                 </div>
 
                 <div class="panel-soft tabu-round-panel" style="margin-bottom: 12px;">
-                  <p class="tabu-round-note"><strong>Cómo funcionan las rondas:</strong> una ronda termina cuando todos los equipos han tenido un turno. Si eliges tres rondas, cada equipo juega tres turnos y quienes dan las pistas van rotando.</p>
+                  <p class="tabu-round-note"><strong>Cómo funciona:</strong> en cada turno, una persona da las pistas y el resto de su equipo intenta adivinar. Una ronda termina cuando todos los equipos han jugado una vez; en cada turno cambia quien da las pistas.</p>
                 </div>
 
                 <div class="config-grid">
@@ -354,8 +354,8 @@
                 <div class="box stack">
                   <span class="label-muted color-accent" id="t-txtTurnRound">Ronda 1</span>
                   <h2 class="big-player-name" id="t-txtActiveTeam">-</h2>
-                  <p class="muted strong-copy">Adivina: <span id="t-txtSpeaker" class="color-primary"></span></p>
-                  <p class="muted strong-copy tabu-active-members">Integrantes: <span id="t-txtActiveMembers" class="color-primary"></span></p>
+                  <p class="muted strong-copy">Da las pistas: <span id="t-txtSpeaker" class="color-primary"></span></p>
+                  <p class="muted strong-copy tabu-active-members">Adivinan: <span id="t-txtActiveMembers" class="color-primary"></span></p>
                   <div class="box panel-soft">
                     <p class="muted"><strong>👀 Equipo que vigila:</strong> <span id="t-txtWatcher" class="color-danger"></span></p>
                     <p class="tabu-watchers muted" id="t-txtWatcherMembers"></p>
@@ -368,7 +368,8 @@
               <div id="t-scr-game" class="im-screen center">
                 <div class="box stack compact">
                   <div class="tabu-live-turn" aria-live="polite" aria-label="Información del turno actual">
-                    <p><span class="tabu-live-label">Adivinando:</span> <strong id="t-liveSpeaker">-</strong></p>
+                    <p><span class="tabu-live-label">Da las pistas:</span> <strong id="t-liveSpeaker">-</strong></p>
+                    <p><span class="tabu-live-label">Adivinan:</span> <strong id="t-liveGuessers">-</strong></p>
                     <p><span class="tabu-live-label">Equipo que juega:</span> <strong id="t-livePlayingTeam">-</strong></p>
                     <p><span class="tabu-live-label">Equipo que vigila:</span> <strong id="t-liveWatchingTeam">-</strong></p>
                   </div>
