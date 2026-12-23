@@ -752,21 +752,30 @@ const ImpostorGame = (() => {
   }
 
   function loadUsedWords() {
+    const today = getLocalDateKey();
     const stored = [];
+    let savedDate = null;
+    let sessionDate = null;
+    try { savedDate = localStorage.getItem(STORAGE_USED_DATE); } catch (error) {}
+    try { sessionDate = sessionStorage.getItem(STORAGE_USED_DATE); } catch (error) {}
 
-    // Se combinan ambos almacenamientos sin filtrar por fecha: la misma partida
-    // puede continuar después de medianoche o tras recargar la página.
-    try {
-      const local = JSON.parse(localStorage.getItem(STORAGE_USED) || "[]");
-      if (Array.isArray(local)) stored.push(...local);
-    } catch (error) {}
-    try {
-      const session = JSON.parse(sessionStorage.getItem(STORAGE_USED) || "[]");
-      if (Array.isArray(session)) stored.push(...session);
-    } catch (error) {}
+    // El historial local de días anteriores no bloquea una partida nueva.
+    // Si había una partida activa, su historial completo se recupera desde GameSession.
+    if (savedDate === today) {
+      try {
+        const local = JSON.parse(localStorage.getItem(STORAGE_USED) || "[]");
+        if (Array.isArray(local)) stored.push(...local);
+      } catch (error) {}
+    }
+    if (sessionDate === today) {
+      try {
+        const session = JSON.parse(sessionStorage.getItem(STORAGE_USED) || "[]");
+        if (Array.isArray(session)) stored.push(...session);
+      } catch (error) {}
+    }
 
     usedWords = [...new Set(stored.map(normalizeWord).filter(Boolean))];
-    usedWordsDate = getLocalDateKey();
+    usedWordsDate = today;
     saveUsedWords();
   }
 
@@ -910,7 +919,7 @@ const ImpostorGame = (() => {
     });
 
     if (available.length === 0) {
-      alert("Ya se utilizaron las 368 palabras disponibles en esta partida. No se repetirá ninguna; vuelve al menú para iniciar una partida nueva.");
+      alert("Ya se utilizaron todas las palabras disponibles en esta partida. No se repetirá ninguna; vuelve al menú para iniciar una partida nueva.");
       return null;
     }
 
@@ -1639,9 +1648,10 @@ const ImpostorGame = (() => {
     const saved = window.GameSession?.load("impostor");
     if (saved && saved.screen !== "i-scr-lobby" && Array.isArray(saved.players) && saved.selectedCard) {
       players = saved.players;
-      const sessionWords = Array.isArray(saved.usedWords)
-        ? saved.usedWords
-        : [saved.selectedCard.word];
+      const sessionWords = [
+        ...(Array.isArray(saved.usedWords) ? saved.usedWords : []),
+        saved.selectedCard.word
+      ];
       usedWords = [...new Set([...usedWords, ...sessionWords].map(normalizeWord).filter(Boolean))];
       usedWordsDate = getLocalDateKey();
       saveUsedWords();
