@@ -38,7 +38,7 @@
   <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml" />
   <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=25";document.head.appendChild(m);}</script>
   <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=20261215-5" />
+  <link rel="stylesheet" href="styles.css?v=20261223-01-player-roster" />
   <style>
     .team-card { padding: 12px; border-radius: 12px; background: var(--player-bg); border: 1px solid var(--border-light); margin-bottom: 10px;}
     .team-name { font-weight: 900; color: var(--primary); margin-bottom: 6px; font-size: 1.1rem; }
@@ -275,10 +275,25 @@
               <div id="t-scr-lobby" class="im-screen active">
                 <div class="box stack">
                   <div class="inline-input-group">
-                    <input type="text" id="t-inpName" placeholder="Añadir jugador..." autocomplete="off" maxlength="18" />
+                    <input type="text" id="t-inpName" placeholder="Añadir jugador..." autocomplete="off" maxlength="40" />
                     <button type="button" class="btn btn-inline-square" id="t-btnAddPlayer"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#plus"></use></svg><span>Agregar</span></button>
                   </div>
-                  <div class="player-list" id="t-uiPlayerList"></div>
+                  
+                  <div class="player-roster-toolbar">
+                    <strong class="player-roster-count" id="t-uiPlayerCount">0 participantes</strong>
+                    <button type="button" class="btn ghost player-bulk-toggle" id="t-btnBulkToggle" aria-expanded="false" aria-controls="t-bulkPanel"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#plus"></use></svg><span>Agregar varios</span></button>
+                  </div>
+                  <div class="player-bulk-panel" id="t-bulkPanel" hidden>
+                    <label for="t-bulkInput">Pega los nombres, uno por línea</label>
+                    <textarea id="t-bulkInput" rows="5" spellcheck="false" placeholder="María José&#10;Diego Andrés&#10;Camila&#10;Andrés Felipe"></textarea>
+                    <p class="player-bulk-status" id="t-bulkStatus" role="status" aria-live="polite"></p>
+                    <div class="player-bulk-actions">
+                      <button type="button" class="btn ghost" id="t-btnBulkCancel">Cerrar</button>
+                      <button type="button" class="btn primary" id="t-btnBulkAdd">Agregar participantes</button>
+                    </div>
+                  </div>
+                  <div class="player-roster-warning" id="t-rosterWarning" role="alert" hidden></div>
+<div class="player-list" id="t-uiPlayerList"></div>
                 </div>
 
                 <div class="panel-soft tabu-round-panel" style="margin-bottom: 12px;">
@@ -428,8 +443,8 @@
     </div>
   </main>
   <script src="datos.js?v=20261215-01" defer></script>
-  <script src="scripts.js?v=20261215-01" defer></script>
-  <script src="tabu.js?v=20261223-01" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
+  <script src="scripts.js?v=20261223-01-player-roster" defer></script>
+  <script src="tabu.js?v=20261223-02-player-roster" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
 </body>
