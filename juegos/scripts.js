@@ -102,6 +102,92 @@ const PlayerRosterTools = (() => {
     element.classList.toggle("is-error", type === "error");
     element.classList.toggle("is-success", type === "success");
   }
+  const GAME_ROSTERS = {
+    tabu: { label: "Tabú", key: "ams_players_tabu_v1" },
+    impostor: { label: "Impostor", key: "ams_players_impostor_v1" },
+    nosconocemos: { label: "¿Nos conocemos?", key: "ams_players_nosconocemos_v1" },
+    verdadreto: { label: "Verdad o Reto", key: "ams_players_verdadreto_v1" }
+  };
+  function loadForGame(game, legacyKey = "") {
+    const config = GAME_ROSTERS[game];
+    if (!config) return [];
+    try {
+      let raw = localStorage.getItem(config.key);
+      if (raw === null) {
+        const legacy = legacyKey ? localStorage.getItem(legacyKey) : null;
+        const parsedLegacy = legacy ? JSON.parse(legacy) : [];
+        const initial = Array.isArray(parsedLegacy) ? parsedLegacy.map(cleanName).filter(Boolean) : [];
+        localStorage.setItem(config.key, JSON.stringify(initial));
+        raw = JSON.stringify(initial);
+      }
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(cleanName).filter(Boolean) : [];
+    } catch { return []; }
+  }
+  function saveForGame(game, players) {
+    const config = GAME_ROSTERS[game];
+    if (!config) return false;
+    try { localStorage.setItem(config.key, JSON.stringify(players)); return true; } catch { return false; }
+  }
+  function bindTransfer({ prefix, game, getPlayers, setPlayers }) {
+    const toolbar = document.querySelector("#" + prefix + "-uiPlayerCount")?.closest(".player-roster-toolbar");
+    if (!toolbar || !GAME_ROSTERS[game]) return;
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "btn ghost player-transfer-toggle";
+    trigger.textContent = "Copiar / mover a otro juego";
+    toolbar.appendChild(trigger);
+    let overlay = null;
+    function close() { overlay?.remove(); overlay = null; document.body.style.overflow = ""; }
+    trigger.addEventListener("click", () => {
+      if (overlay) return;
+      overlay = document.createElement("div");
+      overlay.className = "player-transfer-overlay";
+      overlay.innerHTML = '<section class="player-transfer-modal" role="dialog" aria-modal="true" aria-labelledby="' + prefix + '-transfer-title">' +
+        '<button type="button" class="player-transfer-close" aria-label="Cerrar">×</button>' +
+        '<h2 id="' + prefix + '-transfer-title">Gestionar participantes</h2>' +
+        '<p>Lista actual: <strong>' + GAME_ROSTERS[game].label + '</strong> · ' + getPlayers().length + ' participantes.</p>' +
+        '<label>Acción<select class="player-transfer-action"><option value="copy">Copiar (conservar en este juego)</option><option value="move">Mover (retirar de este juego)</option></select></label>' +
+        '<label>Juego de destino<select class="player-transfer-target">' +
+        Object.entries(GAME_ROSTERS).filter(([id]) => id !== game).map(([id, cfg]) => '<option value="' + id + '">' + cfg.label + '</option>').join("") +
+        '</select></label><p class="player-transfer-note">Los nombres repetidos en el destino se omiten. Si eliges mover, solo se retirarán de esta lista los participantes que se hayan transferido correctamente.</p>' +
+        '<div class="player-transfer-actions"><button type="button" class="btn ghost player-transfer-cancel">Cancelar</button><button type="button" class="btn primary player-transfer-confirm">Continuar</button></div><p class="player-transfer-status" role="status" aria-live="polite"></p></section>';
+      document.body.appendChild(overlay);
+      document.body.style.overflow = "hidden";
+      overlay.addEventListener("click", e => { if (e.target === overlay || e.target.closest(".player-transfer-close") || e.target.closest(".player-transfer-cancel")) close(); });
+      overlay.querySelector(".player-transfer-confirm").addEventListener("click", () => {
+        const source = [...getPlayers()];
+        if (!source.length) { overlay.querySelector(".player-transfer-status").textContent = "No hay participantes para transferir."; return; }
+        const targetId = overlay.querySelector(".player-transfer-target").value;
+        const target = loadForGame(targetId);
+        const targetKeys = new Set(target.map(normalizeName));
+        const accepted = source.filter(name => {
+          const key = normalizeName(name);
+          if (!key || targetKeys.has(key)) return false;
+          targetKeys.add(key);
+          return true;
+        });
+        const skipped = source.length - accepted.length;
+        if (!accepted.length) { overlay.querySelector(".player-transfer-status").textContent = "No se agregó nadie: todos los nombres ya existen en el destino."; return; }
+        const action = overlay.querySelector(".player-transfer-action").value;
+        const targetLabel = GAME_ROSTERS[targetId].label;
+        const question = action === "move"
+          ? "¿Mover " + accepted.length + " participante(s) a " + targetLabel + "? Se retirarán de " + GAME_ROSTERS[game].label + " únicamente los que se transfieran."
+          : "¿Copiar " + accepted.length + " participante(s) a " + targetLabel + "? La lista actual no cambiará.";
+        if (!confirm(question)) return;
+        if (!saveForGame(targetId, [...target, ...accepted])) { alert("No se pudo guardar la lista de destino. La lista original no se modificó."); return; }
+        if (action === "move") {
+          const moved = new Set(accepted.map(normalizeName));
+          setPlayers(source.filter(name => !moved.has(normalizeName(name))));
+        }
+        overlay.querySelector(".player-transfer-status").textContent =
+          (action === "move" ? "Se movieron " : "Se copiaron ") + accepted.length + " participante(s) a " + targetLabel + "." +
+          (skipped ? " Se omitieron " + skipped + " repetido(s)." : "");
+        overlay.querySelector(".player-transfer-confirm").disabled = true;
+      });
+      overlay.querySelector(".player-transfer-close")?.focus();
+    });
+  }
   function bindBulk({ prefix, getPlayers, addPlayers }) {
     const toggle = document.getElementById(prefix + "-btnBulkToggle");
     const panel = document.getElementById(prefix + "-bulkPanel");
@@ -147,7 +233,7 @@ const PlayerRosterTools = (() => {
       setStatus(status, "Se agregaron " + names.length + " " + (names.length === 1 ? "participante" : "participantes") + " correctamente.", "success");
     });
   }
-  return { cleanName, normalizeName, findDuplicates, duplicateMessage, validateName, ensureUnique, refresh, bindBulk };
+  return { cleanName, normalizeName, findDuplicates, duplicateMessage, validateName, ensureUnique, refresh, bindBulk, loadForGame, saveForGame, bindTransfer };
 })();
 window.PlayerRosterTools = PlayerRosterTools;
 
