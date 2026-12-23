@@ -329,7 +329,7 @@ const PWA = (() => {
     if ("serviceWorker" in navigator &&
         (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=20261223-05-roster-transfer", {
+        navigator.serviceWorker.register("./sw.js?v=20261223-06-review", {
           scope: "./",
           updateViaCache: "none"
         }).catch(() => {});
@@ -525,7 +525,6 @@ const Nav = (() => {
       ["tabu.html", "Tabú", "close"],
       ["verdadreto.html", "Verdad o Reto", "flame"],
       ["yonunca.html", "Yo Nunca", "question"],
-      ["batalla.html", "Batalla de Palabras", "question"],
     ];
 
     inner.innerHTML = games.map(([href, label, icon]) =>
