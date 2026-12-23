@@ -54,10 +54,10 @@ window.Utils = Utils;
 
 const PlayerRosterTools = (() => {
   function cleanName(value) {
-    return String(value ?? "").trim().replace(/\\s+/g, " ").toLocaleUpperCase("es");
+    return String(value ?? "").trim().replace(/\s+/g, " ").toLocaleUpperCase("es");
   }
   function normalizeName(value) {
-    return cleanName(value).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("es");
+    return cleanName(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
   }
   function findDuplicates(values) {
     const groups = new Map();
@@ -71,8 +71,8 @@ const PlayerRosterTools = (() => {
     return [...groups.values()].filter(group => group.length > 1);
   }
   function duplicateMessage(groups) {
-    const summary = groups.map(group => `${group[0]} (${group.length} personas)`).join("; ");
-    return `Hay nombres repetidos: ${summary}. Para distinguir a todos, agrega segundo nombre o apellido a cada persona que coincida. Ejemplo: MARÍA JOSÉ y MARÍA GABRIELA. Puedes editar los nombres ya agregados con el botón de lápiz.`;
+    const summary = groups.map(group => group[0] + " (" + group.length + " personas)").join("; ");
+    return "Hay nombres repetidos: " + summary + ". Para distinguir a todos, agrega segundo nombre o apellido a cada persona que coincida. Ejemplo: MARÍA JOSÉ y MARÍA GABRIELA. Puedes editar los nombres ya agregados con el botón de lápiz.";
   }
   function validateName(name, players, exceptIndex = -1) {
     const rest = players.filter((_, index) => index !== exceptIndex);
@@ -86,10 +86,10 @@ const PlayerRosterTools = (() => {
     return false;
   }
   function refresh(prefix, players) {
-    const count = document.getElementById(`${prefix}-uiPlayerCount`);
-    const warning = document.getElementById(`${prefix}-rosterWarning`);
+    const count = document.getElementById(prefix + "-uiPlayerCount");
+    const warning = document.getElementById(prefix + "-rosterWarning");
     const groups = findDuplicates(players);
-    if (count) count.textContent = `${players.length} ${players.length === 1 ? "participante" : "participantes"}`;
+    if (count) count.textContent = players.length + " " + (players.length === 1 ? "participante" : "participantes");
     if (warning) {
       warning.hidden = groups.length === 0;
       warning.textContent = groups.length ? duplicateMessage(groups) : "";
@@ -102,12 +102,12 @@ const PlayerRosterTools = (() => {
     element.classList.toggle("is-success", type === "success");
   }
   function bindBulk({ prefix, getPlayers, addPlayers }) {
-    const toggle = document.getElementById(`${prefix}-btnBulkToggle`);
-    const panel = document.getElementById(`${prefix}-bulkPanel`);
-    const input = document.getElementById(`${prefix}-bulkInput`);
-    const status = document.getElementById(`${prefix}-bulkStatus`);
-    const cancel = document.getElementById(`${prefix}-btnBulkCancel`);
-    const add = document.getElementById(`${prefix}-btnBulkAdd`);
+    const toggle = document.getElementById(prefix + "-btnBulkToggle");
+    const panel = document.getElementById(prefix + "-bulkPanel");
+    const input = document.getElementById(prefix + "-bulkInput");
+    const status = document.getElementById(prefix + "-bulkStatus");
+    const cancel = document.getElementById(prefix + "-btnBulkCancel");
+    const add = document.getElementById(prefix + "-btnBulkAdd");
     if (!toggle || !panel || !input || !add) return;
     toggle.addEventListener("click", () => {
       panel.hidden = !panel.hidden;
@@ -115,8 +115,8 @@ const PlayerRosterTools = (() => {
       if (!panel.hidden) input.focus();
     });
     input.addEventListener("input", () => {
-      const count = input.value.split(/\\r?\\n/).map(value => value.trim()).filter(Boolean).length;
-      setStatus(status, count ? `${count} nombres detectados. Uno por línea.` : "");
+      const count = input.value.split(/\r?\n/).map(value => value.trim()).filter(Boolean).length;
+      setStatus(status, count ? count + " nombres detectados. Uno por línea." : "");
     });
     cancel?.addEventListener("click", () => {
       input.value = "";
@@ -125,7 +125,7 @@ const PlayerRosterTools = (() => {
       setStatus(status, "");
     });
     add.addEventListener("click", () => {
-      const names = input.value.split(/\\r?\\n/).map(cleanName).filter(Boolean);
+      const names = input.value.split(/\r?\n/).map(cleanName).filter(Boolean);
       if (!names.length) {
         setStatus(status, "Escribe o pega al menos un nombre.", "error");
         input.focus();
@@ -133,7 +133,7 @@ const PlayerRosterTools = (() => {
       }
       const tooLong = names.filter(name => name.length > 40);
       if (tooLong.length) {
-        setStatus(status, `Cada nombre admite hasta 40 caracteres. Revisa: ${tooLong.slice(0, 4).join(", ")}.`, "error");
+        setStatus(status, "Cada nombre admite hasta 40 caracteres. Revisa: " + tooLong.slice(0, 4).join(", ") + ".", "error");
         return;
       }
       const groups = findDuplicates([...getPlayers(), ...names]);
@@ -143,7 +143,7 @@ const PlayerRosterTools = (() => {
       }
       addPlayers(names);
       input.value = "";
-      setStatus(status, `Se agregaron ${names.length} ${names.length === 1 ? "participante" : "participantes"} correctamente.`, "success");
+      setStatus(status, "Se agregaron " + names.length + " " + (names.length === 1 ? "participante" : "participantes") + " correctamente.", "success");
     });
   }
   return { cleanName, normalizeName, findDuplicates, duplicateMessage, validateName, ensureUnique, refresh, bindBulk };
