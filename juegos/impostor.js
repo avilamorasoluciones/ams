@@ -767,19 +767,42 @@ const ImpostorGame = (() => {
 
     if (players.length === 0) {
       list.innerHTML = '<div class="muted center full-width">Añade al menos tres jugadores.</div>';
+      window.PlayerRosterTools.refresh("i", players);
       return;
     }
+    list.innerHTML = players.map((player, index) => `
+      <div class="player-tag">
+        <span class="player-tag-name">${window.uiIcon("user")} ${escapeHTML(player)}</span>
+        <button type="button" class="player-edit-btn" data-edit="${index}" aria-label="Editar ${escapeHTML(player)}" title="Editar nombre">✎</button>
+        <button type="button" class="delete-btn" data-remove="${index}" aria-label="Eliminar ${escapeHTML(player)}">×</button>
+      </div>
+    `).join("");
+    window.PlayerRosterTools.refresh("i", players);
+  }
 
-    list.innerHTML = players
-      .map((player, index) => {
-        return `
-          <div class="player-tag">
-            ${window.uiIcon("user")} ${escapeHTML(player)}
-            <button type="button" class="delete-btn" data-remove="${index}" aria-label="Eliminar ${escapeHTML(player)}">×</button>
-          </div>
-        `;
-      })
-      .join("");
+  function editPlayer(index) {
+    const realIndex = Number(index);
+    if (!Number.isInteger(realIndex) || !players[realIndex]) return;
+    const oldName = players[realIndex];
+    const entered = prompt("Edita el nombre para distinguir a esta persona:", oldName);
+    if (entered === null) return;
+    const name = window.PlayerRosterTools.cleanName(entered);
+    if (!name) return alert("El nombre no puede quedar vacío.");
+    const validation = window.PlayerRosterTools.validateName(name, players, realIndex);
+    if (!validation.valid) return alert(window.PlayerRosterTools.duplicateMessage(validation.groups));
+    const oldKey = window.PlayerRosterTools.normalizeName(oldName);
+    const sameNameRemains = players.some((player, index) => index !== realIndex && window.PlayerRosterTools.normalizeName(player) === oldKey);
+    const oldCount = Number(impostorCounts[oldName] || 0);
+    if (!sameNameRemains) {
+      delete impostorCounts[oldName];
+      if (!Number.isFinite(Number(impostorCounts[name]))) impostorCounts[name] = oldCount;
+    } else if (!Number.isFinite(Number(impostorCounts[name]))) {
+      impostorCounts[name] = 0;
+    }
+    players[realIndex] = name;
+    savePlayers();
+    saveSession();
+    renderPlayers();
   }
 
   function addPlayer() {
@@ -790,21 +813,14 @@ const ImpostorGame = (() => {
       return;
     }
 
-    const name = input.value.trim().toUpperCase();
-
-    if (!name) {
+    const name = window.PlayerRosterTools.cleanName(input.value);
+    if (!name) return;
+    const validation = window.PlayerRosterTools.validateName(name, players);
+    if (!validation.valid) {
+      alert(window.PlayerRosterTools.duplicateMessage(validation.groups));
+      input.select();
       return;
     }
-
-    const exists = players.some((player) => {
-      return player.toLowerCase() === name.toLowerCase();
-    });
-
-    if (exists) {
-      input.value = "";
-      return;
-    }
-
     players.push(name);
     input.value = "";
 
@@ -930,7 +946,7 @@ const ImpostorGame = (() => {
       alert(`Con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}, necesitas al menos ${minimum} jugadores.`);
       return;
     }
-
+    if (!window.PlayerRosterTools.ensureUnique(players)) return;
     selectedCard = pickCard();
 
     if (!selectedCard) {
@@ -1532,16 +1548,27 @@ const ImpostorGame = (() => {
 
     if (playerList) {
       playerList.onclick = (event) => {
-        const btn = event.target.closest("[data-remove]");
-
-        if (!btn) {
+        const editButton = event.target.closest("[data-edit]");
+        if (editButton) {
+          editPlayer(parseInt(editButton.getAttribute("data-edit"), 10));
           return;
         }
-
+        const btn = event.target.closest("[data-remove]");
+        if (!btn) return;
         const index = parseInt(btn.getAttribute("data-remove"), 10);
         removePlayer(index);
       };
     }
+    window.PlayerRosterTools.bindBulk({
+      prefix: "i",
+      getPlayers: () => players,
+      addPlayers: names => {
+        players.push(...names);
+        savePlayers();
+        renderPlayers();
+        safeSound(560, 0.08, "triangle");
+      }
+    });
 
     if (voteList) {
       voteList.onclick = (event) => {
