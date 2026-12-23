@@ -289,9 +289,10 @@ const TabuGame = (() => {
     $("t-txtTurnRound").textContent = `Ronda ${currentRound} de ${maxRounds}`;
     $("t-txtActiveTeam").textContent = activeTeam.name;
     $("t-txtSpeaker").textContent = speaker;
-    $("t-txtActiveMembers").textContent = activeTeam.members
-      .filter((_, index) => index !== activeTeam.speakerIdx)
-      .join(" · ");
+    const guessers = activeTeam.members.filter((_, index) => index !== activeTeam.speakerIdx);
+    $("t-txtActiveMembers").textContent = guessers.join(" · ") || "No hay compañeros asignados";
+    const preturnGuessLabel = $("t-txtActiveMembers").parentElement;
+    if (preturnGuessLabel) preturnGuessLabel.firstChild.textContent = guessers.length === 1 ? "Adivina: " : "Adivinan: ";
     $("t-txtWatcher").textContent = watcherTeam.name;
     $("t-txtWatcherMembers").textContent = watcherTeam.members.join(" · ");
 
@@ -363,9 +364,10 @@ const TabuGame = (() => {
     const speaker = activeTeam?.members?.[activeTeam.speakerIdx] || "-";
 
     $("t-liveSpeaker").textContent = speaker;
-    $("t-liveGuessers").textContent = activeTeam?.members
-      ?.filter((_, index) => index !== activeTeam.speakerIdx)
-      .join(" · ") || "Sin participantes";
+    const guessers = activeTeam?.members?.filter((_, index) => index !== activeTeam.speakerIdx) || [];
+    $("t-liveGuessers").textContent = guessers.join(" · ") || "Sin compañeros";
+    const guessersLabel = $("t-liveGuessersLabel");
+    if (guessersLabel) guessersLabel.textContent = guessers.length === 1 ? "Adivina:" : "Adivinan:";
     $("t-livePlayingTeam").textContent = activeTeam?.name || "Equipo";
     $("t-liveWatchingTeam").textContent = watcherTeam?.name || "Equipo";
   }
