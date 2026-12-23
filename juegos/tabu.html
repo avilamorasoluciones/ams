@@ -49,6 +49,7 @@
     .tabu-round-note { font-size: .88rem; line-height: 1.45; margin: 0; }
     .tabu-round-panel { padding: 16px; }
     .tabu-watchers { margin: 0; font-weight: 800; }
+    .tabu-active-members { overflow-wrap:anywhere; line-height:1.45; }
     .tabu-game-context { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .tabu-turn-badge { font-weight: 900; color: var(--primary); }
     .tabu-live-turn { display:grid; gap:7px; margin:2px 0 8px; padding:12px 14px; border:1px solid var(--border-light); border-radius:13px; background:var(--card2); text-align:left; }
@@ -338,6 +339,7 @@
                   <span class="label-muted color-accent" id="t-txtTurnRound">Ronda 1</span>
                   <h2 class="big-player-name" id="t-txtActiveTeam">-</h2>
                   <p class="muted strong-copy">Adivina: <span id="t-txtSpeaker" class="color-primary"></span></p>
+                  <p class="muted strong-copy tabu-active-members">Integrantes: <span id="t-txtActiveMembers" class="color-primary"></span></p>
                   <div class="box panel-soft">
                     <p class="muted"><strong>👀 Equipo que vigila:</strong> <span id="t-txtWatcher" class="color-danger"></span></p>
                     <p class="tabu-watchers muted" id="t-txtWatcherMembers"></p>
@@ -426,7 +428,7 @@
   </main>
   <script src="datos.js?v=20261215-01" defer></script>
   <script src="scripts.js?v=20261215-01" defer></script>
-  <script src="tabu.js?v=20261215-03" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
+  <script src="tabu.js?v=20261223-01" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
 </body>
