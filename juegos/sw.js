@@ -12,7 +12,7 @@ const APP_SHELL = [
   "./index.html",
   "./manifest.webmanifest?v=25",
   "./styles.css?v=20261223-02-roster-transfer",
-  "./scripts.js?v=20261223-07-review",
+  "./scripts.js?v=20261223-08-review",
   "./datos.js?v=20261215-01",
   "./impostor.html",
   "./impostor.js?v=20261223-06-review",
