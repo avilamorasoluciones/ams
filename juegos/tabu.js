@@ -264,6 +264,9 @@ const TabuGame = (() => {
     $("t-txtTurnRound").textContent = `Ronda ${currentRound} de ${maxRounds}`;
     $("t-txtActiveTeam").textContent = activeTeam.name;
     $("t-txtSpeaker").textContent = speaker;
+    $("t-txtActiveMembers").textContent = activeTeam.members
+      .filter((_, index) => index !== activeTeam.speakerIdx)
+      .join(" · ");
     $("t-txtWatcher").textContent = watcherTeam.name;
     $("t-txtWatcherMembers").textContent = watcherTeam.members.join(" · ");
 
