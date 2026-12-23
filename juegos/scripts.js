@@ -103,10 +103,10 @@ const PlayerRosterTools = (() => {
     element.classList.toggle("is-success", type === "success");
   }
   const GAME_ROSTERS = {
-    tabu: { label: "Tabú", key: "ams_players_tabu_v1" },
-    impostor: { label: "Impostor", key: "ams_players_impostor_v1" },
-    nosconocemos: { label: "¿Nos conocemos?", key: "ams_players_nosconocemos_v1" },
-    verdadreto: { label: "Verdad o Reto", key: "ams_players_verdadreto_v1" }
+    tabu: { label: "Tabú", key: "ams_players_tabu_v1", legacy: "avila_mora_players" },
+    impostor: { label: "Impostor", key: "ams_players_impostor_v1", legacy: "impostor_players_v1" },
+    nosconocemos: { label: "¿Nos conocemos?", key: "ams_players_nosconocemos_v1", legacy: "avila_mora_players" },
+    verdadreto: { label: "Verdad o Reto", key: "ams_players_verdadreto_v1", legacy: "avila_mora_players" }
   };
   function loadForGame(game, legacyKey = "") {
     const config = GAME_ROSTERS[game];
@@ -114,7 +114,8 @@ const PlayerRosterTools = (() => {
     try {
       let raw = localStorage.getItem(config.key);
       if (raw === null) {
-        const legacy = legacyKey ? localStorage.getItem(legacyKey) : null;
+        const fallbackKey = legacyKey || config.legacy;
+        const legacy = fallbackKey ? localStorage.getItem(fallbackKey) : null;
         const parsedLegacy = legacy ? JSON.parse(legacy) : [];
         const initial = Array.isArray(parsedLegacy) ? parsedLegacy.map(cleanName).filter(Boolean) : [];
         localStorage.setItem(config.key, JSON.stringify(initial));
