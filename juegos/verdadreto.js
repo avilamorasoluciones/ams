@@ -1,5 +1,5 @@
 const VerdadRetoGame = (() => {
-  const STORAGE_KEY = "avila_mora_players"; // Llave compartida
+  const STORAGE_KEY = "ams_players_verdadreto_v1";
   let players = [];
   let poolVerdad = [];
   let poolReto = [];
@@ -11,13 +11,12 @@ const VerdadRetoGame = (() => {
 
   function loadPlayers() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) { const parsed = JSON.parse(raw); players = Array.isArray(parsed) ? parsed : []; }
+      players = window.PlayerRosterTools.loadForGame("verdadreto", "avila_mora_players");
     } catch(e) { players = []; }
   }
 
   function savePlayers() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(players)); } catch(e) {}
+    try { window.PlayerRosterTools.saveForGame("verdadreto", players); } catch(e) {}
   }
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "vr-scr-lobby") {
@@ -76,7 +75,7 @@ const VerdadRetoGame = (() => {
   }
 
   function clearPlayers() {
-    if (!confirm("¿Seguro que deseas borrar todos los jugadores? Esto afectará a los demás juegos.")) return;
+    if (!confirm("¿Limpiar los " + players.length + " participantes de Verdad o Reto? Esto no afectará a los demás juegos.")) return;
     players = []; 
     savePlayers();
     renderPlayers();
@@ -164,7 +163,9 @@ const VerdadRetoGame = (() => {
         renderPlayers();
         window.emitSound(560, 0.08, "triangle");
       }
-    });
+    });    window.PlayerRosterTools.bindTransfer({ prefix: "vr", game: "verdadreto", getPlayers: () => players, setPlayers: next => { players = next; savePlayers(); renderPlayers(); } });
+
+
 
     $("vr-btnStart").onclick = startGame;
     $("vr-btnEndChoose").onclick = () => { window.GameSession?.clear("verdadreto"); changeScreen("vr-scr-lobby"); };
