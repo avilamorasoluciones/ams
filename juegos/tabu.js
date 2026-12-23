@@ -363,6 +363,9 @@ const TabuGame = (() => {
     const speaker = activeTeam?.members?.[activeTeam.speakerIdx] || "-";
 
     $("t-liveSpeaker").textContent = speaker;
+    $("t-liveGuessers").textContent = activeTeam?.members
+      ?.filter((_, index) => index !== activeTeam.speakerIdx)
+      .join(" · ") || "Sin participantes";
     $("t-livePlayingTeam").textContent = activeTeam?.name || "Equipo";
     $("t-liveWatchingTeam").textContent = watcherTeam?.name || "Equipo";
   }
