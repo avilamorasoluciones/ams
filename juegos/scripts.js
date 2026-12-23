@@ -328,7 +328,7 @@ const PWA = (() => {
     if ("serviceWorker" in navigator &&
         (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=20261223-04-player-roster", {
+        navigator.serviceWorker.register("./sw.js?v=20261223-05-roster-transfer", {
           scope: "./",
           updateViaCache: "none"
         }).catch(() => {});
