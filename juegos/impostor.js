@@ -18,6 +18,7 @@ const ImpostorGame = (() => {
   let timerId = null;
   let timerRunning = false;
   let timerEndsAt = 0;
+  let voteTransitionTimeoutId = null;
   let initialized = false;
 
   let lastVoteIndex = null;
@@ -1193,7 +1194,9 @@ const ImpostorGame = (() => {
 
         safeSound(220, 0.25, "sawtooth");
 
-        setTimeout(() => {
+        clearTimeout(voteTransitionTimeoutId);
+        voteTransitionTimeoutId = setTimeout(() => {
+          voteTransitionTimeoutId = null;
           showVoteScreen();
         }, 700);
       } else {
@@ -1243,6 +1246,8 @@ const ImpostorGame = (() => {
   }
 
   function showVoteScreen() {
+    clearTimeout(voteTransitionTimeoutId);
+    voteTransitionTimeoutId = null;
     clearInterval(timerId);
     timerId = null;
     timerRunning = false;
@@ -1505,6 +1510,8 @@ const ImpostorGame = (() => {
 
   function restartGame() {
     clearInterval(timerId);
+    clearTimeout(voteTransitionTimeoutId);
+    voteTransitionTimeoutId = null;
 
     roles = [];
     selectedCard = null;
