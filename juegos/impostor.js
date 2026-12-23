@@ -740,51 +740,40 @@ const ImpostorGame = (() => {
 
   function saveUsedWords() {
     const today = getLocalDateKey();
-    if (usedWordsDate && usedWordsDate !== today) usedWords = [];
+    // El historial pertenece a la sesión de juego, no al día calendario.
+    // Así una partida larga nunca recupera palabras al pasar la medianoche.
     usedWordsDate = today;
-    const unique = [...new Set(usedWords.map(normalizeWord).filter(Boolean))];
-    usedWords = unique;
-    try {
-      localStorage.setItem(STORAGE_USED, JSON.stringify(usedWords));
-      localStorage.setItem(STORAGE_USED_DATE, today);
-      sessionStorage.setItem(STORAGE_USED, JSON.stringify(usedWords));
-      sessionStorage.setItem(STORAGE_USED_DATE, today);
-    } catch (error) {}
+    usedWords = [...new Set(usedWords.map(normalizeWord).filter(Boolean))];
+
+    try { localStorage.setItem(STORAGE_USED, JSON.stringify(usedWords)); } catch (error) {}
+    try { localStorage.setItem(STORAGE_USED_DATE, today); } catch (error) {}
+    try { sessionStorage.setItem(STORAGE_USED, JSON.stringify(usedWords)); } catch (error) {}
+    try { sessionStorage.setItem(STORAGE_USED_DATE, today); } catch (error) {}
   }
 
   function loadUsedWords() {
-    const today = getLocalDateKey();
     const stored = [];
-    let savedDate = null;
-    let sessionDate = null;
-    try { savedDate = localStorage.getItem(STORAGE_USED_DATE); } catch (error) {}
-    try { sessionDate = sessionStorage.getItem(STORAGE_USED_DATE); } catch (error) {}
 
-    // Solo se recuperan historiales con fecha explícita del día actual.
-    // Los datos heredados sin fecha se descartan una sola vez para evitar
-    // que palabras usadas hace días bloqueen el catálogo indefinidamente.
-    if (savedDate === today) {
-      try {
-        const local = JSON.parse(localStorage.getItem(STORAGE_USED) || "[]");
-        if (Array.isArray(local)) stored.push(...local);
-      } catch (error) {}
-    }
-    if (sessionDate === today) {
-      try {
-        const session = JSON.parse(sessionStorage.getItem(STORAGE_USED) || "[]");
-        if (Array.isArray(session)) stored.push(...session);
-      } catch (error) {}
-    }
+    // Se combinan ambos almacenamientos sin filtrar por fecha: la misma partida
+    // puede continuar después de medianoche o tras recargar la página.
+    try {
+      const local = JSON.parse(localStorage.getItem(STORAGE_USED) || "[]");
+      if (Array.isArray(local)) stored.push(...local);
+    } catch (error) {}
+    try {
+      const session = JSON.parse(sessionStorage.getItem(STORAGE_USED) || "[]");
+      if (Array.isArray(session)) stored.push(...session);
+    } catch (error) {}
 
     usedWords = [...new Set(stored.map(normalizeWord).filter(Boolean))];
-    usedWordsDate = today;
+    usedWordsDate = getLocalDateKey();
     saveUsedWords();
   }
 
   function ensureUsedWordsCurrentDay() {
     const today = getLocalDateKey();
     if (usedWordsDate !== today) {
-      usedWords = [];
+      // Actualiza el marcador de fecha, pero jamás vacía el historial de la partida.
       usedWordsDate = today;
       saveUsedWords();
     }
@@ -921,7 +910,7 @@ const ImpostorGame = (() => {
     });
 
     if (available.length === 0) {
-      alert("Ya se utilizaron todas las palabras disponibles en esta sesión. No se repetirá ninguna; inicia una sesión nueva otro día para volver a jugar.");
+      alert("Ya se utilizaron las 368 palabras disponibles en esta partida. No se repetirá ninguna; vuelve al menú para iniciar una partida nueva.");
       return null;
     }
 
@@ -994,9 +983,11 @@ const ImpostorGame = (() => {
     });
 
     roles = Array(players.length).fill("civil");
-    const candidates = players
-      .map((name, index) => ({ name, index, count: Number(impostorCounts[name] || 0) }))
-      .sort((a, b) => a.count - b.count || Math.random() - 0.5);
+    // Primero se barajan los empates y luego se prioriza a quien menos veces
+    // ha sido impostor. Así se evita usar un comparador aleatorio no consistente.
+    const candidates = shuffle(players
+      .map((name, index) => ({ name, index, count: Number(impostorCounts[name] || 0) })))
+      .sort((a, b) => a.count - b.count);
 
     for (let i = 0; i < impostors; i++) {
       const candidate = candidates[i];
@@ -1211,6 +1202,13 @@ const ImpostorGame = (() => {
       timerId = null;
       timerRunning = false;
       timerEndsAt = 0;
+
+      // Si la pausa coincide con el vencimiento, no dejar el juego detenido en 00:00.
+      if (secondsLeft <= 0) {
+        showVoteScreen();
+        return;
+      }
+
       updateTimer();
 
       if (btn) {
@@ -1518,6 +1516,15 @@ const ImpostorGame = (() => {
     changeScreen("i-scr-lobby");
   }
 
+  function returnToLobby() {
+    restartGame();
+    // "Nueva ronda" conserva el historial; "Volver al menú" inicia otra partida.
+    usedWords = [];
+    usedWordsDate = getLocalDateKey();
+    saveUsedWords();
+    window.GameSession?.clear("impostor");
+  }
+
   function bindEvents() {
     const addBtn = $("i-btnAddPlayer");
     const clearBtn = $("i-btnClearPlayers");
@@ -1565,7 +1572,7 @@ const ImpostorGame = (() => {
 
     const backLobbyBtn = $("i-btnBackLobby");
     if (backLobbyBtn) {
-      backLobbyBtn.onclick = restartGame;
+      backLobbyBtn.onclick = returnToLobby;
     }
 
     if (input) {
@@ -1632,8 +1639,7 @@ const ImpostorGame = (() => {
     const saved = window.GameSession?.load("impostor");
     if (saved && saved.screen !== "i-scr-lobby" && Array.isArray(saved.players) && saved.selectedCard) {
       players = saved.players;
-      const savedDay = saved.usedWordsDate || (saved.savedAt ? new Date(saved.savedAt).getFullYear() + "-" + String(new Date(saved.savedAt).getMonth() + 1).padStart(2, "0") + "-" + String(new Date(saved.savedAt).getDate()).padStart(2, "0") : getLocalDateKey());
-      const sessionWords = savedDay === getLocalDateKey() && Array.isArray(saved.usedWords)
+      const sessionWords = Array.isArray(saved.usedWords)
         ? saved.usedWords
         : [saved.selectedCard.word];
       usedWords = [...new Set([...usedWords, ...sessionWords].map(normalizeWord).filter(Boolean))];
