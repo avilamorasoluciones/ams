@@ -1246,6 +1246,7 @@ const ImpostorGame = (() => {
   }
 
   function showVoteScreen() {
+    if ($("i-scr-vote")?.classList.contains("active")) return;
     clearTimeout(voteTransitionTimeoutId);
     voteTransitionTimeoutId = null;
     clearInterval(timerId);
@@ -1537,6 +1538,7 @@ const ImpostorGame = (() => {
     // "Nueva ronda" conserva el historial; "Volver al menú" inicia otra partida.
     usedWords = [];
     usedWordsDate = getLocalDateKey();
+    impostorCounts = {};
     saveUsedWords();
     window.GameSession?.clear("impostor");
   }
@@ -1653,6 +1655,10 @@ const ImpostorGame = (() => {
 
     window.GameSession?.register(saveSession);
     const saved = window.GameSession?.load("impostor");
+    if (saved?.impostorCounts && typeof saved.impostorCounts === "object" && !Array.isArray(saved.impostorCounts)) {
+      // Mantener la rotación justa de impostores entre rondas si se recarga en el lobby.
+      impostorCounts = saved.impostorCounts;
+    }
     if (saved && Array.isArray(saved.usedWords)) {
       // También se conserva el historial cuando "Nueva ronda" dejó el juego
       // en la pantalla de participantes antes de que se recargara la página.
