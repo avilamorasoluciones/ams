@@ -20,6 +20,7 @@ const TabuGame = (() => {
   let timerEndsAt = 0;
   let currentWord = null;
   let turnStats = { correct: 0, taboo: 0, skip: 0 };
+  let actionHistory = [];
   let countdownTimerId = null;
 
   function $(id) { return document.getElementById(id); }
@@ -74,7 +75,7 @@ const TabuGame = (() => {
   }
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "t-scr-lobby") {
-    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, currentRound, maxRounds, activeTeamIndex, timePerTurn, secondsLeft, timerEndsAt, currentWord, turnStats, screen, savedAt: Date.now() });
+    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, currentRound, maxRounds, activeTeamIndex, timePerTurn, secondsLeft, timerEndsAt, currentWord, turnStats, actionHistory, screen, savedAt: Date.now() });
   }
 
   function changeScreen(id) {
@@ -251,6 +252,8 @@ const TabuGame = (() => {
     }
 
     turnStats = { correct: 0, taboo: 0, skip: 0 };
+    actionHistory = [];
+    updateUndoButton();
     updateLiveStats();
 
     const activeTeam = teams[activeTeamIndex];
@@ -393,6 +396,33 @@ const TabuGame = (() => {
     return true;
   }
 
+  function updateUndoButton() {
+    const button = $("t-btnUndo");
+    if (button) button.disabled = actionHistory.length === 0;
+  }
+
+  function renderCurrentWord() {
+    if (!currentWord) return;
+    $("t-catBadge").textContent = displayCategory(currentWord.cat);
+    $("t-txtMainWord").textContent = currentWord.word;
+    $("t-uiForbiddenList").innerHTML = currentWord.forbidden.map(w => `<li>${window.Utils.escapeHTML(w)}</li>`).join("");
+  }
+
+  function undoLastAction() {
+    if (!actionHistory.length || !$("t-scr-game").classList.contains("active")) return;
+    const previous = actionHistory.pop();
+    pool = [...previous.pool];
+    usedWords = [...previous.usedWords];
+    currentWord = previous.currentWord;
+    turnStats = { ...previous.turnStats };
+    savePersistentDeck();
+    renderCurrentWord();
+    updateLiveStats();
+    updateUndoButton();
+    saveSession("t-scr-game");
+    window.emitSound(520, 0.08, "sine");
+  }
+
   function recordAction(type) {
     if (timerEndsAt && Date.now() >= timerEndsAt) {
       clearInterval(timerId);
@@ -402,6 +432,14 @@ const TabuGame = (() => {
       finishTurn();
       return;
     }
+
+    actionHistory.push({
+      type,
+      currentWord,
+      pool: [...pool],
+      usedWords: [...usedWords],
+      turnStats: { ...turnStats }
+    });
 
     if (type === 'correct') {
       turnStats.correct++;
@@ -415,6 +453,7 @@ const TabuGame = (() => {
     }
     updateLiveStats();
     loadWord();
+    updateUndoButton();
     saveSession("t-scr-game");
   }
 
@@ -487,6 +526,7 @@ const TabuGame = (() => {
     secondsLeft = 0;
     currentWord = null;
     turnStats = { correct: 0, taboo: 0, skip: 0 };
+    actionHistory = [];
     window.GameSession?.clear("tabu");
     teamNameDrafts = [];
     pool = [];
@@ -535,6 +575,7 @@ const TabuGame = (() => {
     secondsLeft = 0;
     currentWord = null;
     turnStats = { correct: 0, taboo: 0, skip: 0 };
+    actionHistory = [];
     changeScreen("t-scr-lobby");
   }
 
@@ -568,6 +609,7 @@ const TabuGame = (() => {
     $("t-btnCorrect").onclick = () => { setActionFeedback($("t-btnCorrect")); recordAction("correct"); };
     $("t-btnTaboo").onclick = () => { setActionFeedback($("t-btnTaboo")); recordAction("taboo"); };
     $("t-btnSkip").onclick = () => { setActionFeedback($("t-btnSkip")); recordAction("skip"); };
+    $("t-btnUndo").onclick = undoLastAction;
 
     $("t-btnNextTurn").onclick = advanceNextTurn;
     $("t-btnRestart").onclick = () => { clearInterval(timerId); clearInterval(countdownTimerId); $("t-countdown").hidden = true; window.GameSession?.clear("tabu"); changeScreen("t-scr-lobby"); };
@@ -604,6 +646,8 @@ const TabuGame = (() => {
       persistentDeckKey = getDeckKey();
       savePersistentDeck();
       turnStats = saved.turnStats || { correct: 0, taboo: 0, skip: 0 };
+      actionHistory = Array.isArray(saved.actionHistory) ? saved.actionHistory : [];
+      updateUndoButton();
       renderPlayers();
       if (saved.screen === "t-scr-teams") {
         renderTeamSetup();
