@@ -64,6 +64,25 @@
     .tabu-next-note { margin: 0; }
     .tabu-category-field { min-width:0; margin:16px 0 10px; padding:14px 16px 16px; border:1px solid var(--border-light); border-radius:14px; background:var(--card2); }
     .tabu-category-field legend { padding:0 8px; margin-left:6px; font-weight:800; }
+    .tabu-deck-manager { margin-top:14px; padding:14px; border:1px solid var(--border-light); border-radius:14px; background:var(--card2); }
+    .tabu-deck-manager h3 { margin:0 0 5px; font-size:1rem; }
+    .tabu-deck-manager > p { margin:0 0 10px; font-size:.84rem; color:var(--muted); }
+    .tabu-deck-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-top:1px solid var(--border-light); }
+    .tabu-deck-info { display:grid; gap:2px; min-width:0; }
+    .tabu-deck-info span,.tabu-deck-info small { color:var(--muted); font-size:.78rem; }
+    .tabu-deck-exhausted { color:var(--warning) !important; font-weight:800; }
+    .tabu-deck-reset { min-height:36px; padding:6px 10px; font-size:.78rem; flex-shrink:0; }
+    .tabu-deck-manager-footer { margin-top:10px; }
+    .tabu-deck-decision { position:fixed; inset:0; z-index:10020; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(0,0,0,.78); backdrop-filter:blur(7px); }
+    .tabu-deck-decision[hidden] { display:none; }
+    .tabu-deck-dialog { width:min(100%,520px); max-height:min(90vh,760px); overflow:auto; padding:22px; border:1px solid var(--border-light); border-radius:20px; background:var(--card,var(--player-bg)); box-shadow:0 24px 80px rgba(0,0,0,.4); text-align:center; animation:tabu-deck-in .24s ease both; }
+    .tabu-deck-dialog h2 { margin:8px 0; font-size:clamp(1.35rem,5vw,1.8rem); }
+    .tabu-deck-dialog p { line-height:1.5; }
+    .tabu-deck-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin:12px 0; }
+    .tabu-deck-chip { padding:7px 12px; border-radius:999px; background:var(--card2); border:1px solid var(--border-light); font-weight:800; }
+    .tabu-deck-options { display:grid; gap:10px; margin-top:16px; }
+    .tabu-deck-options .btn { min-height:54px; white-space:normal; }
+    @keyframes tabu-deck-in { from { opacity:0; transform:translateY(12px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
     .tabu-category-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px; }
     .tabu-category-list .game-category-option { display:flex; align-items:center; gap:9px; padding:11px 13px; border:1px solid var(--border-light); border-radius:12px; background:var(--player-bg); cursor:pointer; min-height:46px; }
     .tabu-category-list input { margin:0; width:18px; height:18px; accent-color:var(--accent,var(--primary)); }
@@ -254,6 +273,21 @@
 
   </header>
 
+  <div id="t-deckDecision" class="tabu-deck-decision" hidden role="dialog" aria-modal="true" aria-labelledby="t-deckDecisionTitle">
+    <div class="tabu-deck-dialog">
+      <div aria-hidden="true" style="font-size:2.2rem">🃏</div>
+      <h2 id="t-deckDecisionTitle">¡Se agotaron algunas categorías!</h2>
+      <p id="t-deckDecisionMessage" class="muted">El grupo debe decidir cómo continuar.</p>
+      <div id="t-deckDecisionCategories" class="tabu-deck-chips"></div>
+      <p class="muted">¿Qué decide el grupo?</p>
+      <div class="tabu-deck-options">
+        <button type="button" class="btn success" id="t-btnDeckContinue">Seguir jugando y permitir repeticiones</button>
+        <button type="button" class="btn danger" id="t-btnDeckFinish">Terminar la partida y ver quién ganó</button>
+      </div>
+      <p class="muted" style="font-size:.78rem;margin:12px 0 0">Acuerden una opción entre todos y confírmenla aquí. No hay votación ni es necesario pasar el dispositivo.</p>
+    </div>
+  </div>
+
   <div id="t-countdown" class="tabu-countdown" hidden aria-live="assertive" aria-label="Cuenta regresiva para comenzar">
     <div id="t-countdownNumber" class="tabu-countdown-number">3</div>
   </div>
@@ -358,6 +392,15 @@
                   <p class="muted">Marca todas las categorías que quieras incluir en la partida.</p>
                   <div id="t-categories" class="tabu-category-list"></div>
                 </fieldset>
+
+                <section class="tabu-deck-manager" aria-labelledby="t-deckManagerTitle">
+                  <h3 id="t-deckManagerTitle">Control de mazos</h3>
+                  <p>Palabras utilizadas en este dispositivo por categoría. Al reiniciar un mazo, sus palabras vuelven a estar disponibles.</p>
+                  <div id="t-deckStats" aria-live="polite"></div>
+                  <div class="tabu-deck-manager-footer">
+                    <button type="button" class="btn ghost" id="t-btnResetAllDecks">Reiniciar todos los mazos</button>
+                  </div>
+                </section>
 
                 <div class="row">
                   <button type="button" class="btn danger" id="t-btnClearPlayers"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#trash"></use></svg><span>Limpiar</span></button>
@@ -470,7 +513,7 @@
   </main>
   <script src="datos.js?v=20261215-01" defer></script>
   <script src="scripts.js?v=20261223-11-review" defer></script>
-  <script src="tabu.js?v=20261223-13-team-order" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
+  <script src="tabu.js?v=20261224-01-deck-cycles" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
 </body>
