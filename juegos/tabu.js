@@ -14,8 +14,7 @@ const TabuGame = (() => {
   let maxRounds = 3;
   let activeTeamIndex = 0;
   let timePerTurn = 60;
-  let roleModeEnabled = false;
-  let roleMode = "one";
+  let roleMode = "classic";
 
   let timerId = null;
   let secondsLeft = 0;
@@ -78,7 +77,7 @@ const TabuGame = (() => {
   }
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "t-scr-lobby") {
-    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, currentRound, maxRounds, activeTeamIndex, timePerTurn, roleModeEnabled, roleMode, secondsLeft, timerEndsAt, currentWord, turnStats, actionHistory, screen, savedAt: Date.now() });
+    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, currentRound, maxRounds, activeTeamIndex, timePerTurn, roleMode, secondsLeft, timerEndsAt, currentWord, turnStats, actionHistory, screen, savedAt: Date.now() });
   }
 
   function changeScreen(id) {
@@ -173,8 +172,7 @@ const TabuGame = (() => {
 
     maxRounds = parseInt($("t-selRounds").value);
     timePerTurn = parseInt($("t-selTime").value);
-    roleModeEnabled = $("t-chkRoleMode")?.checked === true;
-    roleMode = $("t-selRoleMode")?.value === "half" ? "half" : "one";
+    roleMode = ["classic", "duel", "half"].includes($("t-selRoleMode")?.value) ? $("t-selRoleMode").value : "classic";
 
     const seenWords = new Set();
     const uniqueCards = DB_TABU.filter(card => {
@@ -274,14 +272,24 @@ const TabuGame = (() => {
     return "Siguiente: " + (nextTeam?.name || "Equipo") + (nextSpeaker ? " · habla " + nextSpeaker : "");
   }
 
+  function updateRoleModeHint() {
+    const hint = $("t-roleModeHint");
+    if (!hint) return;
+    const numTeams = Math.max(1, parseInt($("t-selTeams")?.value || "2", 10));
+    const base = Math.floor(players.length / numTeams);
+    const remainder = players.length % numTeams;
+    const hasTwoPersonTeam = base === 2 || (base < 2 && remainder > 0);
+    hint.textContent = hasTwoPersonTeam ? "En equipos de 2, las tres modalidades se ajustan automáticamente a 1 persona dando pistas y 1 adivinando." : "En equipos impares, Mitad y mitad asigna una persona más al grupo que da las pistas. Los roles rotan en cada turno.";
+  }
+
   function getTurnRoles(team) {
     const members = team?.members || [];
     const count = members.length;
     if (!count) return { speakers: [], guessers: [] };
     const start = ((Number(team.speakerIdx) || 0) % count + count) % count;
     const at = offset => members[(start + offset) % count];
-    if (!roleModeEnabled) return { speakers: [at(0)], guessers: members.filter((_, i) => i !== start) };
-    if (roleMode === "one") return { speakers: [at(0)], guessers: count > 1 ? [at(1)] : [] };
+    if (roleMode === "classic") return { speakers: [at(0)], guessers: members.filter((_, i) => i !== start) };
+    if (roleMode === "duel" || count === 2) return { speakers: [at(0)], guessers: count > 1 ? [at(1)] : [] };
     const speakerCount = Math.ceil(count / 2);
     const guesserCount = Math.floor(count / 2);
     return {
@@ -696,12 +704,8 @@ const TabuGame = (() => {
       selectedCategories = readSelectedCategories();
       saveSession();
     });
-    const roleModeCheckbox = $("t-chkRoleMode");
-    const roleModeOptions = $("t-selRoleMode")?.closest(".tabu-role-options");
-    const syncRoleModeOptions = () => { if (roleModeOptions) roleModeOptions.style.display = roleModeCheckbox?.checked ? "" : "none"; };
-    roleModeCheckbox?.addEventListener("change", () => { roleModeEnabled = roleModeCheckbox.checked; syncRoleModeOptions(); saveSession(); });
-    $("t-selRoleMode")?.addEventListener("change", () => { roleMode = $("t-selRoleMode").value === "half" ? "half" : "one"; saveSession(); });
-    syncRoleModeOptions();
+    $("t-selRoleMode")?.addEventListener("change", () => { roleMode = ["classic", "duel", "half"].includes($("t-selRoleMode").value) ? $("t-selRoleMode").value : "classic"; updateRoleModeHint(); saveSession(); });
+    $("t-selTeams")?.addEventListener("change", updateRoleModeHint);
     $("t-btnStart").onclick = startGame;
     $("t-btnConfirmTeams").onclick = confirmTeamNames;
     $("t-btnStartTurn").onclick = startCountdown;
@@ -720,6 +724,7 @@ const TabuGame = (() => {
     $("t-btnBackLobby").onclick = returnToLobby;
 
     renderPlayers();
+    updateRoleModeHint();
     window.GameSession?.register(saveSession);
     const saved = window.GameSession?.load("tabu");
     if (Array.isArray(saved?.selectedCategories)) {
@@ -738,12 +743,9 @@ const TabuGame = (() => {
       maxRounds = Number(saved.maxRounds || 3);
       activeTeamIndex = Number(saved.activeTeamIndex || 0);
       timePerTurn = Number(saved.timePerTurn || 60);
-      roleModeEnabled = saved.roleModeEnabled === true;
-      roleMode = saved.roleMode === "half" ? "half" : "one";
-      if ($("t-chkRoleMode")) $("t-chkRoleMode").checked = roleModeEnabled;
+      roleMode = ["classic", "duel", "half"].includes(saved.roleMode) ? saved.roleMode : (saved.roleModeEnabled === true ? (saved.roleMode === "half" ? "half" : "duel") : "classic");
       if ($("t-selRoleMode")) $("t-selRoleMode").value = roleMode;
-      const roleOptions = $("t-selRoleMode")?.closest(".tabu-role-options");
-      if (roleOptions) roleOptions.style.display = roleModeEnabled ? "" : "none";
+      updateRoleModeHint();
       secondsLeft = Number(saved.secondsLeft || 0);
       timerEndsAt = Number(saved.timerEndsAt || 0);
       currentWord = saved.currentWord || null;
