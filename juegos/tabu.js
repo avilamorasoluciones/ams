@@ -1,7 +1,10 @@
 const TabuGame = (() => {
   const STORAGE_KEY = "ams_players_tabu_v1";
-  const STORAGE_DECK_PREFIX = "ams_tabu_deck_v2:";
-  let persistentDeckKey = "";
+  const STORAGE_USAGE_PREFIX = "ams_tabu_used_v1:";
+  let categoryUsage = {};
+  let depletedCategories = [];
+  let deckDecisionPending = false;
+  let decisionResumeMode = "";
   let players = [];
   let teams = [];
   let teamNameDrafts = [];
@@ -43,42 +46,180 @@ const TabuGame = (() => {
     return String(word || "").trim().toLocaleLowerCase("es");
   }
 
-  function getDeckKey() {
-    const categoriesKey = [...selectedCategories].map(value => String(value).trim().toLocaleLowerCase("es")).sort().join("|");
-    return STORAGE_DECK_PREFIX + encodeURIComponent(categoriesKey);
+  function getCategoryCards(category) {
+    return DB_TABU.filter(card => String(card?.cat || "").trim().toLocaleLowerCase("es") === category);
+  }
+
+  function getUsageKey(category) {
+    return STORAGE_USAGE_PREFIX + encodeURIComponent(category);
+  }
+
+  function loadCategoryUsage() {
+    const loaded = {};
+    allCategories.forEach(category => {
+      try {
+        const value = JSON.parse(localStorage.getItem(getUsageKey(category)) || "[]");
+        loaded[category] = Array.isArray(value) ? [...new Set(value.map(normalizeWord).filter(Boolean))] : [];
+      } catch (e) {
+        loaded[category] = [];
+      }
+    });
+    categoryUsage = loaded;
   }
 
   function savePersistentDeck() {
-    if (!persistentDeckKey) return;
-    try {
-      localStorage.setItem(persistentDeckKey, JSON.stringify(pool.map(card => normalizeWord(card?.word)).filter(Boolean)));
-    } catch (e) {}
+    allCategories.forEach(category => {
+      try {
+        localStorage.setItem(getUsageKey(category), JSON.stringify(categoryUsage[category] || []));
+      } catch (e) {}
+    });
+    renderDeckStats();
+  }
+
+  function getCategoryUsageCount(category) {
+    const knownWords = new Set(getCategoryCards(category).map(card => normalizeWord(card.word)));
+    return (categoryUsage[category] || []).filter(word => knownWords.has(word)).length;
+  }
+
+  function getExhaustedCategories() {
+    return selectedCategories.filter(category => {
+      const total = new Set(getCategoryCards(category).map(card => normalizeWord(card.word))).size;
+      return total > 0 && getCategoryUsageCount(category) >= total;
+    });
   }
 
   function loadPersistentDeck(cards) {
-    persistentDeckKey = getDeckKey();
-    const cardsByWord = new Map(cards.map(card => [normalizeWord(card.word), card]));
-    let remaining = [];
-
-    try {
-      const stored = JSON.parse(localStorage.getItem(persistentDeckKey) || "null");
-      if (Array.isArray(stored)) {
-        remaining = [...new Set(stored.map(normalizeWord).filter(key => cardsByWord.has(key)))];
-      }
-    } catch (e) {
-      remaining = [];
-    }
-
-    if (remaining.length === 0) {
-      remaining = window.Utils.shuffleArray([...cardsByWord.keys()]);
-    }
-
-    pool = remaining.map(key => cardsByWord.get(key)).filter(Boolean);
+    loadCategoryUsage();
+    const remaining = cards.filter(card => !(categoryUsage[String(card.cat || "").trim().toLocaleLowerCase("es")] || []).includes(normalizeWord(card.word)));
+    pool = window.Utils.shuffleArray([...remaining]);
+    depletedCategories = getExhaustedCategories();
     savePersistentDeck();
   }
 
+  function renderDeckStats() {
+    const container = $("t-deckStats");
+    if (!container) return;
+    container.innerHTML = allCategories.map(category => {
+      const total = new Set(getCategoryCards(category).map(card => normalizeWord(card.word))).size;
+      const used = getCategoryUsageCount(category);
+      const available = Math.max(0, total - used);
+      const exhausted = total > 0 && available === 0;
+      return `<div class="tabu-deck-row">
+        <div class="tabu-deck-info">
+          <strong>${window.Utils.escapeHTML(displayCategory(category))}</strong>
+          <span>${used} usadas · ${available} disponibles · ${total} total</span>
+          ${exhausted ? '<small class="tabu-deck-exhausted">Ciclo agotado</small>' : ''}
+        </div>
+        <button type="button" class="btn ghost tabu-deck-reset" data-reset-deck="${window.Utils.escapeHTML(category)}">Reiniciar</button>
+      </div>`;
+    }).join("");
+  }
+
+  function resetCategoryDeck(category) {
+    if (!allCategories.includes(category)) return;
+    const total = getCategoryCards(category).length;
+    if (!confirm(`¿Reiniciar el historial de ${displayCategory(category)}? Sus ${total} palabras volverán a estar disponibles.`)) return;
+    categoryUsage[category] = [];
+    savePersistentDeck();
+    window.emitSound(560, 0.08, "sine");
+  }
+
+  function resetAllDecks() {
+    if (!confirm("¿Reiniciar todos los mazos? Se borrará el historial de palabras utilizadas en este dispositivo para todas las categorías.")) return;
+    allCategories.forEach(category => { categoryUsage[category] = []; });
+    savePersistentDeck();
+    window.emitSound(560, 0.1, "triangle");
+  }
+
+  function showDeckDecision(resumeMode = "start-turn") {
+    const exhausted = getExhaustedCategories();
+    if (!exhausted.length) return false;
+    if (deckDecisionPending) return true;
+
+    depletedCategories = exhausted;
+    decisionResumeMode = resumeMode;
+    deckDecisionPending = true;
+
+    if (timerId) {
+      secondsLeft = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+      clearInterval(timerId);
+      timerId = null;
+      timerEndsAt = 0;
+      updateTimerUI();
+    }
+
+    const names = exhausted.map(displayCategory);
+    $("t-deckDecisionCategories").innerHTML = names.map(name => `<span class="tabu-deck-chip">${window.Utils.escapeHTML(name)}</span>`).join("");
+    const message = exhausted.length === 1
+      ? `Se utilizaron todas las palabras disponibles de ${names[0]} en este dispositivo.`
+      : `Se utilizaron todas las palabras disponibles de estas categorías: ${names.join(", ")}.`;
+    $("t-deckDecisionMessage").textContent = message;
+    $("t-deckDecision").hidden = false;
+    window.emitSound(330, 0.12, "triangle");
+    setTimeout(() => window.emitSound(260, 0.16, "sine"), 120);
+    saveSession();
+    return true;
+  }
+
+  function continueWithRepeatedWords() {
+    if (!deckDecisionPending) return;
+    const resetCategories = [...depletedCategories];
+    const resetWords = new Set();
+
+    resetCategories.forEach(category => {
+      const cards = getCategoryCards(category);
+      cards.forEach(card => resetWords.add(normalizeWord(card.word)));
+      categoryUsage[category] = [];
+      pool = pool.filter(card => String(card?.cat || "").trim().toLocaleLowerCase("es") !== category);
+      pool.push(...cards);
+    });
+
+    // Al aceptar explícitamente las repeticiones, estas categorías pueden volver a aportar
+    // palabras ya vistas durante esta partida; las demás conservan su historial.
+    usedWords = usedWords.filter(word => !resetWords.has(word));
+    pool = window.Utils.shuffleArray(pool);
+    actionHistory = [];
+    updateUndoButton();
+    savePersistentDeck();
+
+    deckDecisionPending = false;
+    depletedCategories = [];
+    $("t-deckDecision").hidden = true;
+    window.emitSound(650, 0.08, "triangle");
+
+    const resumeMode = decisionResumeMode;
+    decisionResumeMode = "";
+    if (resumeMode === "next-word") {
+      if (loadWord()) startTimer(true);
+    } else {
+      startTimer(false);
+    }
+    saveSession();
+  }
+
+  function finishAfterDeckDecision() {
+    if (!deckDecisionPending) return;
+    const wasActiveTurn = decisionResumeMode === "next-word";
+    deckDecisionPending = false;
+    decisionResumeMode = "";
+    $("t-deckDecision").hidden = true;
+    clearInterval(timerId);
+    timerId = null;
+    timerEndsAt = 0;
+    if (wasActiveTurn && teams[activeTeamIndex]) {
+      const activeTeam = teams[activeTeamIndex];
+      const pointsEarned = turnStats.correct - turnStats.taboo;
+      activeTeam.stats.correct += turnStats.correct;
+      activeTeam.stats.taboo += turnStats.taboo;
+      activeTeam.stats.skip += turnStats.skip;
+      activeTeam.stats.score += pointsEarned;
+    }
+    window.emitSound(220, 0.2, "sawtooth");
+    endGame();
+  }
+
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "t-scr-lobby") {
-    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, currentRound, maxRounds, activeTeamIndex, timePerTurn, roleMode, teamOrder, secondsLeft, timerEndsAt, currentWord, turnStats, actionHistory, screen, savedAt: Date.now() });
+    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, categoryUsage, depletedCategories, deckDecisionPending, decisionResumeMode, currentRound, maxRounds, activeTeamIndex, timePerTurn, roleMode, teamOrder, secondsLeft, timerEndsAt, currentWord, turnStats, actionHistory, screen, savedAt: Date.now() });
   }
 
   function changeScreen(id) {
@@ -187,6 +328,8 @@ const TabuGame = (() => {
     if (!uniqueCards.length) return alert("No hay tarjetas disponibles en las categorías seleccionadas.");
     loadPersistentDeck(uniqueCards);
     usedWords = [];
+    deckDecisionPending = false;
+    decisionResumeMode = "";
 
     if (pool.length === 0) return alert("Error al cargar las palabras.");
 
@@ -342,7 +485,7 @@ const TabuGame = (() => {
   }
 
   function setupTurn() {
-    if (currentRound > maxRounds || pool.length === 0) {
+    if (currentRound > maxRounds) {
       endGame();
       return;
     }
@@ -369,6 +512,7 @@ const TabuGame = (() => {
     $("t-txtWatcherMembers").textContent = watcherTeam.members.join(" · ");
 
     changeScreen("t-scr-preturn");
+    showDeckDecision("start-turn");
   }
 
   function clearCountdownTimers(hideOverlay = true) {
@@ -494,20 +638,26 @@ const TabuGame = (() => {
   }
 
   function loadWord() {
+    if (showDeckDecision(timerEndsAt ? "next-word" : "start-turn")) return false;
     let nextWord = null;
 
     while (pool.length > 0 && !nextWord) {
       const candidate = pool.pop();
       const key = normalizeWord(candidate?.word);
-      if (!key || usedWords.includes(key)) continue;
+      if (!key) continue;
       nextWord = candidate;
       usedWords.push(key);
+      const category = String(candidate.cat || "").trim().toLocaleLowerCase("es");
+      if (!Array.isArray(categoryUsage[category])) categoryUsage[category] = [];
+      if (!categoryUsage[category].includes(key)) categoryUsage[category].push(key);
       savePersistentDeck();
     }
 
     if (!nextWord) {
+      // Si no quedan tarjetas por el historial, la decisión de reinicio se presenta
+      // antes de cerrar el turno; nunca se usa una alerta nativa del navegador.
+      if (showDeckDecision(timerEndsAt ? "next-word" : "start-turn")) return false;
       clearInterval(timerId);
-      alert("¡Se acabaron las palabras nuevas del mazo!");
       finishTurn();
       return false;
     }
@@ -538,6 +688,7 @@ const TabuGame = (() => {
     usedWords = [...previous.usedWords];
     currentWord = previous.currentWord;
     turnStats = { ...previous.turnStats };
+    if (previous.categoryUsage && typeof previous.categoryUsage === "object") categoryUsage = previous.categoryUsage;
     savePersistentDeck();
     renderCurrentWord();
     updateLiveStats();
@@ -564,7 +715,8 @@ const TabuGame = (() => {
       currentWord,
       pool: [...pool],
       usedWords: [...usedWords],
-      turnStats: { ...turnStats }
+      turnStats: { ...turnStats },
+      categoryUsage: JSON.parse(JSON.stringify(categoryUsage))
     });
 
     if (type === 'correct') {
@@ -580,7 +732,7 @@ const TabuGame = (() => {
     updateLiveStats();
     const hasNextWord = loadWord();
     updateUndoButton();
-    saveSession(hasNextWord ? "t-scr-game" : "t-scr-turn-summary");
+    saveSession(hasNextWord ? "t-scr-game" : (deckDecisionPending ? "t-scr-game" : "t-scr-turn-summary"));
   }
 
   function finishTurn() {
@@ -677,6 +829,9 @@ const TabuGame = (() => {
     teamNameDrafts = [];
     pool = [];
     usedWords = [];
+    depletedCategories = [];
+    deckDecisionPending = false;
+    decisionResumeMode = "";
     teams = [];
     currentRound = 1;
     activeTeamIndex = 0;
@@ -756,11 +911,20 @@ const TabuGame = (() => {
 
 
 
+    loadCategoryUsage();
+    renderDeckStats();
     renderCategories();
     $("t-categories")?.addEventListener("change", () => {
       selectedCategories = readSelectedCategories();
       saveSession();
     });
+    $("t-deckStats")?.addEventListener("click", event => {
+      const button = event.target.closest("[data-reset-deck]");
+      if (button) resetCategoryDeck(button.dataset.resetDeck);
+    });
+    $("t-btnResetAllDecks")?.addEventListener("click", resetAllDecks);
+    $("t-btnDeckContinue")?.addEventListener("click", continueWithRepeatedWords);
+    $("t-btnDeckFinish")?.addEventListener("click", finishAfterDeckDecision);
     $("t-selRoleMode")?.addEventListener("change", () => { roleMode = ["classic", "duel", "half"].includes($("t-selRoleMode").value) ? $("t-selRoleMode").value : "classic"; updateRoleModeHint(); saveSession(); });
     $("t-selTeams")?.addEventListener("change", updateRoleModeHint);
     $("t-selTeamOrder")?.addEventListener("change", () => { teamOrder = $("t-selTeamOrder").value === "alternate" ? "alternate" : "blocks"; saveSession(); });
@@ -829,7 +993,10 @@ const TabuGame = (() => {
         if (currentKey && !usedWords.includes(currentKey)) usedWords.push(currentKey);
       }
 
-      persistentDeckKey = getDeckKey();
+      categoryUsage = saved.categoryUsage && typeof saved.categoryUsage === "object" ? saved.categoryUsage : categoryUsage;
+      depletedCategories = Array.isArray(saved.depletedCategories) ? saved.depletedCategories : [];
+      deckDecisionPending = saved.deckDecisionPending === true;
+      decisionResumeMode = saved.decisionResumeMode || "";
       savePersistentDeck();
       turnStats = saved.turnStats || { correct: 0, taboo: 0, skip: 0 };
       actionHistory = Array.isArray(saved.actionHistory) ? saved.actionHistory : [];
@@ -876,6 +1043,7 @@ const TabuGame = (() => {
       } else {
         changeScreen(saved.screen);
       }
+      if (saved.deckDecisionPending) showDeckDecision(saved.decisionResumeMode || (saved.screen === "t-scr-game" ? "next-word" : "start-turn"));
     } else {
       changeScreen("t-scr-lobby");
     }
