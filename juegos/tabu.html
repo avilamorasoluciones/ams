@@ -463,7 +463,7 @@
                 </div>
 
                 <div class="panel-soft tabu-round-panel" style="margin-bottom: 12px;">
-                  <p class="tabu-round-note"><strong>Cómo funciona:</strong> Cada ronda garantiza que todos los integrantes del equipo den pistas y también adivinen. La cantidad de turnos cambia según la modalidad: Clásico rota a quien da pistas; Duelo rota las parejas 1 contra 1; Mitad y mitad intercambia los dos grupos. El equipo contrario vigila las palabras prohibidas.</p>
+                  <p class="tabu-round-note"><strong>Cómo funciona:</strong> Cada ronda busca que todos participen dando pistas y adivinando. En <strong>Normal</strong>, una persona da pistas y el resto adivina; en <strong>Parejas</strong>, juegan 1 contra 1 y las parejas rotan; en <strong>50/50</strong>, dos grupos intercambian funciones. El equipo contrario vigila las palabras prohibidas.</p>
                 </div>
 
                 <div class="config-grid">
@@ -499,9 +499,9 @@
                   <div class="box stack compact">
                     <label for="t-selRoleMode">¿Cómo quieren jugar?</label>
                     <select id="t-selRoleMode">
-                      <option value="classic">Clásico — una persona da pistas y el resto adivina</option>
-                      <option value="duel">Duelo — una persona da pistas y una adivina</option>
-                      <option value="half">Mitad y mitad — un grupo da pistas y el otro adivina</option>
+                      <option value="classic">👥 Normal — una persona da pistas y el resto adivina</option>
+                      <option value="duel">🤝 Parejas — una da pistas y otra adivina</option>
+                      <option value="half">🔀 50/50 — dos grupos intercambian funciones</option>
                     </select>
                     <p class="muted" id="t-roleModeHint">Los roles rotan en cada turno para repartir la participación.</p>
                   </div>
@@ -512,8 +512,8 @@
                   <div class="box stack compact">
                     <label for="t-selTeamOrder">¿Cómo se alternan los turnos?</label>
                     <select id="t-selTeamOrder">
-                      <option value="blocks">Por bloques — un equipo termina y sigue el otro</option>
-                      <option value="alternate">Alternado — los equipos se intercalan</option>
+                      <option value="blocks">⏩ Seguidos — un equipo completa sus turnos y luego sigue el otro</option>
+                      <option value="alternate">🔁 Intercalados — los equipos se turnan</option>
                     </select>
                     <p class="muted">Elige si cada equipo juega seguido o por turnos intercalados.</p>
                   </div>
@@ -645,7 +645,7 @@
   </main>
   <script src="datos.js?v=20261215-01" defer></script>
   <script src="scripts.js?v=20261223-11-review" defer></script>
-  <script src="tabu.js?v=20261224-01-deck-cycles" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
+  <script src="tabu.js?v=20261224-02-modes" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
 </body>
