@@ -15,6 +15,7 @@ const TabuGame = (() => {
   let activeTeamIndex = 0;
   let timePerTurn = 60;
   let roleMode = "classic";
+  let teamOrder = "blocks";
 
   let timerId = null;
   let secondsLeft = 0;
@@ -77,7 +78,7 @@ const TabuGame = (() => {
   }
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "t-scr-lobby") {
-    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, currentRound, maxRounds, activeTeamIndex, timePerTurn, roleMode, secondsLeft, timerEndsAt, currentWord, turnStats, actionHistory, screen, savedAt: Date.now() });
+    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, currentRound, maxRounds, activeTeamIndex, timePerTurn, roleMode, teamOrder, secondsLeft, timerEndsAt, currentWord, turnStats, actionHistory, screen, savedAt: Date.now() });
   }
 
   function changeScreen(id) {
@@ -195,12 +196,13 @@ const TabuGame = (() => {
       defaultName: `Equipo ${i + 1}`,
       members: [],
       speakerIdx: 0,
-      stats: { score: 0, correct: 0, taboo: 0, skip: 0 }
+      stats: { score: 0, correct: 0, taboo: 0, skip: 0 },
+      turnInRound: 0,
+      roundDone: false
     }));
 
     shuffledPlayers.forEach((p, i) => teams[i % numTeams].members.push(p));
 
-    teams.forEach(team => { team.turnInRound = 0; });
     teamNameDrafts = teams.map((t, i) => teamNameDrafts[i] || t.defaultName || ("Equipo " + (i + 1)));
     renderTeamSetup();
 
@@ -269,12 +271,27 @@ const TabuGame = (() => {
     return Math.max(1, ...teams.map(item => item.members?.length || 1));
   }
 
+  function findNextUndoneTeam(startIndex, doneIndexes = []) {
+    for (let offset = 1; offset <= teams.length; offset++) {
+      const index = (startIndex + offset) % teams.length;
+      if (!teams[index]?.roundDone && !doneIndexes.includes(index)) return index;
+    }
+    return -1;
+  }
+
   function getNextTurnPosition() {
     const team = teams[activeTeamIndex];
     const nextIndex = (Number(team?.turnInRound) || 0) + 1;
-    if (nextIndex < getTeamTurnLimit(team)) return { teamIndex: activeTeamIndex, turnIndex: nextIndex, round: currentRound };
-    const nextTeamIndex = (activeTeamIndex + 1) % teams.length;
-    return { teamIndex: nextTeamIndex, turnIndex: 0, round: activeTeamIndex === teams.length - 1 ? currentRound + 1 : currentRound };
+    const finishesTeam = nextIndex >= getTeamTurnLimit(team);
+    if (teamOrder === "blocks" && !finishesTeam) {
+      return { teamIndex: activeTeamIndex, turnIndex: nextIndex, round: currentRound };
+    }
+    const doneIndexes = finishesTeam ? [activeTeamIndex] : [];
+    const nextTeamIndex = findNextUndoneTeam(activeTeamIndex, doneIndexes);
+    if (nextTeamIndex >= 0) {
+      return { teamIndex: nextTeamIndex, turnIndex: teams[nextTeamIndex].turnInRound || 0, round: currentRound };
+    }
+    return { teamIndex: 0, turnIndex: 0, round: currentRound + 1 };
   }
 
   function getNextTurnLabel() {
@@ -596,15 +613,27 @@ const TabuGame = (() => {
   function advanceNextTurn() {
     const activeTeam = teams[activeTeamIndex];
     activeTeam.turnInRound = (Number(activeTeam.turnInRound) || 0) + 1;
-    if (activeTeam.turnInRound >= getTeamTurnLimit(activeTeam)) {
+    const teamFinished = activeTeam.turnInRound >= getTeamTurnLimit(activeTeam);
+
+    if (teamFinished) {
       activeTeam.turnInRound = 0;
+      activeTeam.roundDone = true;
       activeTeam.speakerIdx = ((Number(activeTeam.speakerIdx) || 0) + 1) % activeTeam.members.length;
-      activeTeamIndex++;
-      if (activeTeamIndex >= teams.length) {
-        activeTeamIndex = 0;
+    }
+
+    if (teamOrder === "blocks" && !teamFinished) {
+      // El equipo actual completa sus turnos antes de pasar al siguiente.
+    } else {
+      const nextTeamIndex = findNextUndoneTeam(activeTeamIndex);
+      if (nextTeamIndex >= 0) {
+        activeTeamIndex = nextTeamIndex;
+      } else {
         currentRound++;
+        teams.forEach(team => { team.roundDone = false; team.turnInRound = 0; });
+        activeTeamIndex = 0;
       }
     }
+
     if (currentRound > maxRounds) endGame();
     else setupTurn();
   }
@@ -734,6 +763,7 @@ const TabuGame = (() => {
     });
     $("t-selRoleMode")?.addEventListener("change", () => { roleMode = ["classic", "duel", "half"].includes($("t-selRoleMode").value) ? $("t-selRoleMode").value : "classic"; updateRoleModeHint(); saveSession(); });
     $("t-selTeams")?.addEventListener("change", updateRoleModeHint);
+    $("t-selTeamOrder")?.addEventListener("change", () => { teamOrder = $("t-selTeamOrder").value === "alternate" ? "alternate" : "blocks"; saveSession(); });
     $("t-btnStart").onclick = startGame;
     $("t-btnConfirmTeams").onclick = confirmTeamNames;
     $("t-btnStartTurn").onclick = startCountdown;
@@ -764,6 +794,7 @@ const TabuGame = (() => {
       teams = saved.teams;
       teams.forEach(team => {
         if (!Number.isInteger(team.turnInRound) || team.turnInRound < 0) team.turnInRound = 0;
+        team.roundDone = team.roundDone === true;
         if (!Number.isInteger(team.speakerIdx) || team.speakerIdx < 0) team.speakerIdx = 0;
       });
       teamNameDrafts = Array.isArray(saved.teamNameDrafts)
@@ -776,6 +807,8 @@ const TabuGame = (() => {
       activeTeamIndex = Number(saved.activeTeamIndex || 0);
       timePerTurn = Number(saved.timePerTurn || 60);
       roleMode = ["classic", "duel", "half"].includes(saved.roleMode) ? saved.roleMode : (saved.roleModeEnabled === true ? (saved.roleMode === "half" ? "half" : "duel") : "classic");
+      teamOrder = saved.teamOrder === "alternate" ? "alternate" : "blocks";
+      if ($("t-selTeamOrder")) $("t-selTeamOrder").value = teamOrder;
       if ($("t-selRoleMode")) $("t-selRoleMode").value = roleMode;
       updateRoleModeHint();
       secondsLeft = Number(saved.secondsLeft || 0);
