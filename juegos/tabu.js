@@ -200,6 +200,7 @@ const TabuGame = (() => {
 
     shuffledPlayers.forEach((p, i) => teams[i % numTeams].members.push(p));
 
+    teams.forEach(team => { team.turnInRound = 0; });
     teamNameDrafts = teams.map((t, i) => teamNameDrafts[i] || t.defaultName || ("Equipo " + (i + 1)));
     renderTeamSetup();
 
@@ -263,12 +264,24 @@ const TabuGame = (() => {
     setTimeout(() => button.classList.remove("tabu-action-feedback"), 140);
   }
 
-  function getNextTurnLabel() {
+  function getTeamTurnLimit(team) {
+    if (roleMode === "half") return 2;
+    return Math.max(1, ...teams.map(item => item.members?.length || 1));
+  }
+
+  function getNextTurnPosition() {
+    const team = teams[activeTeamIndex];
+    const nextIndex = (Number(team?.turnInRound) || 0) + 1;
+    if (nextIndex < getTeamTurnLimit(team)) return { teamIndex: activeTeamIndex, turnIndex: nextIndex, round: currentRound };
     const nextTeamIndex = (activeTeamIndex + 1) % teams.length;
-    const nextRound = activeTeamIndex === teams.length - 1 ? currentRound + 1 : currentRound;
-    if (nextRound > maxRounds) return "¡La partida termina después de este turno!";
-    const nextTeam = teams[nextTeamIndex];
-    const nextRoles = getTurnRoles(nextTeam);
+    return { teamIndex: nextTeamIndex, turnIndex: 0, round: activeTeamIndex === teams.length - 1 ? currentRound + 1 : currentRound };
+  }
+
+  function getNextTurnLabel() {
+    const next = getNextTurnPosition();
+    if (next.round > maxRounds) return "¡La partida termina después de este turno!";
+    const nextTeam = teams[next.teamIndex];
+    const nextRoles = getTurnRoles(nextTeam, next.turnIndex);
     const nextSpeakers = nextRoles.speakers.join(" · ");
     const roleLabel = nextRoles.speakers.length > 1 ? " · dan pistas " : " · da pistas ";
     return "Siguiente: " + (nextTeam?.name || "Equipo") + (nextSpeakers ? roleLabel + nextSpeakers : "");
@@ -278,26 +291,37 @@ const TabuGame = (() => {
     const hint = $("t-roleModeHint");
     if (!hint) return;
     const numTeams = Math.max(1, parseInt($("t-selTeams")?.value || "2", 10));
-    const base = Math.floor(players.length / numTeams);
-    const remainder = players.length % numTeams;
-    const hasTwoPersonTeam = base === 2 || (base < 2 && remainder > 0);
-    hint.textContent = hasTwoPersonTeam ? "En equipos de 2, las tres modalidades se ajustan automáticamente a 1 persona dando pistas y 1 adivinando." : "En equipos impares, Mitad y mitad asigna una persona más al grupo que da las pistas. Los roles rotan en cada turno.";
+    const teamSize = Math.ceil(players.length / numTeams);
+    const turns = roleMode === "half" ? 2 : teamSize;
+    const modeText = roleMode === "classic"
+      ? "Clásico: cada integrante dará pistas en un turno y adivinará en los turnos de sus compañeros."
+      : roleMode === "duel"
+        ? "Duelo: cada turno será 1 contra 1; las parejas rotarán para que todos den pistas y todos adivinen."
+        : "Mitad y mitad: los grupos intercambiarán sus funciones en el segundo turno.";
+    hint.textContent = modeText + " Cada equipo completa " + turns + " turnos por ronda.";
   }
 
-  function getTurnRoles(team) {
+  function getTurnRoles(team, turnIndex = Number(team?.turnInRound) || 0) {
     const members = team?.members || [];
     const count = members.length;
     if (!count) return { speakers: [], guessers: [] };
     const start = ((Number(team.speakerIdx) || 0) % count + count) % count;
-    const at = offset => members[(start + offset) % count];
-    if (roleMode === "classic") return { speakers: [at(0)], guessers: members.filter((_, i) => i !== start) };
-    if (roleMode === "duel" || count === 2) return { speakers: [at(0)], guessers: count > 1 ? [at(1)] : [] };
+    const at = offset => members[(start + offset + count) % count];
+    if (roleMode === "classic") {
+      const speaker = at(turnIndex % count);
+      return { speakers: [speaker], guessers: members.filter(name => name !== speaker) };
+    }
+    if (roleMode === "duel") {
+      const speaker = at(turnIndex % count);
+      const guesser = at((turnIndex + 1) % count);
+      return { speakers: [speaker], guessers: [guesser] };
+    }
     const speakerCount = Math.ceil(count / 2);
-    const guesserCount = Math.floor(count / 2);
-    return {
-      speakers: Array.from({ length: speakerCount }, (_, i) => at(i)),
-      guessers: Array.from({ length: guesserCount }, (_, i) => at(speakerCount + i))
-    };
+    const firstGroup = Array.from({ length: speakerCount }, (_, i) => at(i));
+    const secondGroup = members.filter(name => !firstGroup.includes(name));
+    return turnIndex % 2 === 0
+      ? { speakers: firstGroup, guessers: secondGroup }
+      : { speakers: secondGroup, guessers: firstGroup };
   }
 
   function setupTurn() {
@@ -314,7 +338,7 @@ const TabuGame = (() => {
     const activeTeam = teams[activeTeamIndex];
     const watcherTeamIndex = (activeTeamIndex + 1) % teams.length;
     const watcherTeam = teams[watcherTeamIndex];
-    const roles = getTurnRoles(activeTeam);
+    const roles = getTurnRoles(activeTeam, activeTeam.turnInRound || 0);
 
     $("t-txtTurnRound").textContent = `Ronda ${currentRound} de ${maxRounds}`;
     $("t-txtActiveTeam").textContent = activeTeam.name;
@@ -392,7 +416,7 @@ const TabuGame = (() => {
   function updateLiveTurnContext() {
     const activeTeam = teams[activeTeamIndex];
     const watcherTeam = teams[(activeTeamIndex + 1) % teams.length];
-    const roles = getTurnRoles(activeTeam);
+    const roles = getTurnRoles(activeTeam, activeTeam.turnInRound || 0);
     $("t-liveSpeaker").textContent = roles.speakers.join(" · ") || "-";
     const speakerLabel = $("t-liveSpeaker").previousElementSibling;
     if (speakerLabel) speakerLabel.textContent = roles.speakers.length === 1 ? "Da las pistas:" : "Dan las pistas:";
@@ -555,7 +579,7 @@ const TabuGame = (() => {
     activeTeam.stats.taboo += turnStats.taboo;
     activeTeam.stats.skip += turnStats.skip;
     activeTeam.stats.score += pointsEarned;
-    activeTeam.speakerIdx = (activeTeam.speakerIdx + 1) % activeTeam.members.length;
+    // La rotación de roles avanza al cerrar la ronda completa del equipo.
 
     $("t-txtSummaryTeam").textContent = "Puntaje de " + activeTeam.name;
     $("t-txtNextTurn").textContent = getNextTurnLabel();
@@ -563,24 +587,26 @@ const TabuGame = (() => {
     $("t-statTaboo").textContent = turnStats.taboo;
     $("t-statPoints").textContent = pointsEarned > 0 ? `+${pointsEarned}` : pointsEarned;
 
-    const isLastTurn = (currentRound === maxRounds && activeTeamIndex === teams.length - 1);
+    const isLastTurn = getNextTurnPosition().round > maxRounds;
     $("t-btnNextTurn").innerHTML = isLastTurn ? window.uiIcon("crown") + " Ver resultados" : "Siguiente turno " + window.uiIcon("next");
 
     changeScreen("t-scr-turn-summary");
   }
 
   function advanceNextTurn() {
-    activeTeamIndex++;
-    if (activeTeamIndex >= teams.length) {
-      activeTeamIndex = 0;
-      currentRound++;
+    const activeTeam = teams[activeTeamIndex];
+    activeTeam.turnInRound = (Number(activeTeam.turnInRound) || 0) + 1;
+    if (activeTeam.turnInRound >= getTeamTurnLimit(activeTeam)) {
+      activeTeam.turnInRound = 0;
+      activeTeam.speakerIdx = ((Number(activeTeam.speakerIdx) || 0) + 1) % activeTeam.members.length;
+      activeTeamIndex++;
+      if (activeTeamIndex >= teams.length) {
+        activeTeamIndex = 0;
+        currentRound++;
+      }
     }
-
-    if (currentRound > maxRounds) {
-      endGame();
-    } else {
-      setupTurn();
-    }
+    if (currentRound > maxRounds) endGame();
+    else setupTurn();
   }
 
   function requestCancelGame() {
@@ -736,6 +762,10 @@ const TabuGame = (() => {
     if (saved && saved.screen !== "t-scr-lobby" && Array.isArray(saved.teams) && saved.teams.length) {
       players = Array.isArray(saved.players) ? saved.players : players;
       teams = saved.teams;
+      teams.forEach(team => {
+        if (!Number.isInteger(team.turnInRound) || team.turnInRound < 0) team.turnInRound = 0;
+        if (!Number.isInteger(team.speakerIdx) || team.speakerIdx < 0) team.speakerIdx = 0;
+      });
       teamNameDrafts = Array.isArray(saved.teamNameDrafts)
         ? saved.teamNameDrafts.map(value => String(value || "").slice(0, 24))
         : teams.map(t => t.name || "");
