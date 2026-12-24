@@ -646,7 +646,9 @@ const TabuGame = (() => {
   }
 
   function loadWord() {
-    if (showDeckDecision(timerEndsAt ? "next-word" : "start-turn")) return false;
+    // No detener la partida por agotar una categoría: el mazo combinado sigue
+    // mientras exista al menos una tarjeta disponible en cualquier categoría elegida.
+    if (pool.length === 0 && showDeckDecision(timerEndsAt ? "next-word" : "start-turn")) return false;
     let nextWord = null;
 
     while (pool.length > 0 && !nextWord) {
