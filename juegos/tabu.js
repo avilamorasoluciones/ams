@@ -1051,7 +1051,7 @@ const TabuGame = (() => {
       } else {
         changeScreen(saved.screen);
       }
-      if (saved.deckDecisionPending) showDeckDecision(saved.decisionResumeMode || (saved.screen === "t-scr-game" ? "next-word" : "start-turn"));
+      if (saved.deckDecisionPending && saved.screen !== "t-scr-preturn") showDeckDecision(saved.decisionResumeMode || (saved.screen === "t-scr-game" ? "next-word" : "start-turn"));
     } else {
       changeScreen("t-scr-lobby");
     }
