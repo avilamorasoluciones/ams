@@ -29,6 +29,7 @@ const TabuGame = (() => {
   let countdownTimerId = null;
   let countdownTimeoutId = null;
   let countdownStartTimeoutId = null;
+  let turnTransitionBusy = false;
 
   function $(id) { return document.getElementById(id); }
 
@@ -165,7 +166,9 @@ const TabuGame = (() => {
   }
 
   function continueWithRepeatedWords() {
-    if (!deckDecisionPending) return;
+    if (!deckDecisionPending || $("t-deckDecision")?.hidden === true) return;
+    if (turnTransitionBusy) return;
+    turnTransitionBusy = true;
     const resetCategories = [...depletedCategories];
     const resetWords = new Set();
 
@@ -197,11 +200,13 @@ const TabuGame = (() => {
     } else {
       startTimer(false);
     }
+    turnTransitionBusy = false;
     saveSession();
   }
 
   function finishAfterDeckDecision() {
-    if (!deckDecisionPending) return;
+    if (!deckDecisionPending || $("t-deckDecision")?.hidden === true || turnTransitionBusy) return;
+    turnTransitionBusy = true;
     const wasActiveTurn = decisionResumeMode === "next-word";
     deckDecisionPending = false;
     decisionResumeMode = "";
@@ -218,6 +223,7 @@ const TabuGame = (() => {
       activeTeam.stats.score += pointsEarned;
     }
     window.emitSound(220, 0.2, "sawtooth");
+    turnTransitionBusy = false;
     endGame();
   }
 
@@ -530,6 +536,7 @@ const TabuGame = (() => {
   }
 
   function startCountdown() {
+    if (!$("t-scr-preturn")?.classList.contains("active") || countdownTimerId || countdownTimeoutId || countdownStartTimeoutId || deckDecisionPending) return;
     clearCountdownTimers(true);
     const overlay = $("t-countdown");
     const number = $("t-countdownNumber");
@@ -699,8 +706,8 @@ const TabuGame = (() => {
   }
 
   function recordAction(type) {
-    // Ignorar clics tardíos o eventos que lleguen después de cerrar el turno.
-    if (!$("t-scr-game")?.classList.contains("active") || !timerEndsAt) return;
+    // Ignorar pulsaciones repetidas/tardías y cualquier acción mientras se decide el mazo.
+    if (!$("t-scr-game")?.classList.contains("active") || !timerEndsAt || deckDecisionPending || turnTransitionBusy) return;
 
     if (Date.now() >= timerEndsAt) {
       clearInterval(timerId);
@@ -737,6 +744,9 @@ const TabuGame = (() => {
   }
 
   function finishTurn() {
+    // Solo se puede cerrar una vez y únicamente desde un turno realmente activo.
+    if (!$("t-scr-game")?.classList.contains("active") || turnTransitionBusy) return;
+    turnTransitionBusy = true;
     clearInterval(timerId);
     timerId = null;
     timerEndsAt = 0;
@@ -761,9 +771,13 @@ const TabuGame = (() => {
     $("t-btnNextTurn").innerHTML = isLastTurn ? window.uiIcon("crown") + " Ver resultados" : "Siguiente turno " + window.uiIcon("next");
 
     changeScreen("t-scr-turn-summary");
+    turnTransitionBusy = false;
   }
 
   function advanceNextTurn() {
+    // Un doble toque no puede saltarse turnos ni rondas.
+    if (!$("t-scr-turn-summary")?.classList.contains("active") || turnTransitionBusy || deckDecisionPending) return;
+    turnTransitionBusy = true;
     const activeTeam = teams[activeTeamIndex];
     activeTeam.turnInRound = (Number(activeTeam.turnInRound) || 0) + 1;
     const teamFinished = activeTeam.turnInRound >= getTeamTurnLimit(activeTeam);
@@ -789,6 +803,7 @@ const TabuGame = (() => {
 
     if (currentRound > maxRounds) endGame();
     else setupTurn();
+    turnTransitionBusy = false;
   }
 
   function requestCancelGame() {
