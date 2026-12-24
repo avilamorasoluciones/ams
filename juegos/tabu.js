@@ -1022,15 +1022,22 @@ const TabuGame = (() => {
       if (saved.screen === "t-scr-preturn") {
         setupTurn();
       } else if (saved.screen === "t-scr-game") {
-        if (!timerEndsAt) {
-          const elapsed = Math.max(0, Math.floor((Date.now() - Number(saved.savedAt || Date.now())) / 1000));
-          secondsLeft = Math.max(0, secondsLeft - elapsed);
-          timerEndsAt = Date.now() + (secondsLeft * 1000);
+        if (saved.deckDecisionPending) {
+          // La votación/acuerdo pausa el reloj incluso si se recarga la página.
+          timerEndsAt = 0;
+          updateTimerUI();
+          changeScreen("t-scr-game");
         } else {
-          secondsLeft = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+          if (!timerEndsAt) {
+            const elapsed = Math.max(0, Math.floor((Date.now() - Number(saved.savedAt || Date.now())) / 1000));
+            secondsLeft = Math.max(0, secondsLeft - elapsed);
+            timerEndsAt = Date.now() + (secondsLeft * 1000);
+          } else {
+            secondsLeft = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+          }
+          updateTimerUI();
+          if (secondsLeft > 0) startTimer(true); else finishTurn();
         }
-        updateTimerUI();
-        if (secondsLeft > 0) startTimer(true); else finishTurn();
       } else if (saved.screen === "t-scr-turn-summary") {
         const activeTeam = teams[activeTeamIndex];
         $("t-txtSummaryTeam").textContent = "Puntaje de " + (activeTeam?.name || "");
