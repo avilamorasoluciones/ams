@@ -461,10 +461,10 @@ const TabuGame = (() => {
     const teamSize = Math.ceil(players.length / numTeams);
     const turns = roleMode === "half" ? 2 : teamSize;
     const modeText = roleMode === "classic"
-      ? "Clásico: cada integrante dará pistas en un turno y adivinará en los turnos de sus compañeros."
+      ? "👥 Normal: cada integrante dará pistas en un turno y adivinará en los turnos de sus compañeros."
       : roleMode === "duel"
-        ? "Duelo: cada turno será 1 contra 1; las parejas rotarán para que todos den pistas y todos adivinen."
-        : "Mitad y mitad: los grupos intercambiarán sus funciones en el segundo turno.";
+        ? "🤝 Parejas: cada turno será 1 contra 1; las parejas rotarán para que todos den pistas y todos adivinen."
+        : "🔀 50/50: los dos grupos intercambiarán sus funciones en el segundo turno.";
     hint.textContent = modeText + " Cada equipo completa " + turns + " turnos por ronda.";
   }
 
