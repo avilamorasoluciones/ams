@@ -696,6 +696,12 @@ const TabuGame = (() => {
       selectedCategories = readSelectedCategories();
       saveSession();
     });
+    const roleModeCheckbox = $("t-chkRoleMode");
+    const roleModeOptions = $("t-selRoleMode")?.closest(".tabu-role-options");
+    const syncRoleModeOptions = () => { if (roleModeOptions) roleModeOptions.style.display = roleModeCheckbox?.checked ? "" : "none"; };
+    roleModeCheckbox?.addEventListener("change", () => { roleModeEnabled = roleModeCheckbox.checked; syncRoleModeOptions(); saveSession(); });
+    $("t-selRoleMode")?.addEventListener("change", () => { roleMode = $("t-selRoleMode").value === "half" ? "half" : "one"; saveSession(); });
+    syncRoleModeOptions();
     $("t-btnStart").onclick = startGame;
     $("t-btnConfirmTeams").onclick = confirmTeamNames;
     $("t-btnStartTurn").onclick = startCountdown;
@@ -736,6 +742,8 @@ const TabuGame = (() => {
       roleMode = saved.roleMode === "half" ? "half" : "one";
       if ($("t-chkRoleMode")) $("t-chkRoleMode").checked = roleModeEnabled;
       if ($("t-selRoleMode")) $("t-selRoleMode").value = roleMode;
+      const roleOptions = $("t-selRoleMode")?.closest(".tabu-role-options");
+      if (roleOptions) roleOptions.style.display = roleModeEnabled ? "" : "none";
       secondsLeft = Number(saved.secondsLeft || 0);
       timerEndsAt = Number(saved.timerEndsAt || 0);
       currentWord = saved.currentWord || null;
