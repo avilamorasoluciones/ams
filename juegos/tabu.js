@@ -268,8 +268,10 @@ const TabuGame = (() => {
     const nextRound = activeTeamIndex === teams.length - 1 ? currentRound + 1 : currentRound;
     if (nextRound > maxRounds) return "¡La partida termina después de este turno!";
     const nextTeam = teams[nextTeamIndex];
-    const nextSpeaker = nextTeam?.members[nextTeam?.speakerIdx] || "";
-    return "Siguiente: " + (nextTeam?.name || "Equipo") + (nextSpeaker ? " · habla " + nextSpeaker : "");
+    const nextRoles = getTurnRoles(nextTeam);
+    const nextSpeakers = nextRoles.speakers.join(" · ");
+    const roleLabel = nextRoles.speakers.length > 1 ? " · dan pistas " : " · da pistas ";
+    return "Siguiente: " + (nextTeam?.name || "Equipo") + (nextSpeakers ? roleLabel + nextSpeakers : "");
   }
 
   function updateRoleModeHint() {
