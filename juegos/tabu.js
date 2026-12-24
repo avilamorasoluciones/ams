@@ -848,7 +848,7 @@ const TabuGame = (() => {
       if (currentWord) {
         $("t-catBadge").textContent = displayCategory(currentWord.cat);
         $("t-txtMainWord").textContent = currentWord.word || "";
-        $("t-uiForbiddenList").innerHTML = (currentWord.forbidden || []).map(w => `<li>${w}</li>`).join("");
+        $("t-uiForbiddenList").innerHTML = (currentWord.forbidden || []).map(w => `<li>${window.Utils.escapeHTML(w)}</li>`).join("");
       }
       updateLiveStats();
       if (saved.screen === "t-scr-preturn") {
