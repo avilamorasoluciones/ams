@@ -297,7 +297,7 @@
                 </div>
 
                 <div class="panel-soft tabu-round-panel" style="margin-bottom: 12px;">
-                  <p class="tabu-round-note"><strong>Cómo funciona:</strong> En cada turno, un integrante del equipo activo describe la palabra sin decir ninguna de las prohibidas y sus compañeros intentan adivinarla. El equipo contrario vigila y señala cualquier infracción. Cuando vuelve a jugar un equipo, cambia la persona que da las pistas para que todos puedan participar. Una ronda termina cuando todos los equipos han completado un turno.</p>
+                  <p class="tabu-round-note"><strong>Cómo funciona:</strong> En cada turno, el equipo activo se organiza según la modalidad elegida: por defecto, una persona da pistas y el resto adivina; si activas la distribución especial, podrás asignar una persona o la mitad del equipo para cada función. El equipo contrario vigila las palabras prohibidas. Los roles rotan en cada turno.</p>
                 </div>
 
                 <div class="config-grid">
@@ -327,6 +327,22 @@
                     </select>
                   </div>
                 </div>
+
+                <fieldset class="tabu-role-config">
+                  <legend>Distribución de roles dentro del equipo</legend>
+                  <label class="tabu-role-toggle" for="t-chkRoleMode">
+                    <input type="checkbox" id="t-chkRoleMode" />
+                    <span><strong>Activar distribución especial</strong><small>Limita quién da las pistas y quién puede adivinar.</small></span>
+                  </label>
+                  <div class="box stack compact tabu-role-options">
+                    <label for="t-selRoleMode">Modalidad especial</label>
+                    <select id="t-selRoleMode">
+                      <option value="one">Una persona da pistas y una adivina</option>
+                      <option value="half">La mitad da pistas y la otra mitad adivina</option>
+                    </select>
+                    <p class="muted">En equipos impares, el grupo que da pistas tendrá una persona más. Los roles rotan en cada turno.</p>
+                  </div>
+                </fieldset>
 
                 <fieldset class="tabu-category-field">
                   <legend>Categorías</legend>
