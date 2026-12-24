@@ -23,7 +23,7 @@ const APP_SHELL = [
   "./rompehielo.html",
   "./rompehielo.js?v=20261004-03",
   "./tabu.html",
-  "./tabu.js?v=20261223-12-balanced-roles",
+  "./tabu.js?v=20261223-13-team-order",
   "./verdadreto.html",
   "./verdadreto.js?v=20261223-02-roster-transfer",
   "./yonunca.html",
