@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261223-16-game-ui";
+const CACHE_NAME = "ams-games-20261223-17-tabu-roles";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -23,7 +23,7 @@ const APP_SHELL = [
   "./rompehielo.html",
   "./rompehielo.js?v=20261004-03",
   "./tabu.html",
-  "./tabu.js?v=20261223-08-team-guidance",
+  "./tabu.js?v=20261223-09-role-modes",
   "./verdadreto.html",
   "./verdadreto.js?v=20261223-02-roster-transfer",
   "./yonunca.html",
