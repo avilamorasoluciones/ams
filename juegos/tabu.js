@@ -132,13 +132,16 @@ const TabuGame = (() => {
   }
 
   function showDeckDecision(resumeMode = "start-turn") {
-    const exhausted = getExhaustedCategories();
+    const exhausted = deckDecisionPending && depletedCategories.length
+      ? [...depletedCategories]
+      : getExhaustedCategories();
     if (!exhausted.length) return false;
-    if (deckDecisionPending) return true;
 
-    depletedCategories = exhausted;
-    decisionResumeMode = resumeMode;
-    deckDecisionPending = true;
+    if (!deckDecisionPending) {
+      depletedCategories = exhausted;
+      decisionResumeMode = resumeMode;
+      deckDecisionPending = true;
+    }
 
     if (timerId) {
       secondsLeft = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
@@ -330,8 +333,6 @@ const TabuGame = (() => {
     usedWords = [];
     deckDecisionPending = false;
     decisionResumeMode = "";
-
-    if (pool.length === 0) return alert("Error al cargar las palabras.");
 
     const shuffledPlayers = window.Utils.shuffleArray([...players]);
     teams = Array.from({length: numTeams}, (_, i) => ({
