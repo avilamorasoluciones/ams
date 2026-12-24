@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261223-22-tabu-balanced-roles";
+const CACHE_NAME = "ams-games-20261223-23-tabu-team-orders";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
