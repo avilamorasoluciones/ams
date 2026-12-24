@@ -14,6 +14,8 @@ const TabuGame = (() => {
   let maxRounds = 3;
   let activeTeamIndex = 0;
   let timePerTurn = 60;
+  let roleModeEnabled = false;
+  let roleMode = "one";
 
   let timerId = null;
   let secondsLeft = 0;
@@ -76,7 +78,7 @@ const TabuGame = (() => {
   }
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "t-scr-lobby") {
-    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, currentRound, maxRounds, activeTeamIndex, timePerTurn, secondsLeft, timerEndsAt, currentWord, turnStats, actionHistory, screen, savedAt: Date.now() });
+    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, currentRound, maxRounds, activeTeamIndex, timePerTurn, roleModeEnabled, roleMode, secondsLeft, timerEndsAt, currentWord, turnStats, actionHistory, screen, savedAt: Date.now() });
   }
 
   function changeScreen(id) {
@@ -171,6 +173,8 @@ const TabuGame = (() => {
 
     maxRounds = parseInt($("t-selRounds").value);
     timePerTurn = parseInt($("t-selTime").value);
+    roleModeEnabled = $("t-chkRoleMode")?.checked === true;
+    roleMode = $("t-selRoleMode")?.value === "half" ? "half" : "one";
 
     const seenWords = new Set();
     const uniqueCards = DB_TABU.filter(card => {
@@ -270,6 +274,22 @@ const TabuGame = (() => {
     return "Siguiente: " + (nextTeam?.name || "Equipo") + (nextSpeaker ? " · habla " + nextSpeaker : "");
   }
 
+  function getTurnRoles(team) {
+    const members = team?.members || [];
+    const count = members.length;
+    if (!count) return { speakers: [], guessers: [] };
+    const start = ((Number(team.speakerIdx) || 0) % count + count) % count;
+    const at = offset => members[(start + offset) % count];
+    if (!roleModeEnabled) return { speakers: [at(0)], guessers: members.filter((_, i) => i !== start) };
+    if (roleMode === "one") return { speakers: [at(0)], guessers: count > 1 ? [at(1)] : [] };
+    const speakerCount = Math.ceil(count / 2);
+    const guesserCount = Math.floor(count / 2);
+    return {
+      speakers: Array.from({ length: speakerCount }, (_, i) => at(i)),
+      guessers: Array.from({ length: guesserCount }, (_, i) => at(speakerCount + i))
+    };
+  }
+
   function setupTurn() {
     if (currentRound > maxRounds || pool.length === 0) {
       endGame();
@@ -284,15 +304,16 @@ const TabuGame = (() => {
     const activeTeam = teams[activeTeamIndex];
     const watcherTeamIndex = (activeTeamIndex + 1) % teams.length;
     const watcherTeam = teams[watcherTeamIndex];
-    const speaker = activeTeam.members[activeTeam.speakerIdx];
+    const roles = getTurnRoles(activeTeam);
 
     $("t-txtTurnRound").textContent = `Ronda ${currentRound} de ${maxRounds}`;
     $("t-txtActiveTeam").textContent = activeTeam.name;
-    $("t-txtSpeaker").textContent = speaker;
-    const guessers = activeTeam.members.filter((_, index) => index !== activeTeam.speakerIdx);
-    $("t-txtActiveMembers").textContent = guessers.join(" · ") || "No hay compañeros asignados";
+    $("t-txtSpeaker").textContent = roles.speakers.join(" · ") || "Sin asignar";
+    $("t-txtActiveMembers").textContent = roles.guessers.join(" · ") || "Sin compañeros asignados";
+    const preturnSpeakerLabel = $("t-txtSpeaker").parentElement;
+    if (preturnSpeakerLabel) preturnSpeakerLabel.firstChild.textContent = roles.speakers.length === 1 ? "Da las pistas: " : "Dan las pistas: ";
     const preturnGuessLabel = $("t-txtActiveMembers").parentElement;
-    if (preturnGuessLabel) preturnGuessLabel.firstChild.textContent = guessers.length === 1 ? "Adivina: " : "Adivinan: ";
+    if (preturnGuessLabel) preturnGuessLabel.firstChild.textContent = roles.guessers.length === 1 ? "Adivina: " : "Adivinan: ";
     $("t-txtWatcher").textContent = watcherTeam.name;
     $("t-txtWatcherMembers").textContent = watcherTeam.members.join(" · ");
 
@@ -361,10 +382,11 @@ const TabuGame = (() => {
   function updateLiveTurnContext() {
     const activeTeam = teams[activeTeamIndex];
     const watcherTeam = teams[(activeTeamIndex + 1) % teams.length];
-    const speaker = activeTeam?.members?.[activeTeam.speakerIdx] || "-";
-
-    $("t-liveSpeaker").textContent = speaker;
-    const guessers = activeTeam?.members?.filter((_, index) => index !== activeTeam.speakerIdx) || [];
+    const roles = getTurnRoles(activeTeam);
+    $("t-liveSpeaker").textContent = roles.speakers.join(" · ") || "-";
+    const speakerLabel = $("t-liveSpeaker").previousElementSibling;
+    if (speakerLabel) speakerLabel.textContent = roles.speakers.length === 1 ? "Da las pistas:" : "Dan las pistas:";
+    const guessers = roles.guessers;
     $("t-liveGuessers").textContent = guessers.join(" · ") || "Sin compañeros";
     const guessersLabel = $("t-liveGuessersLabel");
     if (guessersLabel) guessersLabel.textContent = guessers.length === 1 ? "Adivina:" : "Adivinan:";
@@ -710,6 +732,10 @@ const TabuGame = (() => {
       maxRounds = Number(saved.maxRounds || 3);
       activeTeamIndex = Number(saved.activeTeamIndex || 0);
       timePerTurn = Number(saved.timePerTurn || 60);
+      roleModeEnabled = saved.roleModeEnabled === true;
+      roleMode = saved.roleMode === "half" ? "half" : "one";
+      if ($("t-chkRoleMode")) $("t-chkRoleMode").checked = roleModeEnabled;
+      if ($("t-selRoleMode")) $("t-selRoleMode").value = roleMode;
       secondsLeft = Number(saved.secondsLeft || 0);
       timerEndsAt = Number(saved.timerEndsAt || 0);
       currentWord = saved.currentWord || null;
