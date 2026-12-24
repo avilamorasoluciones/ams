@@ -515,7 +515,7 @@ const TabuGame = (() => {
     currentWord = nextWord;
     $("t-catBadge").textContent = displayCategory(currentWord.cat);
     $("t-txtMainWord").textContent = currentWord.word;
-    $("t-uiForbiddenList").innerHTML = currentWord.forbidden.map(w => `<li>${w}</li>`).join("");
+    $("t-uiForbiddenList").innerHTML = currentWord.forbidden.map(w => `<li>${window.Utils.escapeHTML(w)}</li>`).join("");
     return true;
   }
 
@@ -792,10 +792,19 @@ const TabuGame = (() => {
     if (saved && saved.screen !== "t-scr-lobby" && Array.isArray(saved.teams) && saved.teams.length) {
       players = Array.isArray(saved.players) ? saved.players : players;
       teams = saved.teams;
-      teams.forEach(team => {
+      const hasRoundProgress = teams.some(team => Object.prototype.hasOwnProperty.call(team, "roundDone"));
+      const restoredTeamIndex = Math.max(0, Math.min(teams.length - 1, Number(saved.activeTeamIndex) || 0));
+      teams.forEach((team, index) => {
         if (!Number.isInteger(team.turnInRound) || team.turnInRound < 0) team.turnInRound = 0;
-        team.roundDone = team.roundDone === true;
+        // Las sesiones anteriores a la opción de orden guardaban los equipos ya completados solo por su posición.
+        team.roundDone = hasRoundProgress ? team.roundDone === true : index < restoredTeamIndex;
         if (!Number.isInteger(team.speakerIdx) || team.speakerIdx < 0) team.speakerIdx = 0;
+        if (!Array.isArray(team.members)) team.members = [];
+        if (!team.stats || typeof team.stats !== "object") team.stats = { score: 0, correct: 0, taboo: 0, skip: 0 };
+        ["score", "correct", "taboo", "skip"].forEach(key => {
+          team.stats[key] = Number.isFinite(Number(team.stats[key])) ? Number(team.stats[key]) : 0;
+        });
+        if (team.members.length) team.speakerIdx %= team.members.length;
       });
       teamNameDrafts = Array.isArray(saved.teamNameDrafts)
         ? saved.teamNameDrafts.map(value => String(value || "").slice(0, 24))
