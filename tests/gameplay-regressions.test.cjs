@@ -216,6 +216,23 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   });
   assert.equal(session.load("impostor").currentIndex, 3, "Impostor must allow the post-handoff debate index");
 
+  session.save("impostor", {
+    screen: "i-scr-result", players: ["A", "B", "C"], roles: ["civil", "civil", "impostor"],
+    selectedCard: { word: "Luna", category: "Espacio" }, currentIndex: 3, starterIndex: 0, secondsLeft: 0,
+    voteQueue: [0, 1, 2], currentVoterIndex: 3, votes: { 0: 2, 1: 2, 2: 0 },
+    lastVoteIndex: 2, voteCounts: [1, 0, 2], voteTied: false
+  });
+  assert.equal(session.load("impostor").lastVoteIndex, 2, "Impostor must restore a complete result");
+
+  storage.setItem("ams_game_session_v2_impostor", JSON.stringify({
+    screen: "i-scr-result", players: ["A", "B", "C"], roles: ["civil", "civil", "impostor"],
+    selectedCard: { word: "Luna", category: "Espacio" }, currentIndex: 3, starterIndex: 0, secondsLeft: 0,
+    voteQueue: [0, 1, 2], currentVoterIndex: 3, votes: { 0: 2, 1: 2, 2: 0 },
+    lastVoteIndex: 2, voteCounts: null, voteTied: false, savedAt: Date.now()
+  }));
+  assert.equal(session.load("impostor"), null, "Impostor must reject incomplete result summaries");
+  assert.equal(storage.getItem("ams_game_session_v2_impostor"), null);
+
   storage.setItem("ams_game_session_v2_nosconocemos", JSON.stringify({
     screen: "nc-scr-guess", players: ["A", "B", "C"], currentMainIndex: 8,
     currentQuestion: { q: "Pregunta", opts: ["A", "B"] }, guesserQueue: ["B"], currentGuesser: "B",
