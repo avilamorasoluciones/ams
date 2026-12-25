@@ -146,9 +146,9 @@
                   <div class="pass-art"><svg class="ui-icon"><use href="ui-icons.svg#user"></use></svg></div>
                   <p class="label-muted">Pasa el dispositivo a:</p>
                   <h2 id="i-txtPassName" class="pass-name">-</h2>
-                  <p class="muted">Nadie más puede mirar la pantalla.</p>
+                  <p class="muted">Pasa el dispositivo únicamente a esta persona. Los demás deben apartar la mirada.</p>
                 </div>
-                <button type="button" id="i-btnReveal" class="btn primary btn-xxl"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#eye"></use></svg><span>Ver mi rol</span></button>
+                <button type="button" id="i-btnReveal" class="btn primary btn-xxl"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#user-check"></use></svg><span>Confirmar quién tiene el dispositivo</span></button>
               </div>
 
               <div id="i-scr-reveal" class="im-screen">
@@ -156,7 +156,8 @@
                   <h3 id="i-txtRevealPlayer" class="muted reveal-player-name">-</h3>
                   <div id="i-uiSecretArea" class="stack center"></div>
                 </div>
-                <button type="button" id="i-btnHide" class="btn danger"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#eye-off"></use></svg><span>Ocultar y pasar</span></button>
+                <p class="muted center">Cuando hayas terminado, confirma dos veces para ocultar tu rol antes de pasar el dispositivo.</p>
+                <button type="button" id="i-btnHide" class="btn danger"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#eye-off"></use></svg><span>Ya terminé de ver mi rol</span></button>
               </div>
 
               <div id="i-scr-game" class="im-screen center">
@@ -183,6 +184,8 @@
                     <div class="label-muted">¿Quién es el impostor?</div>
                     <div class="impostor-vote-grid" id="i-uiVoteList"></div>
                   </div>
+                  <p class="muted" style="font-size:.86rem;">Primero selecciona a alguien. Revisa el nombre y confirma tu voto; puedes cambiar la selección antes de confirmar.</p>
+                  <button type="button" id="i-btnConfirmVote" class="btn primary full-width" disabled><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#check"></use></svg><span>Confirmar voto</span></button>
                   <p class="muted" style="font-size:.86rem;">Tu voto queda oculto hasta que todos hayan votado.</p>
                 </div>
               </div>
