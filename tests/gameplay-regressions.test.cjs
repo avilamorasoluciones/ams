@@ -121,6 +121,30 @@ test("Only Impostor receives the locked viewport CSS; Tabú keeps natural flow",
 });
 
 
+test("Every game page has unique DOM IDs, resolvable script references and named controls", () => {
+  for (const game of ["bomba", "impostor", "nosconocemos", "rompehielo", "tabu", "verdadreto", "yonunca"]) {
+    const html = read("juegos/" + game + ".html");
+    const script = read("juegos/" + game + ".js");
+    const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+    assert.equal(ids.length, new Set(ids).size, game + " contains duplicate DOM IDs");
+    const idSet = new Set(ids);
+    for (const match of script.matchAll(/\$\(["']([^"']+)["']\)/g)) {
+      assert.ok(idSet.has(match[1]), game + " references missing DOM ID " + match[1]);
+    }
+    for (const match of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
+      const attrs = match[1];
+      const text = match[2].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+      assert.ok(/\baria-label=|\btitle=/.test(attrs) || text, game + " contains an unnamed button");
+    }
+    const labels = new Set([...html.matchAll(/<label\b[^>]*\bfor=["']([^"']+)["']/gi)].map(match => match[1]));
+    for (const match of html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
+      const attrs = match[2];
+      const id = attrs.match(/\bid=["']([^"']+)["']/i)?.[1];
+      assert.ok(/\baria-label=/.test(attrs) || (id && labels.has(id)), game + " contains an unlabeled " + match[1]);
+    }
+  }
+});
+
 test("All seven gameplay scripts parse as valid JavaScript", () => {
   for (const game of ["bomba", "impostor", "nosconocemos", "rompehielo", "tabu", "verdadreto", "yonunca"]) {
     const source = read("juegos/" + game + ".js");
