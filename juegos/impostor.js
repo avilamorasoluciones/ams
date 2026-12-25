@@ -1474,6 +1474,40 @@ const ImpostorGame = (() => {
     finishGame(winnerIndex, counts, tied);
   }
 
+  let resultSteps = [];
+  let resultStepIndex = 0;
+
+  function renderResultStep() {
+    const area = $("i-uiResultArea");
+    const previous = $("i-btnResultPrev");
+    const next = $("i-btnResultNext");
+    const progress = $("i-txtResultProgress");
+    if (!area || !resultSteps.length) return;
+    resultStepIndex = Math.max(0, Math.min(resultStepIndex, resultSteps.length - 1));
+    area.innerHTML = resultSteps[resultStepIndex];
+    if (previous) previous.disabled = resultStepIndex === 0;
+    if (next) {
+      next.disabled = resultStepIndex >= resultSteps.length - 1;
+      next.textContent = resultStepIndex >= resultSteps.length - 1 ? "Finalizar ✓" : "Siguiente →";
+    }
+    if (progress) progress.textContent = `${resultStepIndex + 1} / ${resultSteps.length}`;
+  }
+
+  function moveResultStep(direction) {
+    if (!resultSteps.length) return;
+    const nextIndex = resultStepIndex + direction;
+    if (nextIndex < 0 || nextIndex >= resultSteps.length) return;
+    resultStepIndex = nextIndex;
+    renderResultStep();
+    $("i-scr-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function chunkResultItems(items, size = 4) {
+    const chunks = [];
+    for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size));
+    return chunks;
+  }
+
   function finishGame(index, voteCounts, tied = false) {
     const counts = Array.isArray(voteCounts)
       ? voteCounts
@@ -1516,41 +1550,34 @@ const ImpostorGame = (() => {
     const voteDetails = voteQueue
       .map((voterIndex) => {
         const targetIndex = Number(votes[String(voterIndex)]);
-        if (!Number.isInteger(voterIndex) || !Number.isInteger(targetIndex) || !players[voterIndex] || !players[targetIndex]) {
-          return "";
-        }
-
+        if (!Number.isInteger(voterIndex) || !Number.isInteger(targetIndex) || !players[voterIndex] || !players[targetIndex]) return "";
         return `
-          <div class="box compact-surface" style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-top:8px;">
-            <strong style="text-align:right;">${escapeHTML(players[voterIndex])}</strong>
+          <div class="box compact-surface im-result-list-item">
+            <strong class="im-result-voter">${escapeHTML(players[voterIndex])}</strong>
             <span class="muted" aria-hidden="true">→</span>
             <strong>${escapeHTML(players[targetIndex])}</strong>
           </div>
         `;
       })
-      .filter(Boolean)
-      .join("");
+      .filter(Boolean);
 
-    const voteSummary = ranking
-      .map(item => `
-        <div class="box compact-surface" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;">
-          <span><strong>${escapeHTML(item.player)}</strong></span>
-          <strong>${item.count} ${item.count === 1 ? "voto" : "votos"}</strong>
-        </div>
-      `)
-      .join("");
+    const voteSummary = ranking.map(item => `
+      <div class="box compact-surface im-result-count-item">
+        <span><strong>${escapeHTML(item.player)}</strong></span>
+        <strong>${item.count} ${item.count === 1 ? "voto" : "votos"}</strong>
+      </div>
+    `);
 
-    const innocentSummary = players
+    const innocentRanking = players
       .map((player, playerIndex) => ({ player, playerIndex, count: counts[playerIndex] || 0 }))
       .filter(item => roles[item.playerIndex] !== "impostor")
-      .sort((a, b) => b.count - a.count || a.playerIndex - b.playerIndex)
-      .map(item => `
-        <div class="row" style="justify-content:space-between;width:100%;gap:12px;margin-top:6px;">
-          <span>${escapeHTML(item.player)}</span>
-          <strong>${item.count} ${item.count === 1 ? "voto" : "votos"}</strong>
-        </div>
-      `)
-      .join("");
+      .sort((a, b) => b.count - a.count || a.playerIndex - b.playerIndex);
+    const innocentSummary = innocentRanking.map(item => `
+      <div class="im-result-innocent-item">
+        <span>${escapeHTML(item.player)}</span>
+        <strong>${item.count} ${item.count === 1 ? "voto" : "votos"}</strong>
+      </div>
+    `);
 
     const verdictText = !tied && votedRole === "impostor"
       ? "Los inocentes se salvaron: el más votado sí era el impostor."
@@ -1558,86 +1585,84 @@ const ImpostorGame = (() => {
         ? "Hubo empate: los inocentes no lograron ponerse de acuerdo y el impostor se salvó."
         : "El más votado era inocente: el impostor se salvó.";
 
-    const voteResults = `
-      <div class="box panel-soft full-width">
-        <div class="label-muted">Veredicto</div>
-        <h2 class="big-player-name" style="font-size:1.55rem;margin:8px 0;">${escapeHTML(topVoted.player)} · ${topVoted.count} ${topVoted.count === 1 ? "voto" : "votos"}</h2>
-        <p class="muted strong-copy">${verdictText}</p>
-      </div>
-
-      <div class="box panel-soft full-width">
-        <div class="label-muted">Historia de votos</div>
-        <p class="muted" style="margin:4px 0 8px;">Cada jugador → la persona por la que votó.</p>
-        ${voteDetails || '<p class="muted">Sin votos registrados.</p>'}
-      </div>
-
-      <div class="box panel-soft full-width">
-        <div class="label-muted">Votos recibidos por cada jugador</div>
-        <p class="muted" style="margin:4px 0 8px;">Aquí se cuentan todos los votos, incluso los que recibió el inocente con más votos.</p>
-        ${voteSummary}
-      </div>
-
-      <div class="box panel-soft full-width">
-        <div class="label-muted">Impostor real</div>
-        <h2 class="big-player-name" style="font-size:1.8rem;margin:8px 0;">${impostors.map(escapeHTML).join(" · ")}</h2>
-        <p class="muted strong-copy">${impostors.length === 1 ? "Este era el impostor asignado en la partida." : "Estos eran los impostores asignados en la partida."}</p>
-      </div>
-
-      <div class="box panel-soft full-width">
-        <div class="label-muted">Inocentes</div>
-        <p class="muted" style="margin:4px 0 8px;">Votos que recibió cada inocente:</p>
-        ${innocentSummary || '<p class="muted">No hay inocentes registrados.</p>'}
-      </div>
-    `;
-
     const resultWasCatch = !tied && votedRole === "impostor";
+    title.textContent = resultWasCatch ? "¡ATRAPARON AL IMPOSTOR!" : (tied ? "¡EMPATE! GANA EL IMPOSTOR" : "¡GANÓ EL IMPOSTOR!");
+    title.style.color = resultWasCatch ? "var(--success)" : "var(--danger)";
+
+    const pages = [];
+    pages.push(`
+      <section class="im-result-step-card im-result-hero">
+        <div class="pass-art">${window.uiIcon("impostor")}</div>
+        <div class="label-muted">${resultWasCatch ? "Impostor descubierto" : "Resultado de la votación"}</div>
+        <h2 class="big-player-name">${escapeHTML(votedPlayer)}</h2>
+        <p class="muted strong-copy">${resultWasCatch ? "Sí era impostor." : (tied ? "La votación terminó en empate." : "La persona más votada era inocente.")}</p>
+      </section>
+    `);
+    pages.push(`
+      <section class="im-result-step-card panel-soft">
+        <div class="label-muted">Veredicto</div>
+        <h2 class="big-player-name">${escapeHTML(topVoted.player)} · ${topVoted.count} ${topVoted.count === 1 ? "voto" : "votos"}</h2>
+        <p class="muted strong-copy">${verdictText}</p>
+      </section>
+    `);
+
+    const historyChunks = chunkResultItems(voteDetails, 4);
+    if (historyChunks.length) historyChunks.forEach((chunk, i) => pages.push(`
+      <section class="im-result-step-card panel-soft">
+        <div class="label-muted">Historia de votos</div>
+        <p class="muted">Cada jugador → la persona por la que votó.</p>
+        <div class="im-result-list">${chunk.join("")}</div>
+        <p class="im-result-subprogress">Parte ${i + 1} de ${historyChunks.length}</p>
+      </section>
+    `));
+    else pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Historia de votos</div><p class="muted">Sin votos registrados.</p></section>');
+
+    const countChunks = chunkResultItems(voteSummary, 5);
+    countChunks.forEach((chunk, i) => pages.push(`
+      <section class="im-result-step-card panel-soft">
+        <div class="label-muted">Votos recibidos</div>
+        <p class="muted">Todos los votos, incluidos los del inocente con más votos.</p>
+        <div class="im-result-list">${chunk.join("")}</div>
+        <p class="im-result-subprogress">Parte ${i + 1} de ${countChunks.length}</p>
+      </section>
+    `));
+
+    pages.push(`
+      <section class="im-result-step-card panel-soft im-result-reveal">
+        <div class="label-muted">Impostor real</div>
+        <div class="pass-art">${window.uiIcon("impostor")}</div>
+        <h2 class="big-player-name">${impostors.map(escapeHTML).join(" · ")}</h2>
+        <p class="muted strong-copy">${impostors.length === 1 ? "Este era el impostor asignado en la partida." : "Estos eran los impostores asignados en la partida."}</p>
+      </section>
+    `);
+
+    const innocentChunks = chunkResultItems(innocentSummary, 5);
+    if (innocentChunks.length) innocentChunks.forEach((chunk, i) => pages.push(`
+      <section class="im-result-step-card panel-soft">
+        <div class="label-muted">Inocentes</div>
+        <p class="muted">Votos que recibió cada inocente.</p>
+        <div class="im-result-innocents">${chunk.join("")}</div>
+        <p class="im-result-subprogress">Parte ${i + 1} de ${innocentChunks.length}</p>
+      </section>
+    `));
+    else pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Inocentes</div><p class="muted">No hay inocentes registrados.</p></section>');
+
+    pages.push(`
+      <section class="im-result-step-card panel-soft im-result-word">
+        <div class="label-muted">Palabra real</div>
+        <h2 class="big-player-name">${escapeHTML(selectedCard.word)}</h2>
+        <p class="muted">Categoría: ${escapeHTML(selectedCard.category)}</p>
+      </section>
+    `);
+
+    resultSteps = pages;
+    resultStepIndex = 0;
+    renderResultStep();
 
     if (resultWasCatch) {
-      title.textContent = "¡ATRAPARON AL IMPOSTOR!";
-      title.style.color = "var(--success)";
-
-      area.innerHTML = `
-        <div class="pass-art">${window.uiIcon("impostor")}</div>
-        <h2 class="big-player-name" style="font-size:1.9rem;">${escapeHTML(votedPlayer)}</h2>
-        <p class="muted strong-copy">Sí era impostor.</p>
-        ${voteResults}
-        <div class="box panel-soft full-width">
-          <div class="label-muted">Palabra real</div>
-          <div class="big-player-name" style="font-size:1.8rem;">
-            ${escapeHTML(selectedCard.word)}
-          </div>
-          <p class="muted">Categoría: ${escapeHTML(selectedCard.category)}</p>
-        </div>
-        <div class="box panel-soft full-width">
-          <div class="label-muted">Impostor(es)</div>
-          <p class="muted strong-copy">${impostors.map(escapeHTML).join(" · ")}</p>
-        </div>
-      `;
-
       safeSound(520, 0.08, "square");
       setTimeout(() => safeSound(760, 0.12, "square"), 120);
     } else {
-      title.textContent = tied ? "¡EMPATE! GANA EL IMPOSTOR" : "¡GANÓ EL IMPOSTOR!";
-      title.style.color = "var(--danger)";
-
-      area.innerHTML = `
-        <div class="pass-art">${window.uiIcon("impostor")}</div>
-        <h2 class="big-player-name" style="font-size:1.9rem;">${escapeHTML(votedPlayer)}</h2>
-        <p class="muted strong-copy">${tied ? "Hubo empate en la votación." : "La persona con más votos era inocente."}</p>
-        ${voteResults}
-        <div class="box panel-soft full-width">
-          <div class="label-muted">Impostor(es)</div>
-          <p class="muted strong-copy">${impostors.map(escapeHTML).join(" · ")}</p>
-        </div>
-        <div class="box panel-soft full-width">
-          <div class="label-muted">Palabra real</div>
-          <div class="big-player-name" style="font-size:1.8rem;">
-            ${escapeHTML(selectedCard.word)}
-          </div>
-          <p class="muted">Categoría: ${escapeHTML(selectedCard.category)}</p>
-        </div>
-      `;
-
       safeSound(300, 0.25, "sawtooth");
     }
 
@@ -1802,6 +1827,11 @@ const ImpostorGame = (() => {
     if (voteBtn) {
       voteBtn.onclick = showVoteScreen;
     }
+
+    const resultPrevBtn = $("i-btnResultPrev");
+    const resultNextBtn = $("i-btnResultNext");
+    if (resultPrevBtn) resultPrevBtn.onclick = () => moveResultStep(-1);
+    if (resultNextBtn) resultNextBtn.onclick = () => moveResultStep(1);
 
     if (restartBtn) {
       restartBtn.onclick = restartGame;
