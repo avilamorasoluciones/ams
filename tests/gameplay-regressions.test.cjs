@@ -101,17 +101,17 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   const worker = read("juegos/sw.js");
   assert.match(worker, /styles\.css\?v=20261225-16-tabu-scroll-audit/);
   assert.match(worker, /scripts\.js\?v=20261225-20-impostor-result-validation/);
-  assert.match(worker, /verdadreto\.js\?v=20261225-01-safe-session-state/);
+  assert.match(worker, /verdadreto\.js\?v=20261225-02-action-guard/);
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
   assert.match(worker, /bomba\.js\?v=20261225-14-session-save-throttle/);
-  assert.match(worker, /impostor\.js\?v=20261225-14-timer-persist/);
+  assert.match(worker, /impostor\.js\?v=20261225-15-vote-duplicate-guard/);
   assert.match(worker, /tabu\.js\?v=20261225-13-session-save-throttle/);
   for (const page of ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"]) {
     const html = read("juegos/" + page);
     assert.match(html, /styles\.css\?v=20261225-16-tabu-scroll-audit/);
   }
   assert.match(read("juegos/bomba.html"), /bomba\.js\?v=20261225-14-session-save-throttle/);
-  assert.match(read("juegos/impostor.html"), /impostor\.js\?v=20261225-14-timer-persist/);
+  assert.match(read("juegos/impostor.html"), /impostor\.js\?v=20261225-15-vote-duplicate-guard/);
   assert.match(read("juegos/tabu.html"), /tabu\.js\?v=20261225-13-session-save-throttle/);
 });
 
@@ -356,4 +356,26 @@ test("GameSession screen allowlists stay aligned with every game page", () => {
       .map(match => match[1] || match[2]).sort();
     assert.deepEqual([...allowlists.get(game)].sort(), actual, game + " screen allowlist must match its HTML");
   }
+});
+
+
+test("Gameplay actions reject duplicate or out-of-screen submissions", () => {
+  const nos = read("juegos/nosconocemos.js");
+  assert.match(nos, /function saveMainAnswer\(opt\) \{\s*if \(!\$\("nc-scr-secret"\)\?\.classList\.contains\("active"\)/);
+  assert.match(nos, /Object\.prototype\.hasOwnProperty\.call\(guesses, currentGuesser\)/);
+
+  const impostor = read("juegos/impostor.js");
+  assert.match(impostor, /function recordVote\(index\) \{\s*if \(!\$\("i-scr-vote"\)\?\.classList\.contains\("active"\)\)/);
+  assert.match(impostor, /Object\.prototype\.hasOwnProperty\.call\(votes, String\(voterIndex\)\)/);
+
+  const verdadReto = read("juegos/verdadreto.js");
+  assert.match(verdadReto, /function pickAction\(type\) \{\s*if \(!\$\("vr-scr-choose"\)\?\.classList\.contains\("active"\)/);
+
+  const rompehielo = read("juegos/rompehielo.js");
+  assert.match(rompehielo, /now - lastNextQuestionAt < 350/);
+  assert.match(rompehielo, /!\$\("r-scr-game"\)\?\.classList\.contains\("active"\)/);
+
+  const yoNunca = read("juegos/yonunca.js");
+  assert.match(yoNunca, /now - lastNextTurnAt < 350/);
+  assert.match(yoNunca, /!\$\("yn-scr-game"\)\?\.classList\.contains\("active"\)/);
 });
