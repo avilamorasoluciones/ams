@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-29-global-word-cycle";
+const CACHE_NAME = "ams-games-20261225-30-mode-description";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -15,7 +15,7 @@ const APP_SHELL = [
   "./scripts.js?v=20261225-20-impostor-result-validation",
   "./datos.js?v=20261215-01",
   "./impostor.html",
-  "./impostor.js?v=20261225-29-global-word-cycle",
+  "./impostor.js?v=20261225-30-mode-description",
   "./bomba.html",
   "./bomba.js?v=20261225-14-session-save-throttle",
   "./nosconocemos.html",
