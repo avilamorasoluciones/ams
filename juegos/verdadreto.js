@@ -168,7 +168,9 @@ const VerdadRetoGame = (() => {
 
 
     $("vr-btnStart").onclick = startGame;
-    $("vr-btnEndChoose").onclick = () => { window.GameSession?.clear("verdadreto"); changeScreen("vr-scr-lobby"); };
+    const endGame = () => { window.GameSession?.clear("verdadreto"); changeScreen("vr-scr-lobby"); };
+    $("vr-btnEndChoose").onclick = endGame;
+    $("vr-btnCancelMatch").onclick = () => { if (window.confirm("¿Cancelar la partida? Se perderá el progreso actual. Los participantes y la configuración se conservarán.")) endGame(); };
     
     $("vr-btnVerdad").onclick = () => pickAction("verdad");
     $("vr-btnReto").onclick = () => pickAction("reto");
