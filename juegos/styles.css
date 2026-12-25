@@ -6305,16 +6305,17 @@ body.cancel-confirm-open {
 }
 
 
-/* La Bomba: modo 360° con giro continuo anclado en la primera letra. */
+/* La Bomba: modo 360° con giro continuo, centrado y separado de la categoría. */
 .b-mode360-option{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:13px 15px;border:1px solid var(--border,rgba(148,163,184,.28));border-radius:14px;background:var(--surface,rgba(148,163,184,.07));text-align:left;cursor:pointer}
 .b-mode360-option input{width:21px;height:21px;flex:0 0 21px;accent-color:var(--accent,#ef4444)}
 .b-mode360-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
 .b-mode360-copy strong{color:var(--text);font-size:.95rem}
 .b-mode360-copy small{color:var(--text-muted);font-size:.8rem;line-height:1.4}
-.game-bomba #b-scr-game .box{position:relative}
+.game-bomba #b-scr-game .box{position:relative;display:flex;flex-direction:column;align-items:center;gap:0}
+.game-bomba #b-scr-game .cat-text{display:block;width:100%;margin:0 0 22px;text-align:center;line-height:1.35;position:relative;z-index:1}
 .game-bomba #b-txtWord[hidden],.game-bomba #b-word360[hidden]{display:none!important}
-.game-bomba .b-word360{position:relative;width:min(88vw,620px);height:min(58vh,420px);min-height:220px;margin:8px auto 14px;display:block;overflow:visible}
-.game-bomba .b-word360 span{position:absolute;left:50%;top:50%;display:block;width:min(76vw,540px);max-height:70%;padding:5px 8px;color:var(--text);font-size:clamp(1.1rem,4.2vw,2rem);font-weight:850;line-height:1.15;text-align:left;overflow-wrap:anywhere;word-break:normal;hyphens:auto;transform-origin:0% 50%;animation:bomba360Spin 12s linear infinite;backface-visibility:hidden}
+.game-bomba .b-word360{position:relative;flex:0 0 auto;width:min(88vw,620px);height:min(62vh,480px);min-height:260px;margin:0 auto 12px;display:block;overflow:visible;isolation:isolate}
+.game-bomba .b-word360 span{position:absolute;left:50%;top:50%;display:block;width:min(68vw,460px);max-height:62%;padding:5px 8px;color:var(--text);font-size:clamp(1.05rem,4vw,1.8rem);font-weight:850;line-height:1.18;text-align:left;overflow-wrap:anywhere;word-break:normal;hyphens:auto;transform-origin:0% 50%;animation:bomba360Spin 12s linear infinite;backface-visibility:hidden}
 @keyframes bomba360Spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@media(max-width:420px){.game-bomba .b-word360{width:88vw;height:54vh;min-height:200px}.game-bomba .b-word360 span{width:76vw;font-size:clamp(1rem,4vw,1.45rem);line-height:1.12}}
+@media(max-width:420px){.game-bomba #b-scr-game .cat-text{margin-bottom:24px}.game-bomba .b-word360{width:88vw;height:min(60vh,430px);min-height:240px;margin-bottom:10px}.game-bomba .b-word360 span{width:68vw;font-size:clamp(1rem,3.8vw,1.4rem);line-height:1.15}}
 @media(prefers-reduced-motion:reduce){.game-bomba .b-word360 span{animation-duration:30s}}
