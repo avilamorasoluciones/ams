@@ -99,19 +99,19 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   const manifest = JSON.parse(read("juegos/manifest.webmanifest"));
   assert.equal(manifest.orientation, "any");
   const worker = read("juegos/sw.js");
-  assert.match(worker, /styles\.css\?v=20261225-17-impostor-secret-scroll/);
+  assert.match(worker, /styles\.css\?v=20261225-21-impostor-results-theme/);
   assert.match(worker, /scripts\.js\?v=20261225-20-impostor-result-validation/);
   assert.match(worker, /verdadreto\.js\?v=20261225-02-action-guard/);
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
   assert.match(worker, /bomba\.js\?v=20261225-14-session-save-throttle/);
-  assert.match(worker, /impostor\.js\?v=20261225-15-vote-duplicate-guard/);
+  assert.match(worker, /impostor\.js\?v=20261225-36-short-results-theme/);
   assert.match(worker, /tabu\.js\?v=20261225-13-session-save-throttle/);
   for (const page of ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"]) {
     const html = read("juegos/" + page);
-    assert.match(html, /styles\.css\?v=20261225-17-impostor-secret-scroll/);
+    assert.match(html, page === "impostor.html" ? /styles\.css\?v=20261225-21-impostor-results-theme/ : /styles\.css\?v=20261225-17-impostor-secret-scroll/);
   }
   assert.match(read("juegos/bomba.html"), /bomba\.js\?v=20261225-14-session-save-throttle/);
-  assert.match(read("juegos/impostor.html"), /impostor\.js\?v=20261225-15-vote-duplicate-guard/);
+  assert.match(read("juegos/impostor.html"), /impostor\.js\?v=20261225-36-short-results-theme/);
   assert.match(read("juegos/tabu.html"), /tabu\.js\?v=20261225-13-session-save-throttle/);
 });
 
