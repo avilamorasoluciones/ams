@@ -236,6 +236,13 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   assert.equal(session.load("bomba"), null);
   assert.equal(storage.getItem("ams_game_session_v2_bomba"), null);
 
+  storage.setItem("ams_game_session_v2_bomba", JSON.stringify({
+    screen: "b-scr-game", word: "Categoría", pool: [], timeRemaining: "no-es-un-tiempo",
+    roundEndsAt: Date.now() + 30000, roundTotalTime: 60000, nextCategoryChangeAt: 0, savedAt: Date.now()
+  }));
+  assert.equal(session.load("bomba"), null, "Bomba must reject invalid timer state");
+  assert.equal(storage.getItem("ams_game_session_v2_bomba"), null);
+
   storage.setItem("ams_game_session_v2_verdadreto", JSON.stringify({ screen: "vr-scr-action", savedAt: Date.now() + 5 * 60 * 1000 }));
   assert.equal(session.load("verdadreto"), null);
   assert.equal(storage.getItem("ams_game_session_v2_verdadreto"), null);
@@ -244,11 +251,12 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   assert.equal(session.load("yonunca").prompt, "Prueba");
 
   const validSessions = [
+    ["bomba", { screen: "b-scr-game", word: "Categoría", pool: [], timeRemaining: 30000, roundEndsAt: Date.now() + 30000, roundTotalTime: 60000, nextCategoryChangeAt: 0 }],
     ["impostor", { screen: "i-scr-pass", players: ["A", "B", "C"], roles: ["civil", "civil", "impostor"], selectedCard: { word: "Luna", category: "Espacio" }, currentIndex: 0, starterIndex: 0, secondsLeft: 120 }],
-    ["nosconocemos", { screen: "nc-scr-secret", players: ["A", "B", "C"], currentQuestion: { q: "Pregunta", opts: ["A", "B"] } }],
+    ["nosconocemos", { screen: "nc-scr-secret", players: ["A", "B", "C"], currentMainIndex: 0, currentQuestion: { q: "Pregunta", opts: ["A", "B"] }, guesserQueue: ["B", "C"], currentGuesser: "", mainAnswer: "", guesses: {} }],
     ["rompehielo", { screen: "r-scr-game", pool: [], currentQuestion: { q: "Pregunta", cat: "Inicio" } }],
     ["tabu", { screen: "t-scr-teams", teams: [{ members: [] }, { members: [] }], pool: [] }],
-    ["verdadreto", { screen: "vr-scr-choose", players: ["A", "B"], poolVerdad: [], poolReto: [] }]
+    ["verdadreto", { screen: "vr-scr-choose", players: ["A", "B"], currentPlayerIndex: 0, turnsPlayed: 0, maxTurns: 9999, poolVerdad: [], poolReto: [] }]
   ];
   for (const [game, state] of validSessions) {
     session.save(game, state);
