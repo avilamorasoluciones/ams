@@ -42,6 +42,40 @@ const ImpostorGame = (() => {
     return document.getElementById(id);
   }
 
+  let cancelScreenPlaceholder = null;
+  let cancelScreenId = "";
+  let cancelButtonId = "";
+
+  function mountCancelScreen(screenId, buttonId) {
+    const screen = $(screenId);
+    if (!screen) return;
+    if (!cancelScreenPlaceholder && screen.parentNode) {
+      cancelScreenPlaceholder = document.createComment("AMS cancel screen position");
+      screen.parentNode.insertBefore(cancelScreenPlaceholder, screen);
+    }
+    cancelScreenId = screenId;
+    cancelButtonId = buttonId;
+    document.body.appendChild(screen);
+    const cancelButton = $(buttonId);
+    if (cancelButton) cancelButton.hidden = true;
+    document.body.classList.add("cancel-confirm-open");
+    changeScreen(screenId);
+  }
+
+  function restoreCancelScreen() {
+    const screen = $(cancelScreenId);
+    if (screen && cancelScreenPlaceholder?.parentNode) {
+      cancelScreenPlaceholder.parentNode.insertBefore(screen, cancelScreenPlaceholder);
+      cancelScreenPlaceholder.remove();
+    }
+    cancelScreenPlaceholder = null;
+    const cancelButton = $(cancelButtonId);
+    if (cancelButton) cancelButton.hidden = false;
+    document.body.classList.remove("cancel-confirm-open");
+    cancelScreenId = "";
+    cancelButtonId = "";
+  }
+
   let confirmationAction = null;
   let confirmationTrigger = null;
   let confirmationReturnScreen = "i-scr-lobby";
@@ -1712,19 +1746,19 @@ const ImpostorGame = (() => {
       const pauseBtn = $("i-btnPause");
       if (pauseBtn) pauseBtn.innerHTML = `${window.uiIcon("play")}<span>Reanudar</span>`;
     }
-    document.body.classList.add("cancel-confirm-open");
-    changeScreen("i-scr-cancel");
+    mountCancelScreen("i-scr-cancel", "i-btnCancelMatch");
     saveSession(cancelReturnScreen);
   }
 
   function keepMatch() {
-    document.body.classList.remove("cancel-confirm-open");
     if (cancelTimerWasRunning && cancelReturnScreen === "i-scr-game" && secondsLeft <= 0) {
       cancelTimerWasRunning = false;
       showVoteScreen();
+      restoreCancelScreen();
       return;
     }
     changeScreen(cancelReturnScreen || "i-scr-lobby");
+    restoreCancelScreen();
     if (cancelTimerWasRunning && cancelReturnScreen === "i-scr-game" && secondsLeft > 0) {
       const pauseBtn = $("i-btnPause");
       if (pauseBtn) pauseBtn.innerHTML = `${window.uiIcon("pause")}<span>Pausar</span>`;
@@ -1735,7 +1769,6 @@ const ImpostorGame = (() => {
   }
 
   function confirmCancelMatch() {
-    document.body.classList.remove("cancel-confirm-open");
     if (cancelMatchSnapshot) {
       usedWords = [...cancelMatchSnapshot.usedWords];
       usedWordsDate = cancelMatchSnapshot.usedWordsDate;
@@ -1744,6 +1777,7 @@ const ImpostorGame = (() => {
       cancelMatchSnapshot = null;
     }
     restartGame();
+    restoreCancelScreen();
   }
 
   function bindEvents() {
