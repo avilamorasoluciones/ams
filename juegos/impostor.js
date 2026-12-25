@@ -1881,45 +1881,28 @@ const ImpostorGame = (() => {
     const impostors = Number.parseInt($("i-selImposters")?.value || "1", 10);
     const count = players.length;
     if (!Number.isInteger(impostors) || impostors < 1 || impostors > 5) return;
-
     const classicMinimum = impostors + 2;
-    const survivalMinimum = (impostors * 2) + 1;
+    const survivalMinimum = impostors * 2 + 1;
     const minimum = getMinimumPlayers(impostors, mode);
-    const innocents = count - impostors;
     const valid = count >= minimum;
     const missing = Math.max(0, minimum - count);
     const modeName = mode === "continuity" ? "Supervivencia" : "Clásico";
-    const playerWord = minimum === 1 ? "jugador" : "jugadores";
-    const innocentWord = (impostors + 1) === 1 ? "inocente" : "inocentes";
-
-    let playerMessage;
-    if (count === 0) {
-      playerMessage = `Aún no hay participantes. Para ${modeName} con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}, agrega al menos ${minimum} ${playerWord}.`;
-    } else if (valid) {
-      playerMessage = `✓ ${count} participantes: configuración válida para ${modeName}. Quedan ${innocents} ${innocents === 1 ? "inocente" : "inocentes"} frente a ${impostors} ${impostors === 1 ? "impostor" : "impostores"}.`;
-    } else {
-      playerMessage = `✕ Hay ${count} participantes. Te faltan ${missing} ${missing === 1 ? "persona" : "personas"}: necesitas ${minimum} en total para ${modeName} con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}.`;
-    }
+    const plural = impostors === 1 ? "impostor" : "impostores";
+    const playerMessage = count === 0
+      ? `Agrega ${minimum} jugadores para ${modeName}.`
+      : valid
+        ? `✓ ${count} jugadores · configuración válida.`
+        : `✕ Faltan ${missing}. Mínimo: ${minimum} jugadores.`;
     setGuidance("i-uiPlayerGuidance", playerMessage, valid ? "valid" : "invalid");
-
     const modeMessage = mode === "continuity"
-      ? `Supervivencia: los inocentes deben ser más que los impostores desde el inicio. Con ${impostors} impostores necesitas ${impostors + 1} ${innocentWord} como mínimo (${survivalMinimum} participantes). Ejemplo para esta selección: ${impostors} impostores + ${impostors + 1} inocentes = ${survivalMinimum} jugadores.`
-      : `Clásico: necesitas al menos 2 inocentes al iniciar. Con ${impostors} impostores necesitas ${classicMinimum} participantes. Ejemplo para esta selección: ${impostors} impostores + 2 inocentes = ${classicMinimum} jugadores.`;
+      ? `Mínimo: ${impostors} ${plural} y ${impostors + 1} inocentes (${survivalMinimum} jugadores).`
+      : `Mínimo: ${impostors} ${plural} y 2 inocentes (${classicMinimum} jugadores).`;
     setGuidance("i-uiModeGuidance", modeMessage, valid ? "valid" : "invalid");
-
-    const selectedModeMinimum = mode === "continuity" ? survivalMinimum : classicMinimum;
-    const otherModeMinimum = mode === "continuity" ? classicMinimum : survivalMinimum;
-    const otherModeName = mode === "continuity" ? "Clásico" : "Supervivencia";
-    const selectedModeStatus = valid
-      ? `✓ Con ${count} participantes sí puedes jugar ${modeName} con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}.`
-      : `✕ Para ${modeName} te faltan ${missing} ${missing === 1 ? "participante" : "participantes"}.`;
-    const alternative = count >= otherModeMinimum
-      ? ` En ${otherModeName} esta cantidad sí alcanza el mínimo (${otherModeMinimum}).`
-      : ` En ${otherModeName} también necesitarías ${otherModeMinimum} participantes.`;
-    const distribution = mode === "continuity"
-      ? ` La distribución mínima es ${impostors} impostores y ${impostors + 1} inocentes.`
-      : ` La distribución mínima es ${impostors} impostores y 2 inocentes.`;
-    setGuidance("i-uiImpostorGuidance", selectedModeStatus + distribution + alternative, valid ? "valid" : "invalid");
+    const otherMinimum = mode === "continuity" ? classicMinimum : survivalMinimum;
+    const otherName = mode === "continuity" ? "Clásico" : "Supervivencia";
+    const status = valid ? `✓ Puedes jugar ${modeName}.` : `✕ Faltan ${missing} jugadores.`;
+    const alternative = count >= otherMinimum ? `${otherName}: también puedes jugar.` : `${otherName}: requiere ${otherMinimum} jugadores.`;
+    setGuidance("i-uiImpostorGuidance", status + " " + alternative, valid ? "valid" : "invalid");
   }
 
   function updateModeDescription() {
@@ -1927,8 +1910,8 @@ const ImpostorGame = (() => {
     const description = $("i-uiModeDescription");
     if (!modeSelect || !description) return;
     description.textContent = modeSelect.value === "continuity"
-      ? "Todos votan, incluidos los impostores, y la persona más votada es expulsada. Solo se revela el rol de quien sale. Al iniciar debe haber más inocentes que impostores (por ejemplo, 2 impostores requieren al menos 5 jugadores). Si no quedan impostores, ganan los inocentes; si los impostores igualan o superan a los inocentes, ganan los impostores. En caso de empate nadie sale y comienza otra ronda con una palabra nueva."
-      : "Si expulsan a un inocente, ganan los impostores inmediatamente. Si expulsan a un impostor y quedan otros, la partida continúa con los jugadores restantes y una palabra nueva. Los inocentes ganan al expulsar al último impostor.";
+      ? "Todos votan. Se revela el rol expulsado. Sin impostores, ganan los inocentes; con paridad, ganan los impostores. Empate: nueva ronda."
+      : "Inocente expulsado: ganan impostores. Último impostor expulsado: ganan inocentes.";
     updateConfigurationGuidance();
   }
 
