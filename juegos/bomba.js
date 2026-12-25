@@ -8,6 +8,7 @@ const BombaGame = (() => {
   let halfWarningPlayed = false;
   let nextCategoryChangeAt = 0;
   let roundExploded = false;
+  let categorySoundUntil = 0;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "b-scr-lobby") {
     window.GameSession?.save("bomba", { pool, word: $("b-txtWord")?.textContent || "", screen, timeRemaining, roundEndsAt, roundTotalTime, halfWarningPlayed, nextCategoryChangeAt });
@@ -61,6 +62,22 @@ const BombaGame = (() => {
     nextCategoryChangeAt = Date.now() + delay;
   }
 
+  function playCategoryChangeSound() {
+    // Three clearly separated rising notes, distinct from the regular bomb ticks.
+    categorySoundUntil = Date.now() + 850;
+    const notes = [
+      [740, 0.12, 0],
+      [988, 0.12, 190],
+      [1318, 0.22, 390]
+    ];
+    notes.forEach(([frequency, duration, delay]) => {
+      setTimeout(() => {
+        if (document.hidden || !document.body.contains($("b-txtWord"))) return;
+        window.emitSound(frequency, duration, "sine", 0.72);
+      }, delay);
+    });
+  }
+
   function changeCategoryAutomatically() {
     if (pool.length === 0) {
       nextCategoryChangeAt = 0;
@@ -68,7 +85,7 @@ const BombaGame = (() => {
     }
 
     $("b-txtWord").textContent = pool.pop();
-    window.emitSound(520, 0.08, "triangle", 0.45);
+    playCategoryChangeSound();
     nextCategoryChangeAt = 0;
     scheduleCategoryChange(Math.max(0, roundEndsAt - Date.now()));
     saveSession("b-scr-game");
@@ -102,7 +119,9 @@ const BombaGame = (() => {
       saveSession("b-scr-game");
       const progress = Math.min(1, elapsed / totalTime);
       const freq = 400 + progress * 500;
-      window.emitSound(freq, 0.05, "square", 0.3);
+      if (Date.now() >= categorySoundUntil) {
+        window.emitSound(freq, 0.05, "square", 0.3);
+      }
 
       bombEmoji.style.transform = Math.floor(elapsed / 1000) % 2 === 0 ? "scale(1.15)" : "scale(1)";
     }, 500);
