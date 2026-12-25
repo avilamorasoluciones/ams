@@ -1,7 +1,8 @@
-const CACHE_NAME = "ams-games-20261225-44-impostor-vote-methods-copy";
+const CACHE_NAME = "ams-games-20261225-45-games-cleanup";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
+  "../assets/css/ams-scrollbar.css?v=20261213-1",
   "../assets/fonts/plus-jakarta-sans-latin.woff2",
   "../assets/css/ams-shared.css?v=20261213-6",
   "../assets/js/ams-shared.js?v=20261213-6",
@@ -11,7 +12,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=26",
-  "./styles.css?v=20261225-24-impostor-vote-methods",
+  "./styles.css?v=20261225-25-games-cleanup",
   "./scripts.js?v=20261225-20-impostor-result-validation",
   "./datos.js?v=20261215-01",
   "./impostor.html",
