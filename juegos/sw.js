@@ -11,7 +11,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=26",
-  "./styles.css?v=20261225-12-full-game-fixes",
+  "./styles.css?v=20261225-13-full-game-fixes",
   "./scripts.js?v=20261225-12-full-game-fixes",
   "./datos.js?v=20261215-01",
   "./impostor.html",
