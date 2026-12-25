@@ -191,18 +191,19 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   assert.ok(start >= 0 && end > start, "GameSession module must exist");
   vm.runInContext(source.slice(start, end) + "\\nwindow.GameSession = GameSession;", context);
 
-  context.GameSession.save("bomba", { screen: "b-scr-game", word: "prueba" });
-  assert.equal(context.GameSession.load("bomba").word, "prueba");
+  const session = context.window.GameSession;
+  session.save("bomba", { screen: "b-scr-game", word: "prueba" });
+  assert.equal(session.load("bomba").word, "prueba");
 
   storage.setItem("ams_game_session_v2_impostor", "{not-json");
-  assert.equal(context.GameSession.load("impostor"), null);
+  assert.equal(session.load("impostor"), null);
   assert.equal(storage.getItem("ams_game_session_v2_impostor"), null);
 
   storage.setItem("ams_game_session_v2_tabu", JSON.stringify({ screen: "t-scr-game", savedAt: "invalid" }));
-  assert.equal(context.GameSession.load("tabu"), null);
+  assert.equal(session.load("tabu"), null);
   assert.equal(storage.getItem("ams_game_session_v2_tabu"), null);
 
   storage.setItem("ams_game_session_v2_rompehielo", JSON.stringify({ screen: "r-scr-game", savedAt: Date.now() - 25 * 60 * 60 * 1000 }));
-  assert.equal(context.GameSession.load("rompehielo"), null);
+  assert.equal(session.load("rompehielo"), null);
   assert.equal(storage.getItem("ams_game_session_v2_rompehielo"), null);
 });
