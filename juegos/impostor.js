@@ -1681,8 +1681,15 @@ const ImpostorGame = (() => {
       </div>
     `);
 
-    const resultWasCatch = !tied && votedRole === "impostor";
-    title.textContent = resultWasCatch ? (impostors.length > 1 ? "¡ATRAPARON A UN IMPOSTOR!" : "¡ATRAPARON AL IMPOSTOR!") : (tied ? (impostors.length > 1 ? "¡EMPATE! GANAN LOS IMPOSTORES" : "¡EMPATE! GANA EL IMPOSTOR") : (impostors.length > 1 ? "¡GANARON LOS IMPOSTORES!" : "¡GANÓ EL IMPOSTOR!"));
+    const eliminatedWasImpostor = !tied && votedRole === "impostor";
+    // En Clásico solo hay una votación: los inocentes ganan únicamente si
+    // el expulsado era el último impostor de la partida.
+    const resultWasCatch = eliminatedWasImpostor && impostors.length === 1;
+    title.textContent = resultWasCatch
+      ? "¡ATRAPARON AL IMPOSTOR!"
+      : (tied
+        ? (impostors.length > 1 ? "¡EMPATE! GANAN LOS IMPOSTORES" : "¡EMPATE! GANA EL IMPOSTOR")
+        : (impostors.length > 1 ? "¡GANARON LOS IMPOSTORES!" : "¡GANÓ EL IMPOSTOR!"));
     title.style.color = resultWasCatch ? "var(--success)" : "var(--danger)";
 
     const pages = [];
@@ -1700,9 +1707,12 @@ const ImpostorGame = (() => {
         <div class="label-muted">${resultWasCatch ? "¡Los inocentes ganaron!" : (tied ? "¡La votación terminó en empate!" : (impostorPlural ? "¡Los impostores ganaron!" : "¡El impostor ganó!"))}</div>
         <h2 class="big-player-name">${escapeHTML(tied ? "Empate" : votedPlayer)}</h2>
         <p class="muted strong-copy">${resultWasCatch
-          ? (impostorPlural ? "La persona más votada era uno de los impostores." : "La persona más votada era el impostor.")
-          : (tied ? "Nadie obtuvo más votos que el resto de las personas señaladas." : "La persona más votada era inocente.")}</p>
-      </section>
+          ? "La persona más votada era el último impostor. Los inocentes ganan."
+          : (tied
+            ? "Nadie obtuvo más votos que el resto de las personas señaladas."
+            : (eliminatedWasImpostor
+              ? "La persona más votada era un impostor, pero todavía quedan impostores sin descubrir. En el modo Clásico, los impostores ganan al terminar la única votación."
+              : "La persona más votada era inocente."))}</p>      </section>
     `);
 
     // 2. El desenlace determina qué información se revela inmediatamente.
