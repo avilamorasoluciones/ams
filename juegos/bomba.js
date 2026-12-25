@@ -12,8 +12,6 @@ const BombaGame = (() => {
   let cancelRemainingMs = 0;
   let cancelCategoryRemainingMs = 0;
   let categorySoundUntil = 0;
-  let mode360Enabled = false;
-  const MODE_360_KEY = "ams_bomba_360_v1";
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "b-scr-lobby") {
     window.GameSession?.save("bomba", { pool, word: $("b-txtWord")?.textContent || "", screen, timeRemaining, roundEndsAt, roundTotalTime, halfWarningPlayed, nextCategoryChangeAt });
@@ -32,19 +30,6 @@ const BombaGame = (() => {
     const value = String(word || "");
     const main = $("b-txtWord");
     if (main) main.textContent = value;
-    document.querySelectorAll("[data-bomba-word-copy]").forEach(node => {
-      node.textContent = value;
-    });
-  }
-
-  function apply360Mode(enabled, persist = true) {
-    mode360Enabled = Boolean(enabled);
-    document.body.classList.toggle("bomba-360", mode360Enabled);
-    const toggle = $("b-toggle360");
-    if (toggle) toggle.checked = mode360Enabled;
-    if (persist) {
-      try { localStorage.setItem(MODE_360_KEY, mode360Enabled ? "1" : "0"); } catch {}
-    }
   }
 
   let cancelScreenPlaceholder = null;
@@ -313,9 +298,6 @@ const BombaGame = (() => {
   }
 
   function init() {
-    try { mode360Enabled = localStorage.getItem(MODE_360_KEY) === "1"; } catch {}
-    apply360Mode(mode360Enabled, false);
-    $("b-toggle360")?.addEventListener("change", event => apply360Mode(event.target.checked));
     $("b-btnStart").onclick = startGame;
     $("b-btnStop").onclick = stopGame;
     $("b-btnNext").onclick = nextRound;
