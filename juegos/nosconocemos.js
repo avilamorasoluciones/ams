@@ -1,6 +1,5 @@
 const NosConocemosGame = (() => {
   let cancelReturnScreen = "nc-scr-lobby";
-  const STORAGE_KEY = "ams_players_nosconocemos_v1";
   let players = [];
   let pool = [];
   let currentMainIndex = 0;
@@ -16,7 +15,6 @@ const NosConocemosGame = (() => {
 
   function $(id) { return document.getElementById(id); }
 
-  let cancelScreenPlaceholder = null;
   let cancelScreenId = "";
   let cancelButtonId = "";
 
