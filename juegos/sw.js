@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-27-impostor-result-validation";
+const CACHE_NAME = "ams-games-20261225-28-duplicate-action-guards";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -15,19 +15,19 @@ const APP_SHELL = [
   "./scripts.js?v=20261225-20-impostor-result-validation",
   "./datos.js?v=20261215-01",
   "./impostor.html",
-  "./impostor.js?v=20261225-14-timer-persist",
+  "./impostor.js?v=20261225-15-vote-duplicate-guard",
   "./bomba.html",
   "./bomba.js?v=20261225-14-session-save-throttle",
   "./nosconocemos.html",
-  "./nosconocemos.js?v=20261225-12-full-game-fixes",
+  "./nosconocemos.js?v=20261225-13-duplicate-action-guard",
   "./rompehielo.html",
-  "./rompehielo.js?v=20261224-05-inline-screens-refresh",
+  "./rompehielo.js?v=20261225-06-next-guard",
   "./tabu.html",
   "./tabu.js?v=20261225-13-session-save-throttle",
   "./verdadreto.html",
-  "./verdadreto.js?v=20261225-01-safe-session-state",
+  "./verdadreto.js?v=20261225-02-action-guard",
   "./yonunca.html",
-  "./yonunca.js?v=20261224-05-inline-screens-refresh",
+  "./yonunca.js?v=20261225-06-next-guard",
   "./game-impostor.svg?v=20260926-2",
   "./game-bomba.svg",
   "./game-nosconocemos.svg",
