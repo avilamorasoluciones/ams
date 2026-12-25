@@ -6012,4 +6012,11 @@ body.game-impostor.playing #i-gameLegalFooter { display: none !important; }
   font-weight: 900;
 }
 body.playing .game-global-cancel { display: flex; }
-body.playing #mainContent { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+body.game-bomba.playing #mainContent,
+body.game-impostor.playing #mainContent,
+body.game-nosconocemos.playing #mainContent,
+body.game-rompehielo.playing #mainContent,
+body.game-verdadreto.playing #mainContent,
+body.game-yonunca.playing #mainContent {
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
