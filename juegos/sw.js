@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-40-impostor-rules-copy";
+const CACHE_NAME = "ams-games-20261225-41-original-roster-restore";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -15,7 +15,7 @@ const APP_SHELL = [
   "./scripts.js?v=20261225-20-impostor-result-validation",
   "./datos.js?v=20261215-01",
   "./impostor.html",
-  "./impostor.js?v=20261225-25-impostor-rules-copy",
+  "./impostor.js?v=20261225-26-original-roster-restore",
   "./bomba.html",
   "./bomba.js?v=20261225-14-session-save-throttle",
   "./nosconocemos.html",
