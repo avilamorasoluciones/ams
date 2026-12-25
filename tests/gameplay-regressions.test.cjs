@@ -83,8 +83,8 @@ test("Impostor offers voice and secret voting with the same tally flow", () => {
   const script = read("juegos/impostor.js");
   const styles = read("juegos/styles.css");
   const recordVote = script.slice(script.indexOf("function recordVote"), script.indexOf("function resolveVotes"));
-  assert.match(html, /id="i-btnVoteVoice"[\s\S]*?Voto por Viva voz[\s\S]*?Todos dicen su voto en voz alta/);
-  assert.match(html, /id="i-btnVoteSecret"[\s\S]*?Voto Secreto[\s\S]*?sin mostrar su elección/);
+  assert.match(html, /id="i-btnVoteVoice"[\s\S]*?Voto por Viva voz[\s\S]*?Todos dicen su voto; alguien lo registra/);
+  assert.match(html, /id="i-btnVoteSecret"[\s\S]*?Voto Secreto[\s\S]*?en privado, pasando el dispositivo/);
   assert.match(script, /showVoteScreen\("voice"\)/);
   assert.match(script, /showVoteScreen\("secret"\)/);
   assert.match(recordVote, /if \(voteMethod === "voice"\) renderCurrentVote\(\);\s*else showVotePassScreen\(\);/);
