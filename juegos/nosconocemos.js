@@ -12,6 +12,7 @@ const NosConocemosGame = (() => {
   let guesses = {};
   let confirmationAction = null;
   let confirmationTrigger = null;
+  let confirmationReturnScreen = "nc-scr-lobby";
 
   function $(id) { return document.getElementById(id); }
 
@@ -38,26 +39,22 @@ const NosConocemosGame = (() => {
 
 
   function openPlayerConfirmation(title, message, confirmLabel, action) {
-    const modal = $("nc-actionModal");
-    if (!modal) { action(); return; }
     confirmationTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    confirmationReturnScreen = document.querySelector(".im-screen.active")?.id || "nc-scr-lobby";
     $("nc-actionModalTitle").textContent = title;
     $("nc-actionModalMessage").textContent = message;
     $("nc-actionModalConfirm").textContent = confirmLabel;
     confirmationAction = action;
-    modal.hidden = false;
-    document.body.classList.add("im-modal-open");
+    changeScreen("nc-scr-confirm");
     $("nc-actionModalConfirm").focus();
   }
 
   function closePlayerConfirmation(runAction = false) {
-    const modal = $("nc-actionModal");
-    if (modal) modal.hidden = true;
-    document.body.classList.remove("im-modal-open");
     const action = confirmationAction;
     confirmationAction = null;
     const trigger = confirmationTrigger;
     confirmationTrigger = null;
+    changeScreen(confirmationReturnScreen || "nc-scr-lobby");
     if (trigger && trigger.isConnected) trigger.focus();
     if (runAction && typeof action === "function") action();
   }
@@ -301,11 +298,11 @@ const NosConocemosGame = (() => {
     $("nc-btnSeeGuess").onclick = () => confirmPlayerHandoff(currentGuesser, showGuessOptions);
     $("nc-actionModalConfirm").onclick = () => closePlayerConfirmation(true);
     $("nc-actionModalCancel").onclick = () => closePlayerConfirmation(false);
-    $("nc-actionModal").addEventListener("click", event => {
-      if (event.target === $("nc-actionModal")) closePlayerConfirmation(false);
-    });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !$("nc-actionModal").hidden) closePlayerConfirmation(false);
+      if (event.key === "Escape" && document.querySelector(".im-screen.active")?.id === "nc-scr-confirm") {
+        event.preventDefault();
+        closePlayerConfirmation(false);
+      }
     });
     
     $("nc-btnNextTurn").onclick = () => {
