@@ -20,6 +20,9 @@ const ImpostorGame = (() => {
   let timerEndsAt = 0;
   let voteTransitionTimeoutId = null;
   let initialized = false;
+  let cancelReturnScreen = "i-scr-lobby";
+  let cancelTimerWasRunning = false;
+  let cancelMatchSnapshot = null;
 
   let lastVoteIndex = null;
   let voteQueue = [];
@@ -1680,6 +1683,48 @@ const ImpostorGame = (() => {
     window.GameSession?.clear("impostor");
   }
 
+  function requestCancelMatch() {
+    cancelReturnScreen = document.querySelector(".im-screen.active")?.id || "i-scr-lobby";
+    cancelTimerWasRunning = timerRunning;
+    if (timerRunning) {
+      secondsLeft = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+      clearInterval(timerId);
+      timerId = null;
+      timerRunning = false;
+      timerEndsAt = 0;
+      updateTimer();
+      const pauseBtn = $("i-btnPause");
+      if (pauseBtn) pauseBtn.innerHTML = `${window.uiIcon("play")}<span>Reanudar</span>`;
+    }
+    document.body.classList.add("cancel-confirm-open");
+    changeScreen("i-scr-cancel");
+    saveSession(cancelReturnScreen);
+  }
+
+  function keepMatch() {
+    document.body.classList.remove("cancel-confirm-open");
+    changeScreen(cancelReturnScreen || "i-scr-lobby");
+    if (cancelTimerWasRunning && cancelReturnScreen === "i-scr-game" && secondsLeft > 0) {
+      const pauseBtn = $("i-btnPause");
+      if (pauseBtn) pauseBtn.innerHTML = `${window.uiIcon("pause")}<span>Pausar</span>`;
+      timerEndsAt = Date.now() + secondsLeft * 1000;
+      startTimer();
+    }
+    cancelTimerWasRunning = false;
+  }
+
+  function confirmCancelMatch() {
+    document.body.classList.remove("cancel-confirm-open");
+    if (cancelMatchSnapshot) {
+      usedWords = [...cancelMatchSnapshot.usedWords];
+      usedWordsDate = cancelMatchSnapshot.usedWordsDate;
+      impostorCounts = { ...cancelMatchSnapshot.impostorCounts };
+      saveUsedWords();
+      cancelMatchSnapshot = null;
+    }
+    restartGame();
+  }
+
   function bindEvents() {
     const addBtn = $("i-btnAddPlayer");
     const clearBtn = $("i-btnClearPlayers");
@@ -1722,9 +1767,11 @@ const ImpostorGame = (() => {
     if (startBtn) {
       startBtn.onclick = startGame;
     }
-    if (cancelMatchBtn) {
-      cancelMatchBtn.onclick = () => { if (window.confirm("¿Cancelar la partida? Se perderá el progreso actual. Los participantes y la configuración se conservarán.")) returnToLobby(); };
-    }
+    if (cancelMatchBtn) cancelMatchBtn.onclick = requestCancelMatch;
+    $("i-btnKeepMatch").onclick = keepMatch;
+    $("i-btnConfirmCancel").onclick = confirmCancelMatch;
+    document.addEventListener("keydown", event => { if (event.key === "Escape" && document.querySelector(".im-screen.active")?.id === "i-scr-cancel") { event.preventDefault(); keepMatch(); } });
+
 
     if (revealBtn) {
       revealBtn.onclick = confirmRevealHandoff;
