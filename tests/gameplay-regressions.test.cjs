@@ -122,7 +122,7 @@ test("Game scripts and styles do not retain unreachable Impostor confirmation co
   }
   assert.doesNotMatch(impostorHtml, /i-scr-confirm|i-actionModal/);
   assert.doesNotMatch(styles, /im-action-modal|im-confirm-screen|im-confirm-panel|im-confirm-actions/);
-  assert.doesNotMatch(styles, /\\.badge-(?:blue|cyan|red|amber|indigo|pink|green)\\b|\\.feature-strip\\b|\\.mini-feature\\b|\\.cards-grid\\b|\\.card-item\\b|\\.card-copy\\b|\\.card-tags\\b|\\.res-item\\b|\\.score-list\\b|\\.score-row\\b|\\.giant-score\\b|\\.winner-title\\b|\\.winner-name\\b|\\.im-result-(?:innocent-item|innocents|subprogress|navigation|progress)\\b|body\\.cancel-confirm-open/);
+  assert.doesNotMatch(styles, /\.badge-(?:blue|cyan|red|amber|indigo|pink|green)\b|\.feature-strip\b|\.mini-feature\b|\.cards-grid\b|\.card-item\b|\.card-copy\b|\.card-tags\b|\.res-item\b|\.score-list\b|\.score-row\b|\.giant-score\b|\.winner-title\b|\.winner-name\b|\.im-result-(?:innocent-item|innocents|subprogress|navigation|progress)\b|body\.cancel-confirm-open/);
   for (const page of ["bomba.js", "nosconocemos.js", "rompehielo.js", "tabu.js", "verdadreto.js", "yonunca.js"]) {
     const source = read("juegos/" + page);
     assert.doesNotMatch(source, /cancelScreenPlaceholder/);
