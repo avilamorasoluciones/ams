@@ -78,6 +78,18 @@ test("Impostor voting keeps the player list scrollable and interactive on phones
   assert.equal((styles.match(/body\.game-impostor\.playing #i-uiVoteList\s*\{/g) || []).length, 1);
 });
 
+test("Impostor offers voice and secret voting with the same tally flow", () => {
+  const html = read("juegos/impostor.html");
+  const script = read("juegos/impostor.js");
+  const styles = read("juegos/styles.css");
+  assert.match(html, /id="i-btnVoteVoice"[\\s\\S]*?Voto por viva voz[\\s\\S]*?Todos dicen su voto en voz alta/);
+  assert.match(html, /id="i-btnVoteSecret"[\\s\\S]*?Voto Secreto[\\s\\S]*?sin mostrar su elección/);
+  assert.match(script, /showVoteScreen\\("voice"\\)/);
+  assert.match(script, /showVoteScreen\\("secret"\\)/);
+  assert.match(script, /if \\(voteMethod === "voice"\\) renderCurrentVote\\(\\);/);
+  assert.match(script, /if \\(voteMethod === "voice"\\) \\{\\s*recordVote\\(index\\);/);
+  assert.match(styles, /\\.im-vote-mode-grid/);
+});
 test("Game setup controls have accessible names", () => {
   const controls = [
     ["juegos/impostor.html", ["i-inpName", "i-selImposters", "i-selTime", "i-selHintMode"]],
@@ -99,19 +111,19 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   const manifest = JSON.parse(read("juegos/manifest.webmanifest"));
   assert.equal(manifest.orientation, "any");
   const worker = read("juegos/sw.js");
-  assert.match(worker, /styles\.css\?v=20261225-23-impostor-vote-clean-results/);
+  assert.match(worker, /styles\.css\?v=20261225-24-impostor-vote-methods/);
   assert.match(worker, /scripts\.js\?v=20261225-20-impostor-result-validation/);
   assert.match(worker, /verdadreto\.js\?v=20261225-02-action-guard/);
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
   assert.match(worker, /bomba\.js\?v=20261225-14-session-save-throttle/);
-  assert.match(worker, /impostor\.js\?v=20261225-37-short-results-theme/);
+  assert.match(worker, /impostor\.js\?v=20261225-38-vote-methods/);
   assert.match(worker, /tabu\.js\?v=20261225-13-session-save-throttle/);
   for (const page of ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"]) {
     const html = read("juegos/" + page);
-    assert.match(html, page === "impostor.html" ? /styles\.css\?v=20261225-23-impostor-vote-clean-results/ : /styles\.css\?v=20261225-17-impostor-secret-scroll/);
+    assert.match(html, page === "impostor.html" ? /styles\.css\?v=20261225-24-impostor-vote-methods/ : /styles\.css\?v=20261225-17-impostor-secret-scroll/);
   }
   assert.match(read("juegos/bomba.html"), /bomba\.js\?v=20261225-14-session-save-throttle/);
-  assert.match(read("juegos/impostor.html"), /impostor\.js\?v=20261225-37-short-results-theme/);
+  assert.match(read("juegos/impostor.html"), /impostor\.js\?v=20261225-38-vote-methods/);
   assert.match(read("juegos/tabu.html"), /tabu\.js\?v=20261225-13-session-save-throttle/);
 });
 
@@ -212,9 +224,13 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   session.save("impostor", {
     screen: "i-scr-game", players: ["A", "B", "C"], roles: ["civil", "civil", "impostor"],
     selectedCard: { word: "Luna", category: "Espacio" }, currentIndex: 3, starterIndex: 0, secondsLeft: 90,
-    timerRunning: true, voteQueue: [], votes: {}
+    timerRunning: true, voteQueue: [], votes: {}, voteMethod: "voice"
   });
   assert.equal(session.load("impostor").currentIndex, 3, "Impostor must allow the post-handoff debate index");
+  assert.equal(session.load("impostor").voteMethod, "voice", "Impostor must restore the selected voting method");
+  const validVoiceSession = session.load("impostor");
+  storage.setItem("ams_game_session_v2_impostor", JSON.stringify({ ...validVoiceSession, voteMethod: "public-shout" }));
+  assert.equal(session.load("impostor"), null, "Impostor must reject unknown voting methods");
 
   session.save("impostor", {
     screen: "i-scr-result", players: ["A", "B", "C"], roles: ["civil", "civil", "impostor"],
