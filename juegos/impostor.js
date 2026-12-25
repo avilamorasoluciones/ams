@@ -1356,19 +1356,11 @@ const ImpostorGame = (() => {
 
   function confirmVoteHandoff() {
     if (voteHandoffConfirmationArmed) return;
-    const voterName = players[voteQueue[currentVoterIndex]];
-    if (!voterName) return;
+    if (!players[voteQueue[currentVoterIndex]]) return;
+    // La pantalla anterior ya identifica al votante: un solo toque abre su votación.
     voteHandoffConfirmationArmed = true;
     safeSound(420, 0.06, "triangle");
-    openActionConfirmation(
-      "¿Eres " + voterName + "?",
-      "Confirma que tienes el dispositivo y que nadie más está mirando. La votación se abrirá únicamente después de confirmar.",
-      "Sí, comenzar a votar",
-      () => {
-        voteHandoffConfirmationArmed = false;
-        renderCurrentVote();
-      }
-    );
+    renderCurrentVote();
   }
 
   function renderCurrentVote() {
@@ -1598,7 +1590,7 @@ const ImpostorGame = (() => {
     pages.push(`
       <section class="im-result-step-card im-result-hero">
         <div class="pass-art">${window.uiIcon("impostor")}</div>
-        <div class="label-muted">${resultWasCatch ? "¡Los inocentes ganaron!" : (tied ? "¡La votación terminó en empate!" : "¡Los impostores ganaron!")}</div>
+        <div class="label-muted">${resultWasCatch ? "¡Los inocentes ganaron!" : (tied ? "¡La votación terminó en empate!" : (impostorPlural ? "¡Los impostores ganaron!" : "¡El impostor ganó!"))}</div>
         <h2 class="big-player-name">${escapeHTML(tied ? "Empate" : votedPlayer)}</h2>
         <p class="muted strong-copy">${resultWasCatch
           ? (impostorPlural ? "La persona más votada era uno de los impostores." : "La persona más votada era el impostor.")
@@ -1619,11 +1611,11 @@ const ImpostorGame = (() => {
     } else {
       pages.push(`
         <section class="im-result-step-card panel-soft">
-          <div class="label-muted">¿Por qué ganaron ${impostorPlural ? "los impostores" : "el impostor"}?</div>
+          <div class="label-muted">${impostorPlural ? "¿Por qué ganaron los impostores?" : "¿Por qué ganó el impostor?"}</div>
           <h2 class="big-player-name">${tied ? "Empate en la votación" : `${escapeHTML(topVoted.player)} · ${topVoted.count} ${topVoted.count === 1 ? "voto" : "votos"}`}</h2>
           <p class="muted strong-copy">${tied
             ? `Los inocentes no lograron ponerse de acuerdo y ${impostorNoun} ${impostorPlural ? "se salvaron" : "se salvó"}.`
-            : `La persona más votada era inocente; ${impostorNoun} no fueron descubiertos.`}</p>
+            : (impostorPlural ? `La persona más votada era inocente; ${impostorNoun} no fueron descubiertos.` : "La persona más votada era inocente; el impostor no fue descubierto.")}</p>
         </section>
       `);
       pages.push(`
