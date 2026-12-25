@@ -391,7 +391,7 @@ test("All seven game decks contain usable, well-formed content", () => {
     "DB_BOMBA",
     "DB_TABU"
   ];
-  const source = read("juegos/datos.js") + "\\n;globalThis.__GAME_DECKS = {" +
+  const source = read("juegos/datos.js") + "\n;globalThis.__GAME_DECKS = {" +
     names.map(name => name + ":" + name).join(",") + "};";
   const context = vm.createContext({});
   vm.runInContext(source, context);
