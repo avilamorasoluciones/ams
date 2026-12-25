@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-43-impostor-vote-methods-final";
+const CACHE_NAME = "ams-games-20261225-44-impostor-vote-methods-copy";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
