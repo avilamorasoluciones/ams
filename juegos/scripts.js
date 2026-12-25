@@ -404,7 +404,7 @@ const GameSession = (() => {
             !data.roles.includes("impostor") ||
             !isRecord(data.selectedCard) || typeof data.selectedCard.word !== "string" ||
             !data.selectedCard.word.trim() || typeof data.selectedCard.category !== "string" ||
-            !Number.isInteger(data.currentIndex) || data.currentIndex < 0 || data.currentIndex >= data.players.length ||
+            !Number.isInteger(data.currentIndex) || data.currentIndex < 0 || data.currentIndex > data.players.length ||
             !Number.isInteger(data.starterIndex) || data.starterIndex < 0 || data.starterIndex >= data.players.length ||
             !Number.isFinite(Number(data.secondsLeft)) || Number(data.secondsLeft) < 0) return false;
         if (["i-scr-vote-pass", "i-scr-vote"].includes(data.screen)) {
