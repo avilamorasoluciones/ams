@@ -5323,7 +5323,7 @@ body.game-impostor #i-btnConfirmVote:disabled {
     min-height: 0;
     padding: 14px 12px;
     gap: 9px;
-    overflow-y: auto;
+    overflow: hidden;
     overscroll-behavior: contain;
   }
   body.game-impostor.playing #i-uiSecretArea {
@@ -5455,4 +5455,25 @@ body.im-modal-open { overflow: hidden !important; }
 @media (max-width: 420px) {
   .im-action-modal-card { padding: 20px 15px 15px; }
   .im-action-modal-actions { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+  body.game-impostor.playing #i-scr-reveal.active > p {
+    margin: 0;
+    font-size: .76rem;
+    line-height: 1.25;
+  }
+  body.game-impostor.playing #i-uiSecretArea .pass-art {
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+  }
+  body.game-impostor.playing #i-uiSecretArea > .game-title {
+    font-size: clamp(1.35rem, 5.5vw, 1.8rem);
+    line-height: 1.1;
+  }
+  body.game-impostor.playing #i-uiSecretArea .strong-copy {
+    font-size: .84rem;
+    line-height: 1.3;
+  }
 }
