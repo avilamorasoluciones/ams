@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261224-19-cancel-screen";
+const CACHE_NAME = "ams-games-20261224-20-quality-pass";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -11,7 +11,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=25",
-  "./styles.css?v=20261224-13-cancel-screen",
+  "./styles.css?v=20261224-14-quality-pass",
   "./scripts.js?v=20261223-11-review",
   "./datos.js?v=20261215-01",
   "./impostor.html",
