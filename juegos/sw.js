@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-23-session-deep-validation";
+const CACHE_NAME = "ams-games-20261225-24-timer-persist";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -12,10 +12,10 @@ const APP_SHELL = [
   "./index.html",
   "./manifest.webmanifest?v=26",
   "./styles.css?v=20261225-16-tabu-scroll-audit",
-  "./scripts.js?v=20261225-16-session-deep-validation",
+  "./scripts.js?v=20261225-17-session-deep-validation",
   "./datos.js?v=20261215-01",
   "./impostor.html",
-  "./impostor.js?v=20261225-13-session-save-throttle",
+  "./impostor.js?v=20261225-14-timer-persist",
   "./bomba.html",
   "./bomba.js?v=20261225-14-session-save-throttle",
   "./nosconocemos.html",
