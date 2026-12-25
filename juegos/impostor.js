@@ -1423,9 +1423,10 @@ const ImpostorGame = (() => {
   }
 
   function recordVote(index) {
+    if (!$("i-scr-vote")?.classList.contains("active")) return;
     const voterIndex = voteQueue[currentVoterIndex];
 
-    if (!Number.isInteger(voterIndex) || !Number.isInteger(index) || !players[index]) {
+    if (!Number.isInteger(voterIndex) || !Number.isInteger(index) || !players[index] || Object.prototype.hasOwnProperty.call(votes, String(voterIndex))) {
       return;
     }
 
