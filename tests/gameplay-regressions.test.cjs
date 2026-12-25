@@ -98,13 +98,20 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   const manifest = JSON.parse(read("juegos/manifest.webmanifest"));
   assert.equal(manifest.orientation, "any");
   const worker = read("juegos/sw.js");
-  assert.match(worker, /styles\.css\?v=20261225-15-tabu-scroll-fix/);
+  assert.match(worker, /styles\.css\?v=20261225-16-tabu-scroll-audit/);
   assert.match(worker, /scripts\.js\?v=20261225-12-full-game-fixes/);
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
   for (const page of ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"]) {
     const html = read("juegos/" + page);
-    assert.match(html, /styles\.css\?v=20261225-15-tabu-scroll-fix/);
+    assert.match(html, /styles\.css\?v=20261225-16-tabu-scroll-audit/);
   }
+});
+
+
+test("Only Impostor receives the locked viewport CSS; Tabú keeps natural flow", () => {
+  const css = read("juegos/styles.css");
+  assert.match(css, /body\.game-impostor\.playing #mainContent > \.wrap > \.section/);
+  assert.doesNotMatch(css, /body:is\(\.game-tabu,\.game-impostor\)\.playing #mainContent/);
 });
 
 
