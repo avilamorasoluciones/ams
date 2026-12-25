@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261224-13-readable-type";
+const CACHE_NAME = "ams-games-20261224-14-one-screen-protocol";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -11,7 +11,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=25",
-  "./styles.css?v=20261224-08-readable-type",
+  "./styles.css?v=20261224-09-one-screen-protocol",
   "./scripts.js?v=20261223-11-review",
   "./datos.js?v=20261215-01",
   "./impostor.html",
@@ -19,7 +19,7 @@ const APP_SHELL = [
   "./bomba.html",
   "./bomba.js?v=20261224-01-word-change-sound",
   "./nosconocemos.html",
-  "./nosconocemos.js?v=20261223-03-review",
+  "./nosconocemos.js?v=20261224-04-private-handoff",
   "./rompehielo.html",
   "./rompehielo.js?v=20261004-03",
   "./tabu.html",
