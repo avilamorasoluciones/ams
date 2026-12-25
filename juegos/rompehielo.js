@@ -6,7 +6,6 @@ const RompehieloGame = (() => {
 
   function $(id) { return document.getElementById(id); }
 
-  let cancelScreenPlaceholder = null;
   let cancelScreenId = "";
   let cancelButtonId = "";
 
