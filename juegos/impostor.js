@@ -38,6 +38,30 @@ const ImpostorGame = (() => {
     return document.getElementById(id);
   }
 
+  let confirmationAction = null;
+
+  function openActionConfirmation(title, message, confirmLabel, action) {
+    const modal = $("i-actionModal");
+    if (!modal) {
+      action();
+      return;
+    }
+    $("i-actionModalTitle").textContent = title;
+    $("i-actionModalMessage").textContent = message;
+    $("i-actionModalConfirm").textContent = confirmLabel;
+    confirmationAction = action;
+    modal.hidden = false;
+    document.body.classList.add("im-modal-open");
+    $("i-actionModalConfirm").focus();
+  }
+
+  function closeActionConfirmation() {
+    const modal = $("i-actionModal");
+    if (modal) modal.hidden = true;
+    document.body.classList.remove("im-modal-open");
+    confirmationAction = null;
+  }
+
   function safeSound(freq, duration, type) {
     if (typeof window.emitSound === "function") {
       window.emitSound(freq, duration, type || "triangle");
@@ -1038,16 +1062,18 @@ const ImpostorGame = (() => {
   }
 
   function confirmRevealHandoff() {
-    const btn = $("i-btnReveal");
-    if (!btn) return;
-    if (!revealConfirmationArmed) {
-      revealConfirmationArmed = true;
-      btn.innerHTML = `${window.uiIcon("eye")}<span>Confirmar y ver mi rol</span>`;
-      safeSound(420, 0.06, "triangle");
-      return;
-    }
-    revealConfirmationArmed = false;
-    revealRole();
+    if (revealConfirmationArmed) return;
+    revealConfirmationArmed = true;
+    safeSound(420, 0.06, "triangle");
+    openActionConfirmation(
+      "¿Eres " + (players[currentIndex] || "este jugador") + "?",
+      "Confirma que tienes el dispositivo y que nadie más está mirando. Tu rol será visible únicamente después de confirmar.",
+      "Sí, mostrar mi rol",
+      () => {
+        revealConfirmationArmed = false;
+        revealRole();
+      }
+    );
   }
 
   function revealRole() {
@@ -1130,16 +1156,18 @@ const ImpostorGame = (() => {
   }
 
   function confirmHideRole() {
-    const btn = $("i-btnHide");
-    if (!btn) return;
-    if (!hideConfirmationArmed) {
-      hideConfirmationArmed = true;
-      btn.innerHTML = `${window.uiIcon("check")}<span>Sí, ocultar y pasar</span>`;
-      safeSound(420, 0.06, "triangle");
-      return;
-    }
-    hideConfirmationArmed = false;
-    hideRole();
+    if (hideConfirmationArmed) return;
+    hideConfirmationArmed = true;
+    safeSound(420, 0.06, "triangle");
+    openActionConfirmation(
+      "¿Terminaste de ver tu rol?",
+      "El rol se ocultará y el dispositivo pasará a la siguiente persona. Asegúrate de que nadie más esté mirando.",
+      "Ocultar y pasar",
+      () => {
+        hideConfirmationArmed = false;
+        hideRole();
+      }
+    );
   }
 
   function hideRole() {
@@ -1593,6 +1621,7 @@ const ImpostorGame = (() => {
     voteWinnerIndex = null;
     revealConfirmationArmed = false;
     hideConfirmationArmed = false;
+    closeActionConfirmation();
     selectedVoteIndex = null;
     window.__impostorVoteCounts = null;
     window.__impostorVoteTied = false;
@@ -1625,6 +1654,19 @@ const ImpostorGame = (() => {
     const playerList = $("i-uiPlayerList");
     const voteList = $("i-uiVoteList");
     const confirmVoteBtn = $("i-btnConfirmVote");
+    const actionModalConfirm = $("i-actionModalConfirm");
+    const actionModalCancel = $("i-actionModalCancel");
+    const actionModal = $("i-actionModal");
+    if (actionModalConfirm) actionModalConfirm.onclick = () => {
+      const action = confirmationAction;
+      closeActionConfirmation();
+      if (typeof action === "function") action();
+    };
+    if (actionModalCancel) actionModalCancel.onclick = closeActionConfirmation;
+    if (actionModal) actionModal.addEventListener("click", event => {
+      if (event.target === actionModal) closeActionConfirmation();
+    });
+
 
     if (addBtn) {
       addBtn.onclick = addPlayer;
