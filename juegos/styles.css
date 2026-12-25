@@ -6681,3 +6681,47 @@ body.game-tabu #t-scr-game .tabu-game-cancel-btn {
   }
   body.game-impostor.playing #i-btnConfirmVote { min-height: 46px !important; }
 }
+
+
+/* AMS Games — gameplay screens are the page, never a card or a modal behind a card. */
+body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing #mainContent > .wrap > .section > .stack > .shell,
+body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing .shell {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing .shell {
+  padding: 0 !important;
+}
+body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing .shell > .stack {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body.game-nosconocemos.playing #nc-scr-confirm {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  justify-content: center;
+  gap: 18px;
+}
+body.game-nosconocemos.playing #nc-scr-confirm > .box {
+  width: 100%;
+  max-width: 560px;
+  text-align: center;
+  padding: clamp(22px, 5vw, 34px);
+}
+body.game-nosconocemos.playing #nc-scr-confirm .game-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 4.5vw, 1.9rem);
+}
+body.game-nosconocemos.playing #nc-scr-confirm p {
+  margin: 0;
+  line-height: 1.55;
+}
+body.game-nosconocemos.playing #nc-scr-confirm .game-cancel-actions {
+  width: 100%;
+  max-width: 560px;
+}
