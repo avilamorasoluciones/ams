@@ -1685,6 +1685,8 @@ const ImpostorGame = (() => {
 
   function requestCancelMatch() {
     cancelReturnScreen = document.querySelector(".im-screen.active")?.id || "i-scr-lobby";
+    clearTimeout(voteTransitionTimeoutId);
+    voteTransitionTimeoutId = null;
     cancelTimerWasRunning = timerRunning;
     if (timerRunning) {
       secondsLeft = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
@@ -1703,6 +1705,11 @@ const ImpostorGame = (() => {
 
   function keepMatch() {
     document.body.classList.remove("cancel-confirm-open");
+    if (cancelTimerWasRunning && cancelReturnScreen === "i-scr-game" && secondsLeft <= 0) {
+      cancelTimerWasRunning = false;
+      showVoteScreen();
+      return;
+    }
     changeScreen(cancelReturnScreen || "i-scr-lobby");
     if (cancelTimerWasRunning && cancelReturnScreen === "i-scr-game" && secondsLeft > 0) {
       const pauseBtn = $("i-btnPause");
