@@ -1559,7 +1559,7 @@ const ImpostorGame = (() => {
     const area = $("i-uiResultArea");
     if (!title || !area) return;
     if (tied) {
-      title.textContent = "¡NO HUBO EXPULSIÓN!";
+      title.textContent = "¡VOTACIÓN EMPATADA!";
       title.style.color = "var(--warning)";
       pages.push(`<section class="im-result-step-card im-result-hero"><div class="pass-art">${window.uiIcon("vote")}</div><div class="label-muted">Votación empatada</div><h2 class="big-player-name">Nadie sale de la partida</h2><p class="muted strong-copy">La partida continúa. Todos conservan su rol, pero la siguiente ronda tendrá una palabra secreta diferente.</p></section>`);
     } else {
@@ -1637,7 +1637,7 @@ const ImpostorGame = (() => {
     const crewWin = impostors === 0;
     $("i-txtResultTitle").textContent = crewWin ? "¡LOS INOCENTES GANARON!" : "¡GANARON LOS IMPOSTORES!";
     $("i-txtResultTitle").style.color = crewWin ? "var(--success)" : "var(--danger)";
-    resultSteps = [`<section class="im-result-step-card im-result-hero"><div class="pass-art">${window.uiIcon("impostor")}</div><h2 class="big-player-name">${crewWin ? "Todos los impostores fueron expulsados" : "Los impostores alcanzaron la paridad"}</h2><p class="muted strong-copy">${crewWin ? "Victoria de los inocentes." : "Los impostores igualan o superan en número a los inocentes restantes. Según la regla de Supervivencia, ganan la partida."}</p><p class="muted">Impostores: ${impostors} · Inocentes: ${crew}</p></section>`];
+    resultSteps = [`<section class="im-result-step-card im-result-hero"><div class="pass-art">${window.uiIcon("impostor")}</div><h2 class="big-player-name">${crewWin ? "Todos los impostores fueron expulsados" : "Los impostores igualaron o superaron a los inocentes"}</h2><p class="muted strong-copy">${crewWin ? "Victoria de los inocentes." : "Los impostores igualan o superan en número a los inocentes restantes. Según la regla de Supervivencia, ganan la partida."}</p><p class="muted">Impostores: ${impostors} · Inocentes: ${crew}</p></section>`];
     resultStepIndex = 0;
     renderResultStep();
     const restart = $("i-btnRestart");
