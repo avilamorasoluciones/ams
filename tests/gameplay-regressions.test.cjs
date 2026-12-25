@@ -134,13 +134,13 @@ test("Every game script parses, page IDs are unique, and game datasets contain n
   const pages = ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"];
   for (const page of pages) {
     const html = read("juegos/" + page);
-    const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+    const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
     assert.equal(new Set(ids).size, ids.length, "Duplicate HTML id in " + page);
   }
   for (const file of ["datos.js", "scripts.js", "bomba.js", "impostor.js", "nosconocemos.js", "rompehielo.js", "tabu.js", "verdadreto.js", "yonunca.js"]) {
     assert.doesNotThrow(() => new vm.Script(read("juegos/" + file), { filename: file }), "Syntax error in " + file);
   }
-  const data = vm.runInNewContext(read("juegos/datos.js") + "\\n;({ DB_NOS_CONOCEMOS, DB_ROMPEHIELO, DB_IMPOSTOR, DB_YONUNCA, DB_VERDADRETO, DB_BOMBA, DB_TABU })");
+  const data = vm.runInNewContext(read("juegos/datos.js") + "\n;({ DB_NOS_CONOCEMOS, DB_ROMPEHIELO, DB_IMPOSTOR, DB_YONUNCA, DB_VERDADRETO, DB_BOMBA, DB_TABU })");
   const datasets = [
     ["Nos conocemos", data.DB_NOS_CONOCEMOS.map(item => item.q)],
     ["Rompehielo", data.DB_ROMPEHIELO.map(item => item.q)],
