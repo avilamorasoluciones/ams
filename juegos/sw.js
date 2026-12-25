@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-19-session-recovery";
+const CACHE_NAME = "ams-games-20261225-20-safe-session-state";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -25,7 +25,7 @@ const APP_SHELL = [
   "./tabu.html",
   "./tabu.js?v=20261225-13-session-save-throttle",
   "./verdadreto.html",
-  "./verdadreto.js?v=20261224-04-inline-screens-refresh",
+  "./verdadreto.js?v=20261225-01-safe-session-state",
   "./yonunca.html",
   "./yonunca.js?v=20261224-05-inline-screens-refresh",
   "./game-impostor.svg?v=20260926-2",
