@@ -38,7 +38,7 @@
   <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml" />
   <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=25";document.head.appendChild(m);}</script>
   <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=20261224-04-light-vote-contrast" />
+  <link rel="stylesheet" href="styles.css?v=20261224-05-impostor-single-screen" />
   <style>
     .impostor-page .wrap { gap: 24px; }
     .impostor-hero { margin-bottom: 8px; }
@@ -206,9 +206,22 @@
     </div>
   </main>
 
+
+  <div id="i-actionModal" class="im-action-modal" hidden role="dialog" aria-modal="true" aria-labelledby="i-actionModalTitle" aria-describedby="i-actionModalMessage">
+    <div class="im-action-modal-card">
+      <div class="im-action-modal-icon" aria-hidden="true">?</div>
+      <h2 id="i-actionModalTitle">Confirmar acción</h2>
+      <p id="i-actionModalMessage"></p>
+      <div class="im-action-modal-actions">
+        <button type="button" id="i-actionModalCancel" class="btn ghost">Volver</button>
+        <button type="button" id="i-actionModalConfirm" class="btn primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
   <script src="datos.js?v=20261215-01" defer></script>
   <script src="scripts.js?v=20261223-11-review" defer></script>
-  <script src="impostor.js?v=20261224-01-confirmations" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
+  <script src="impostor.js?v=20261224-02-context-modals" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
 
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
