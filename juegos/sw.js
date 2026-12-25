@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-17-tabu-scroll-audit";
+const CACHE_NAME = "ams-games-20261225-18-session-save-throttle";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -15,15 +15,15 @@ const APP_SHELL = [
   "./scripts.js?v=20261225-12-full-game-fixes",
   "./datos.js?v=20261215-01",
   "./impostor.html",
-  "./impostor.js?v=20261225-12-full-game-fixes",
+  "./impostor.js?v=20261225-13-session-save-throttle",
   "./bomba.html",
-  "./bomba.js?v=20261225-13-no-bomba-360",
+  "./bomba.js?v=20261225-14-session-save-throttle",
   "./nosconocemos.html",
   "./nosconocemos.js?v=20261225-12-full-game-fixes",
   "./rompehielo.html",
   "./rompehielo.js?v=20261224-05-inline-screens-refresh",
   "./tabu.html",
-  "./tabu.js?v=20261225-12-full-game-fixes",
+  "./tabu.js?v=20261225-13-session-save-throttle",
   "./verdadreto.html",
   "./verdadreto.js?v=20261224-04-inline-screens-refresh",
   "./yonunca.html",
