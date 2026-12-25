@@ -6561,3 +6561,21 @@ body.light-theme:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompeh
     animation: none;
   }
 }
+
+
+/* During play the outer .shell is only a structural wrapper, not a visual card.
+   Keep the inner active screen card; let the shared index background remain visible. */
+body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .shell,
+body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .shell > .stack {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .shell {
+  padding: 0 !important;
+}
