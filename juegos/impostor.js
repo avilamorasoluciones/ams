@@ -1062,25 +1062,9 @@ const ImpostorGame = (() => {
       passName.textContent = players[currentIndex];
     }
 
-    revealConfirmationArmed = false;
     const revealBtn = $("i-btnReveal");
-    if (revealBtn) revealBtn.innerHTML = `${window.uiIcon("user")}<span>Confirmar que soy ${escapeHTML(players[currentIndex] || "este jugador")} </span>`;
+    if (revealBtn) revealBtn.innerHTML = `${window.uiIcon("eye")}<span>Ver mi rol</span>`;
     changeScreen("i-scr-pass");
-  }
-
-  function confirmRevealHandoff() {
-    if (revealConfirmationArmed) return;
-    revealConfirmationArmed = true;
-    safeSound(420, 0.06, "triangle");
-    openActionConfirmation(
-      "¿Eres " + (players[currentIndex] || "este jugador") + "?",
-      "Confirma que tienes el dispositivo y que nadie más está mirando. Tu rol será visible únicamente después de confirmar.",
-      "Sí, mostrar mi rol",
-      () => {
-        revealConfirmationArmed = false;
-        revealRole();
-      }
-    );
   }
 
   function revealRole() {
@@ -1826,7 +1810,7 @@ const ImpostorGame = (() => {
 
 
     if (revealBtn) {
-      revealBtn.onclick = confirmRevealHandoff;
+      revealBtn.onclick = revealRole;
     }
 
     if (hideBtn) {
