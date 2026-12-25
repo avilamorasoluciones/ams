@@ -115,6 +115,16 @@ test("Only Impostor receives the locked viewport CSS; Tabú keeps natural flow",
 });
 
 
+test("Gameplay timers avoid redundant localStorage writes between displayed seconds", () => {
+  const bomba = read("juegos/bomba.js");
+  const impostor = read("juegos/impostor.js");
+  const tabu = read("juegos/tabu.js");
+  assert.match(bomba, /const elapsedSecond = Math\.floor\(elapsed \/ 1000\);[\s\S]*?if \(elapsedSecond !== lastSavedElapsedSecond\)[\s\S]*?saveSession\("b-scr-game"\)/);
+  for (const source of [impostor, tabu]) {
+    assert.match(source, /const previousSecondsLeft = secondsLeft;[\s\S]*?else if \(secondsLeft !== previousSecondsLeft\)[\s\S]*?saveSession\(/);
+  }
+});
+
 test("Tabú active play retains native vertical scrolling and never clips the cancel action", () => {
   const css = read("juegos/styles.css");
   assert.match(css, /body\.game-tabu\.playing \{[\s\S]*?overflow-y:\s*auto !important/);
