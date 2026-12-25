@@ -642,6 +642,7 @@ const TabuGame = (() => {
     changeScreen("t-scr-game");
 
     timerId = setInterval(() => {
+      const previousSecondsLeft = secondsLeft;
       const remaining = Math.max(0, timerEndsAt - Date.now());
       secondsLeft = Math.ceil(remaining / 1000);
       updateTimerUI();
@@ -658,7 +659,7 @@ const TabuGame = (() => {
         updateTimerUI();
         saveSession("t-scr-game");
         finishTurn();
-      } else {
+      } else if (secondsLeft !== previousSecondsLeft) {
         saveSession("t-scr-game");
       }
     }, 250);
