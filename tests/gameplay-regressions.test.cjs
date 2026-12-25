@@ -18,6 +18,14 @@ test("Participant normalization preserves Ñ while ignoring vowel accents and ca
   assert.equal(tools.normalizeName("  ANA   MARÍA "), tools.normalizeName("ana maria"));
 });
 
+test("Participant transfer dialog traps keyboard focus and restores it on close", () => {
+  const source = read("juegos/scripts.js");
+  assert.match(source, /dialogKeydownHandler = event =>/);
+  assert.match(source, /event\.key === "Escape"[\s\S]*?close\(\)/);
+  assert.match(source, /event\.shiftKey && document\.activeElement === first/);
+  assert.match(source, /if \(trigger\.isConnected\) trigger\.focus\(\)/);
+});
+
 test("Impostor restores the voter handoff and the paused timer label", () => {
   const source = read("juegos/impostor.js");
   assert.match(source, /saved\.screen === "i-scr-vote-pass"[\s\S]*?showVotePassScreen\(\)/);
