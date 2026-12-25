@@ -5,6 +5,40 @@ const RompehieloGame = (() => {
 
   function $(id) { return document.getElementById(id); }
 
+  let cancelScreenPlaceholder = null;
+  let cancelScreenId = "";
+  let cancelButtonId = "";
+
+  function mountCancelScreen(screenId, buttonId) {
+    const screen = $(screenId);
+    if (!screen) return;
+    if (!cancelScreenPlaceholder && screen.parentNode) {
+      cancelScreenPlaceholder = document.createComment("AMS cancel screen position");
+      screen.parentNode.insertBefore(cancelScreenPlaceholder, screen);
+    }
+    cancelScreenId = screenId;
+    cancelButtonId = buttonId;
+    document.body.appendChild(screen);
+    const cancelButton = $(buttonId);
+    if (cancelButton) cancelButton.hidden = true;
+    document.body.classList.add("cancel-confirm-open");
+    changeScreen(screenId);
+  }
+
+  function restoreCancelScreen() {
+    const screen = $(cancelScreenId);
+    if (screen && cancelScreenPlaceholder?.parentNode) {
+      cancelScreenPlaceholder.parentNode.insertBefore(screen, cancelScreenPlaceholder);
+      cancelScreenPlaceholder.remove();
+    }
+    cancelScreenPlaceholder = null;
+    const cancelButton = $(cancelButtonId);
+    if (cancelButton) cancelButton.hidden = false;
+    document.body.classList.remove("cancel-confirm-open");
+    cancelScreenId = "";
+    cancelButtonId = "";
+  }
+
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "r-scr-lobby") {
     window.GameSession?.save("rompehielo", { pool, currentQuestion, screen });
   }
@@ -60,17 +94,16 @@ const RompehieloGame = (() => {
 
     const requestCancelMatch = () => {
       cancelReturnScreen = document.querySelector(".im-screen.active")?.id || "r-scr-lobby";
-      document.body.classList.add("cancel-confirm-open");
-      changeScreen("r-scr-cancel");
+      mountCancelScreen("r-scr-cancel", "r-btnCancelMatch");
       saveSession(cancelReturnScreen);
     };
     const keepMatch = () => {
-      document.body.classList.remove("cancel-confirm-open");
       changeScreen(cancelReturnScreen || "r-scr-lobby");
+      restoreCancelScreen();
     };
     const confirmCancelMatch = () => {
-      document.body.classList.remove("cancel-confirm-open");
       endGame();
+      restoreCancelScreen();
     };
     $("r-btnCancelMatch").onclick = requestCancelMatch;
     $("r-btnKeepMatch").onclick = keepMatch;
