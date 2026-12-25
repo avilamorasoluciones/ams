@@ -6064,3 +6064,41 @@ body.cancel-confirm-open .game-global-cancel { display: none !important; }
 @media (max-width: 420px) {
   .game-cancel-actions { grid-template-columns: 1fr; }
 }
+
+
+/* AMS Games: final accessibility and mobile readability pass. */
+/* Keep roster actions comfortable to tap without enlarging the player chips excessively. */
+.player-tag .delete-btn,
+.player-tag .player-edit-btn {
+  flex: 0 0 40px;
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+/* Avoid undersized instructional copy on the most-used secret-role screen. */
+@media (max-width: 700px) {
+  body.game-impostor.playing #i-scr-reveal.active > p {
+    font-size: .9rem;
+    line-height: 1.4;
+  }
+  body.game-impostor.playing #i-uiSecretArea .strong-copy {
+    font-size: .95rem;
+    line-height: 1.4;
+  }
+}
+
+/* Consistent keyboard focus, without changing the visual hierarchy at rest. */
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .game-cancel-screen > .box { padding: 20px 16px; }
+  .game-cancel-actions .btn { min-height: 50px; }
+}
