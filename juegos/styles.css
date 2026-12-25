@@ -5936,3 +5936,58 @@ body.game-impostor.im-modal-open .fab-right-container {
   body.game-impostor .im-action-modal-actions { grid-template-columns: 1fr; }
   body.game-impostor .im-action-modal-actions .btn { min-height: 50px; }
 }
+
+
+/* Impostor: confirmaciones como pantalla nativa del juego, no como modal. */
+body.game-impostor .im-confirm-screen {
+  width: 100%;
+  min-height: min(58vh, 560px);
+  justify-content: center;
+  gap: clamp(22px, 5vh, 38px);
+  padding: clamp(8px, 3vw, 22px) 0;
+}
+body.game-impostor .im-confirm-panel {
+  width: 100%;
+  max-width: 560px;
+  gap: 16px;
+  padding: clamp(22px, 5vw, 34px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--card), var(--card2));
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+body.game-impostor .im-confirm-panel h2 {
+  margin: 0;
+  color: var(--primary);
+  font-size: clamp(1.45rem, 5vw, 2rem);
+  line-height: 1.2;
+  font-weight: 900;
+}
+body.game-impostor .im-confirm-panel p {
+  max-width: 46ch;
+  margin: 0;
+  font-size: clamp(1rem, 3.5vw, 1.12rem);
+  line-height: 1.6;
+  font-weight: 650;
+}
+body.game-impostor .im-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+}
+body.game-impostor .im-confirm-actions .btn {
+  min-width: 0;
+  min-height: 56px;
+  padding: 13px 16px;
+  white-space: normal;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+}
+body.game-impostor.playing #i-gameLegalFooter { display: none !important; }
+@media (max-width: 420px) {
+  body.game-impostor .im-confirm-actions { grid-template-columns: 1fr; }
+  body.game-impostor .im-confirm-actions .btn { min-height: 52px; }
+}
