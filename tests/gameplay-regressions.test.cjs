@@ -138,6 +138,14 @@ test("Every game script parses, page IDs are unique, and game datasets contain n
     const html = read("juegos/" + page);
     const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
     assert.equal(new Set(ids).size, ids.length, "Duplicate HTML id in " + page);
+    const markup = html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, "");
+    for (const [tag, open, close] of [
+      ["div", /<div\\b/gi, /<\\/div\\s*>/gi],
+      ["section", /<section\\b/gi, /<\\/section\\s*>/gi],
+      ["main", /<main\\b/gi, /<\\/main\\s*>/gi],
+      ["header", /<header\\b/gi, /<\\/header\\s*>/gi],
+      ["footer", /<footer\\b/gi, /<\\/footer\\s*>/gi]
+    ]) assert.equal((markup.match(open) || []).length, (markup.match(close) || []).length, page + " has unbalanced " + tag + " tags");
   }
   for (const file of ["datos.js", "scripts.js", "bomba.js", "impostor.js", "nosconocemos.js", "rompehielo.js", "tabu.js", "verdadreto.js", "yonunca.js"]) {
     assert.doesNotThrow(() => new vm.Script(read("juegos/" + file), { filename: file }), "Syntax error in " + file);
