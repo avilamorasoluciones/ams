@@ -6674,3 +6674,23 @@ body.game-impostor #i-scr-result .im-result-list-item{
   body.game-impostor #i-scr-result .im-result-count-item,
   body.game-impostor #i-scr-result .im-result-innocent-item{padding:10px 8px;gap:7px}
 }
+
+
+/* Impostor: dos métodos de votación, con descripciones legibles en móvil. */
+body.game-impostor #i-scr-game .im-timer-controls{width:100%;justify-content:center}
+body.game-impostor #i-scr-game #i-btnPause{width:min(100%,220px);min-height:48px}
+body.game-impostor #i-scr-game .im-vote-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;min-width:0}
+body.game-impostor #i-scr-game .im-vote-mode-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:78px;padding:10px 8px;text-align:center;white-space:normal}
+body.game-impostor #i-scr-game .im-vote-mode-btn strong{font-size:clamp(.84rem,2.2vw,1rem);line-height:1.15;overflow-wrap:anywhere}
+body.game-impostor #i-scr-game .im-vote-mode-btn small{display:block;max-width:100%;font-size:clamp(.66rem,1.7vw,.76rem);font-weight:500;line-height:1.2;opacity:.88;white-space:normal}
+body.game-impostor #i-scr-vote #i-btnConfirmVote[hidden]{display:none!important}
+body.game-impostor #i-scr-vote #i-btnConfirmVote:not([hidden]){display:flex}
+@media(max-width:700px){
+  body.game-impostor.playing #i-scr-game.active .im-vote-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  body.game-impostor.playing #i-scr-game.active .im-vote-mode-btn{min-height:74px;padding:9px 6px}
+  body.game-impostor.playing #i-scr-game.active .im-vote-mode-btn small{font-size:.68rem}
+}
+@media(max-width:360px){
+  body.game-impostor.playing #i-scr-game.active .im-vote-mode-grid{grid-template-columns:1fr}
+  body.game-impostor.playing #i-scr-game.active .im-vote-mode-btn{min-height:62px}
+}
