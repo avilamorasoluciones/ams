@@ -5356,50 +5356,6 @@ body.game-impostor #i-btnConfirmVote:disabled {
   body.game-impostor.playing #i-scr-game.active .row .btn {
     flex: 1 1 50%;
   }
-  body.game-impostor.playing #i-scr-vote.active {
-    justify-content: flex-start;
-    gap: 8px;
-  }
-  body.game-impostor.playing #i-scr-vote.active > .box {
-    flex: 1 1 auto;
-    padding: 10px;
-    gap: 7px;
-  }
-  body.game-impostor.playing #i-scr-vote .big-player-name {
-    margin: 0;
-    font-size: clamp(1.35rem, 5.5vw, 1.8rem);
-  }
-  body.game-impostor.playing #i-scr-vote .panel-soft {
-    flex: 1 1 auto;
-    min-height: 0;
-    padding: 8px;
-    overflow: hidden;
-  }
-  body.game-impostor.playing #i-uiVoteList {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    gap: 7px;
-    max-height: min(34dvh, 250px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  body.game-impostor.playing #i-uiVoteList .vote-btn {
-    min-width: 0;
-    min-height: 43px;
-    padding: 8px 9px;
-    font-size: .88rem;
-    overflow-wrap: anywhere;
-  }
-  body.game-impostor.playing #i-scr-vote .muted {
-    margin: 0;
-    font-size: .78rem !important;
-    line-height: 1.3;
-  }
-  body.game-impostor.playing #i-btnConfirmVote {
-    flex: 0 0 auto;
-    min-height: 52px;
-  }
 }
 @media (max-width: 700px) and (max-height: 700px) {
   body.game-impostor.playing #mainContent { inset-block-start: 58px; }
@@ -5407,7 +5363,6 @@ body.game-impostor #i-btnConfirmVote:disabled {
   body.game-impostor.playing .shell { padding: 7px !important; }
   body.game-impostor.playing .im-screen.active { gap: 7px; }
   body.game-impostor.playing .im-screen.active > .box { padding: 9px; gap: 7px; }
-  body.game-impostor.playing #i-uiVoteList { max-height: min(29dvh, 190px); }
 }
 
 /* Confirmaciones contextuales: mantienen la partida en la misma vista. */
@@ -5505,48 +5460,6 @@ body.game-impostor.playing #mainContent {
   }
   body.game-impostor.playing #i-scr-reveal.active > .impostor-secret-card #i-uiSecretArea {
     flex: 0 0 auto;
-  }
-  body.game-impostor.playing #i-scr-vote.active > .box {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  body.game-impostor.playing #i-scr-vote .im-vote-progress {
-    align-self: center;
-    margin: -3px 0 0;
-    padding: 5px 11px;
-    border: 1px solid var(--border-light);
-    border-radius: 999px;
-    color: var(--primary);
-    background: color-mix(in srgb, var(--primary) 10%, transparent);
-    font-size: .78rem;
-    font-weight: 800;
-    line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-  }
-  body.game-impostor.playing #i-scr-vote .panel-soft {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 0;
-    min-height: 0;
-  }
-  body.game-impostor.playing #i-uiVoteList {
-    flex: 1 1 auto;
-    min-height: 0;
-    max-height: none;
-    padding: 2px;
-    scrollbar-width: thin;
-  }
-  body.game-impostor.playing #i-uiVoteList .vote-btn {
-    min-height: 48px;
-    font-size: .92rem;
-    line-height: 1.2;
-    touch-action: manipulation;
-  }
-  body.game-impostor.playing #i-btnConfirmVote {
-    position: sticky;
-    bottom: 0;
-    box-shadow: 0 -7px 18px color-mix(in srgb, var(--card) 82%, transparent);
   }
   .im-action-modal-card {
     max-height: calc(100dvh - 32px);
@@ -6253,114 +6166,8 @@ body.game-tabu #t-scr-game .tabu-game-cancel-btn {
     padding: 5px 3px !important;
     gap: 6px !important;
   }
-  body.game-impostor.playing #i-scr-vote.active > .box {
-    display: flex !important;
-    flex: 1 1 0 !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    box-sizing: border-box !important;
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    max-height: 100% !important;
-    gap: 5px !important;
-    padding: 7px 9px !important;
-    overflow: hidden !important;
-  }
-  body.game-impostor.playing #i-scr-vote .label-muted {
-    flex: 0 0 auto !important;
-    font-size: .92rem !important;
-    line-height: 1.2 !important;
-  }
-  body.game-impostor.playing #i-scr-vote .big-player-name {
-    flex: 0 0 auto !important;
-    margin: 0 !important;
-    font-size: clamp(1.45rem, 6vw, 2rem) !important;
-    line-height: 1.08 !important;
-  }
-  body.game-impostor.playing #i-scr-vote .im-vote-progress {
-    flex: 0 0 auto !important;
-    margin: 0 !important;
-    padding: 3px 9px !important;
-    font-size: .82rem !important;
-  }
-  body.game-impostor.playing #i-scr-vote .muted {
-    flex: 0 0 auto !important;
-    margin: 0 !important;
-    font-size: .84rem !important;
-    line-height: 1.25 !important;
-  }
-  body.game-impostor.playing #i-scr-vote .panel-soft {
-    display: flex !important;
-    flex: 1 1 0 !important;
-    flex-direction: column !important;
-    box-sizing: border-box !important;
-    width: 100% !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    gap: 5px !important;
-    padding: 6px !important;
-    overflow: hidden !important;
-  }
-  body.game-impostor.playing #i-scr-vote .panel-soft > .label-muted {
-    flex: 0 0 auto !important;
-  }
-  body.game-impostor.playing #i-uiVoteList {
-    display: grid !important;
-    flex: 1 1 0 !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    align-content: start !important;
-    gap: 6px !important;
-    width: 100% !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    padding: 2px !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    overscroll-behavior: contain !important;
-    scrollbar-width: thin;
-  }
-  body.game-impostor.playing #i-uiVoteList .vote-btn {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    box-sizing: border-box !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 42px !important;
-    padding: 7px 8px !important;
-    font-size: .9rem !important;
-    line-height: 1.2 !important;
-    overflow-wrap: anywhere !important;
-    touch-action: manipulation !important;
-  }
-  body.game-impostor.playing #i-btnConfirmVote {
-    position: relative !important;
-    inset: auto !important;
-    z-index: 2 !important;
-    flex: 0 0 auto !important;
-    width: 100% !important;
-    min-height: 50px !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-  }
 }
 @media (max-width: 700px) and (max-height: 620px) {
-  body.game-impostor.playing #i-scr-vote.active { gap: 4px !important; }
-  body.game-impostor.playing #i-scr-vote.active > .box {
-    gap: 3px !important;
-    padding: 5px 7px !important;
-  }
-  body.game-impostor.playing #i-scr-vote .muted {
-    font-size: .78rem !important;
-    line-height: 1.15 !important;
-  }
-  body.game-impostor.playing #i-uiVoteList .vote-btn {
-    min-height: 38px !important;
-    padding: 5px 7px !important;
-    font-size: .84rem !important;
-  }
-  body.game-impostor.playing #i-btnConfirmVote { min-height: 46px !important; }
 }
 /* AMS Games — gameplay screens are the page, never a card or a modal behind a card. */
 body.game-impostor.playing #mainContent > .wrap > .section > .stack > .shell,
