@@ -32,7 +32,7 @@ test("Impostor restores the voter handoff and the paused timer label", () => {
   assert.match(source, /updatePauseButton\(false\)/);
   assert.match(source, /updatePauseButton\(true\)/);
   assert.match(source, /secondsLeft !== lastTimerCueSecond/);
-  assert.match(source, /timerRunning = true;[\\s\\S]*?saveSession\("i-scr-game"\);[\\s\\S]*?timerId = setInterval/);
+  assert.match(source, /timerRunning = true;[\s\S]*?saveSession\("i-scr-game"\);[\s\S]*?timerId = setInterval/);
 });
 
 test("Nos conocemos persists a serializable private-confirmation action and return screen", () => {
