@@ -7,6 +7,7 @@ const VerdadRetoGame = (() => {
   let currentPlayerIndex = 0;
   let turnsPlayed = 0;
   let maxTurns = 0;
+  let currentActionType = "";
 
   function $(id) { return document.getElementById(id); }
 
@@ -42,7 +43,7 @@ const VerdadRetoGame = (() => {
   }
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "vr-scr-lobby") {
-    window.GameSession?.save("verdadreto", { players, poolVerdad, poolReto, currentPlayerIndex, turnsPlayed, maxTurns, screen, actionText: $("vr-txtAction")?.textContent || "", actionBadge: $("vr-catBadge")?.innerHTML || "" });
+    window.GameSession?.save("verdadreto", { players, poolVerdad, poolReto, currentPlayerIndex, turnsPlayed, maxTurns, screen, actionText: $("vr-txtAction")?.textContent || "", actionType: currentActionType });
   }
 
   function changeScreen(id) {
@@ -132,6 +133,8 @@ const VerdadRetoGame = (() => {
   }
 
   function pickAction(type) {
+    if (type !== "verdad" && type !== "reto") return;
+    currentActionType = type;
     let text = "";
     let colorClass = "";
     let badge = "";
@@ -240,7 +243,13 @@ const VerdadRetoGame = (() => {
       renderPlayers();
       if (saved.screen === "vr-scr-action") {
         $("vr-txtCurrentPlayer").textContent = players[currentPlayerIndex] || "";
-        $("vr-catBadge").innerHTML = saved.actionBadge || "";
+        currentActionType = saved.actionType === "verdad" || saved.actionType === "reto" ? saved.actionType : "";
+        $("vr-catBadge").innerHTML = currentActionType === "verdad"
+          ? window.uiIcon("question") + " Verdad"
+          : currentActionType === "reto"
+            ? window.uiIcon("flame") + " Reto"
+            : "";
+        $("vr-catBadge").className = "badge " + (currentActionType === "verdad" ? "color-primary" : currentActionType === "reto" ? "color-danger" : "");
         $("vr-txtAction").textContent = saved.actionText || "";
       } else {
         $("vr-txtCurrentPlayer").textContent = players[currentPlayerIndex] || "";
