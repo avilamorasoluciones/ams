@@ -1,4 +1,5 @@
 const VerdadRetoGame = (() => {
+  let cancelReturnScreen = "vr-scr-lobby";
   const STORAGE_KEY = "ams_players_verdadreto_v1";
   let players = [];
   let poolVerdad = [];
@@ -170,7 +171,32 @@ const VerdadRetoGame = (() => {
     $("vr-btnStart").onclick = startGame;
     const endGame = () => { window.GameSession?.clear("verdadreto"); changeScreen("vr-scr-lobby"); };
     $("vr-btnEndChoose").onclick = endGame;
-    $("vr-btnCancelMatch").onclick = () => { if (window.confirm("¿Cancelar la partida? Se perderá el progreso actual. Los participantes y la configuración se conservarán.")) endGame(); };
+
+    const requestCancelMatch = () => {
+      cancelReturnScreen = document.querySelector(".im-screen.active")?.id || "vr-scr-lobby";
+      document.body.classList.add("cancel-confirm-open");
+      changeScreen("vr-scr-cancel");
+      saveSession(cancelReturnScreen);
+    };
+    const keepMatch = () => {
+      document.body.classList.remove("cancel-confirm-open");
+      changeScreen(cancelReturnScreen || "vr-scr-lobby");
+    };
+    const confirmCancelMatch = () => {
+      document.body.classList.remove("cancel-confirm-open");
+      endGame();
+    };
+    $("vr-btnCancelMatch").onclick = requestCancelMatch;
+    $("vr-btnKeepMatch").onclick = keepMatch;
+    $("vr-btnConfirmCancel").onclick = confirmCancelMatch;
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.querySelector(".im-screen.active")?.id === "vr-scr-cancel") {
+        event.preventDefault();
+        keepMatch();
+      }
+    });
+
+
     
     $("vr-btnVerdad").onclick = () => pickAction("verdad");
     $("vr-btnReto").onclick = () => pickAction("reto");
