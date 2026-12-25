@@ -380,16 +380,20 @@ const GameSession = (() => {
   }
 
   function load(game) {
+    const key = PREFIX + game;
     try {
-      const raw = localStorage.getItem(PREFIX + game);
+      const raw = localStorage.getItem(key);
       if (!raw) return null;
       const data = JSON.parse(raw);
-      if (!data || Date.now() - Number(data.savedAt || 0) > MAX_AGE) {
-        localStorage.removeItem(PREFIX + game);
+      const savedAt = Number(data?.savedAt);
+      if (!data || !Number.isFinite(savedAt) || savedAt <= 0 || Date.now() - savedAt > MAX_AGE) {
+        localStorage.removeItem(key);
         return null;
       }
       return data;
     } catch {
+      // Un registro corrupto no debe bloquear futuros intentos de recuperación.
+      try { localStorage.removeItem(key); } catch {}
       return null;
     }
   }
