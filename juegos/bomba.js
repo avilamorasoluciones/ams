@@ -12,6 +12,26 @@ const BombaGame = (() => {
   let cancelRemainingMs = 0;
   let cancelCategoryRemainingMs = 0;
   let categorySoundUntil = 0;
+  const MODE_360_KEY = "ams-bomba-mode-360";
+  let mode360 = false;
+
+  function setWord(word) {
+    const text = String(word ?? "-");
+    $("b-txtWord").textContent = text;
+    const copies = $("b-word360")?.querySelectorAll("span");
+    copies?.forEach(copy => { copy.textContent = text; });
+  }
+
+  function apply360Mode(enabled) {
+    mode360 = Boolean(enabled);
+    const original = $("b-txtWord");
+    const display = $("b-word360");
+    if (!original || !display) return;
+    display.hidden = !mode360;
+    original.hidden = mode360;
+    display.querySelectorAll("span").forEach(copy => { copy.textContent = original.textContent; });
+    try { localStorage.setItem(MODE_360_KEY, mode360 ? "1" : "0"); } catch (_) {}
+  }
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "b-scr-lobby") {
     window.GameSession?.save("bomba", { pool, word: $("b-txtWord")?.textContent || "", screen, timeRemaining, roundEndsAt, roundTotalTime, halfWarningPlayed, nextCategoryChangeAt });
@@ -121,7 +141,7 @@ const BombaGame = (() => {
       return;
     }
 
-    $("b-txtWord").textContent = pool.pop();
+    setWord(pool.pop());
     playCategoryChangeSound();
     nextCategoryChangeAt = 0;
     scheduleCategoryChange(Math.max(0, roundEndsAt - Date.now()));
@@ -263,7 +283,7 @@ const BombaGame = (() => {
   function restoreSession(saved) {
     if (!saved || !saved.screen || saved.screen === "b-scr-lobby" || !saved.word) return false;
     pool = Array.isArray(saved.pool) ? saved.pool : [];
-    $("b-txtWord").textContent = saved.word;
+    setWord(saved.word);
     if (saved.screen === "b-scr-boom") {
       roundExploded = true;
       changeScreen("b-scr-boom");
@@ -300,6 +320,13 @@ const BombaGame = (() => {
 
   function init() {
     $("b-btnStart").onclick = startGame;
+    const modeToggle = $("b-toggle360");
+    try { mode360 = localStorage.getItem(MODE_360_KEY) === "1"; } catch (_) { mode360 = false; }
+    if (modeToggle) {
+      modeToggle.checked = mode360;
+      modeToggle.addEventListener("change", () => apply360Mode(modeToggle.checked));
+    }
+    apply360Mode(mode360);
     $("b-btnStop").onclick = stopGame;
     $("b-btnNext").onclick = nextRound;
     $("b-btnBackLobby").onclick = stopGame;
