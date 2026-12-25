@@ -4,6 +4,40 @@ const YoNuncaGame = (() => {
 
   function $(id) { return document.getElementById(id); }
 
+  let cancelScreenPlaceholder = null;
+  let cancelScreenId = "";
+  let cancelButtonId = "";
+
+  function mountCancelScreen(screenId, buttonId) {
+    const screen = $(screenId);
+    if (!screen) return;
+    if (!cancelScreenPlaceholder && screen.parentNode) {
+      cancelScreenPlaceholder = document.createComment("AMS cancel screen position");
+      screen.parentNode.insertBefore(cancelScreenPlaceholder, screen);
+    }
+    cancelScreenId = screenId;
+    cancelButtonId = buttonId;
+    document.body.appendChild(screen);
+    const cancelButton = $(buttonId);
+    if (cancelButton) cancelButton.hidden = true;
+    document.body.classList.add("cancel-confirm-open");
+    changeScreen(screenId);
+  }
+
+  function restoreCancelScreen() {
+    const screen = $(cancelScreenId);
+    if (screen && cancelScreenPlaceholder?.parentNode) {
+      cancelScreenPlaceholder.parentNode.insertBefore(screen, cancelScreenPlaceholder);
+      cancelScreenPlaceholder.remove();
+    }
+    cancelScreenPlaceholder = null;
+    const cancelButton = $(cancelButtonId);
+    if (cancelButton) cancelButton.hidden = false;
+    document.body.classList.remove("cancel-confirm-open");
+    cancelScreenId = "";
+    cancelButtonId = "";
+  }
+
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "yn-scr-lobby") {
     window.GameSession?.save("yonunca", { pool, screen, prompt: $("yn-txtPrompt")?.textContent || "" });
   }
@@ -47,17 +81,16 @@ const YoNuncaGame = (() => {
 
     const requestCancelMatch = () => {
       cancelReturnScreen = document.querySelector(".im-screen.active")?.id || "yn-scr-lobby";
-      document.body.classList.add("cancel-confirm-open");
-      changeScreen("yn-scr-cancel");
+      mountCancelScreen("yn-scr-cancel", "yn-btnCancelMatch");
       saveSession(cancelReturnScreen);
     };
     const keepMatch = () => {
-      document.body.classList.remove("cancel-confirm-open");
       changeScreen(cancelReturnScreen || "yn-scr-lobby");
+      restoreCancelScreen();
     };
     const confirmCancelMatch = () => {
-      document.body.classList.remove("cancel-confirm-open");
       endGame();
+      restoreCancelScreen();
     };
     $("yn-btnCancelMatch").onclick = requestCancelMatch;
     $("yn-btnKeepMatch").onclick = keepMatch;
