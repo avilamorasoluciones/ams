@@ -8,6 +8,9 @@ const BombaGame = (() => {
   let halfWarningPlayed = false;
   let nextCategoryChangeAt = 0;
   let roundExploded = false;
+  let cancelReturnScreen = "b-scr-lobby";
+  let cancelRemainingMs = 0;
+  let cancelCategoryRemainingMs = 0;
   let categorySoundUntil = 0;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "b-scr-lobby") {
@@ -171,6 +174,44 @@ const BombaGame = (() => {
     changeScreen("b-scr-boom");
   }
 
+  function requestCancelMatch() {
+    cancelReturnScreen = document.querySelector(".im-screen.active")?.id || "b-scr-lobby";
+    if (cancelReturnScreen === "b-scr-game") {
+      cancelRemainingMs = Math.max(0, roundEndsAt - Date.now());
+      cancelCategoryRemainingMs = nextCategoryChangeAt > 0 ? Math.max(0, nextCategoryChangeAt - Date.now()) : 0;
+      clearTimeout(bombTimer);
+      clearInterval(tickInterval);
+      bombTimer = null;
+      tickInterval = null;
+      timeRemaining = cancelRemainingMs;
+      roundEndsAt = 0;
+      nextCategoryChangeAt = 0;
+    }
+    document.body.classList.add("cancel-confirm-open");
+    changeScreen("b-scr-cancel");
+    saveSession(cancelReturnScreen);
+  }
+
+  function keepMatch() {
+    document.body.classList.remove("cancel-confirm-open");
+    if (cancelReturnScreen === "b-scr-game") {
+      if (cancelRemainingMs <= 0) {
+        changeScreen("b-scr-game");
+        explode();
+        return;
+      }
+      roundEndsAt = Date.now() + cancelRemainingMs;
+      nextCategoryChangeAt = cancelCategoryRemainingMs > 0 ? Date.now() + cancelCategoryRemainingMs : 0;
+      timeRemaining = cancelRemainingMs;
+      changeScreen("b-scr-game");
+      startTicks(roundTotalTime);
+      bombTimer = setTimeout(explode, cancelRemainingMs);
+    } else {
+      changeScreen(cancelReturnScreen || "b-scr-lobby");
+    }
+    saveSession();
+  }
+
   function stopGame() {
     clearTimeout(bombTimer);
     clearInterval(tickInterval);
@@ -227,7 +268,10 @@ const BombaGame = (() => {
     $("b-btnStop").onclick = stopGame;
     $("b-btnNext").onclick = nextRound;
     $("b-btnBackLobby").onclick = stopGame;
-    $("b-btnCancelMatch").onclick = () => { if (window.confirm("¿Cancelar la partida? Se perderá el progreso actual. Los participantes y la configuración se conservarán.")) stopGame(); };
+    $("b-btnCancelMatch").onclick = requestCancelMatch;
+    $("b-btnKeepMatch").onclick = keepMatch;
+    $("b-btnConfirmCancel").onclick = () => { document.body.classList.remove("cancel-confirm-open"); stopGame(); };
+    document.addEventListener("keydown", event => { if (event.key === "Escape" && document.querySelector(".im-screen.active")?.id === "b-scr-cancel") { event.preventDefault(); keepMatch(); } });
     window.GameSession?.register(saveSession);
     if (!restoreSession(window.GameSession?.load("bomba"))) changeScreen("b-scr-lobby");
   }
