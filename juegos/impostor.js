@@ -1068,11 +1068,22 @@ const ImpostorGame = (() => {
       alert("Se agotaron todas las palabras. Restablece las palabras usadas en la configuración para comenzar un nuevo ciclo.");
       return;
     }
+    // Guardar el estado previo para que cancelar una prueba no consuma
+    // una palabra ni altere la rotación justa de impostores.
+    const usedWordsBeforeMatch = [...usedWords];
+    const usedWordsDateBeforeMatch = usedWordsDate;
+    const impostorCountsBeforeMatch = { ...impostorCounts };
     selectedCard = pickCard();
 
     if (!selectedCard) {
+      cancelMatchSnapshot = null;
       return;
     }
+    cancelMatchSnapshot = {
+      usedWords: usedWordsBeforeMatch,
+      usedWordsDate: usedWordsDateBeforeMatch,
+      impostorCounts: impostorCountsBeforeMatch
+    };
     originalPlayers = players.slice();
 
     Object.keys(impostorCounts).forEach((name) => {
