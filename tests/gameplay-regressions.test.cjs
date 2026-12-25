@@ -1,0 +1,101 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const root = path.resolve(__dirname, "..");
+const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
+
+test("Participant normalization preserves Ñ while ignoring vowel accents and case", () => {
+  const source = read("juegos/scripts.js");
+  const moduleSource = source.match(/const PlayerRosterTools = \(\(\) => \{[\s\S]*?\n\}\)\(\);/);
+  assert.ok(moduleSource, "PlayerRosterTools module must exist");
+  const context = vm.createContext({ window: {}, document: {} });
+  const tools = vm.runInContext(moduleSource[0] + "\nPlayerRosterTools", context);
+  assert.notEqual(tools.normalizeName("PEÑA"), tools.normalizeName("PENA"));
+  assert.equal(tools.normalizeName("MÁRIA"), tools.normalizeName("maria"));
+  assert.equal(tools.normalizeName("  ANA   MARÍA "), tools.normalizeName("ana maria"));
+});
+
+test("Impostor restores the voter handoff and the paused timer label", () => {
+  const source = read("juegos/impostor.js");
+  assert.match(source, /saved\.screen === "i-scr-vote-pass"[\s\S]*?showVotePassScreen\(\)/);
+  assert.match(source, /updatePauseButton\(false\)/);
+  assert.match(source, /updatePauseButton\(true\)/);
+  assert.match(source, /secondsLeft !== lastTimerCueSecond/);
+});
+
+test("Nos conocemos persists a serializable private-confirmation action and return screen", () => {
+  const source = read("juegos/nosconocemos.js");
+  assert.match(source, /confirmationActionType, confirmationReturnScreen/);
+  assert.match(source, /saved\.screen === "nc-scr-confirm"/);
+  assert.match(source, /if \(actionType === "main"\) showMainSecret\(\)/);
+  assert.match(source, /else if \(actionType === "guess"\) showGuessOptions\(\)/);
+  assert.doesNotMatch(source, /confirmationAction\s*=\s*action/);
+});
+
+test("Tabú keeps undo snapshots out of the 250ms timer session writes", () => {
+  const source = read("juegos/tabu.js");
+  const saveSession = source.match(/function saveSession\([^)]*\)\s*\{([\s\S]*?)\n  \}/)?.[1] || "";
+  assert.ok(saveSession, "Tabú saveSession must exist");
+  assert.doesNotMatch(saveSession, /actionHistory/);
+  assert.match(source, /MAX_UNDO_HISTORY = 12/);
+  assert.match(source, /function persistActionHistory\(\)/);
+  assert.match(source, /function restoreActionHistory\(/);
+  assert.match(source, /secondsLeft !== lastTimerCueSecond/);
+  assert.match(source, /const isLastTurn = getNextTurnPosition\(\)\.round > maxRounds/);
+});
+
+test("Bomba 360 mode renders the same category in all four orientations", () => {
+  const html = read("juegos/bomba.html");
+  const script = read("juegos/bomba.js");
+  const styles = read("juegos/styles.css");
+  assert.match(html, /id="b-toggle360"/);
+  assert.equal((html.match(/data-bomba-word-copy/g) || []).length, 4);
+  assert.match(script, /function setCurrentWord\(word\)/);
+  assert.match(script, /function apply360Mode\(enabled/);
+  assert.match(script, /localStorage\.setItem\(MODE_360_KEY/);
+  assert.match(styles, /bomba-word-copy-top/);
+  assert.match(styles, /bomba-word-copy-right/);
+  assert.match(styles, /bomba-word-copy-bottom/);
+  assert.match(styles, /bomba-word-copy-left/);
+});
+
+test("Impostor voting keeps the player list scrollable and interactive on phones", () => {
+  const styles = read("juegos/styles.css");
+  const html = read("juegos/impostor.html");
+  assert.match(html, /id="i-uiVoteList"/);
+  assert.match(styles, /#i-uiVoteList\s*\{[\s\S]*?overflow-y:\s*auto\s*!important;[\s\S]*?pointer-events:\s*auto\s*!important;/);
+  assert.match(styles, /#i-btnConfirmVote\s*\{[\s\S]*?pointer-events:\s*auto\s*!important;/);
+});
+
+test("Game setup controls have accessible names", () => {
+  const controls = [
+    ["juegos/impostor.html", ["i-inpName", "i-selImposters", "i-selTime", "i-selHintMode"]],
+    ["juegos/nosconocemos.html", ["nc-inpName"]],
+    ["juegos/tabu.html", ["t-inpName", "t-selTeams", "t-selTime", "t-selRounds", "t-selRoleMode", "t-selTeamOrder"]],
+    ["juegos/verdadreto.html", ["vr-inpName"]]
+  ];
+  for (const [page, ids] of controls) {
+    const html = read(page);
+    for (const id of ids) {
+      const tag = html.match(new RegExp("<(?:(?:input)|(?:select))\\b[^>]*id=\"" + id + "\"[^>]*>"))?.[0] || "";
+      assert.ok(tag, page + " must contain " + id);
+      assert.match(tag, /aria-label=/, id + " must have an accessible name");
+    }
+  }
+});
+
+test("Games PWA supports both orientations and precaches exact versioned assets", () => {
+  const manifest = JSON.parse(read("juegos/manifest.webmanifest"));
+  assert.equal(manifest.orientation, "any");
+  const worker = read("juegos/sw.js");
+  assert.match(worker, /styles\.css\?v=20261225-12-full-game-fixes/);
+  assert.match(worker, /scripts\.js\?v=20261225-12-full-game-fixes/);
+  assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
+  for (const page of ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"]) {
+    const html = read("juegos/" + page);
+    assert.match(html, /styles\.css\?v=20261225-12-full-game-fixes/);
+  }
+});
