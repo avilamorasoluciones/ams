@@ -1623,6 +1623,7 @@ const ImpostorGame = (() => {
     const crewWin = !tied && role === "impostor" && impostorsLeft === 0;
     const impostorsWin = !tied && role !== "impostor";
     const finalRound = crewWin || impostorsWin;
+    if (!tied && !expelledPlayers.some(item => item.name === name && item.role === role && !item._removed)) expelledPlayers.push({name:name,role:role});
     const title = $("i-txtResultTitle");
     if (!title) return;
     title.textContent = crewWin ? "¡LOS INOCENTES GANARON!" : impostorsWin ? "¡GANARON LOS IMPOSTORES!" : tied ? "¡VOTACIÓN EMPATADA!" : "¡IMPOSTOR EXPULSADO!";
@@ -1631,7 +1632,7 @@ const ImpostorGame = (() => {
     pages.push('<section class="im-result-step-card im-result-hero"><div class="pass-art">' + window.uiIcon("impostor") + '</div><div class="label-muted">' + (tied ? "Sin expulsión" : "Resultado de la ronda") + '</div><h2 class="big-player-name">' + escapeHTML(tied ? "Empate" : name) + '</h2><p class="muted strong-copy">' + (tied ? "Nadie es expulsado. Todos conservan su rol y la siguiente ronda tendrá una palabra nueva." : role === "impostor" ? "Era un impostor. Los demás impostores siguen ocultos." : "Era inocente. Los impostores ganan inmediatamente.") + '</p></section>');
     if (!tied && role === "impostor") pages.push('<section class="im-result-step-card panel-soft im-result-reveal"><div class="label-muted">Impostor expulsado</div><h2 class="big-player-name">' + escapeHTML(name) + '</h2><p class="muted">Solo se revela la identidad de la persona expulsada.</p></section>');
     if (finalRound) {
-      const expelled = expelledPlayers.concat({name:name,role:role});
+      const expelled = expelledPlayers.slice();
       const survivors = players.map((player,i)=>({name:player,role:roles[i]})).filter((item,i)=>i!==index);
       const roster = expelled.concat(survivors).map(item=>'<div class="box compact-surface im-result-count-item"><span><strong>'+escapeHTML(item.name)+'</strong></span><strong>'+(item.role==="impostor"?"Impostor":"Inocente")+'</strong></div>').join("");
       pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Fin de la partida</div><h2 class="big-player-name">'+(crewWin?"No quedan impostores":"Fue expulsado un inocente")+'</h2><p class="muted strong-copy">'+(crewWin?"Todos los impostores fueron descubiertos. Victoria de los inocentes.":"Al expulsar a un inocente, los impostores ganan inmediatamente.")+'</p><p class="muted">Impostores restantes: '+impostorsLeft+' · Inocentes restantes: '+innocentsLeft+'</p><div class="im-result-list">'+roster+'</div></section>');
@@ -1640,7 +1641,6 @@ const ImpostorGame = (() => {
     pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Recuento de votos</div><div class="im-result-list">'+ranking.map(item=>'<div class="box compact-surface im-result-count-item"><span><strong>'+escapeHTML(item.player)+'</strong></span><strong>'+item.count+' '+(item.count===1?"voto":"votos")+'</strong></div>').join("")+'</div></section>');
     pages.push('<section class="im-result-step-card panel-soft im-result-word"><div class="label-muted">Palabra de esta ronda</div><h2 class="big-player-name">'+escapeHTML(selectedCard && selectedCard.word || "—")+'</h2><p class="muted">Categoría: '+escapeHTML(selectedCard && selectedCard.category || "—")+'</p></section>');
     resultSteps=pages; resultStepIndex=0; renderResultStep();
-    if (!tied) expelledPlayers.push({name:name,role:role});
     const restart=$("i-btnRestart"); if(restart){restart.dataset.continuityFinal=finalRound?"true":"false";restart.innerHTML=finalRound?window.uiIcon("refresh")+'<span>Nueva partida</span>':window.uiIcon("play")+'<span>Continuar partida</span>';}
     const back=$("i-btnBackLobby"); if(back) back.innerHTML=window.uiIcon("home")+'<span>Finalizar partida</span>';
     safeSound(finalRound&&crewWin?760:finalRound?300:520,0.16,"triangle"); changeScreen("i-scr-result"); saveSession("i-scr-result");
@@ -1648,193 +1648,7 @@ const ImpostorGame = (() => {
   function finishGame(index, voteCounts, tied = false) {
     if (matchMode === "continuity") { finishContinuityRound(index, voteCounts, tied); return; }
     finishClassicRound(index, voteCounts, tied);
-    return;
-    const counts = Array.isArray(voteCounts)
-      ? voteCounts
-      : Array(players.length).fill(0);
-
-    if (!Array.isArray(voteCounts)) {
-      counts[index] = Object.keys(votes).filter((voterIndex) => Number(votes[voterIndex]) === index).length;
-    }
-
-    lastVoteIndex = index;
-    voteWinnerIndex = index;
-    window.__impostorVoteCounts = counts.slice();
-    window.__impostorVoteTied = Boolean(tied);
-
-    const votedPlayer = players[index];
-    const votedRole = roles[index];
-
-    const impostors = players.filter((player, playerIndex) => {
-      return roles[playerIndex] === "impostor";
-    });
-
-    const title = $("i-txtResultTitle");
-    const area = $("i-uiResultArea");
-
-    if (!title || !area) {
-      alert("No encontré el área de resultado.");
-      return;
-    }
-
-    const ranking = players
-      .map((player, playerIndex) => ({ player, playerIndex, count: counts[playerIndex] || 0 }))
-      .sort((a, b) => b.count - a.count || a.playerIndex - b.playerIndex);
-
-    const topVoted = ranking[0] || {
-      player: votedPlayer || "-",
-      playerIndex: index,
-      count: counts[index] || 0
-    };
-
-    const voteDetails = voteQueue
-      .map((voterIndex) => {
-        const targetIndex = Number(votes[String(voterIndex)]);
-        if (!Number.isInteger(voterIndex) || !Number.isInteger(targetIndex) || !players[voterIndex] || !players[targetIndex]) return "";
-        return `
-          <div class="box compact-surface im-result-list-item">
-            <strong class="im-result-voter">${escapeHTML(players[voterIndex])}</strong>
-            <span class="muted" aria-hidden="true">→</span>
-            <strong>${escapeHTML(players[targetIndex])}</strong>
-          </div>
-        `;
-      })
-      .filter(Boolean);
-
-    const voteSummary = ranking.map(item => `
-      <div class="box compact-surface im-result-count-item">
-        <span><strong>${escapeHTML(item.player)}</strong></span>
-        <strong>${item.count} ${item.count === 1 ? "voto" : "votos"}</strong>
-      </div>
-    `);
-
-    const innocentRanking = players
-      .map((player, playerIndex) => ({ player, playerIndex, count: counts[playerIndex] || 0 }))
-      .filter(item => roles[item.playerIndex] !== "impostor")
-      .sort((a, b) => b.count - a.count || a.playerIndex - b.playerIndex);
-    const innocentSummary = innocentRanking.map(item => `
-      <div class="im-result-innocent-item">
-        <span>${escapeHTML(item.player)}</span>
-        <strong>${item.count} ${item.count === 1 ? "voto" : "votos"}</strong>
-      </div>
-    `);
-
-    const eliminatedWasImpostor = !tied && votedRole === "impostor";
-    // En Clásico solo hay una votación: los inocentes ganan únicamente si
-    // el expulsado era el último impostor de la partida.
-    const resultWasCatch = eliminatedWasImpostor && impostors.length === 1;
-    title.textContent = resultWasCatch
-      ? "¡ATRAPARON AL IMPOSTOR!"
-      : (tied
-        ? (impostors.length > 1 ? "¡EMPATE! GANAN LOS IMPOSTORES" : "¡EMPATE! GANA EL IMPOSTOR")
-        : (impostors.length > 1 ? "¡GANARON LOS IMPOSTORES!" : "¡GANÓ EL IMPOSTOR!"));
-    title.style.color = resultWasCatch ? "var(--success)" : "var(--danger)";
-
-    const pages = [];
-    const impostorPlural = impostors.length !== 1;
-    const impostorNoun = impostorPlural ? "los impostores" : "el impostor";
-    const revealTitle = impostorPlural ? "Impostores reales" : "Impostor real";
-    const revealDescription = impostorPlural
-      ? "Estos eran los impostores asignados en la partida."
-      : "Esta era la persona que tenía el rol de impostor.";
-
-    // 1. La primera pantalla siempre comunica el desenlace sin rodeos.
-    pages.push(`
-      <section class="im-result-step-card im-result-hero">
-        <div class="pass-art">${window.uiIcon("impostor")}</div>
-        <div class="label-muted">${resultWasCatch ? "¡Los inocentes ganaron!" : (tied ? "¡La votación terminó en empate!" : (impostorPlural ? "¡Los impostores ganaron!" : "¡El impostor ganó!"))}</div>
-        <h2 class="big-player-name">${escapeHTML(tied ? "Empate" : votedPlayer)}</h2>
-        <p class="muted strong-copy">${resultWasCatch
-          ? "La persona más votada era el último impostor. Los inocentes ganan."
-          : (tied
-            ? "Nadie obtuvo más votos que el resto de las personas señaladas."
-            : (eliminatedWasImpostor
-              ? "La persona más votada era un impostor, pero todavía quedan impostores sin descubrir. En el modo Clásico, los impostores ganan al terminar la única votación."
-              : "La persona más votada era inocente."))}</p>      </section>
-    `);
-
-    // 2. El desenlace determina qué información se revela inmediatamente.
-    if (resultWasCatch) {
-      pages.push(`
-        <section class="im-result-step-card panel-soft im-result-reveal">
-          <div class="label-muted">${revealTitle}</div>
-          <div class="pass-art">${window.uiIcon("impostor")}</div>
-          <h2 class="big-player-name">${impostors.map(escapeHTML).join(" · ")}</h2>
-          <p class="muted strong-copy">${escapeHTML(votedPlayer)} fue descubierto. ${revealDescription}</p>
-        </section>
-      `);
-    } else {
-      pages.push(`
-        <section class="im-result-step-card panel-soft">
-          <div class="label-muted">${impostorPlural ? "¿Por qué ganaron los impostores?" : "¿Por qué ganó el impostor?"}</div>
-          <h2 class="big-player-name">${tied ? "Empate en la votación" : `${escapeHTML(topVoted.player)} · ${topVoted.count} ${topVoted.count === 1 ? "voto" : "votos"}`}</h2>
-          <p class="muted strong-copy">${tied
-            ? `Los inocentes no lograron ponerse de acuerdo y ${impostorNoun} ${impostorPlural ? "se salvaron" : "se salvó"}.`
-            : (impostorPlural ? `La persona más votada era inocente; ${impostorNoun} no fueron descubiertos.` : "La persona más votada era inocente; el impostor no fue descubierto.")}</p>
-        </section>
-      `);
-      pages.push(`
-        <section class="im-result-step-card panel-soft im-result-reveal">
-          <div class="label-muted">${revealTitle}</div>
-          <div class="pass-art">${window.uiIcon("impostor")}</div>
-          <h2 class="big-player-name">${impostors.map(escapeHTML).join(" · ")}</h2>
-          <p class="muted strong-copy">${revealDescription}</p>
-        </section>
-      `);
-    }
-
-    // 3. Después del desenlace y la revelación, se muestran las pruebas de la votación.
-    const countChunks = chunkResultItems(voteSummary, 5);
-    countChunks.forEach((chunk, i) => pages.push(`
-      <section class="im-result-step-card panel-soft">
-        <div class="label-muted">Votos recibidos</div>
-        <p class="muted">Así quedó el recuento completo de la votación.</p>
-        <div class="im-result-list">${chunk.join("")}</div>
-      </section>
-    `));
-
-    const historyChunks = chunkResultItems(voteDetails, 4);
-    if (historyChunks.length) historyChunks.forEach((chunk, i) => pages.push(`
-      <section class="im-result-step-card panel-soft">
-        <div class="label-muted">Quién votó por quién</div>
-        <p class="muted">El detalle de cada voto emitido.</p>
-        <div class="im-result-list">${chunk.join("")}</div>
-      </section>
-    `));
-    else pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Quién votó por quién</div><p class="muted">No hay votos registrados.</p></section>');
-
-    const innocentChunks = chunkResultItems(innocentSummary, 5);
-    if (innocentChunks.length) innocentChunks.forEach((chunk, i) => pages.push(`
-      <section class="im-result-step-card panel-soft">
-        <div class="label-muted">Votos recibidos por los inocentes</div>
-        <div class="im-result-innocents">${chunk.join("")}</div>
-      </section>
-    `));
-
-    // 4. La palabra real cierra la revisión de la partida.
-    pages.push(`
-      <section class="im-result-step-card panel-soft im-result-word">
-        <div class="label-muted">Palabra real</div>
-        <h2 class="big-player-name">${escapeHTML(selectedCard.word)}</h2>
-        <p class="muted">Categoría: ${escapeHTML(selectedCard.category)}</p>
-      </section>
-    `);
-
-    resultSteps = pages;
-    resultStepIndex = 0;
-    renderResultStep();
-
-    if (resultWasCatch) {
-      safeSound(520, 0.08, "square");
-      setTimeout(() => safeSound(760, 0.12, "square"), 120);
-    } else {
-      safeSound(300, 0.25, "sawtooth");
-    }
-
-    changeScreen("i-scr-result");
-    saveSession("i-scr-result");
   }
-
   function restartGame() {
     resultSteps = [];
     resultStepIndex = 0;
