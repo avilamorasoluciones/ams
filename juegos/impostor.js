@@ -1635,17 +1635,26 @@ const ImpostorGame = (() => {
     const impostors = roles.filter(role=>role==="impostor").length;
     const crew = roles.length - impostors;
     const crewWin = impostors === 0;
-    $("i-txtResultTitle").textContent = crewWin ? "¡LOS INOCENTES GANARON!" : "¡GANARON LOS IMPOSTORES!";
-    $("i-txtResultTitle").style.color = crewWin ? "var(--success)" : "var(--danger)";
-    resultSteps = [`<section class="im-result-step-card im-result-hero"><div class="pass-art">${window.uiIcon("impostor")}</div><h2 class="big-player-name">${crewWin ? "Todos los impostores fueron expulsados" : "Los impostores igualaron o superaron a los inocentes"}</h2><p class="muted strong-copy">${crewWin ? "Victoria de los inocentes." : "Los impostores igualan o superan en número a los inocentes restantes. Según la regla de Supervivencia, ganan la partida."}</p><p class="muted">Impostores: ${impostors} · Inocentes: ${crew}</p></section>`];
+    const title = $("i-txtResultTitle");
+    if (!title) return;
+    title.textContent = crewWin ? "¡LOS INOCENTES GANARON!" : "¡GANARON LOS IMPOSTORES!";
+    title.style.color = crewWin ? "var(--success)" : "var(--danger)";
+    const roster = expelledPlayers.concat(players.map((name,index)=>({name,role:roles[index]})))
+      .map(item=>`<div class="box compact-surface im-result-count-item"><span><strong>${escapeHTML(item.name)}</strong></span><strong>${item.role==="impostor"?"Impostor":"Inocente"}</strong></div>`).join("");
+    resultSteps = [
+      `<section class="im-result-step-card im-result-hero"><div class="pass-art">${window.uiIcon("impostor")}</div><div class="label-muted">Fin de la partida · Supervivencia</div><h2 class="big-player-name">${crewWin ? "No quedan impostores" : "Los impostores igualaron o superaron a los inocentes"}</h2><p class="muted strong-copy">${crewWin ? "Todos los impostores fueron expulsados. Victoria de los inocentes." : "Los impostores igualan o superan en número a los inocentes restantes. Según la regla de Supervivencia, ganan la partida."}</p><p class="muted">Impostores: ${impostors} · Inocentes: ${crew}</p></section>`,
+      `<section class="im-result-step-card panel-soft"><div class="label-muted">Roles revelados</div><p class="muted">Expulsados y jugadores que llegaron al final</p><div class="im-result-list">${roster || '<p class="muted">Sin jugadores registrados.</p>'}</div><p class="muted">Última palabra secreta: <strong>${escapeHTML(selectedCard?.word || "—")}</strong></p><p class="muted">Categoría: <strong>${escapeHTML(selectedCard?.category || "—")}</strong></p></section>`
+    ];
+    if (roundVoteHistory.length) resultSteps.push(buildVoteHistoryPage());
     resultStepIndex = 0;
     renderResultStep();
     const restart = $("i-btnRestart");
     if (restart) { restart.dataset.continuityFinal = "true"; restart.innerHTML = `${window.uiIcon("refresh")}<span>Nueva partida</span>`; }
+    const back = $("i-btnBackLobby");
+    if (back) back.innerHTML = `${window.uiIcon("home")}<span>Finalizar partida</span>`;
     changeScreen("i-scr-result");
     saveSession("i-scr-result");
   }
-
   function finishClassicRound(index, voteCounts, tied = false) {
     const counts = Array.isArray(voteCounts) ? voteCounts.slice() : Array(players.length).fill(0);
     lastVoteIndex = index; voteWinnerIndex = index;
