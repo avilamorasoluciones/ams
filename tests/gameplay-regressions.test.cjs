@@ -57,21 +57,15 @@ test("Tabú keeps undo snapshots out of the 250ms timer session writes", () => {
   assert.match(source, /const isLastTurn = getNextTurnPosition\(\)\.round > maxRounds/);
 });
 
-test("Bomba 360 mode renders the same category in all four orientations", () => {
+test("Bomba keeps a single category label and has no 360-degree mode", () => {
   const html = read("juegos/bomba.html");
   const script = read("juegos/bomba.js");
   const styles = read("juegos/styles.css");
-  assert.match(html, /id="b-toggle360"/);
-  assert.equal((html.match(/data-bomba-word-copy/g) || []).length, 4);
-  assert.match(script, /function setCurrentWord\(word\)/);
-  assert.match(script, /function apply360Mode\(enabled/);
-  assert.match(script, /localStorage\.setItem\(MODE_360_KEY/);
-  assert.match(styles, /bomba-word-copy-top/);
-  assert.match(styles, /bomba-word-copy-right/);
-  assert.match(styles, /bomba-word-copy-bottom/);
-  assert.match(styles, /bomba-word-copy-left/);
+  assert.doesNotMatch(html, /b-toggle360|bomba-360-toggle|data-bomba-word-copy/);
+  assert.doesNotMatch(script, /MODE_360_KEY|mode360Enabled|apply360Mode|data-bomba-word-copy/);
+  assert.doesNotMatch(styles, /bomba-360|bomba-word-copy/);
+  assert.match(html, /id="b-txtWord"/);
 });
-
 test("Impostor voting keeps the player list scrollable and interactive on phones", () => {
   const styles = read("juegos/styles.css");
   const html = read("juegos/impostor.html");
