@@ -6352,3 +6352,48 @@ body.game-impostor #i-scr-result .result-area {
     overflow: visible !important;
   }
 }
+
+/* AMS Games: viewport fit and consistent cancel control placement. */
+.game-global-cancel {
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 18px));
+  min-height: 52px;
+  padding: 12px 18px;
+}
+body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing #mainContent {
+  padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+}
+
+/* The cancel screen fills the available game area without creating a dead scroll gap. */
+@media (max-width: 700px) {
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing:has(.game-cancel-screen.active) #mainContent {
+    min-height: calc(100svh - 66px);
+    padding-bottom: 0 !important;
+  }
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing:has(.game-cancel-screen.active) #mainContent > .wrap {
+    box-sizing: border-box;
+    min-height: calc(100svh - 66px);
+    padding-top: 8px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing:has(.game-cancel-screen.active) #mainContent > .wrap > .section,
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing:has(.game-cancel-screen.active) #mainContent > .wrap > .section > .stack {
+    min-height: 0;
+  }
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing:has(.game-cancel-screen.active) .shell,
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing:has(.game-cancel-screen.active) .shell > .stack {
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing:has(.game-cancel-screen.active) .game-cancel-screen.active {
+    flex: 1 1 auto;
+    min-height: calc(100svh - 150px);
+    padding: 12px 3px 16px;
+    gap: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .game-global-cancel {
+    width: min(calc(100% - 32px), 430px);
+    bottom: max(26px, calc(env(safe-area-inset-bottom) + 20px));
+  }
+}
