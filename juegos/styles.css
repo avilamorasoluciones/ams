@@ -6506,3 +6506,120 @@ body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-y
     margin: 10px auto 8px !important;
   }
 }
+
+
+
+/* Impostor — votación en mosaico con desplazamiento interno.
+   La lista crece dentro de su panel; las instrucciones y confirmar
+   permanecen visibles aunque haya muchos participantes. */
+body.game-impostor #i-scr-vote.active {
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: hidden;
+}
+body.game-impostor #i-scr-vote.active > .box {
+  display: flex !important;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+body.game-impostor #i-scr-vote .panel-soft {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+body.game-impostor #i-scr-vote .impostor-vote-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-rows: minmax(58px, auto);
+  align-content: start;
+  align-items: stretch;
+  gap: 9px;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  padding: 3px 3px 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-gutter: stable;
+}
+body.game-impostor #i-uiVoteList .vote-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  margin: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--border-light);
+  border-radius: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+  box-shadow: 0 2px 7px rgba(0,0,0,.10);
+}
+body.game-impostor #i-uiVoteList .vote-btn .ui-icon {
+  flex: 0 0 auto;
+}
+body.game-impostor #i-scr-vote .im-vote-guidance {
+  flex: 0 0 auto;
+  margin: 0;
+  line-height: 1.3;
+}
+body.game-impostor #i-scr-vote #i-btnConfirmVote {
+  flex: 0 0 auto;
+  min-height: 54px;
+}
+@media (max-width: 700px) {
+  body.game-impostor.playing #i-scr-vote.active {
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    padding: 4px 2px !important;
+  }
+  body.game-impostor.playing #i-scr-vote.active > .box {
+    flex: 1 1 0;
+    padding: 9px 8px !important;
+    gap: 7px !important;
+  }
+  body.game-impostor.playing #i-scr-vote .panel-soft {
+    flex: 1 1 0;
+    padding: 8px !important;
+    gap: 5px !important;
+  }
+  body.game-impostor.playing #i-scr-vote .impostor-vote-grid {
+    gap: 7px;
+    padding: 2px 2px 8px;
+  }
+  body.game-impostor.playing #i-uiVoteList .vote-btn {
+    min-height: 54px;
+    padding: 9px 8px;
+    gap: 6px;
+    font-size: clamp(.9rem, 3.7vw, 1.05rem);
+    line-height: 1.2;
+  }
+  body.game-impostor.playing #i-scr-vote .im-vote-guidance {
+    font-size: .88rem !important;
+    line-height: 1.25 !important;
+  }
+  body.game-impostor.playing #i-scr-vote #i-btnConfirmVote {
+    min-height: 50px;
+  }
+}
