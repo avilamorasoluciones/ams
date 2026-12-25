@@ -35,6 +35,7 @@ const ImpostorGame = (() => {
   let voteQueue = [];
   let currentVoterIndex = 0;
   let votes = {};
+  let voteMethod = "secret";
   let voteWinnerIndex = null;
   let revealConfirmationArmed = false;
   let hideConfirmationArmed = false;
@@ -43,7 +44,7 @@ const ImpostorGame = (() => {
   let lastTimerCueSecond = null;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "i-scr-lobby") {
-    window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: usedWordsDate || getLocalDateKey(), roles, matchRolesByName, matchImpostorCount, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, matchMode, roundDurationSeconds, originalPlayers, expelledPlayers, roundVoteHistory, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
+    window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: usedWordsDate || getLocalDateKey(), roles, matchRolesByName, matchImpostorCount, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, matchMode, roundDurationSeconds, originalPlayers, expelledPlayers, roundVoteHistory, voteQueue, currentVoterIndex, votes, voteMethod, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
   }
 
   function $(id) {
@@ -1058,6 +1059,7 @@ const ImpostorGame = (() => {
       return;
     }
     roundDurationSeconds = debateTime;
+    voteMethod = "secret";
     expelledPlayers = [];
     roundVoteHistory = [];
     impostorHintsEnabled = hintModeSelect.value !== "no-hints";
@@ -1278,9 +1280,12 @@ const ImpostorGame = (() => {
   function updatePauseButton(isRunning) {
     const button = $("i-btnPause");
     if (!button) return;
+    button.disabled = !isRunning && secondsLeft <= 0;
     button.innerHTML = isRunning
       ? `${window.uiIcon("pause")}<span>Pausar</span>`
-      : `${window.uiIcon("play")}<span>Reanudar</span>`;
+      : secondsLeft <= 0
+        ? `<span>Tiempo agotado</span>`
+        : `${window.uiIcon("play")}<span>Reanudar</span>`;
   }
 
   function startTimer() {
@@ -1322,12 +1327,8 @@ const ImpostorGame = (() => {
         }
 
         safeSound(220, 0.25, "sawtooth");
-
-        clearTimeout(voteTransitionTimeoutId);
-        voteTransitionTimeoutId = setTimeout(() => {
-          voteTransitionTimeoutId = null;
-          showVoteScreen();
-        }, 700);
+        updatePauseButton(false);
+        saveSession("i-scr-game");
       } else if (secondsLeft !== previousSecondsLeft) {
         saveSession("i-scr-game");
       }
@@ -1346,7 +1347,9 @@ const ImpostorGame = (() => {
 
       // Si la pausa coincide con el vencimiento, no dejar el juego detenido en 00:00.
       if (secondsLeft <= 0) {
-        showVoteScreen();
+        updateTimer();
+        updatePauseButton(false);
+        saveSession("i-scr-game");
         return;
       }
 
@@ -1370,8 +1373,9 @@ const ImpostorGame = (() => {
     startTimer();
   }
 
-  function showVoteScreen() {
+  function showVoteScreen(method = "secret") {
     if ($("i-scr-vote")?.classList.contains("active")) return;
+    voteMethod = method === "voice" ? "voice" : "secret";
     clearTimeout(voteTransitionTimeoutId);
     voteTransitionTimeoutId = null;
     clearInterval(timerId);
@@ -1387,10 +1391,15 @@ const ImpostorGame = (() => {
     lastVoteIndex = null;
 
     safeSound(340, 0.14, "triangle");
-    showVotePassScreen();
+    if (voteMethod === "voice") renderCurrentVote();
+    else showVotePassScreen();
   }
 
   function showVotePassScreen() {
+    if (voteMethod === "voice") {
+      renderCurrentVote();
+      return;
+    }
     if (currentVoterIndex >= voteQueue.length) {
       resolveVotes();
       return;
@@ -1418,6 +1427,8 @@ const ImpostorGame = (() => {
   function renderCurrentVote() {
     const voterName = players[voteQueue[currentVoterIndex]];
     const voterLabel = $("i-txtVoter");
+    const methodLabel = $("i-txtVoteMethodLabel");
+    const guidance = $("i-txtVoteGuidance");
     const list = $("i-uiVoteList");
 
     if (!list || !voterLabel) {
@@ -1431,17 +1442,26 @@ const ImpostorGame = (() => {
     }
 
     voterLabel.textContent = voterName || "-";
+    if (methodLabel) methodLabel.textContent = voteMethod === "voice" ? "Voto por viva voz" : "Voto secreto";
     const progressLabel = $("i-txtVoteProgress");
-    if (progressLabel) progressLabel.textContent = `Voto ${currentVoterIndex + 1} de ${voteQueue.length}`;
+    if (progressLabel) progressLabel.textContent = voteMethod === "voice"
+      ? `Votante ${currentVoterIndex + 1} de ${voteQueue.length}`
+      : `Voto ${currentVoterIndex + 1} de ${voteQueue.length}`;
     const voteQuestion = $("i-txtVoteQuestion");
     if (voteQuestion) voteQuestion.textContent = matchMode === "continuity" ? "¿A quién expulsamos?" : "¿Quién es el impostor?";
     const voteInstruction = $("i-txtVoteInstruction");
-    if (voteInstruction) voteInstruction.textContent = matchMode === "continuity"
-      ? "Todos votan. Gana quien reciba más votos. Empate: nadie sale."
-      : "Elige al impostor en secreto. Si sale un inocente, ganan los impostores; si sale el último impostor, ganan los inocentes.";
+    if (voteInstruction) voteInstruction.textContent = voteMethod === "voice"
+      ? "Todos votan en voz alta. Registra cada elección."
+      : matchMode === "continuity"
+        ? "Todos votan en secreto. Empate: nadie sale."
+        : "Elige al impostor en secreto.";
+    if (guidance) guidance.textContent = voteMethod === "voice"
+      ? "Toca el nombre que la persona acaba de decir."
+      : "Elige y confirma. Tu voto será secreto.";
     selectedVoteIndex = null;
     const confirmBtn = $("i-btnConfirmVote");
     if (confirmBtn) {
+      confirmBtn.hidden = voteMethod === "voice";
       confirmBtn.disabled = true;
       confirmBtn.innerHTML = `${window.uiIcon("check")}<span>Confirmar voto</span>`;
     }
@@ -1461,6 +1481,10 @@ const ImpostorGame = (() => {
 
   function selectVote(index) {
     if (!Number.isInteger(index) || !players[index]) return;
+    if (voteMethod === "voice") {
+      recordVote(index);
+      return;
+    }
     selectedVoteIndex = index;
     const list = $("i-uiVoteList");
     if (list) {
@@ -1478,7 +1502,7 @@ const ImpostorGame = (() => {
   }
 
   function confirmVote() {
-    if (!Number.isInteger(selectedVoteIndex)) return;
+    if (voteMethod !== "secret" || !Number.isInteger(selectedVoteIndex)) return;
     const index = selectedVoteIndex;
     selectedVoteIndex = null;
     recordVote(index);
@@ -1502,7 +1526,8 @@ const ImpostorGame = (() => {
       return;
     }
 
-    showVotePassScreen();
+    if (voteMethod === "voice") renderCurrentVote();
+    else showVotePassScreen();
   }
 
   function resolveVotes() {
@@ -1699,6 +1724,7 @@ const ImpostorGame = (() => {
     voteQueue = [];
     currentVoterIndex = 0;
     votes = {};
+    voteMethod = "secret";
     voteWinnerIndex = null;
     lastVoteIndex = null;
     $("i-btnRestart").dataset.continuityFinal = "false";
@@ -1798,6 +1824,7 @@ const ImpostorGame = (() => {
     voteQueue = [];
     currentVoterIndex = 0;
     votes = {};
+    voteMethod = "secret";
     voteWinnerIndex = null;
     revealConfirmationArmed = false;
     hideConfirmationArmed = false;
@@ -1841,7 +1868,10 @@ const ImpostorGame = (() => {
   function keepMatch() {
     if (cancelTimerWasRunning && cancelReturnScreen === "i-scr-game" && secondsLeft <= 0) {
       cancelTimerWasRunning = false;
-      showVoteScreen();
+      updateTimer();
+      updatePauseButton(false);
+      changeScreen("i-scr-game");
+      saveSession("i-scr-game");
       restoreCancelScreen();
       return;
     }
@@ -1923,7 +1953,8 @@ const ImpostorGame = (() => {
     const revealBtn = $("i-btnReveal");
     const hideBtn = $("i-btnHide");
     const pauseBtn = $("i-btnPause");
-    const voteBtn = $("i-btnVoteNow");
+    const voiceVoteBtn = $("i-btnVoteVoice");
+    const secretVoteBtn = $("i-btnVoteSecret");
     const restartBtn = $("i-btnRestart");
     const input = $("i-inpName");
     const playerList = $("i-uiPlayerList");
@@ -1990,9 +2021,8 @@ const ImpostorGame = (() => {
       pauseBtn.onclick = toggleTimer;
     }
 
-    if (voteBtn) {
-      voteBtn.onclick = showVoteScreen;
-    }
+    if (voiceVoteBtn) voiceVoteBtn.onclick = () => showVoteScreen("voice");
+    if (secretVoteBtn) secretVoteBtn.onclick = () => showVoteScreen("secret");
 
     const resultPrevBtn = $("i-btnResultPrev");
     const resultNextBtn = $("i-btnResultNext");
@@ -2120,6 +2150,7 @@ const ImpostorGame = (() => {
       currentVoterIndex = Number(saved.currentVoterIndex || 0);
       votes = saved.votes && typeof saved.votes === "object" ? saved.votes : {};
       voteWinnerIndex = Number.isInteger(saved.voteWinnerIndex) ? saved.voteWinnerIndex : null;
+      voteMethod = saved.voteMethod === "voice" ? "voice" : "secret";
       renderPlayers();
 
       const elapsed = Math.max(0, Math.floor((Date.now() - Number(saved.savedAt || Date.now())) / 1000));
