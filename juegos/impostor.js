@@ -1635,7 +1635,6 @@ const ImpostorGame = (() => {
         <div class="label-muted">Votos recibidos</div>
         <p class="muted">Así quedó el recuento completo de la votación.</p>
         <div class="im-result-list">${chunk.join("")}</div>
-        <p class="im-result-subprogress">Parte ${i + 1} de ${countChunks.length}</p>
       </section>
     `));
 
@@ -1645,7 +1644,6 @@ const ImpostorGame = (() => {
         <div class="label-muted">Quién votó por quién</div>
         <p class="muted">El detalle de cada voto emitido.</p>
         <div class="im-result-list">${chunk.join("")}</div>
-        <p class="im-result-subprogress">Parte ${i + 1} de ${historyChunks.length}</p>
       </section>
     `));
     else pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Quién votó por quién</div><p class="muted">No hay votos registrados.</p></section>');
@@ -1655,7 +1653,6 @@ const ImpostorGame = (() => {
       <section class="im-result-step-card panel-soft">
         <div class="label-muted">Votos recibidos por los inocentes</div>
         <div class="im-result-innocents">${chunk.join("")}</div>
-        <p class="im-result-subprogress">Parte ${i + 1} de ${innocentChunks.length}</p>
       </section>
     `));
 
