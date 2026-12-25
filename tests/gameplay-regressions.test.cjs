@@ -187,9 +187,9 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   });
   const source = read("juegos/scripts.js");
   const start = source.indexOf("const GameSession = (() => {");
-  const end = source.indexOf("\\nwindow.GameSession = GameSession;", start);
+  const end = source.indexOf("\nwindow.GameSession = GameSession;", start);
   assert.ok(start >= 0 && end > start, "GameSession module must exist");
-  vm.runInContext(source.slice(start, end) + "\\nwindow.GameSession = GameSession;", context);
+  vm.runInContext(source.slice(start, end) + "\nwindow.GameSession = GameSession;", context);
 
   const session = context.window.GameSession;
   session.save("bomba", { screen: "b-scr-game", word: "prueba" });
