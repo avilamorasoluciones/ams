@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-37-vote-grid-offline";
+const CACHE_NAME = "ams-games-20261225-38-impostor-results-theme";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -11,11 +11,11 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=26",
-  "./styles.css?v=20261225-20-vote-grid-scroll",
+  "./styles.css?v=20261225-21-impostor-results-theme",
   "./scripts.js?v=20261225-20-impostor-result-validation",
   "./datos.js?v=20261215-01",
   "./impostor.html",
-  "./impostor.js?v=20261225-35-cancel-match",
+  "./impostor.js?v=20261225-36-short-results-theme",
   "./bomba.html",
   "./bomba.js?v=20261225-14-session-save-throttle",
   "./nosconocemos.html",
