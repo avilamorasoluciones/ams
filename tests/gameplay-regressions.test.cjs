@@ -100,7 +100,7 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   assert.equal(manifest.orientation, "any");
   const worker = read("juegos/sw.js");
   assert.match(worker, /styles\.css\?v=20261225-16-tabu-scroll-audit/);
-  assert.match(worker, /scripts\.js\?v=20261225-17-session-deep-validation/);
+  assert.match(worker, /scripts\.js\?v=20261225-18-session-index-validation/);
   assert.match(worker, /verdadreto\.js\?v=20261225-01-safe-session-state/);
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
   assert.match(worker, /bomba\.js\?v=20261225-14-session-save-throttle/);
