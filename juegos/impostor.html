@@ -216,7 +216,12 @@
 
               <div id="i-scr-result" class="im-screen center">
                 <h2 id="i-txtResultTitle" class="game-title result-title-lg">-</h2>
-                <div class="box result-area stack center" id="i-uiResultArea"></div>
+                <div class="box result-area stack center" id="i-uiResultArea" aria-live="polite"></div>
+                <div class="im-result-navigation" aria-label="Navegación de resultados">
+                  <button type="button" id="i-btnResultPrev" class="btn ghost" disabled>← Anterior</button>
+                  <span id="i-txtResultProgress" class="im-result-progress" aria-live="polite">1 / 1</span>
+                  <button type="button" id="i-btnResultNext" class="btn primary">Siguiente →</button>
+                </div>
                 <div class="row">
                   <button type="button" id="i-btnRestart" class="btn primary"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#refresh"></use></svg><span>Nueva ronda</span></button>
                   <button type="button" id="i-btnBackLobby" class="btn ghost"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#home"></use></svg><span>Volver al menú</span></button>
