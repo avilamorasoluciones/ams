@@ -6211,42 +6211,39 @@ body.game-impostor #i-scr-result .result-area {
 
 
 
-/* Cancel confirmation: render outside the game shell to avoid clipping and overlap on mobile. */
-body.cancel-confirm-open {
-  overflow: hidden !important;
-  overscroll-behavior: none;
-}
+/* Cancelación integrada: permanece en el flujo normal de pantallas del juego. */
 .game-cancel-screen.active {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 10050 !important;
+  position: relative !important;
+  inset: auto !important;
+  z-index: auto !important;
   display: flex !important;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 0 !important;
+  height: auto !important;
+  min-height: clamp(300px, 54dvh, 560px);
   max-height: none !important;
-  margin: 0 !important;
-  padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+  margin: 0 auto !important;
+  padding: clamp(16px, 3vw, 28px) 0;
   gap: 18px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--bg);
-  isolation: isolate;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+  background: transparent !important;
+  isolation: auto;
 }
 .game-cancel-screen.active > .box {
   flex: 0 0 auto;
   width: min(100%, 560px);
   max-width: 560px;
-  margin: auto 0 0;
+  margin: 0 auto;
   padding: clamp(22px, 5vw, 34px);
   gap: 14px;
   text-align: center;
+  background: var(--card);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 18px 54px rgba(0,0,0,.18);
 }
 .game-cancel-screen.active .game-title {
   margin: 0;
@@ -6260,7 +6257,7 @@ body.cancel-confirm-open {
 .game-cancel-screen.active .game-cancel-actions {
   flex: 0 0 auto;
   width: min(100%, 560px);
-  margin: 0 0 auto;
+  margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
@@ -6272,44 +6269,88 @@ body.cancel-confirm-open {
   white-space: normal;
   justify-content: center;
 }
-.game-global-cancel[hidden] {
-  display: none !important;
-}
+.game-global-cancel[hidden] { display: none !important; }
 @media (max-width: 520px) {
   .game-cancel-screen.active {
-    justify-content: flex-start;
-    padding: max(22px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+    min-height: calc(100dvh - 150px);
+    justify-content: center;
+    padding: 18px 0 28px;
   }
   .game-cancel-screen.active > .box {
-    margin: auto 0 0;
+    margin: 0 auto;
     padding: 22px 18px;
   }
   .game-cancel-screen.active .game-cancel-actions {
     grid-template-columns: 1fr;
-    margin: 0 0 auto;
     gap: 10px;
   }
-  .game-cancel-screen.active .game-cancel-actions .btn {
-    min-height: 52px;
-  }
-}
-@media (max-height: 560px) {
-  .game-cancel-screen.active {
-    justify-content: flex-start;
-    gap: 12px;
-  }
-  .game-cancel-screen.active > .box,
-  .game-cancel-screen.active .game-cancel-actions {
-    margin-block: 0;
-  }
+  .game-cancel-screen.active .game-cancel-actions .btn { min-height: 52px; }
 }
 
-
-/* Rompehielo: mantener visible el fondo y las burbujas durante la confirmación. */
-body.game-rompehielo.cancel-confirm-open .game-cancel-screen.active {
-  background: transparent !important;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+/* Mobile gameplay keeps native page scrolling and Android pull-to-refresh. */
+@media (max-width: 700px) {
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: auto !important;
+  }
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent {
+    position: relative !important;
+    inset: auto !important;
+    z-index: auto !important;
+    width: 100%;
+    height: auto !important;
+    min-height: calc(100dvh - 66px);
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 0 24px !important;
+  }
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent > .wrap {
+    display: flex;
+    width: 100%;
+    height: auto !important;
+    min-height: calc(100dvh - 66px);
+    max-height: none !important;
+    margin: 0;
+    padding: 8px 10px max(24px, env(safe-area-inset-bottom));
+    overflow: visible !important;
+  }
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent > .wrap > .section,
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent > .wrap > .section > .stack {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: auto !important;
+    min-height: calc(100dvh - 100px);
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .shell,
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .shell > .stack {
+    display: flex;
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto !important;
+    min-height: calc(100dvh - 120px);
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .im-screen.active {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    min-height: calc(100dvh - 145px);
+    max-height: none !important;
+    padding: 10px 3px 20px;
+    overflow: visible !important;
+    overscroll-behavior: auto !important;
+  }
+  body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .im-screen.active > .box {
+    max-height: none !important;
+    overflow: visible !important;
+  }
 }
 body.game-rompehielo.cancel-confirm-open .game-cancel-screen.active > .box {
   background: var(--card);
