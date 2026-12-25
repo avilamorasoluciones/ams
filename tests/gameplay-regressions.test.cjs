@@ -32,6 +32,7 @@ test("Impostor restores the voter handoff and the paused timer label", () => {
   assert.match(source, /updatePauseButton\(false\)/);
   assert.match(source, /updatePauseButton\(true\)/);
   assert.match(source, /secondsLeft !== lastTimerCueSecond/);
+  assert.match(source, /timerRunning = true;[\\s\\S]*?saveSession\("i-scr-game"\);[\\s\\S]*?timerId = setInterval/);
 });
 
 test("Nos conocemos persists a serializable private-confirmation action and return screen", () => {
@@ -245,6 +246,18 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   }));
   assert.equal(session.load("tabu"), null, "Tabú must reject malformed forbidden-word lists");
   assert.equal(storage.getItem("ams_game_session_v2_tabu"), null);
+
+  storage.setItem("ams_game_session_v2_tabu", JSON.stringify({
+    screen: "t-scr-game", teams: [{ members: [] }, { members: [] }], pool: [], savedAt: Date.now()
+  }));
+  assert.equal(session.load("tabu"), null, "Tabú active play must require a current card");
+  assert.equal(storage.getItem("ams_game_session_v2_tabu"), null);
+
+  session.save("tabu", {
+    screen: "t-scr-game", teams: [{ members: [] }, { members: [] }], pool: [],
+    currentWord: { word: "Palabra", cat: "General", forbidden: ["pista"] }
+  });
+  assert.equal(session.load("tabu").currentWord.word, "Palabra");
 
   storage.setItem("ams_game_session_v2_verdadreto", JSON.stringify({
     screen: "vr-scr-action", players: ["A", "B"], poolVerdad: [], poolReto: [],
