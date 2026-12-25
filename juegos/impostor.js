@@ -1805,6 +1805,15 @@ const ImpostorGame = (() => {
     restoreCancelScreen();
   }
 
+  function updateModeDescription() {
+    const modeSelect = $("i-selMode");
+    const description = $("i-uiModeDescription");
+    if (!modeSelect || !description) return;
+    description.textContent = modeSelect.value === "continuity"
+      ? "Todos votan, incluidos los impostores, y la persona más votada es expulsada. Solo se revela el rol de quien sale. Si no quedan impostores, ganan los inocentes; si los impostores igualan o superan a los inocentes, ganan los impostores. En caso de empate nadie sale y comienza otra ronda con una palabra nueva."
+      : "Si expulsan a un inocente, ganan los impostores inmediatamente. Si expulsan a un impostor y quedan otros, la partida continúa con los jugadores restantes y una palabra nueva. Los inocentes ganan al expulsar al último impostor.";
+  }
+
   function bindEvents() {
     const addBtn = $("i-btnAddPlayer");
     const clearBtn = $("i-btnClearPlayers");
@@ -1822,6 +1831,9 @@ const ImpostorGame = (() => {
     const voteHandoffBtn = $("i-btnVoteHandoff");
     const actionModalConfirm = $("i-actionModalConfirm");
     const actionModalCancel = $("i-actionModalCancel");
+    const modeSelect = $("i-selMode");
+    if (modeSelect) modeSelect.addEventListener("change", updateModeDescription);
+    updateModeDescription();
     if (actionModalConfirm) actionModalConfirm.onclick = () => {
       const action = confirmationAction;
       closeActionConfirmation();
