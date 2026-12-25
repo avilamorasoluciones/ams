@@ -101,7 +101,7 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   const manifest = JSON.parse(read("juegos/manifest.webmanifest"));
   assert.equal(manifest.orientation, "any");
   const worker = read("juegos/sw.js");
-  assert.match(worker, /styles\.css\?v=20261225-12-full-game-fixes/);
+  assert.match(worker, /styles\.css\?v=20261225-13-full-game-fixes/);
   assert.match(worker, /scripts\.js\?v=20261225-12-full-game-fixes/);
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
   for (const page of ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"]) {
