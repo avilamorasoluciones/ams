@@ -372,6 +372,16 @@ const PWA = (() => {
 const GameSession = (() => {
   const PREFIX = "ams_game_session_v2_";
   const MAX_AGE = 24 * 60 * 60 * 1000;
+  const MAX_FUTURE_SKEW = 60 * 1000;
+  const VALID_SCREENS = {
+    bomba: ["b-scr-lobby", "b-scr-game", "b-scr-boom", "b-scr-cancel"],
+    impostor: ["i-scr-lobby", "i-scr-pass", "i-scr-reveal", "i-scr-game", "i-scr-vote-pass", "i-scr-vote", "i-scr-confirm", "i-scr-result", "i-scr-cancel"],
+    nosconocemos: ["nc-scr-lobby", "nc-scr-pass-main", "nc-scr-secret", "nc-scr-pass-guess", "nc-scr-guess", "nc-scr-confirm", "nc-scr-result", "nc-scr-cancel"],
+    rompehielo: ["r-scr-lobby", "r-scr-game", "r-scr-cancel"],
+    tabu: ["t-scr-lobby", "t-scr-teams", "t-scr-preturn", "t-scr-game", "t-scr-cancel", "t-scr-turn-summary", "t-scr-result"],
+    verdadreto: ["vr-scr-lobby", "vr-scr-choose", "vr-scr-action", "vr-scr-cancel"],
+    yonunca: ["yn-scr-lobby", "yn-scr-game", "yn-scr-cancel"]
+  };
 
   function save(game, state) {
     try {
@@ -386,7 +396,10 @@ const GameSession = (() => {
       if (!raw) return null;
       const data = JSON.parse(raw);
       const savedAt = Number(data?.savedAt);
-      if (!data || !Number.isFinite(savedAt) || savedAt <= 0 || Date.now() - savedAt > MAX_AGE) {
+      const allowedScreens = VALID_SCREENS[game];
+      const validScreen = Array.isArray(allowedScreens) && allowedScreens.includes(data?.screen);
+      const age = Date.now() - savedAt;
+      if (!data || !validScreen || !Number.isFinite(savedAt) || savedAt <= 0 || age > MAX_AGE || age < -MAX_FUTURE_SKEW) {
         localStorage.removeItem(key);
         return null;
       }
