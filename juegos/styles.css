@@ -6184,6 +6184,28 @@ body.game-impostor.playing .shell > .stack {
   box-shadow: 0 8px 26px rgba(0,0,0,.24);
   font-weight: 900;
 }
+/* El Impostor permite abandonar desde cualquier fase de la partida. */
+body.game-impostor.playing .game-global-cancel {
+  display: flex !important;
+  position: fixed !important;
+  z-index: 9500 !important;
+  top: max(12px, calc(env(safe-area-inset-top) + 8px)) !important;
+  right: max(12px, calc(env(safe-area-inset-right) + 8px)) !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 42px !important;
+  max-width: calc(100vw - 24px) !important;
+  padding: 9px 13px !important;
+  border-radius: 999px !important;
+  font-size: .84rem !important;
+}
+body.game-impostor.playing #mainContent {
+  padding-top: 56px !important;
+}
+
 /* Solo estos dos juegos conservan el botón global de cancelar.
    En los demás ya existe una acción propia para detener/finalizar la partida. */
 body.playing .game-global-cancel { display: none; }
