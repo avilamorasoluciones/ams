@@ -1580,10 +1580,10 @@ const ImpostorGame = (() => {
         return '<div class="box compact-surface im-result-list-item"><strong class="im-result-voter">'+escapeHTML(round.players[voterIndex])+'</strong><span class="muted" aria-hidden="true">→</span><strong>'+escapeHTML(round.players[targetIndex])+'</strong></div>';
       }).filter(Boolean).join("");
       const counts = round.players.map((player,i)=>({player,count:round.counts[i]||0})).sort((a,b)=>b.count-a.count).map(item=>'<div class="box compact-surface im-result-count-item"><span><strong>'+escapeHTML(item.player)+'</strong></span><strong>'+item.count+' '+(item.count===1?'voto':'votos')+'</strong></div>').join("");
-      const outcome = round.tied ? 'Empate, nadie expulsado' : 'Expulsado: '+escapeHTML(round.expelled?.name || '—')+' ('+(round.expelled?.role==='impostor'?'Impostor':'Inocente')+')';
-      return '<section class="im-result-step-card panel-soft"><div class="label-muted">Ronda '+(index+1)+' · '+escapeHTML(round.word||'Sin palabra')+'</div><p class="muted">'+outcome+'</p><div class="label-muted">Recuento</div><div class="im-result-list">'+counts+'</div><div class="label-muted">Quién votó por quién</div><div class="im-result-list">'+(details||'<p class="muted">Sin detalle de votos.</p>')+'</div></section>';
+      const outcome = round.tied ? 'Empate · sin expulsión' : 'Salió: '+escapeHTML(round.expelled?.name || '—')+' ('+(round.expelled?.role==='impostor'?'Impostor':'Inocente')+')';
+      return '<section class="im-result-step-card panel-soft"><div class="label-muted">Ronda '+(index+1)+' · '+escapeHTML(round.word||'Sin palabra')+'</div><p class="muted">'+outcome+'</p><div class="label-muted">Recuento</div><div class="im-result-list">'+counts+'</div><div class="label-muted">Votos</div><div class="im-result-list">'+(details||'<p class="muted">Sin detalle de votos.</p>')+'</div></section>';
     }).join("");
-    return '<section class="im-result-step-card panel-soft"><div class="label-muted">Historial completo de votaciones</div><p class="muted">Recuento y detalle de cada ronda de esta partida.</p>'+rounds+'</section>';
+    return '<section class="im-result-step-card panel-soft"><div class="label-muted">Historial de votos</div><p class="muted">Recuento y detalle de cada ronda de esta partida.</p>'+rounds+'</section>';
   }
   function chunkResultItems(items, size = 4) {
     const chunks = [];
@@ -1607,18 +1607,18 @@ const ImpostorGame = (() => {
     if (tied) {
       title.textContent = "¡VOTACIÓN EMPATADA!";
       title.style.color = "var(--warning)";
-      pages.push(`<section class="im-result-step-card im-result-hero"><div class="pass-art">${window.uiIcon("vote")}</div><div class="label-muted">Votación empatada</div><h2 class="big-player-name">Nadie sale de la partida</h2><p class="muted strong-copy">La partida continúa. Todos conservan su rol, pero la siguiente ronda tendrá una palabra secreta diferente.</p></section>`);
+      pages.push(`<section class="im-result-step-card im-result-hero"><div class="pass-art">${window.uiIcon("vote")}</div><div class="label-muted">Votación empatada</div><h2 class="big-player-name">Nadie sale de la partida</h2><p class="muted strong-copy">Sigue la partida. Nueva palabra.</p></section>`);
     } else {
       title.textContent = crewWin ? "¡LOS INOCENTES GANARON!" : (impostorsWin ? "¡GANARON LOS IMPOSTORES!" : "¡JUGADOR EXPULSADO!");
       title.style.color = crewWin ? "var(--success)" : (impostorsWin ? "var(--danger)" : "var(--primary)");
       pages.push(`<section class="im-result-step-card im-result-hero"><div class="pass-art">${window.uiIcon("impostor")}</div><div class="label-muted">Expulsión de la ronda</div><h2 class="big-player-name">${escapeHTML(eliminatedName)}</h2><p class="muted strong-copy">${eliminatedRole === "impostor" ? "Era un impostor.": "Era inocente."}</p></section>`);
       if (finalRound) {
-        pages.push(`<section class="im-result-step-card panel-soft"><div class="label-muted">Fin de la partida</div><h2 class="big-player-name">${crewWin ? "No quedan impostores" : "Los impostores igualan o superan a los inocentes"}</h2><p class="muted strong-copy">${crewWin ? "Todos los impostores fueron descubiertos. Los inocentes ganan." : "Los impostores igualan o superan en número a los inocentes. Según la regla de Supervivencia, ganan la partida."}</p></section>`);
+        pages.push(`<section class="im-result-step-card panel-soft"><div class="label-muted">Fin de la partida</div><h2 class="big-player-name">${crewWin ? "No quedan impostores" : "Los impostores igualan o superan a los inocentes"}</h2><p class="muted strong-copy">${crewWin ? "Todos los impostores fuera. Ganan los inocentes." : "Los impostores igualan o superan a los inocentes. Ganan."}</p></section>`);
         const eliminatedSummary = [...expelledPlayers, {name:eliminatedName,role:eliminatedRole}].filter((item, itemIndex, all) => all.findIndex(candidate => candidate.name === item.name && candidate.role === item.role) === itemIndex).map(item => `<div class="box compact-surface im-result-count-item"><span><strong>${escapeHTML(item.name)}</strong></span><strong>${item.role === "impostor" ? "Impostor" : "Inocente"}</strong></div>`).join("");
         const survivorsSummary = players.map((player, playerIndex) => ({player, role:roles[playerIndex], playerIndex})).filter(item => item.playerIndex !== index).map(item => `<div class="box compact-surface im-result-count-item"><span><strong>${escapeHTML(item.player)}</strong></span><strong>${item.role === "impostor" ? "Impostor" : "Inocente"}</strong></div>`).join("");
         pages.push(`<section class="im-result-step-card panel-soft"><div class="label-muted">Roles revelados</div><p class="muted">Jugadores expulsados</p><div class="im-result-list">${eliminatedSummary || '<p class="muted">Ninguno</p>'}</div><p class="muted">Jugadores que llegaron al final</p><div class="im-result-list">${survivorsSummary}</div><p class="muted">Última palabra secreta: <strong>${escapeHTML(selectedCard?.word || "—")}</strong></p></section>`);
       } else {
-        pages.push(`<section class="im-result-step-card panel-soft"><div class="label-muted">La partida continúa</div><h2 class="big-player-name">Quedan ${players.length - 1} jugadores</h2><p class="muted strong-copy">Los supervivientes conservan exactamente sus roles. En la siguiente ronda recibirán una palabra nueva y el temporizador volverá a empezar.</p></section>`);
+        pages.push(`<section class="im-result-step-card panel-soft"><div class="label-muted">La partida continúa</div><h2 class="big-player-name">Quedan ${players.length - 1} jugadores</h2><p class="muted strong-copy">Los roles se mantienen. Nueva palabra y tiempo.</p></section>`);
       }
     }
     recordRoundHistory(eliminatedName, eliminatedRole, tied, counts);
