@@ -1488,7 +1488,7 @@ const ImpostorGame = (() => {
     if (previous) previous.disabled = resultStepIndex === 0;
     if (next) {
       next.disabled = resultStepIndex >= resultSteps.length - 1;
-      next.textContent = resultStepIndex >= resultSteps.length - 1 ? "Finalizar ✓" : "Siguiente →";
+      next.textContent = resultStepIndex >= resultSteps.length - 1 ? "Fin ✓" : "Siguiente →";
     }
     if (progress) progress.textContent = `${resultStepIndex + 1} / ${resultSteps.length}`;
   }
@@ -1671,6 +1671,8 @@ const ImpostorGame = (() => {
   }
 
   function restartGame() {
+    resultSteps = [];
+    resultStepIndex = 0;
     clearInterval(timerId);
     clearTimeout(voteTransitionTimeoutId);
     voteTransitionTimeoutId = null;
