@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-01-impostor-vote-fit";
+const CACHE_NAME = "ams-games-20261225-02-no-background-panels";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -11,7 +11,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=25",
-  "./styles.css?v=20261225-01-impostor-vote-fit",
+  "./styles.css?v=20261225-02-no-background-panels",
   "./scripts.js?v=20261223-11-review",
   "./datos.js?v=20261215-01",
   "./impostor.html",
@@ -19,7 +19,7 @@ const APP_SHELL = [
   "./bomba.html",
   "./bomba.js?v=20261224-03-inline-screens-refresh",
   "./nosconocemos.html",
-  "./nosconocemos.js?v=20261224-06-inline-screens-refresh",
+  "./nosconocemos.js?v=20261225-02-inline-confirm-screen",
   "./rompehielo.html",
   "./rompehielo.js?v=20261224-05-inline-screens-refresh",
   "./tabu.html",
