@@ -8,9 +8,46 @@ const NosConocemosGame = (() => {
   
   let guesserQueue = [];
   let currentGuesser = "";
-  let guesses = {}; 
+  let guesses = {};
+  let confirmationAction = null;
+  let confirmationTrigger = null;
 
   function $(id) { return document.getElementById(id); }
+
+
+  function openPlayerConfirmation(title, message, confirmLabel, action) {
+    const modal = $("nc-actionModal");
+    if (!modal) { action(); return; }
+    confirmationTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    $("nc-actionModalTitle").textContent = title;
+    $("nc-actionModalMessage").textContent = message;
+    $("nc-actionModalConfirm").textContent = confirmLabel;
+    confirmationAction = action;
+    modal.hidden = false;
+    document.body.classList.add("im-modal-open");
+    $("nc-actionModalConfirm").focus();
+  }
+
+  function closePlayerConfirmation(runAction = false) {
+    const modal = $("nc-actionModal");
+    if (modal) modal.hidden = true;
+    document.body.classList.remove("im-modal-open");
+    const action = confirmationAction;
+    confirmationAction = null;
+    const trigger = confirmationTrigger;
+    confirmationTrigger = null;
+    if (trigger && trigger.isConnected) trigger.focus();
+    if (runAction && typeof action === "function") action();
+  }
+
+  function confirmPlayerHandoff(playerName, action) {
+    openPlayerConfirmation(
+      `¿Eres ${playerName}?`,
+      `Confirma que eres ${playerName} y que tienes el dispositivo. Los demás deben apartar la mirada antes de continuar.`,
+      "Sí, soy yo",
+      action
+    );
+  }
 
   function loadPlayers() {
     try {
@@ -238,8 +275,16 @@ const NosConocemosGame = (() => {
 
 
     $("nc-btnStart").onclick = startGame;
-    $("nc-btnSeeOptions").onclick = showMainSecret;
-    $("nc-btnSeeGuess").onclick = showGuessOptions;
+    $("nc-btnSeeOptions").onclick = () => confirmPlayerHandoff(players[currentMainIndex], showMainSecret);
+    $("nc-btnSeeGuess").onclick = () => confirmPlayerHandoff(currentGuesser, showGuessOptions);
+    $("nc-actionModalConfirm").onclick = () => closePlayerConfirmation(true);
+    $("nc-actionModalCancel").onclick = () => closePlayerConfirmation(false);
+    $("nc-actionModal").addEventListener("click", event => {
+      if (event.target === $("nc-actionModal")) closePlayerConfirmation(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !$("nc-actionModal").hidden) closePlayerConfirmation(false);
+    });
     
     $("nc-btnNextTurn").onclick = () => {
       currentMainIndex = (currentMainIndex + 1) % players.length;
