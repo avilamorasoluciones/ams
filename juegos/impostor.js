@@ -1442,7 +1442,7 @@ const ImpostorGame = (() => {
     }
 
     voterLabel.textContent = voterName || "-";
-    if (methodLabel) methodLabel.textContent = voteMethod === "voice" ? "Voto por viva voz" : "Voto secreto";
+    if (methodLabel) methodLabel.textContent = voteMethod === "voice" ? "Voto por Viva voz" : "Voto secreto";
     const progressLabel = $("i-txtVoteProgress");
     if (progressLabel) progressLabel.textContent = voteMethod === "voice"
       ? `Votante ${currentVoterIndex + 1} de ${voteQueue.length}`
