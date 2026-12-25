@@ -1033,7 +1033,7 @@ const ImpostorGame = (() => {
 
     revealConfirmationArmed = false;
     const revealBtn = $("i-btnReveal");
-    if (revealBtn) revealBtn.innerHTML = `${window.uiIcon("user-check")}<span>Confirmar que soy ${escapeHTML(players[currentIndex] || "este jugador")} </span>`;
+    if (revealBtn) revealBtn.innerHTML = `${window.uiIcon("user")}<span>Confirmar que soy ${escapeHTML(players[currentIndex] || "este jugador")} </span>`;
     changeScreen("i-scr-pass");
   }
 
@@ -1134,7 +1134,7 @@ const ImpostorGame = (() => {
     if (!btn) return;
     if (!hideConfirmationArmed) {
       hideConfirmationArmed = true;
-      btn.innerHTML = `${window.uiIcon("check-circle")}<span>Sí, ocultar y pasar</span>`;
+      btn.innerHTML = `${window.uiIcon("check")}<span>Sí, ocultar y pasar</span>`;
       safeSound(420, 0.06, "triangle");
       return;
     }
