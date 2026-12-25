@@ -444,8 +444,8 @@ test("All seven game decks contain usable, well-formed content", () => {
 test("Impostor secret role card remains vertically scrollable on small screens", () => {
   const css = read("juegos/styles.css");
   const finalRule = css.slice(css.lastIndexOf("body.game-impostor.playing #i-scr-reveal.active > .impostor-secret-card"));
-  assert.match(finalRule, /overflow-y:\\s*auto !important/);
-  assert.match(finalRule, /overflow-x:\\s*hidden !important/);
+  assert.match(finalRule, /overflow-y:\s*auto !important/);
+  assert.match(finalRule, /overflow-x:\s*hidden !important/);
   assert.match(finalRule, /touch-action:\\s*pan-y/);
   assert.doesNotMatch(finalRule, /overflow:\\s*hidden !important/);
 });
