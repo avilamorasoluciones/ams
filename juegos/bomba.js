@@ -19,6 +19,13 @@ const BombaGame = (() => {
 
   function $(id) { return document.getElementById(id); }
 
+  function renderBombIcon() {
+    const bombEmoji = $("b-bombEmoji");
+    if (!bombEmoji) return;
+    bombEmoji.innerHTML = window.uiIcon("bomb");
+    bombEmoji.style.transform = "scale(1)";
+  }
+
   let cancelScreenPlaceholder = null;
   let cancelScreenId = "";
   let cancelButtonId = "";
@@ -160,8 +167,7 @@ const BombaGame = (() => {
 
     roundExploded = false;
     $("b-txtWord").textContent = pool.pop();
-    $("b-bombEmoji").innerHTML = window.uiIcon("bomb");
-    $("b-bombEmoji").style.transform = "scale(1)";
+    renderBombIcon();
     const possibleTimes = [30, 60, 90, 120, 150, 180];
     const timeToBoom = possibleTimes[Math.floor(Math.random() * possibleTimes.length)] * 1000;
     timeRemaining = timeToBoom;
@@ -250,6 +256,7 @@ const BombaGame = (() => {
     if (!saved || !saved.screen || saved.screen === "b-scr-lobby" || !saved.word) return false;
     pool = Array.isArray(saved.pool) ? saved.pool : [];
     $("b-txtWord").textContent = saved.word;
+    renderBombIcon();
     if (saved.screen === "b-scr-boom") {
       roundExploded = true;
       changeScreen("b-scr-boom");
