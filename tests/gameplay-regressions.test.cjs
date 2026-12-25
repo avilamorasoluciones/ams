@@ -207,6 +207,17 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   storage.setItem("ams_game_session_v2_rompehielo", JSON.stringify({ screen: "r-scr-game", savedAt: Date.now() - 25 * 60 * 60 * 1000 }));
   assert.equal(session.load("rompehielo"), null);
   assert.equal(storage.getItem("ams_game_session_v2_rompehielo"), null);
+
+  storage.setItem("ams_game_session_v2_bomba", JSON.stringify({ screen: "b-scr-not-real", savedAt: Date.now() }));
+  assert.equal(session.load("bomba"), null);
+  assert.equal(storage.getItem("ams_game_session_v2_bomba"), null);
+
+  storage.setItem("ams_game_session_v2_verdadreto", JSON.stringify({ screen: "vr-scr-action", savedAt: Date.now() + 5 * 60 * 1000 }));
+  assert.equal(session.load("verdadreto"), null);
+  assert.equal(storage.getItem("ams_game_session_v2_verdadreto"), null);
+
+  session.save("yonunca", { screen: "yn-scr-game", prompt: "Prueba" });
+  assert.equal(session.load("yonunca").prompt, "Prueba");
 });
 
 
