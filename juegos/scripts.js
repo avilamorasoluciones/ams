@@ -411,15 +411,24 @@ const GameSession = (() => {
             !Number.isInteger(data.currentIndex) || data.currentIndex < 0 || data.currentIndex > data.players.length ||
             !Number.isInteger(data.starterIndex) || data.starterIndex < 0 || data.starterIndex >= data.players.length ||
             !Number.isFinite(Number(data.secondsLeft)) || Number(data.secondsLeft) < 0) return false;
-        if (["i-scr-vote-pass", "i-scr-vote"].includes(data.screen)) {
+        if (["i-scr-vote-pass", "i-scr-vote", "i-scr-result"].includes(data.screen)) {
           if (!Array.isArray(data.voteQueue) || data.voteQueue.length !== data.players.length ||
               new Set(data.voteQueue).size !== data.players.length ||
               !data.voteQueue.every(index => Number.isInteger(index) && index >= 0 && index < data.players.length) ||
-              !Number.isInteger(data.currentVoterIndex) || data.currentVoterIndex < 0 || data.currentVoterIndex >= data.voteQueue.length) return false;
-          if (!isRecord(data.votes) || Object.entries(data.votes).some(([voter, target]) =>
-            !Number.isInteger(Number(voter)) || Number(voter) < 0 || Number(voter) >= data.players.length ||
-            !Number.isInteger(target) || target < 0 || target >= data.players.length)) return false;
+              !isRecord(data.votes) || Object.entries(data.votes).some(([voter, target]) =>
+                !Number.isInteger(Number(voter)) || Number(voter) < 0 || Number(voter) >= data.players.length ||
+                !Number.isInteger(target) || target < 0 || target >= data.players.length)) return false;
+          if (data.screen === "i-scr-result") {
+            if (data.currentVoterIndex !== data.voteQueue.length ||
+                !Number.isInteger(data.lastVoteIndex) || data.lastVoteIndex < 0 || data.lastVoteIndex >= data.players.length ||
+                !Array.isArray(data.voteCounts) || data.voteCounts.length !== data.players.length ||
+                !data.voteCounts.every(count => Number.isFinite(count) && count >= 0) ||
+                typeof data.voteTied !== "boolean") return false;
+          } else if (!Number.isInteger(data.currentVoterIndex) || data.currentVoterIndex < 0 || data.currentVoterIndex >= data.voteQueue.length) {
+            return false;
+          }
         }
+        if (["i-scr-pass", "i-scr-reveal"].includes(data.screen) && data.currentIndex >= data.players.length) return false;
         return true;
       }
       case "nosconocemos":
