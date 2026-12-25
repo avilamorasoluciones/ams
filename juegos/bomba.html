@@ -78,12 +78,14 @@
 
               <div id="b-scr-lobby" class="im-screen active">
                 <button type="button" class="btn primary btn-xl" id="b-btnStart"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#play"></use></svg><span>Iniciar</span></button>
+                <label class="b-mode360-option" for="b-toggle360"><input type="checkbox" id="b-toggle360"><span class="b-mode360-copy"><strong>Modo 360°</strong><small>Muestra la misma categoría orientada hacia los cuatro lados del teléfono.</small></span></label>
               </div>
 
               <div id="b-scr-game" class="im-screen center">
                 <div class="box stack">
                   <span class="cat-text">Digan palabras que pertenezcan a:</span>
                   <h2 id="b-txtWord" class="prompt-main" style="color: var(--text)">-</h2>
+                  <div id="b-word360" class="b-word360" aria-hidden="true" hidden><span></span><span></span><span></span><span></span></div>
                   <div id="b-bombEmoji" class="emoji-display giant-emoji"></div>
                 </div>
 
@@ -122,7 +124,7 @@
 
   <script src="datos.js?v=20261215-01" defer></script>
   <script src="scripts.js?v=20261223-11-review" defer></script>
-  <script src="bomba.js?v=20261224-02-cancel-screen" defer></script>
+  <script src="bomba.js?v=20261224-03-mode-360" defer></script>
 <div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
