@@ -249,7 +249,7 @@ const VerdadRetoGame = (() => {
           : currentActionType === "reto"
             ? window.uiIcon("flame") + " Reto"
             : "";
-        $("vr-catBadge").className = "badge " + (currentActionType === "verdad" ? "color-primary" : currentActionType === "reto" ? "color-danger" : "");
+        $("vr-catBadge").className = "badge badge-pink";
         $("vr-txtAction").textContent = saved.actionText || "";
       } else {
         $("vr-txtCurrentPlayer").textContent = players[currentPlayerIndex] || "";
