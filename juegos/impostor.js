@@ -866,18 +866,18 @@ const ImpostorGame = (() => {
     }
 
     if (players.length === 0) {
-      list.innerHTML = '<div class="muted center full-width">Añade al menos tres jugadores.</div>';
-      window.PlayerRosterTools.refresh("i", players);
-      return;
+      list.innerHTML = '<div class="muted center full-width">Añade participantes para configurar la partida.</div>';
+    } else {
+      list.innerHTML = players.map((player, index) => `
+        <div class="player-tag">
+          <span class="player-tag-name">${window.uiIcon("user")} ${escapeHTML(player)}</span>
+          <button type="button" class="player-edit-btn" data-edit="${index}" aria-label="Editar ${escapeHTML(player)}" title="Editar nombre">✎</button>
+          <button type="button" class="delete-btn" data-remove="${index}" aria-label="Eliminar ${escapeHTML(player)}">×</button>
+        </div>
+      `).join("");
     }
-    list.innerHTML = players.map((player, index) => `
-      <div class="player-tag">
-        <span class="player-tag-name">${window.uiIcon("user")} ${escapeHTML(player)}</span>
-        <button type="button" class="player-edit-btn" data-edit="${index}" aria-label="Editar ${escapeHTML(player)}" title="Editar nombre">✎</button>
-        <button type="button" class="delete-btn" data-remove="${index}" aria-label="Eliminar ${escapeHTML(player)}">×</button>
-      </div>
-    `).join("");
     window.PlayerRosterTools.refresh("i", players);
+    updateConfigurationGuidance();
   }
 
   function editPlayer(index) {
@@ -1857,6 +1857,60 @@ const ImpostorGame = (() => {
     restoreCancelScreen();
   }
 
+  function setGuidance(elementId, message, state) {
+    const element = $(elementId);
+    if (!element) return;
+    element.textContent = message;
+    element.classList.remove("is-valid", "is-invalid", "is-neutral");
+    element.classList.add(state === "valid" ? "is-valid" : state === "invalid" ? "is-invalid" : "is-neutral");
+  }
+
+  function updateConfigurationGuidance() {
+    const mode = $("i-selMode")?.value === "continuity" ? "continuity" : "classic";
+    const impostors = Number.parseInt($("i-selImposters")?.value || "1", 10);
+    const count = players.length;
+    if (!Number.isInteger(impostors) || impostors < 1 || impostors > 5) return;
+
+    const classicMinimum = impostors + 2;
+    const survivalMinimum = (impostors * 2) + 1;
+    const minimum = getMinimumPlayers(impostors, mode);
+    const innocents = count - impostors;
+    const valid = count >= minimum;
+    const missing = Math.max(0, minimum - count);
+    const modeName = mode === "continuity" ? "Supervivencia" : "Clásico";
+    const playerWord = minimum === 1 ? "jugador" : "jugadores";
+    const innocentWord = (impostors + 1) === 1 ? "inocente" : "inocentes";
+
+    let playerMessage;
+    if (count === 0) {
+      playerMessage = `Aún no hay participantes. Para ${modeName} con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}, agrega al menos ${minimum} ${playerWord}.`;
+    } else if (valid) {
+      playerMessage = `✓ ${count} participantes: configuración válida para ${modeName}. Quedan ${innocents} ${innocents === 1 ? "inocente" : "inocentes"} frente a ${impostors} ${impostors === 1 ? "impostor" : "impostores"}.`;
+    } else {
+      playerMessage = `✕ Hay ${count} participantes. Te faltan ${missing} ${missing === 1 ? "persona" : "personas"}: necesitas ${minimum} en total para ${modeName} con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}.`;
+    }
+    setGuidance("i-uiPlayerGuidance", playerMessage, valid ? "valid" : "invalid");
+
+    const modeMessage = mode === "continuity"
+      ? `Supervivencia: los inocentes deben ser más que los impostores desde el inicio. Con ${impostors} impostores necesitas ${impostors + 1} ${innocentWord} como mínimo (${survivalMinimum} participantes). Ejemplo: 2 impostores + 3 inocentes = 5 jugadores.`
+      : `Clásico: necesitas al menos 2 inocentes al iniciar. Con ${impostors} impostores necesitas ${classicMinimum} participantes. Ejemplo: 2 impostores + 2 inocentes = 4 jugadores.`;
+    setGuidance("i-uiModeGuidance", modeMessage, valid ? "valid" : "invalid");
+
+    const selectedModeMinimum = mode === "continuity" ? survivalMinimum : classicMinimum;
+    const otherModeMinimum = mode === "continuity" ? classicMinimum : survivalMinimum;
+    const otherModeName = mode === "continuity" ? "Clásico" : "Supervivencia";
+    const selectedModeStatus = valid
+      ? `✓ Con ${count} participantes sí puedes jugar ${modeName} con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}.`
+      : `✕ Para ${modeName} te faltan ${missing} ${missing === 1 ? "participante" : "participantes"}.`;
+    const alternative = count >= otherModeMinimum
+      ? ` En ${otherModeName} esta cantidad sí alcanza el mínimo (${otherModeMinimum}).`
+      : ` En ${otherModeName} también necesitarías ${otherModeMinimum} participantes.`;
+    const distribution = mode === "continuity"
+      ? ` La distribución mínima es ${impostors} impostores y ${impostors + 1} inocentes.`
+      : ` La distribución mínima es ${impostors} impostores y 2 inocentes.`;
+    setGuidance("i-uiImpostorGuidance", selectedModeStatus + distribution + alternative, valid ? "valid" : "invalid");
+  }
+
   function updateModeDescription() {
     const modeSelect = $("i-selMode");
     const description = $("i-uiModeDescription");
@@ -1864,6 +1918,7 @@ const ImpostorGame = (() => {
     description.textContent = modeSelect.value === "continuity"
       ? "Todos votan, incluidos los impostores, y la persona más votada es expulsada. Solo se revela el rol de quien sale. Al iniciar debe haber más inocentes que impostores (por ejemplo, 2 impostores requieren al menos 5 jugadores). Si no quedan impostores, ganan los inocentes; si los impostores igualan o superan a los inocentes, ganan los impostores. En caso de empate nadie sale y comienza otra ronda con una palabra nueva."
       : "Si expulsan a un inocente, ganan los impostores inmediatamente. Si expulsan a un impostor y quedan otros, la partida continúa con los jugadores restantes y una palabra nueva. Los inocentes ganan al expulsar al último impostor.";
+    updateConfigurationGuidance();
   }
 
   function bindEvents() {
@@ -1884,8 +1939,11 @@ const ImpostorGame = (() => {
     const actionModalConfirm = $("i-actionModalConfirm");
     const actionModalCancel = $("i-actionModalCancel");
     const modeSelect = $("i-selMode");
+    const impostorsSelect = $("i-selImposters");
     if (modeSelect) modeSelect.addEventListener("change", updateModeDescription);
+    if (impostorsSelect) impostorsSelect.addEventListener("change", updateConfigurationGuidance);
     updateModeDescription();
+    updateConfigurationGuidance();
     if (actionModalConfirm) actionModalConfirm.onclick = () => {
       const action = confirmationAction;
       closeActionConfirmation();
