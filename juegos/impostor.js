@@ -1389,6 +1389,8 @@ const ImpostorGame = (() => {
     voterLabel.textContent = voterName || "-";
     const progressLabel = $("i-txtVoteProgress");
     if (progressLabel) progressLabel.textContent = `Voto ${currentVoterIndex + 1} de ${voteQueue.length}`;
+    const voteQuestion = $("i-txtVoteQuestion");
+    if (voteQuestion) voteQuestion.textContent = matchMode === "continuity" ? "¿A quién expulsamos?" : "¿Quién es el impostor?";
     const voteInstruction = $("i-txtVoteInstruction");
     if (voteInstruction) voteInstruction.textContent = matchMode === "continuity"
       ? "Elige en secreto a quién quieres expulsar. La persona más votada saldrá de la partida; si hay empate, nadie será expulsado."
