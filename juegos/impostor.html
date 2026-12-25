@@ -38,7 +38,7 @@
   <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml" />
   <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=26";document.head.appendChild(m);}</script>
   <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=20261225-20-vote-grid-scroll" />
+  <link rel="stylesheet" href="styles.css?v=20261225-21-impostor-results-theme" />
   <style>
     .impostor-page .wrap { gap: 24px; }
     .impostor-hero { margin-bottom: 8px; }
@@ -82,8 +82,8 @@
           <div class="box narrow stack center impostor-hero">
             <div class="game-page-hero-icon"><img src="game-impostor.svg" alt=""></div>
             <h1 class="game-title">El Impostor </h1>
-            <p class="game-sub">Encuentren al infiltrado antes de que sea tarde.</p>
-            <div class="game-audio-tip"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#music"></use></svg><span><strong>Antes de empezar:</strong> sube el volumen del dispositivo para escuchar los avisos y sonidos del juego.</span></div>
+            <p class="game-sub">Descubran al impostor.</p>
+            <div class="game-audio-tip"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#music"></use></svg><span><strong>Activa el sonido</strong> para oír los avisos.</span></div>
           </div>
 
           <div class="box narrow shell">
@@ -120,7 +120,7 @@
                       <option value="classic" selected>Clásico</option>
                       <option value="continuity">Supervivencia</option>
                     </select>
-                    <p class="muted" id="i-uiModeDescription" aria-live="polite">Si expulsan a un inocente, ganan los impostores. Si expulsan a un impostor y quedan otros, la partida continúa con una palabra nueva. Los inocentes ganan al expulsar al último impostor.</p>
+                    <p class="muted" id="i-uiModeDescription" aria-live="polite">Un inocente expulsado da la victoria a los impostores. Expulsen al último impostor para ganar.</p>
                     <p class="im-config-guidance" id="i-uiModeGuidance" role="status" aria-live="polite"></p>
                   </div>
                   <div class="box stack compact">
@@ -155,7 +155,7 @@
 
                 <section class="box panel-soft stack compact" aria-label="Historial de palabras">
                   <strong id="i-uiUsedWordsCount" aria-live="polite">0 de 368 palabras usadas</strong>
-                  <p class="muted" id="i-uiUsedWordsNote">Las palabras se comparten entre Clásico y Supervivencia y no se repiten.</p>
+                  <p class="muted" id="i-uiUsedWordsNote">Las palabras no se repiten entre modos.</p>
                   <button type="button" class="btn ghost" id="i-btnResetUsedWords">Restablecer palabras usadas</button>
                 </section>
 
@@ -170,7 +170,7 @@
                   <div class="pass-art"><svg class="ui-icon"><use href="ui-icons.svg#user"></use></svg></div>
                   <p class="label-muted">Pasa el dispositivo a:</p>
                   <h2 id="i-txtPassName" class="pass-name">-</h2>
-                  <p class="muted">Pasa el dispositivo únicamente a esta persona. Los demás deben apartar la mirada.</p>
+                  <p class="muted">Solo esta persona debe mirar.</p>
                 </div>
                 <button type="button" id="i-btnReveal" class="btn primary btn-xxl"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#user"></use></svg><span>Ver mi rol</span></button>
               </div>
@@ -180,7 +180,7 @@
                   <h3 id="i-txtRevealPlayer" class="muted reveal-player-name">-</h3>
                   <div id="i-uiSecretArea" class="stack center"></div>
                 </div>
-                <p class="muted center">Cuando termines de ver tu rol, toca «Ya terminé de ver mi rol» para ocultarlo y pasar el dispositivo a la siguiente persona.</p>
+                <p class="muted center">Oculta tu rol y pasa el dispositivo.</p>
                 <button type="button" id="i-btnHide" class="btn danger"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#eye-off"></use></svg><span>Ya terminé de ver mi rol</span></button>
               </div>
 
@@ -188,7 +188,7 @@
                 <div class="box stack compact">
                   <span class="label-muted color-primary">Empieza hablando</span>
                   <h2 id="i-txtSpeaker" class="big-player-name">-</h2>
-                  <p class="muted">Digan una sola palabra relacionada con la palabra secreta.</p>
+                  <p class="muted">Di una palabra relacionada con la secreta.</p>
                 </div>
                 <div class="box stack center">
                   <div class="timer-text" id="i-uiTimer">05:00</div>
@@ -205,7 +205,7 @@
                   <p class="label-muted">Pasa el dispositivo a:</p>
                   <h2 id="i-txtVotePassName" class="pass-name">-</h2>
                   <p id="i-txtVotePassProgress" class="im-vote-progress" aria-live="polite">Votante 1 de 1</p>
-                  <p class="muted">Solo esta persona debe mirar la pantalla. Los demás deben apartar la mirada.</p>
+                  <p class="muted">Solo esta persona debe mirar.</p>
                 </div>
                 <button type="button" id="i-btnVoteHandoff" class="btn primary btn-xxl"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#user"></use></svg><span>Ya tengo el dispositivo</span></button>
               </div>
@@ -215,12 +215,12 @@
                   <div class="label-muted">Turno de votar</div>
                   <h2 id="i-txtVoter" class="big-player-name">-</h2>
                   <p id="i-txtVoteProgress" class="im-vote-progress" aria-live="polite">Voto 1 de 1</p>
-                  <p class="muted" id="i-txtVoteInstruction">Elige en secreto a la persona que crees que es el impostor.</p>
+                  <p class="muted" id="i-txtVoteInstruction">¿Quién es el impostor?</p>
                   <div class="box panel-soft full-width">
                     <div class="label-muted" id="i-txtVoteQuestion">¿Quién es el impostor?</div>
                     <div class="impostor-vote-grid" id="i-uiVoteList"></div>
                   </div>
-                  <p class="muted im-vote-guidance">Selecciona a alguien y confirma tu voto. Puedes cambiar la selección antes de confirmar; tu voto permanecerá oculto hasta que todos voten.</p>
+                  <p class="muted im-vote-guidance">Elige y confirma. Tu voto será secreto.</p>
                   <button type="button" id="i-btnConfirmVote" class="btn primary full-width" disabled><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#check"></use></svg><span>Confirmar voto</span></button>
                 </div>
               </div>
@@ -255,7 +255,7 @@
               <div id="i-scr-cancel" class="im-screen center game-cancel-screen" aria-live="polite">
         <div class="box stack">
           <h2 class="game-title">¿Cancelar partida?</h2>
-          <p class="muted">Si cancelas, se perderá el progreso de esta partida y volverás al menú de configuración. Los participantes y los ajustes se conservarán.</p>
+          <p class="muted">Perderás el avance. Se conservarán jugadores y ajustes.</p>
         </div>
         <div class="game-cancel-actions">
           <button type="button" class="btn ghost" id="i-btnKeepMatch">No, continuar</button>
@@ -276,7 +276,7 @@
 
   <script src="datos.js?v=20261215-01" defer></script>
   <script src="scripts.js?v=20261225-20-impostor-result-validation" defer></script>
-  <script src="impostor.js?v=20261225-35-cancel-match" defer></script><div id="i-gameLegalFooter" style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
+  <script src="impostor.js?v=20261225-36-short-results-theme" defer></script><div id="i-gameLegalFooter" style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
 
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
