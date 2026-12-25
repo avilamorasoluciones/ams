@@ -6303,3 +6303,16 @@ body.cancel-confirm-open {
     margin-block: 0;
   }
 }
+
+
+/* Rompehielo: mantener visible el fondo y las burbujas durante la confirmación. */
+body.game-rompehielo.cancel-confirm-open .game-cancel-screen.active {
+  background: transparent !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body.game-rompehielo.cancel-confirm-open .game-cancel-screen.active > .box {
+  background: var(--card);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 18px 54px rgba(0,0,0,.22);
+}
