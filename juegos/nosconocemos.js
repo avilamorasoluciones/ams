@@ -10,7 +10,7 @@ const NosConocemosGame = (() => {
   let guesserQueue = [];
   let currentGuesser = "";
   let guesses = {};
-  let confirmationAction = null;
+  let confirmationActionType = "";
   let confirmationTrigger = null;
   let confirmationReturnScreen = "nc-scr-lobby";
 
@@ -44,27 +44,31 @@ const NosConocemosGame = (() => {
     $("nc-actionModalTitle").textContent = title;
     $("nc-actionModalMessage").textContent = message;
     $("nc-actionModalConfirm").textContent = confirmLabel;
-    confirmationAction = action;
+    confirmationActionType = action;
     changeScreen("nc-scr-confirm");
+    saveSession("nc-scr-confirm");
     $("nc-actionModalConfirm").focus();
   }
 
   function closePlayerConfirmation(runAction = false) {
-    const action = confirmationAction;
-    confirmationAction = null;
+    const actionType = confirmationActionType;
+    confirmationActionType = "";
     const trigger = confirmationTrigger;
     confirmationTrigger = null;
     changeScreen(confirmationReturnScreen || "nc-scr-lobby");
     if (trigger && trigger.isConnected) trigger.focus();
-    if (runAction && typeof action === "function") action();
+    if (runAction) {
+      if (actionType === "main") showMainSecret();
+      else if (actionType === "guess") showGuessOptions();
+    }
   }
 
-  function confirmPlayerHandoff(playerName, action) {
+  function confirmPlayerHandoff(playerName, actionType) {
     openPlayerConfirmation(
       `¿Eres ${playerName}?`,
       `Confirma que eres ${playerName} y que tienes el dispositivo. Los demás deben apartar la mirada antes de continuar.`,
       "Sí, soy yo",
-      action
+      actionType
     );
   }
 
@@ -79,7 +83,7 @@ const NosConocemosGame = (() => {
   }
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "nc-scr-lobby") {
-    window.GameSession?.save("nosconocemos", { players, pool, currentMainIndex, currentQuestion, mainAnswer, guesserQueue, currentGuesser, guesses, screen });
+    window.GameSession?.save("nosconocemos", { players, pool, currentMainIndex, currentQuestion, mainAnswer, guesserQueue, currentGuesser, guesses, confirmationActionType, confirmationReturnScreen, screen });
   }
 
   function changeScreen(id) {
@@ -294,8 +298,8 @@ const NosConocemosGame = (() => {
 
 
     $("nc-btnStart").onclick = startGame;
-    $("nc-btnSeeOptions").onclick = () => confirmPlayerHandoff(players[currentMainIndex], showMainSecret);
-    $("nc-btnSeeGuess").onclick = () => confirmPlayerHandoff(currentGuesser, showGuessOptions);
+    $("nc-btnSeeOptions").onclick = () => confirmPlayerHandoff(players[currentMainIndex], "main");
+    $("nc-btnSeeGuess").onclick = () => confirmPlayerHandoff(currentGuesser, "guess");
     $("nc-actionModalConfirm").onclick = () => closePlayerConfirmation(true);
     $("nc-actionModalCancel").onclick = () => closePlayerConfirmation(false);
     document.addEventListener("keydown", event => {
@@ -359,7 +363,18 @@ const NosConocemosGame = (() => {
       if (saved.screen === "nc-scr-secret") showMainSecret();
       else if (saved.screen === "nc-scr-guess") showGuessOptions();
       else if (saved.screen === "nc-scr-result") showResults();
-      else changeScreen(saved.screen);
+      else if (saved.screen === "nc-scr-confirm") {
+        confirmationActionType = ["main", "guess"].includes(saved.confirmationActionType)
+          ? saved.confirmationActionType
+          : (currentGuesser ? "guess" : "main");
+        confirmationReturnScreen = saved.confirmationReturnScreen
+          || (confirmationActionType === "guess" ? "nc-scr-pass-guess" : "nc-scr-pass-main");
+        const playerName = confirmationActionType === "guess" ? currentGuesser : players[currentMainIndex];
+        $("nc-actionModalTitle").textContent = `¿Eres ${playerName}?`;
+        $("nc-actionModalMessage").textContent = `Confirma que eres ${playerName} y que tienes el dispositivo. Los demás deben apartar la mirada antes de continuar.`;
+        $("nc-actionModalConfirm").textContent = "Sí, soy yo";
+        changeScreen("nc-scr-confirm");
+      } else changeScreen(saved.screen);
     } else {
       changeScreen("nc-scr-lobby");
     }
