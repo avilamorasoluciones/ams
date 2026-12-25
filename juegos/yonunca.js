@@ -11,29 +11,16 @@ const YoNuncaGame = (() => {
   function mountCancelScreen(screenId, buttonId) {
     const screen = $(screenId);
     if (!screen) return;
-    if (!cancelScreenPlaceholder && screen.parentNode) {
-      cancelScreenPlaceholder = document.createComment("AMS cancel screen position");
-      screen.parentNode.insertBefore(cancelScreenPlaceholder, screen);
-    }
     cancelScreenId = screenId;
     cancelButtonId = buttonId;
-    document.body.appendChild(screen);
     const cancelButton = $(buttonId);
     if (cancelButton) cancelButton.hidden = true;
-    document.body.classList.add("cancel-confirm-open");
     changeScreen(screenId);
   }
 
   function restoreCancelScreen() {
-    const screen = $(cancelScreenId);
-    if (screen && cancelScreenPlaceholder?.parentNode) {
-      cancelScreenPlaceholder.parentNode.insertBefore(screen, cancelScreenPlaceholder);
-      cancelScreenPlaceholder.remove();
-    }
-    cancelScreenPlaceholder = null;
     const cancelButton = $(cancelButtonId);
     if (cancelButton) cancelButton.hidden = false;
-    document.body.classList.remove("cancel-confirm-open");
     cancelScreenId = "";
     cancelButtonId = "";
   }
