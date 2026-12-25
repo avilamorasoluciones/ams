@@ -168,3 +168,41 @@ test("Tabú active play retains native vertical scrolling and never clips the ca
   assert.match(css, /body\.game-tabu\.playing #t-scr-game\.im-screen\.active[\s\S]*?overflow:\s*visible !important/);
   assert.match(css, /body\.game-tabu\.playing #t-scr-game \.tabu-game-cancel-btn[\s\S]*?margin:/);
 });
+
+
+test("GameSession removes corrupted, invalid-timestamp and expired recovery records", () => {
+  class Storage {
+    constructor() { this.values = new Map(); }
+    getItem(key) { return this.values.has(key) ? this.values.get(key) : null; }
+    setItem(key, value) { this.values.set(key, String(value)); }
+    removeItem(key) { this.values.delete(key); }
+  }
+
+  const storage = new Storage();
+  const listeners = {};
+  const context = vm.createContext({
+    localStorage: storage,
+    document: { addEventListener: (name, callback) => { listeners["document:" + name] = callback; } },
+    window: { addEventListener: (name, callback) => { listeners["window:" + name] = callback; } }
+  });
+  const source = read("juegos/scripts.js");
+  const start = source.indexOf("const GameSession = (() => {");
+  const end = source.indexOf("\\nwindow.GameSession = GameSession;", start);
+  assert.ok(start >= 0 && end > start, "GameSession module must exist");
+  vm.runInContext(source.slice(start, end) + "\\nwindow.GameSession = GameSession;", context);
+
+  context.GameSession.save("bomba", { screen: "b-scr-game", word: "prueba" });
+  assert.equal(context.GameSession.load("bomba").word, "prueba");
+
+  storage.setItem("ams_game_session_v2_impostor", "{not-json");
+  assert.equal(context.GameSession.load("impostor"), null);
+  assert.equal(storage.getItem("ams_game_session_v2_impostor"), null);
+
+  storage.setItem("ams_game_session_v2_tabu", JSON.stringify({ screen: "t-scr-game", savedAt: "invalid" }));
+  assert.equal(context.GameSession.load("tabu"), null);
+  assert.equal(storage.getItem("ams_game_session_v2_tabu"), null);
+
+  storage.setItem("ams_game_session_v2_rompehielo", JSON.stringify({ screen: "r-scr-game", savedAt: Date.now() - 25 * 60 * 60 * 1000 }));
+  assert.equal(context.GameSession.load("rompehielo"), null);
+  assert.equal(storage.getItem("ams_game_session_v2_rompehielo"), null);
+});
