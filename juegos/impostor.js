@@ -1146,21 +1146,6 @@ const ImpostorGame = (() => {
     changeScreen("i-scr-reveal");
   }
 
-  function confirmHideRole() {
-    if (hideConfirmationArmed) return;
-    hideConfirmationArmed = true;
-    safeSound(420, 0.06, "triangle");
-    openActionConfirmation(
-      "¿Terminaste de ver tu rol?",
-      "El rol se ocultará y el dispositivo pasará a la siguiente persona. Asegúrate de que nadie más esté mirando.",
-      "Ocultar y pasar",
-      () => {
-        hideConfirmationArmed = false;
-        hideRole();
-      }
-    );
-  }
-
   function hideRole() {
     currentIndex++;
     safeSound(280, 0.05, "triangle");
@@ -1814,7 +1799,7 @@ const ImpostorGame = (() => {
     }
 
     if (hideBtn) {
-      hideBtn.onclick = confirmHideRole;
+      hideBtn.onclick = hideRole;
     }
 
     if (confirmVoteBtn) {
