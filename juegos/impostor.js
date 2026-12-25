@@ -795,59 +795,59 @@ const ImpostorGame = (() => {
     return String(word || "").trim().toLocaleLowerCase("es");
   }
 
-  function getLocalDateKey() {
-    const now = new Date();
-    return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
-  }
-
   function saveUsedWords() {
-    const today = getLocalDateKey();
-    // El historial pertenece a la sesión de juego, no al día calendario.
-    // Así una partida larga nunca recupera palabras al pasar la medianoche.
-    usedWordsDate = today;
+    // El historial es global para ambos modos y persiste hasta que el usuario lo restablezca.
     usedWords = [...new Set(usedWords.map(normalizeWord).filter(Boolean))];
-
     try { localStorage.setItem(STORAGE_USED, JSON.stringify(usedWords)); } catch (error) {}
-    try { localStorage.setItem(STORAGE_USED_DATE, today); } catch (error) {}
     try { sessionStorage.setItem(STORAGE_USED, JSON.stringify(usedWords)); } catch (error) {}
-    try { sessionStorage.setItem(STORAGE_USED_DATE, today); } catch (error) {}
+    updateUsedWordsUI();
   }
 
   function loadUsedWords() {
-    const today = getLocalDateKey();
     const stored = [];
-    let savedDate = null;
-    let sessionDate = null;
-    try { savedDate = localStorage.getItem(STORAGE_USED_DATE); } catch (error) {}
-    try { sessionDate = sessionStorage.getItem(STORAGE_USED_DATE); } catch (error) {}
-
-    // El historial local de días anteriores no bloquea una partida nueva.
-    // Si había una partida activa, su historial completo se recupera desde GameSession.
-    if (savedDate === today) {
-      try {
-        const local = JSON.parse(localStorage.getItem(STORAGE_USED) || "[]");
-        if (Array.isArray(local)) stored.push(...local);
-      } catch (error) {}
-    }
-    if (sessionDate === today) {
-      try {
-        const session = JSON.parse(sessionStorage.getItem(STORAGE_USED) || "[]");
-        if (Array.isArray(session)) stored.push(...session);
-      } catch (error) {}
-    }
-
+    try {
+      const local = JSON.parse(localStorage.getItem(STORAGE_USED) || "[]");
+      if (Array.isArray(local)) stored.push(...local);
+    } catch (error) {}
+    try {
+      const session = JSON.parse(sessionStorage.getItem(STORAGE_USED) || "[]");
+      if (Array.isArray(session)) stored.push(...session);
+    } catch (error) {}
     usedWords = [...new Set(stored.map(normalizeWord).filter(Boolean))];
-    usedWordsDate = today;
-    saveUsedWords();
+    updateUsedWordsUI();
   }
 
-  function ensureUsedWordsCurrentDay() {
-    const today = getLocalDateKey();
-    if (usedWordsDate !== today) {
-      // Actualiza el marcador de fecha, pero jamás vacía el historial de la partida.
-      usedWordsDate = today;
-      saveUsedWords();
+  function getWordPoolStats() {
+    const total = new Set(getAllCards().map(card => normalizeWord(card.word)).filter(Boolean)).size;
+    const used = usedWords.filter(word => getAllCards().some(card => normalizeWord(card.word) === word)).length;
+    return { total, used: Math.min(used, total), remaining: Math.max(0, total - used) };
+  }
+
+  function updateUsedWordsUI() {
+    const stats = getWordPoolStats();
+    const label = $("i-uiUsedWordsCount");
+    const note = $("i-uiUsedWordsNote");
+    const start = $("i-btnStartGame");
+    if (label) label.textContent = stats.total ? `${stats.used} de ${stats.total} palabras usadas` : "Base de palabras no disponible";
+    if (note) note.textContent = stats.remaining === 0 && stats.total
+      ? "Se agotaron las palabras. Restablece el historial para volver a jugar."
+      : "Las palabras se comparten entre Clásico y Supervivencia y no se repiten.";
+    if (start) {
+      start.disabled = stats.total === 0 || stats.remaining === 0;
+      start.setAttribute("aria-disabled", String(start.disabled));
+      start.title = stats.remaining === 0 ? "Restablece las palabras usadas para volver a jugar" : "";
     }
+  }
+
+  function resetUsedWords() {
+    const stats = getWordPoolStats();
+    if (!confirm(`¿Restablecer las palabras usadas? Se liberarán las ${stats.used} palabras y comenzará un nuevo ciclo.`)) return;
+    usedWords = [];
+    usedWordsDate = "";
+    selectedCard = null;
+    saveUsedWords();
+    saveSession("i-scr-lobby");
+    safeSound(560, 0.1, "triangle");
   }
 
   function renderPlayers() {
@@ -966,7 +966,6 @@ const ImpostorGame = (() => {
   }
 
   function pickCard() {
-    ensureUsedWordsCurrentDay();
     const allCards = getAllCards();
 
     if (allCards.length === 0) {
@@ -981,7 +980,7 @@ const ImpostorGame = (() => {
     });
 
     if (available.length === 0) {
-      alert("Ya se utilizaron todas las palabras disponibles en esta partida. No se repetirá ninguna; vuelve al menú para iniciar una partida nueva.");
+      alert("Se agotaron todas las palabras. Ve a la configuración y restablece las palabras usadas para volver a jugar.");
       return null;
     }
 
@@ -1046,6 +1045,12 @@ const ImpostorGame = (() => {
       return;
     }
     if (!window.PlayerRosterTools.ensureUnique(players)) return;
+    const wordStats = getWordPoolStats();
+    if (!wordStats.remaining) {
+      updateUsedWordsUI();
+      alert("Se agotaron todas las palabras. Restablece las palabras usadas en la configuración para comenzar un nuevo ciclo.");
+      return;
+    }
     selectedCard = pickCard();
 
     if (!selectedCard) {
@@ -1838,6 +1843,8 @@ const ImpostorGame = (() => {
     if (startBtn) {
       startBtn.onclick = startGame;
     }
+    const resetUsedWordsBtn = $("i-btnResetUsedWords");
+    if (resetUsedWordsBtn) resetUsedWordsBtn.onclick = resetUsedWords;
     if (cancelMatchBtn) cancelMatchBtn.onclick = requestCancelMatch;
     $("i-btnKeepMatch").onclick = keepMatch;
     $("i-btnConfirmCancel").onclick = confirmCancelMatch;
@@ -1938,6 +1945,7 @@ const ImpostorGame = (() => {
     loadPlayers();
     loadUsedWords();
     renderPlayers();
+    updateUsedWordsUI();
     bindEvents();
     window.PlayerRosterTools.bindTransfer({ prefix: "i", game: "impostor", getPlayers: () => players, setPlayers: next => { players = next; savePlayers(); renderPlayers(); } });
 
