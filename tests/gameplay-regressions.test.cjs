@@ -253,10 +253,10 @@ test("Verdad o Reto restores only a validated action type, never persisted HTML"
 
 test("GameSession screen allowlists stay aligned with every game page", () => {
   const source = read("juegos/scripts.js");
-  const block = source.match(/const VALID_SCREENS = \\{([\\s\\S]*?)\\n  \\};/);
+  const block = source.match(/const VALID_SCREENS = \{([\s\S]*?)\n  \};/);
   assert.ok(block, "GameSession must declare its screen allowlists");
   const allowlists = new Map();
-  for (const match of block[1].matchAll(/([a-z]+): \\[([^\\]]*)\\]/g)) {
+  for (const match of block[1].matchAll(/([a-z]+): \[([^\]]*)\]/g)) {
     allowlists.set(match[1], [...match[2].matchAll(/"([^"]+)"/g)].map(item => item[1]));
   }
   const pages = {
@@ -271,7 +271,7 @@ test("GameSession screen allowlists stay aligned with every game page", () => {
   assert.deepEqual([...allowlists.keys()].sort(), Object.keys(pages).sort());
   for (const [game, page] of Object.entries(pages)) {
     const html = read(page);
-    const actual = [...html.matchAll(/id="([^"]+)"[^>]*class="[^"]*\\bim-screen\\b|class="[^"]*\\bim-screen\\b[^"]*"[^>]*id="([^"]+)"/g)]
+    const actual = [...html.matchAll(/id="([^"]+)"[^>]*class="[^"]*\bim-screen\b|class="[^"]*\bim-screen\b[^"]*"[^>]*id="([^"]+)"/g)]
       .map(match => match[1] || match[2]).sort();
     assert.deepEqual([...allowlists.get(game)].sort(), actual, game + " screen allowlist must match its HTML");
   }
