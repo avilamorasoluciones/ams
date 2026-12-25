@@ -15,6 +15,40 @@ const NosConocemosGame = (() => {
 
   function $(id) { return document.getElementById(id); }
 
+  let cancelScreenPlaceholder = null;
+  let cancelScreenId = "";
+  let cancelButtonId = "";
+
+  function mountCancelScreen(screenId, buttonId) {
+    const screen = $(screenId);
+    if (!screen) return;
+    if (!cancelScreenPlaceholder && screen.parentNode) {
+      cancelScreenPlaceholder = document.createComment("AMS cancel screen position");
+      screen.parentNode.insertBefore(cancelScreenPlaceholder, screen);
+    }
+    cancelScreenId = screenId;
+    cancelButtonId = buttonId;
+    document.body.appendChild(screen);
+    const cancelButton = $(buttonId);
+    if (cancelButton) cancelButton.hidden = true;
+    document.body.classList.add("cancel-confirm-open");
+    changeScreen(screenId);
+  }
+
+  function restoreCancelScreen() {
+    const screen = $(cancelScreenId);
+    if (screen && cancelScreenPlaceholder?.parentNode) {
+      cancelScreenPlaceholder.parentNode.insertBefore(screen, cancelScreenPlaceholder);
+      cancelScreenPlaceholder.remove();
+    }
+    cancelScreenPlaceholder = null;
+    const cancelButton = $(cancelButtonId);
+    if (cancelButton) cancelButton.hidden = false;
+    document.body.classList.remove("cancel-confirm-open");
+    cancelScreenId = "";
+    cancelButtonId = "";
+  }
+
 
   function openPlayerConfirmation(title, message, confirmLabel, action) {
     const modal = $("nc-actionModal");
@@ -296,17 +330,16 @@ const NosConocemosGame = (() => {
 
     const requestCancelMatch = () => {
       cancelReturnScreen = document.querySelector(".im-screen.active")?.id || "nc-scr-lobby";
-      document.body.classList.add("cancel-confirm-open");
-      changeScreen("nc-scr-cancel");
+      mountCancelScreen("nc-scr-cancel", "nc-btnCancelMatch");
       saveSession(cancelReturnScreen);
     };
     const keepMatch = () => {
-      document.body.classList.remove("cancel-confirm-open");
       changeScreen(cancelReturnScreen || "nc-scr-lobby");
+      restoreCancelScreen();
     };
     const confirmCancelMatch = () => {
-      document.body.classList.remove("cancel-confirm-open");
       endFn();
+      restoreCancelScreen();
     };
     $("nc-btnCancelMatch").onclick = requestCancelMatch;
     $("nc-btnKeepMatch").onclick = keepMatch;
