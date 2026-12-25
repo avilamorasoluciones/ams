@@ -5564,3 +5564,31 @@ body.game-impostor.playing #mainContent {
     padding: 3px 9px;
   }
 }
+
+
+/* Impostor: entrega privada del dispositivo antes de cada voto. */
+@media (max-width: 700px) {
+  body.game-impostor.playing #i-scr-vote-pass.active {
+    justify-content: center;
+    gap: 14px;
+  }
+  body.game-impostor.playing #i-scr-vote-pass.active > .pass-box {
+    flex: 0 1 auto;
+    width: 100%;
+    min-height: 0;
+    padding: clamp(16px, 4vh, 28px) 14px;
+    gap: 12px;
+  }
+  body.game-impostor.playing #i-scr-vote-pass .pass-art {
+    width: 58px;
+    height: 58px;
+  }
+  body.game-impostor.playing #i-scr-vote-pass .pass-name {
+    font-size: clamp(1.8rem, 8vw, 2.6rem);
+  }
+  body.game-impostor.playing #i-btnVoteHandoff {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 56px;
+  }
+}
