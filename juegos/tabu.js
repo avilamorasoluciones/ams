@@ -1,5 +1,4 @@
 const TabuGame = (() => {
-  const STORAGE_KEY = "ams_players_tabu_v1";
   const STORAGE_USAGE_PREFIX = "ams_tabu_used_v1:";
   const STORAGE_UNDO_KEY = "ams_tabu_undo_v1";
   const MAX_UNDO_HISTORY = 12;
