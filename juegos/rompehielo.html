@@ -38,7 +38,7 @@
   <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml" />
   <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=25";document.head.appendChild(m);}</script>
   <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=20261224-12-global-cancel" />
+  <link rel="stylesheet" href="styles.css?v=20261224-13-cancel-screen" />
 <meta name="description" content="Rompehielo reúne preguntas para animar grupos, reuniones y encuentros desde el navegador.">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://avilamorasoluciones.com/juegos/rompehielo.html">
@@ -93,6 +93,17 @@
         </div>
       </section>
     </div>
+  
+      <div id="r-scr-cancel" class="im-screen center game-cancel-screen" aria-live="polite">
+        <div class="box stack">
+          <h2 class="game-title">¿Cancelar partida?</h2>
+          <p class="muted">Si cancelas, se perderá el progreso de esta partida y volverás al menú de configuración. Los participantes y los ajustes se conservarán.</p>
+        </div>
+        <div class="game-cancel-actions">
+          <button type="button" class="btn ghost" id="r-btnKeepMatch">No, continuar</button>
+          <button type="button" class="btn danger" id="r-btnConfirmCancel"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Sí, cancelar</span></button>
+        </div>
+      </div>
   </main>
   <button type="button" class="btn danger game-global-cancel" id="r-btnCancelMatch" aria-label="Cancelar partida" title="Cancelar partida"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Cancelar partida</span></button>
 
@@ -103,7 +114,7 @@
   </div>
   <script src="datos.js?v=20261215-01" defer></script>
   <script src="scripts.js?v=20261223-11-review" defer></script>
-  <script src="rompehielo.js?v=20261004-03" defer></script>
+  <script src="rompehielo.js?v=20261224-04-cancel-screen" defer></script>
 <div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
