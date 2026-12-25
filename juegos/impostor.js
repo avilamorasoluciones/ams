@@ -1046,12 +1046,12 @@ const ImpostorGame = (() => {
       return;
     }
     if (!window.PlayerRosterTools.ensureUnique(players)) return;
-    originalPlayers = players.slice();
     selectedCard = pickCard();
 
     if (!selectedCard) {
       return;
     }
+    originalPlayers = players.slice();
 
     Object.keys(impostorCounts).forEach((name) => {
       if (!players.includes(name)) delete impostorCounts[name];
