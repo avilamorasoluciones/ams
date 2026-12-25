@@ -41,7 +41,9 @@ const YoNuncaGame = (() => {
   function init() {
     $("yn-btnStart").onclick = startGame;
     $("yn-btnNext").onclick = nextTurn;
-    $("yn-btnEnd").onclick = () => { window.GameSession?.clear("yonunca"); changeScreen("yn-scr-lobby"); };
+    const endGame = () => { window.GameSession?.clear("yonunca"); changeScreen("yn-scr-lobby"); };
+    $("yn-btnEnd").onclick = endGame;
+    $("yn-btnCancelMatch").onclick = () => { if (window.confirm("¿Cancelar la partida? Se perderá el progreso actual. Los participantes y la configuración se conservarán.")) endGame(); };
     window.GameSession?.register(saveSession);
     const saved = window.GameSession?.load("yonunca");
     if (saved?.screen === "yn-scr-game" && saved?.prompt) {
