@@ -39,8 +39,10 @@ const ImpostorGame = (() => {
   }
 
   let confirmationAction = null;
+  let confirmationTrigger = null;
 
   function openActionConfirmation(title, message, confirmLabel, action) {
+    confirmationTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const modal = $("i-actionModal");
     if (!modal) {
       action();
@@ -60,6 +62,9 @@ const ImpostorGame = (() => {
     if (modal) modal.hidden = true;
     document.body.classList.remove("im-modal-open");
     confirmationAction = null;
+    const trigger = confirmationTrigger;
+    confirmationTrigger = null;
+    if (trigger && trigger.isConnected) trigger.focus();
     revealConfirmationArmed = false;
     hideConfirmationArmed = false;
   }
@@ -1346,6 +1351,8 @@ const ImpostorGame = (() => {
     }
 
     voterLabel.textContent = voterName || "-";
+    const progressLabel = $("i-txtVoteProgress");
+    if (progressLabel) progressLabel.textContent = `Voto ${currentVoterIndex + 1} de ${voteQueue.length}`;
     selectedVoteIndex = null;
     const confirmBtn = $("i-btnConfirmVote");
     if (confirmBtn) {
@@ -1665,6 +1672,12 @@ const ImpostorGame = (() => {
       if (typeof action === "function") action();
     };
     if (actionModalCancel) actionModalCancel.onclick = closeActionConfirmation;
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && actionModal && !actionModal.hidden) {
+        event.preventDefault();
+        closeActionConfirmation();
+      }
+    });
     if (actionModal) actionModal.addEventListener("click", event => {
       if (event.target === actionModal) closeActionConfirmation();
     });
