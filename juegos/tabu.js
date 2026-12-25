@@ -210,7 +210,7 @@ const TabuGame = (() => {
     // palabras ya vistas durante esta partida; las demás conservan su historial.
     usedWords = usedWords.filter(word => !resetWords.has(word));
     pool = window.Utils.shuffleArray(pool);
-    actionHistory = [];
+    clearActionHistory();
     updateUndoButton();
     savePersistentDeck();
 
