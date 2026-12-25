@@ -192,7 +192,7 @@ const BombaGame = (() => {
     }
 
     roundExploded = false;
-    $("b-txtWord").textContent = pool.pop();
+    setWord(pool.pop());
     $("b-bombEmoji").innerHTML = window.uiIcon("bomb");
     $("b-bombEmoji").style.transform = "scale(1)";
     const possibleTimes = [30, 60, 90, 120, 150, 180];
