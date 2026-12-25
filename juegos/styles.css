@@ -6102,3 +6102,109 @@ body.cancel-confirm-open .game-global-cancel { display: none !important; }
   .game-cancel-screen > .box { padding: 20px 16px; }
   .game-cancel-actions .btn { min-height: 50px; }
 }
+
+
+/* Impostor: resultado por pasos, estilo consola de videojuego. */
+body.game-impostor #i-scr-result {
+  gap: 14px;
+}
+body.game-impostor #i-scr-result .result-area {
+  width: 100%;
+  min-height: 260px;
+  padding: clamp(16px, 3vw, 26px);
+  display: flex;
+  justify-content: center;
+}
+.im-result-step-card {
+  width: 100%;
+  max-width: 680px;
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: clamp(18px, 4vw, 30px);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  text-align: center;
+  animation: imResultStepIn .22s ease both;
+}
+.im-result-step-card .big-player-name {
+  margin: 4px 0;
+  font-size: clamp(1.45rem, 5vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.im-result-list,
+.im-result-innocents {
+  width: 100%;
+  display: grid;
+  gap: 9px;
+}
+.im-result-list-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.im-result-voter { text-align: right; }
+.im-result-count-item,
+.im-result-innocent-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  background: var(--card);
+  text-align: left;
+}
+.im-result-innocent-item { margin: 0; }
+.im-result-subprogress {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 800;
+}
+.im-result-navigation {
+  width: 100%;
+  max-width: 680px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+}
+.im-result-navigation .btn {
+  min-height: 50px;
+  padding-inline: 16px;
+}
+.im-result-navigation .btn:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+  transform: none;
+}
+.im-result-progress {
+  min-width: 56px;
+  color: var(--muted);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+@keyframes imResultStepIn {
+  from { opacity: .45; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 420px) {
+  body.game-impostor #i-scr-result .result-area { min-height: 230px; padding: 12px; }
+  .im-result-navigation { gap: 7px; }
+  .im-result-navigation .btn { min-height: 50px; padding: 10px 9px; font-size: .9rem; }
+  .im-result-step-card { min-height: 210px; padding: 18px 14px; }
+  .im-result-list-item { gap: 6px; padding: 10px 8px; font-size: .9rem; }
+}
