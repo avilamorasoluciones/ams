@@ -1,6 +1,8 @@
 const TabuGame = (() => {
   const STORAGE_KEY = "ams_players_tabu_v1";
   const STORAGE_USAGE_PREFIX = "ams_tabu_used_v1:";
+  const STORAGE_UNDO_KEY = "ams_tabu_undo_v1";
+  const MAX_UNDO_HISTORY = 12;
   let categoryUsage = {};
   let depletedCategories = [];
   let deckDecisionPending = false;
@@ -30,6 +32,7 @@ const TabuGame = (() => {
   let countdownTimeoutId = null;
   let countdownStartTimeoutId = null;
   let turnTransitionBusy = false;
+  let lastTimerCueSecond = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -41,6 +44,29 @@ const TabuGame = (() => {
 
   function savePlayers() {
     try { window.PlayerRosterTools.saveForGame("tabu", players); } catch(e) {}
+  }
+
+  function persistActionHistory() {
+    actionHistory = actionHistory.slice(-MAX_UNDO_HISTORY);
+    try {
+      localStorage.setItem(STORAGE_UNDO_KEY, JSON.stringify(actionHistory));
+    } catch {
+      actionHistory = actionHistory.slice(-6);
+      try { localStorage.setItem(STORAGE_UNDO_KEY, JSON.stringify(actionHistory)); } catch {}
+    }
+  }
+
+  function restoreActionHistory(legacyHistory = []) {
+    try {
+      const stored = JSON.parse(localStorage.getItem(STORAGE_UNDO_KEY) || "null");
+      if (Array.isArray(stored)) return stored.slice(-MAX_UNDO_HISTORY);
+    } catch {}
+    return Array.isArray(legacyHistory) ? legacyHistory.slice(-MAX_UNDO_HISTORY) : [];
+  }
+
+  function clearActionHistory() {
+    actionHistory = [];
+    try { localStorage.removeItem(STORAGE_UNDO_KEY); } catch {}
   }
 
   function normalizeWord(word) {
@@ -228,7 +254,7 @@ const TabuGame = (() => {
   }
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "t-scr-lobby") {
-    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, categoryUsage, depletedCategories, deckDecisionPending, decisionResumeMode, currentRound, maxRounds, activeTeamIndex, timePerTurn, roleMode, teamOrder, secondsLeft, timerEndsAt, currentWord, turnStats, actionHistory, screen, savedAt: Date.now() });
+    window.GameSession?.save("tabu", { players, teams, teamNameDrafts, pool, usedWords, selectedCategories, categoryUsage, depletedCategories, deckDecisionPending, decisionResumeMode, currentRound, maxRounds, activeTeamIndex, timePerTurn, roleMode, teamOrder, secondsLeft, timerEndsAt, currentWord, turnStats, screen, savedAt: Date.now() });
   }
 
   function changeScreen(id) {
@@ -498,7 +524,7 @@ const TabuGame = (() => {
     }
 
     turnStats = { correct: 0, taboo: 0, skip: 0 };
-    actionHistory = [];
+    clearActionHistory();
     updateUndoButton();
     updateLiveStats();
 
@@ -607,6 +633,7 @@ const TabuGame = (() => {
     }
 
     clearInterval(timerId);
+    lastTimerCueSecond = null;
     updateTimerUI();
     $("t-liveTeam").textContent = teams[activeTeamIndex]?.name || "Equipo";
     $("t-liveRound").textContent = "Ronda " + currentRound + " de " + maxRounds;
@@ -618,7 +645,8 @@ const TabuGame = (() => {
       secondsLeft = Math.ceil(remaining / 1000);
       updateTimerUI();
 
-      if (secondsLeft > 0 && secondsLeft <= 10) {
+      if (secondsLeft > 0 && secondsLeft <= 10 && secondsLeft !== lastTimerCueSecond) {
+        lastTimerCueSecond = secondsLeft;
         window.emitSound(1000, 0.03, "sine");
       }
 
@@ -694,6 +722,7 @@ const TabuGame = (() => {
   function undoLastAction() {
     if (!actionHistory.length || !$("t-scr-game").classList.contains("active")) return;
     const previous = actionHistory.pop();
+    persistActionHistory();
     pool = [...previous.pool];
     usedWords = [...previous.usedWords];
     currentWord = previous.currentWord;
@@ -728,6 +757,8 @@ const TabuGame = (() => {
       turnStats: { ...turnStats },
       categoryUsage: JSON.parse(JSON.stringify(categoryUsage))
     });
+    if (actionHistory.length > MAX_UNDO_HISTORY) actionHistory.shift();
+    persistActionHistory();
 
     if (type === 'correct') {
       turnStats.correct++;
@@ -842,7 +873,7 @@ const TabuGame = (() => {
     secondsLeft = 0;
     currentWord = null;
     turnStats = { correct: 0, taboo: 0, skip: 0 };
-    actionHistory = [];
+    clearActionHistory();
     window.GameSession?.clear("tabu");
     teamNameDrafts = [];
     pool = [];
@@ -857,6 +888,7 @@ const TabuGame = (() => {
   }
 
   function endGame() {
+    clearActionHistory();
     teams.sort((a, b) => b.stats.score - a.stats.score);
     const topScore = teams[0]?.stats.score ?? 0;
     const winners = teams.filter(t => t.stats.score === topScore);
@@ -893,7 +925,7 @@ const TabuGame = (() => {
     secondsLeft = 0;
     currentWord = null;
     turnStats = { correct: 0, taboo: 0, skip: 0 };
-    actionHistory = [];
+    clearActionHistory();
     changeScreen("t-scr-lobby");
   }
 
@@ -960,7 +992,7 @@ const TabuGame = (() => {
     $("t-btnUndo").onclick = undoLastAction;
 
     $("t-btnNextTurn").onclick = advanceNextTurn;
-    $("t-btnRestart").onclick = () => { clearInterval(timerId); timerId = null; clearCountdownTimers(true); timerEndsAt = 0; secondsLeft = 0; window.GameSession?.clear("tabu"); changeScreen("t-scr-lobby"); };
+    $("t-btnRestart").onclick = () => { clearInterval(timerId); timerId = null; clearCountdownTimers(true); timerEndsAt = 0; secondsLeft = 0; clearActionHistory(); window.GameSession?.clear("tabu"); changeScreen("t-scr-lobby"); };
     $("t-btnBackLobby").onclick = returnToLobby;
 
     renderPlayers();
@@ -1017,7 +1049,8 @@ const TabuGame = (() => {
       decisionResumeMode = saved.decisionResumeMode || "";
       savePersistentDeck();
       turnStats = saved.turnStats || { correct: 0, taboo: 0, skip: 0 };
-      actionHistory = Array.isArray(saved.actionHistory) ? saved.actionHistory : [];
+      actionHistory = restoreActionHistory(saved.actionHistory);
+      persistActionHistory();
       updateUndoButton();
       renderPlayers();
       if (saved.screen === "t-scr-teams") {
@@ -1062,6 +1095,8 @@ const TabuGame = (() => {
         $("t-statCorrect").textContent = turnStats.correct;
         $("t-statTaboo").textContent = turnStats.taboo;
         $("t-statPoints").textContent = turnStats.correct - turnStats.taboo > 0 ? `+${turnStats.correct - turnStats.taboo}` : turnStats.correct - turnStats.taboo;
+        const isLastTurn = getNextTurnPosition().round > maxRounds;
+        $("t-btnNextTurn").innerHTML = isLastTurn ? window.uiIcon("crown") + " Ver resultados" : "Siguiente turno " + window.uiIcon("next");
         changeScreen(saved.screen);
       } else if (saved.screen === "t-scr-result") {
         endGame();
@@ -1070,6 +1105,7 @@ const TabuGame = (() => {
       }
       if (saved.deckDecisionPending && saved.screen !== "t-scr-preturn") showDeckDecision(saved.decisionResumeMode || (saved.screen === "t-scr-game" ? "next-word" : "start-turn"));
     } else {
+      clearActionHistory();
       changeScreen("t-scr-lobby");
     }
   }
