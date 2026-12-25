@@ -238,6 +238,26 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   storage.setItem("ams_game_session_v2_impostor", JSON.stringify({ screen: "i-scr-pass", players: ["A", "B", "C"], roles: ["civil"], selectedCard: { word: "Luna", category: "Espacio" }, savedAt: Date.now() }));
   assert.equal(session.load("impostor"), null, "Impostor must reject mismatched role/player arrays");
   assert.equal(storage.getItem("ams_game_session_v2_impostor"), null);
+
+  storage.setItem("ams_game_session_v2_tabu", JSON.stringify({
+    screen: "t-scr-game", teams: [{ members: [] }, { members: [] }], pool: [],
+    currentWord: { word: "Prueba", cat: "General", forbidden: "no-es-una-lista" }, savedAt: Date.now()
+  }));
+  assert.equal(session.load("tabu"), null, "Tabú must reject malformed forbidden-word lists");
+  assert.equal(storage.getItem("ams_game_session_v2_tabu"), null);
+
+  storage.setItem("ams_game_session_v2_verdadreto", JSON.stringify({
+    screen: "vr-scr-action", players: ["A", "B"], poolVerdad: [], poolReto: [],
+    actionText: "Prueba", actionType: "desconocido", savedAt: Date.now()
+  }));
+  assert.equal(session.load("verdadreto"), null, "Verdad o Reto must reject unknown action types");
+  assert.equal(storage.getItem("ams_game_session_v2_verdadreto"), null);
+
+  storage.setItem("ams_game_session_v2_nosconocemos", JSON.stringify({
+    screen: "nc-scr-guess", players: ["A", "B", "C"], currentQuestion: { q: "Pregunta", opts: [] }, savedAt: Date.now()
+  }));
+  assert.equal(session.load("nosconocemos"), null, "Nos conocemos must reject empty option lists");
+  assert.equal(storage.getItem("ams_game_session_v2_nosconocemos"), null);
 });
 
 
