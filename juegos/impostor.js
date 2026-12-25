@@ -26,6 +26,9 @@ const ImpostorGame = (() => {
   let currentVoterIndex = 0;
   let votes = {};
   let voteWinnerIndex = null;
+  let revealConfirmationArmed = false;
+  let hideConfirmationArmed = false;
+  let selectedVoteIndex = null;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "i-scr-lobby") {
     window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: usedWordsDate || getLocalDateKey(), roles, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
@@ -1028,7 +1031,23 @@ const ImpostorGame = (() => {
       passName.textContent = players[currentIndex];
     }
 
+    revealConfirmationArmed = false;
+    const revealBtn = $("i-btnReveal");
+    if (revealBtn) revealBtn.innerHTML = `${window.uiIcon("user-check")}<span>Confirmar que soy ${escapeHTML(players[currentIndex] || "este jugador")} </span>`;
     changeScreen("i-scr-pass");
+  }
+
+  function confirmRevealHandoff() {
+    const btn = $("i-btnReveal");
+    if (!btn) return;
+    if (!revealConfirmationArmed) {
+      revealConfirmationArmed = true;
+      btn.innerHTML = `${window.uiIcon("eye")}<span>Confirmar y ver mi rol</span>`;
+      safeSound(420, 0.06, "triangle");
+      return;
+    }
+    revealConfirmationArmed = false;
+    revealRole();
   }
 
   function revealRole() {
@@ -1103,8 +1122,24 @@ const ImpostorGame = (() => {
       `;
     }
 
+    hideConfirmationArmed = false;
+    const hideBtn = $("i-btnHide");
+    if (hideBtn) hideBtn.innerHTML = `${window.uiIcon("eye-off")}<span>Ya terminé de ver mi rol</span>`;
     safeSound(800, 0.08, "triangle");
     changeScreen("i-scr-reveal");
+  }
+
+  function confirmHideRole() {
+    const btn = $("i-btnHide");
+    if (!btn) return;
+    if (!hideConfirmationArmed) {
+      hideConfirmationArmed = true;
+      btn.innerHTML = `${window.uiIcon("check-circle")}<span>Sí, ocultar y pasar</span>`;
+      safeSound(420, 0.06, "triangle");
+      return;
+    }
+    hideConfirmationArmed = false;
+    hideRole();
   }
 
   function hideRole() {
@@ -1281,10 +1316,16 @@ const ImpostorGame = (() => {
     }
 
     voterLabel.textContent = voterName || "-";
+    selectedVoteIndex = null;
+    const confirmBtn = $("i-btnConfirmVote");
+    if (confirmBtn) {
+      confirmBtn.disabled = true;
+      confirmBtn.innerHTML = `${window.uiIcon("check")}<span>Confirmar voto</span>`;
+    }
     list.innerHTML = players
       .map((player, index) => {
         return `
-          <button class="vote-btn" type="button" data-vote="${index}">
+          <button class="vote-btn" type="button" data-vote="${index}" aria-pressed="false">
             ${window.uiIcon("user")} ${escapeHTML(player)}
           </button>
         `;
@@ -1293,6 +1334,31 @@ const ImpostorGame = (() => {
 
     changeScreen("i-scr-vote");
     saveSession("i-scr-vote");
+  }
+
+  function selectVote(index) {
+    if (!Number.isInteger(index) || !players[index]) return;
+    selectedVoteIndex = index;
+    const list = $("i-uiVoteList");
+    if (list) {
+      list.querySelectorAll("[data-vote]").forEach((button) => {
+        const selected = Number(button.getAttribute("data-vote")) === index;
+        button.classList.toggle("is-selected", selected);
+        button.setAttribute("aria-pressed", selected ? "true" : "false");
+      });
+    }
+    const confirmBtn = $("i-btnConfirmVote");
+    if (confirmBtn) {
+      confirmBtn.disabled = false;
+      confirmBtn.innerHTML = `${window.uiIcon("check")}<span>Confirmar voto por ${escapeHTML(players[index])}</span>`;
+    }
+  }
+
+  function confirmVote() {
+    if (!Number.isInteger(selectedVoteIndex)) return;
+    const index = selectedVoteIndex;
+    selectedVoteIndex = null;
+    recordVote(index);
   }
 
   function recordVote(index) {
@@ -1525,6 +1591,9 @@ const ImpostorGame = (() => {
     currentVoterIndex = 0;
     votes = {};
     voteWinnerIndex = null;
+    revealConfirmationArmed = false;
+    hideConfirmationArmed = false;
+    selectedVoteIndex = null;
     window.__impostorVoteCounts = null;
     window.__impostorVoteTied = false;
     window.GameSession?.clear("impostor");
@@ -1555,6 +1624,7 @@ const ImpostorGame = (() => {
     const input = $("i-inpName");
     const playerList = $("i-uiPlayerList");
     const voteList = $("i-uiVoteList");
+    const confirmVoteBtn = $("i-btnConfirmVote");
 
     if (addBtn) {
       addBtn.onclick = addPlayer;
@@ -1569,11 +1639,15 @@ const ImpostorGame = (() => {
     }
 
     if (revealBtn) {
-      revealBtn.onclick = revealRole;
+      revealBtn.onclick = confirmRevealHandoff;
     }
 
     if (hideBtn) {
-      hideBtn.onclick = hideRole;
+      hideBtn.onclick = confirmHideRole;
+    }
+
+    if (confirmVoteBtn) {
+      confirmVoteBtn.onclick = confirmVote;
     }
 
     if (pauseBtn) {
@@ -1635,7 +1709,7 @@ const ImpostorGame = (() => {
         }
 
         const index = parseInt(btn.getAttribute("data-vote"), 10);
-        recordVote(index);
+        selectVote(index);
       };
     }
   }
@@ -1701,6 +1775,7 @@ const ImpostorGame = (() => {
       } else if (saved.screen === "i-scr-reveal") {
         revealRole();
       } else if (saved.screen === "i-scr-vote") {
+        selectedVoteIndex = null;
         if (!voteQueue.length) {
           voteQueue = players.map((_, index) => index);
         }
