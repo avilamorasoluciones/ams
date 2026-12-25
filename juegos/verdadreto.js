@@ -1,6 +1,5 @@
 const VerdadRetoGame = (() => {
   let cancelReturnScreen = "vr-scr-lobby";
-  const STORAGE_KEY = "ams_players_verdadreto_v1";
   let players = [];
   let poolVerdad = [];
   let poolReto = [];
@@ -11,7 +10,6 @@ const VerdadRetoGame = (() => {
 
   function $(id) { return document.getElementById(id); }
 
-  let cancelScreenPlaceholder = null;
   let cancelScreenId = "";
   let cancelButtonId = "";
 
