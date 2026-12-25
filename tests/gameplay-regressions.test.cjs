@@ -103,11 +103,11 @@ test("Game pages use one social metadata set and share the offline stylesheet ve
       ["Twitter card", /<meta name="twitter:card"/g],
       ["Description", /<meta name="description"/g]
     ]) assert.equal((html.match(pattern) || []).length, 1, page + " must have one " + tag);
-    assert.match(html, /styles\.css\?v=20261225-25-games-cleanup/);
+    assert.match(html, /styles\.css\?v=20261225-26-games-cleanup/);
     assert.equal(html.charCodeAt(0) === 0xfeff, false, page + " must not contain a UTF-8 BOM");
   }
   const worker = read("juegos/sw.js");
-  assert.match(worker, /styles\.css\?v=20261225-25-games-cleanup/);
+  assert.match(worker, /styles\.css\?v=20261225-26-games-cleanup/);
   assert.match(worker, /ams-scrollbar\.css\?v=20261213-1/);
   const manifest = JSON.parse(read("juegos/manifest.webmanifest"));
   assert.ok(manifest.icons.every(icon => icon.src === "../img/AMS-circle.svg?v=3"));
@@ -122,6 +122,7 @@ test("Game scripts and styles do not retain unreachable Impostor confirmation co
   }
   assert.doesNotMatch(impostorHtml, /i-scr-confirm|i-actionModal/);
   assert.doesNotMatch(styles, /im-action-modal|im-confirm-screen|im-confirm-panel|im-confirm-actions/);
+  assert.doesNotMatch(styles, /\\.badge-(?:blue|cyan|red|amber|indigo|pink|green)\\b|\\.feature-strip\\b|\\.mini-feature\\b|\\.cards-grid\\b|\\.card-item\\b|\\.card-copy\\b|\\.card-tags\\b|\\.res-item\\b|\\.score-list\\b|\\.score-row\\b|\\.giant-score\\b|\\.winner-title\\b|\\.winner-name\\b|\\.im-result-(?:innocent-item|innocents|subprogress|navigation|progress)\\b|body\\.cancel-confirm-open/);
   for (const page of ["bomba.js", "nosconocemos.js", "rompehielo.js", "tabu.js", "verdadreto.js", "yonunca.js"]) {
     const source = read("juegos/" + page);
     assert.doesNotMatch(source, /cancelScreenPlaceholder/);
@@ -150,7 +151,7 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   const manifest = JSON.parse(read("juegos/manifest.webmanifest"));
   assert.equal(manifest.orientation, "any");
   const worker = read("juegos/sw.js");
-  assert.match(worker, /styles\.css\?v=20261225-25-games-cleanup/);
+  assert.match(worker, /styles\.css\?v=20261225-26-games-cleanup/);
   assert.match(worker, /scripts\.js\?v=20261225-21-games-cleanup/);
   assert.match(worker, /verdadreto\.js\?v=20261225-02-action-guard/);
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
@@ -159,7 +160,7 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   assert.match(worker, /tabu\.js\?v=20261225-13-session-save-throttle/);
   for (const page of ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"]) {
     const html = read("juegos/" + page);
-    assert.match(html, /styles\.css\?v=20261225-25-games-cleanup/);
+    assert.match(html, /styles\.css\?v=20261225-26-games-cleanup/);
   }
   assert.match(read("juegos/bomba.html"), /bomba\.js\?v=20261225-14-session-save-throttle/);
   assert.match(read("juegos/impostor.html"), /impostor\.js\?v=20261225-40-vote-methods-final/);
