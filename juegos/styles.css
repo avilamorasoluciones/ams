@@ -5991,3 +5991,25 @@ body.game-impostor.playing #i-gameLegalFooter { display: none !important; }
   body.game-impostor .im-confirm-actions { grid-template-columns: 1fr; }
   body.game-impostor .im-confirm-actions .btn { min-height: 52px; }
 }
+
+
+/* AMS Games: persistent cancel-match control shared by all games except Tabú, which has its own flow. */
+.game-global-cancel {
+  display: none;
+  position: fixed;
+  z-index: 9500;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(calc(100% - 28px), 430px);
+  min-height: 48px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 26px rgba(0,0,0,.24);
+  font-weight: 900;
+}
+body.playing .game-global-cancel { display: flex; }
+body.playing #mainContent { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
