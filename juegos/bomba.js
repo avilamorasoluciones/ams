@@ -19,6 +19,40 @@ const BombaGame = (() => {
 
   function $(id) { return document.getElementById(id); }
 
+  let cancelScreenPlaceholder = null;
+  let cancelScreenId = "";
+  let cancelButtonId = "";
+
+  function mountCancelScreen(screenId, buttonId) {
+    const screen = $(screenId);
+    if (!screen) return;
+    if (!cancelScreenPlaceholder && screen.parentNode) {
+      cancelScreenPlaceholder = document.createComment("AMS cancel screen position");
+      screen.parentNode.insertBefore(cancelScreenPlaceholder, screen);
+    }
+    cancelScreenId = screenId;
+    cancelButtonId = buttonId;
+    document.body.appendChild(screen);
+    const cancelButton = $(buttonId);
+    if (cancelButton) cancelButton.hidden = true;
+    document.body.classList.add("cancel-confirm-open");
+    changeScreen(screenId);
+  }
+
+  function restoreCancelScreen() {
+    const screen = $(cancelScreenId);
+    if (screen && cancelScreenPlaceholder?.parentNode) {
+      cancelScreenPlaceholder.parentNode.insertBefore(screen, cancelScreenPlaceholder);
+      cancelScreenPlaceholder.remove();
+    }
+    cancelScreenPlaceholder = null;
+    const cancelButton = $(cancelButtonId);
+    if (cancelButton) cancelButton.hidden = false;
+    document.body.classList.remove("cancel-confirm-open");
+    cancelScreenId = "";
+    cancelButtonId = "";
+  }
+
   function changeScreen(id) {
     document.querySelectorAll(".im-screen").forEach(s => s.classList.remove("active"));
     $(id).classList.add("active");
@@ -187,8 +221,7 @@ const BombaGame = (() => {
       roundEndsAt = 0;
       nextCategoryChangeAt = 0;
     }
-    document.body.classList.add("cancel-confirm-open");
-    changeScreen("b-scr-cancel");
+    mountCancelScreen("b-scr-cancel", "b-btnCancelMatch");
     saveSession(cancelReturnScreen);
   }
 
@@ -197,6 +230,7 @@ const BombaGame = (() => {
     if (cancelReturnScreen === "b-scr-game") {
       if (cancelRemainingMs <= 0) {
         changeScreen("b-scr-game");
+        restoreCancelScreen();
         explode();
         return;
       }
@@ -209,6 +243,7 @@ const BombaGame = (() => {
     } else {
       changeScreen(cancelReturnScreen || "b-scr-lobby");
     }
+    restoreCancelScreen();
     saveSession();
   }
 
