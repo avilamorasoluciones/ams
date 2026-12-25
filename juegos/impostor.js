@@ -1239,6 +1239,7 @@ const ImpostorGame = (() => {
     timerRunning = true;
 
     timerId = setInterval(() => {
+      const previousSecondsLeft = secondsLeft;
       const remaining = Math.max(0, timerEndsAt - Date.now());
       secondsLeft = Math.ceil(remaining / 1000);
       updateTimer();
@@ -1269,7 +1270,7 @@ const ImpostorGame = (() => {
           voteTransitionTimeoutId = null;
           showVoteScreen();
         }, 700);
-      } else {
+      } else if (secondsLeft !== previousSecondsLeft) {
         saveSession("i-scr-game");
       }
     }, 250);
