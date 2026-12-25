@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-13-full-game-fixes";
+const CACHE_NAME = "ams-games-20261225-14-no-bomba-360";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -11,13 +11,13 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=26",
-  "./styles.css?v=20261225-13-full-game-fixes",
+  "./styles.css?v=20261225-14-no-bomba-360",
   "./scripts.js?v=20261225-12-full-game-fixes",
   "./datos.js?v=20261215-01",
   "./impostor.html",
   "./impostor.js?v=20261225-12-full-game-fixes",
   "./bomba.html",
-  "./bomba.js?v=20261225-12-full-game-fixes",
+  "./bomba.js?v=20261225-13-no-bomba-360",
   "./nosconocemos.html",
   "./nosconocemos.js?v=20261225-12-full-game-fixes",
   "./rompehielo.html",
