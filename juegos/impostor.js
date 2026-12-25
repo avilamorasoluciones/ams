@@ -7,6 +7,8 @@ const ImpostorGame = (() => {
   let usedWords = [];
   let usedWordsDate = "";
   let roles = [];
+  let matchRolesByName = {};
+  let matchImpostorCount = 0;
   let selectedCard = null;
   let impostorCounts = {};
   let impostorHintsEnabled = true;
@@ -41,7 +43,7 @@ const ImpostorGame = (() => {
   let lastTimerCueSecond = null;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "i-scr-lobby") {
-    window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: usedWordsDate || getLocalDateKey(), roles, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, matchMode, roundDurationSeconds, originalPlayers, expelledPlayers, roundVoteHistory, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
+    window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: usedWordsDate || getLocalDateKey(), roles, matchRolesByName, matchImpostorCount, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, matchMode, roundDurationSeconds, originalPlayers, expelledPlayers, roundVoteHistory, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
   }
 
   function $(id) {
@@ -1041,7 +1043,7 @@ const ImpostorGame = (() => {
     expelledPlayers = [];
     roundVoteHistory = [];
     impostorHintsEnabled = hintModeSelect.value !== "no-hints";
-    const minimum = matchMode === "continuity" ? (impostors * 2 + 2) : getMinimumPlayers(impostors);
+    const minimum = getMinimumPlayers(impostors);
 
     if (players.length < minimum) {
       const rule = matchMode === "continuity"
@@ -1084,6 +1086,15 @@ const ImpostorGame = (() => {
       const candidate = candidates[i];
       roles[candidate.index] = "impostor";
       impostorCounts[candidate.name] = Number(impostorCounts[candidate.name] || 0) + 1;
+    }
+    matchImpostorCount = impostors;
+    matchRolesByName = Object.fromEntries(players.map((name, index) => [name, roles[index]]));
+    if (roles.filter(role => role === "impostor").length !== impostors) {
+      roles = [];
+      matchRolesByName = {};
+      matchImpostorCount = 0;
+      alert("No se pudieron asignar correctamente los impostores. Inténtalo de nuevo.");
+      return;
     }
 
     currentIndex = 0;
@@ -1613,24 +1624,54 @@ const ImpostorGame = (() => {
 
   function continueMatchRound() {
     if ($("i-btnRestart")?.dataset.continuityFinal === "true") { restartGame(); return; }
+
+    // Compatibilidad con partidas guardadas antes de incorporar el mapa de roles.
+    // La asignación original se captura una sola vez y nunca se vuelve a sortear.
+    if (!matchRolesByName || !Object.keys(matchRolesByName).length) {
+      if (players.length !== roles.length) {
+        alert("No se puede continuar: la lista de jugadores y sus roles no coincide. Finaliza esta partida e inicia otra.");
+        return;
+      }
+      matchRolesByName = Object.fromEntries(players.map((name, index) => [name, roles[index]]));
+      matchImpostorCount = roles.filter(role => role === "impostor").length;
+    }
+
     const lastEliminated = expelledPlayers[expelledPlayers.length - 1];
     if (lastEliminated && !lastEliminated._removed) {
-      const index = players.indexOf(lastEliminated.name);
-      if (index >= 0) { players.splice(index, 1); roles.splice(index, 1); }
+      const eliminatedIndex = players.indexOf(lastEliminated.name);
+      if (eliminatedIndex >= 0) {
+        players.splice(eliminatedIndex, 1);
+        delete matchRolesByName[lastEliminated.name];
+      }
       lastEliminated._removed = true;
     }
-    const impostorCount = roles.filter(role=>role==="impostor").length;
+
+    // Reconstruir los roles por identidad, no por sorteo ni por posición anterior.
+    roles = players.map(name => matchRolesByName[name]);
+    if (roles.length !== players.length || roles.some(role => role !== "impostor" && role !== "civil")) {
+      alert("Se detectó una inconsistencia en los roles de esta partida. No se reasignarán automáticamente para evitar cambiar la identidad de los jugadores.");
+      return;
+    }
+
+    const impostorCount = roles.filter(role => role === "impostor").length;
     const innocentCount = roles.length - impostorCount;
-    const terminal = matchMode === "classic" ? (impostorCount === 0 || innocentCount === 0) : (players.length < 3 || impostorCount === 0 || impostorCount >= innocentCount);
+    const terminal = matchMode === "classic"
+      ? (impostorCount === 0 || innocentCount === 0)
+      : (impostorCount === 0 || impostorCount >= innocentCount);
     if (terminal) {
-      // Protección adicional: nunca iniciar una ronda en un estado terminal.
       if (matchMode === "continuity") finishContinuityEnd(); else restartGame();
       return;
     }
+
     selectedCard = pickCard();
     if (!selectedCard) return;
     currentIndex = 0;
     const civilIndexes = roles.map((role,index)=>role==="civil"?index:-1).filter(index=>index>=0);
+    if (!civilIndexes.length) {
+      if (matchMode === "continuity") finishContinuityEnd();
+      else restartGame();
+      return;
+    }
     starterIndex = civilIndexes[Math.floor(Math.random()*civilIndexes.length)];
     secondsLeft = roundDurationSeconds;
     timerRunning = false;
@@ -1724,6 +1765,8 @@ const ImpostorGame = (() => {
     voteTransitionTimeoutId = null;
 
     roles = [];
+    matchRolesByName = {};
+    matchImpostorCount = 0;
     expelledPlayers = [];
     roundVoteHistory = [];
     selectedCard = null;
@@ -1992,6 +2035,10 @@ const ImpostorGame = (() => {
       usedWordsDate = getLocalDateKey();
       saveUsedWords();
       roles = Array.isArray(saved.roles) ? saved.roles : [];
+      matchRolesByName = saved.matchRolesByName && typeof saved.matchRolesByName === "object" && !Array.isArray(saved.matchRolesByName)
+        ? saved.matchRolesByName
+        : Object.fromEntries((saved.players || []).map((name, index) => [name, roles[index]]));
+      matchImpostorCount = Number(saved.matchImpostorCount || roles.filter(role => role === "impostor").length);
       impostorCounts = saved.impostorCounts && typeof saved.impostorCounts === "object" ? saved.impostorCounts : {};
       impostorHintsEnabled = saved.impostorHintsEnabled !== false;
       matchMode = saved.matchMode === "continuity" ? "continuity" : "classic";
