@@ -1586,67 +1586,91 @@ const ImpostorGame = (() => {
         : "El más votado era inocente: el impostor se salvó.";
 
     const resultWasCatch = !tied && votedRole === "impostor";
-    title.textContent = resultWasCatch ? "¡ATRAPARON AL IMPOSTOR!" : (tied ? "¡EMPATE! GANA EL IMPOSTOR" : "¡GANÓ EL IMPOSTOR!");
+    title.textContent = resultWasCatch ? (impostors.length > 1 ? "¡ATRAPARON A UN IMPOSTOR!" : "¡ATRAPARON AL IMPOSTOR!") : (tied ? (impostors.length > 1 ? "¡EMPATE! GANAN LOS IMPOSTORES" : "¡EMPATE! GANA EL IMPOSTOR") : (impostors.length > 1 ? "¡GANARON LOS IMPOSTORES!" : "¡GANÓ EL IMPOSTOR!"));
     title.style.color = resultWasCatch ? "var(--success)" : "var(--danger)";
 
     const pages = [];
+    const impostorPlural = impostors.length !== 1;
+    const impostorNoun = impostorPlural ? "los impostores" : "el impostor";
+    const revealTitle = impostorPlural ? "Impostores reales" : "Impostor real";
+    const revealDescription = impostorPlural
+      ? "Estos eran los impostores asignados en la partida."
+      : "Esta era la persona que tenía el rol de impostor.";
+
+    // 1. La primera pantalla siempre comunica el desenlace sin rodeos.
     pages.push(`
       <section class="im-result-step-card im-result-hero">
         <div class="pass-art">${window.uiIcon("impostor")}</div>
-        <div class="label-muted">${resultWasCatch ? "Impostor descubierto" : "Resultado de la votación"}</div>
-        <h2 class="big-player-name">${escapeHTML(votedPlayer)}</h2>
-        <p class="muted strong-copy">${resultWasCatch ? "Sí era impostor." : (tied ? "La votación terminó en empate." : "La persona más votada era inocente.")}</p>
-      </section>
-    `);
-    pages.push(`
-      <section class="im-result-step-card panel-soft">
-        <div class="label-muted">Veredicto</div>
-        <h2 class="big-player-name">${escapeHTML(topVoted.player)} · ${topVoted.count} ${topVoted.count === 1 ? "voto" : "votos"}</h2>
-        <p class="muted strong-copy">${verdictText}</p>
+        <div class="label-muted">${resultWasCatch ? "¡Los inocentes ganaron!" : (tied ? "¡La votación terminó en empate!" : "¡Los impostores ganaron!")}</div>
+        <h2 class="big-player-name">${escapeHTML(tied ? "Empate" : votedPlayer)}</h2>
+        <p class="muted strong-copy">${resultWasCatch
+          ? (impostorPlural ? "La persona más votada era uno de los impostores." : "La persona más votada era el impostor.")
+          : (tied ? "Nadie obtuvo más votos que el resto de las personas señaladas." : "La persona más votada era inocente.")}</p>
       </section>
     `);
 
-    const historyChunks = chunkResultItems(voteDetails, 4);
-    if (historyChunks.length) historyChunks.forEach((chunk, i) => pages.push(`
-      <section class="im-result-step-card panel-soft">
-        <div class="label-muted">Historia de votos</div>
-        <p class="muted">Cada jugador → la persona por la que votó.</p>
-        <div class="im-result-list">${chunk.join("")}</div>
-        <p class="im-result-subprogress">Parte ${i + 1} de ${historyChunks.length}</p>
-      </section>
-    `));
-    else pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Historia de votos</div><p class="muted">Sin votos registrados.</p></section>');
+    // 2. El desenlace determina qué información se revela inmediatamente.
+    if (resultWasCatch) {
+      pages.push(`
+        <section class="im-result-step-card panel-soft im-result-reveal">
+          <div class="label-muted">${revealTitle}</div>
+          <div class="pass-art">${window.uiIcon("impostor")}</div>
+          <h2 class="big-player-name">${impostors.map(escapeHTML).join(" · ")}</h2>
+          <p class="muted strong-copy">${escapeHTML(votedPlayer)} fue descubierto. ${revealDescription}</p>
+        </section>
+      `);
+    } else {
+      pages.push(`
+        <section class="im-result-step-card panel-soft">
+          <div class="label-muted">¿Por qué ganaron ${impostorPlural ? "los impostores" : "el impostor"}?</div>
+          <h2 class="big-player-name">${tied ? "Empate en la votación" : `${escapeHTML(topVoted.player)} · ${topVoted.count} ${topVoted.count === 1 ? "voto" : "votos"}`}</h2>
+          <p class="muted strong-copy">${tied
+            ? `Los inocentes no lograron ponerse de acuerdo y ${impostorNoun} se salvaron.`
+            : `La persona más votada era inocente; ${impostorNoun} no fueron descubiertos.`}</p>
+        </section>
+      `);
+      pages.push(`
+        <section class="im-result-step-card panel-soft im-result-reveal">
+          <div class="label-muted">${revealTitle}</div>
+          <div class="pass-art">${window.uiIcon("impostor")}</div>
+          <h2 class="big-player-name">${impostors.map(escapeHTML).join(" · ")}</h2>
+          <p class="muted strong-copy">${revealDescription}</p>
+        </section>
+      `);
+    }
 
+    // 3. Después del desenlace y la revelación, se muestran las pruebas de la votación.
     const countChunks = chunkResultItems(voteSummary, 5);
     countChunks.forEach((chunk, i) => pages.push(`
       <section class="im-result-step-card panel-soft">
         <div class="label-muted">Votos recibidos</div>
-        <p class="muted">Todos los votos, incluidos los del inocente con más votos.</p>
+        <p class="muted">Así quedó el recuento completo de la votación.</p>
         <div class="im-result-list">${chunk.join("")}</div>
         <p class="im-result-subprogress">Parte ${i + 1} de ${countChunks.length}</p>
       </section>
     `));
 
-    pages.push(`
-      <section class="im-result-step-card panel-soft im-result-reveal">
-        <div class="label-muted">Impostor real</div>
-        <div class="pass-art">${window.uiIcon("impostor")}</div>
-        <h2 class="big-player-name">${impostors.map(escapeHTML).join(" · ")}</h2>
-        <p class="muted strong-copy">${impostors.length === 1 ? "Este era el impostor asignado en la partida." : "Estos eran los impostores asignados en la partida."}</p>
+    const historyChunks = chunkResultItems(voteDetails, 4);
+    if (historyChunks.length) historyChunks.forEach((chunk, i) => pages.push(`
+      <section class="im-result-step-card panel-soft">
+        <div class="label-muted">Quién votó por quién</div>
+        <p class="muted">El detalle de cada voto emitido.</p>
+        <div class="im-result-list">${chunk.join("")}</div>
+        <p class="im-result-subprogress">Parte ${i + 1} de ${historyChunks.length}</p>
       </section>
-    `);
+    `));
+    else pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Quién votó por quién</div><p class="muted">No hay votos registrados.</p></section>');
 
     const innocentChunks = chunkResultItems(innocentSummary, 5);
     if (innocentChunks.length) innocentChunks.forEach((chunk, i) => pages.push(`
       <section class="im-result-step-card panel-soft">
-        <div class="label-muted">Inocentes</div>
-        <p class="muted">Votos que recibió cada inocente.</p>
+        <div class="label-muted">Votos recibidos por los inocentes</div>
         <div class="im-result-innocents">${chunk.join("")}</div>
         <p class="im-result-subprogress">Parte ${i + 1} de ${innocentChunks.length}</p>
       </section>
     `));
-    else pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Inocentes</div><p class="muted">No hay inocentes registrados.</p></section>');
 
+    // 4. La palabra real cierra la revisión de la partida.
     pages.push(`
       <section class="im-result-step-card panel-soft im-result-word">
         <div class="label-muted">Palabra real</div>
