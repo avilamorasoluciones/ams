@@ -115,6 +115,13 @@ test("Only Impostor receives the locked viewport CSS; Tabú keeps natural flow",
 });
 
 
+test("All seven gameplay scripts parse as valid JavaScript", () => {
+  for (const game of ["bomba", "impostor", "nosconocemos", "rompehielo", "tabu", "verdadreto", "yonunca"]) {
+    const source = read("juegos/" + game + ".js");
+    assert.doesNotThrow(() => new vm.Script(source, { filename: "juegos/" + game + ".js" }));
+  }
+});
+
 test("Gameplay timers avoid redundant localStorage writes between displayed seconds", () => {
   const bomba = read("juegos/bomba.js");
   const impostor = read("juegos/impostor.js");
