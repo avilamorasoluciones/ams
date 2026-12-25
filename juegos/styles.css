@@ -5221,3 +5221,15 @@ body.light-theme:is(.game-tabu,.game-impostor,.game-bomba,.game-nosconocemos,.ga
     font-size: .96rem;
   }
 }
+
+
+/* Impostor: explicit vote selection feedback */
+body.game-impostor #i-uiVoteList .vote-btn.is-selected {
+  border-color: var(--primary, #7c5cff);
+  background: color-mix(in srgb, var(--primary, #7c5cff) 18%, var(--surface, #20283a));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary, #7c5cff) 28%, transparent);
+}
+body.game-impostor #i-btnConfirmVote:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
