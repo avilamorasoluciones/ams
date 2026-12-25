@@ -436,7 +436,8 @@ const GameSession = (() => {
       const data = JSON.parse(raw);
       const savedAt = Number(data?.savedAt);
       const allowedScreens = VALID_SCREENS[game];
-      const validScreen = Array.isArray(allowedScreens) && allowedScreens.includes(data?.screen);\n      const validState = validPayload(game, data);
+      const validScreen = Array.isArray(allowedScreens) && allowedScreens.includes(data?.screen);
+      const validState = validPayload(game, data);
       const age = Date.now() - savedAt;
       if (!data || !validScreen || !validState || !Number.isFinite(savedAt) || savedAt <= 0 || age > MAX_AGE || age < -MAX_FUTURE_SKEW) {
         localStorage.removeItem(key);
