@@ -6208,3 +6208,52 @@ body.game-impostor #i-scr-result .result-area {
   .im-result-step-card { min-height: 210px; padding: 18px 14px; }
   .im-result-list-item { gap: 6px; padding: 10px 8px; font-size: .9rem; }
 }
+
+
+/* AMS Games: keep cancel confirmation fully reachable on short mobile viewports. */
+body.cancel-confirm-open .game-cancel-screen.active {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9600 !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0 !important;
+  max-height: 100dvh;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  gap: 18px;
+  -webkit-overflow-scrolling: touch;
+}
+body.cancel-confirm-open .game-cancel-screen.active > .box,
+body.cancel-confirm-open .game-cancel-screen.active > .game-cancel-actions {
+  flex: 0 0 auto;
+  margin-block: auto 0;
+}
+body.cancel-confirm-open .game-cancel-screen.active > .box {
+  width: 100%;
+}
+body.cancel-confirm-open .game-cancel-screen.active .game-cancel-actions {
+  margin-top: 0;
+  padding-bottom: 2px;
+}
+@media (max-height: 560px) {
+  body.cancel-confirm-open .game-cancel-screen.active {
+    justify-content: flex-start;
+    gap: 12px;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  body.cancel-confirm-open .game-cancel-screen.active > .box {
+    margin-top: auto;
+  }
+  body.cancel-confirm-open .game-cancel-screen.active > .game-cancel-actions {
+    margin-bottom: auto;
+  }
+}
