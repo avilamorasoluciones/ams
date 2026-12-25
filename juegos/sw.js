@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-28-duplicate-action-guards";
+const CACHE_NAME = "ams-games-20261225-29-impostor-secret-scroll";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -11,7 +11,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=26",
-  "./styles.css?v=20261225-16-tabu-scroll-audit",
+  "./styles.css?v=20261225-17-impostor-secret-scroll",
   "./scripts.js?v=20261225-20-impostor-result-validation",
   "./datos.js?v=20261215-01",
   "./impostor.html",
