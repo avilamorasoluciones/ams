@@ -410,7 +410,8 @@ const GameSession = (() => {
             !data.selectedCard.word.trim() || typeof data.selectedCard.category !== "string" ||
             !Number.isInteger(data.currentIndex) || data.currentIndex < 0 || data.currentIndex > data.players.length ||
             !Number.isInteger(data.starterIndex) || data.starterIndex < 0 || data.starterIndex >= data.players.length ||
-            !Number.isFinite(Number(data.secondsLeft)) || Number(data.secondsLeft) < 0) return false;
+            !Number.isFinite(Number(data.secondsLeft)) || Number(data.secondsLeft) < 0 ||
+            (data.voteMethod !== undefined && !["secret", "voice"].includes(data.voteMethod))) return false;
         if (["i-scr-vote-pass", "i-scr-vote", "i-scr-result"].includes(data.screen)) {
           if (!Array.isArray(data.voteQueue) || data.voteQueue.length !== data.players.length ||
               new Set(data.voteQueue).size !== data.players.length ||
