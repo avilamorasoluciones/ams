@@ -6576,3 +6576,148 @@ body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-y
 body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent > .wrap > .section > .stack {
   width: 100%;
 }
+
+
+/* Bomba: cuatro orientaciones de lectura para jugar alrededor de una mesa. */
+.bomba-360-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px 15px;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.bomba-360-toggle input {
+  flex: 0 0 auto;
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.bomba-360-toggle span { display: grid; gap: 3px; }
+.bomba-360-toggle strong { font-size: .98rem; }
+.bomba-360-toggle small { color: var(--muted); font-size: .82rem; line-height: 1.35; }
+.bomba-word-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.bomba-word-copy { display: none; }
+body.game-bomba.bomba-360 #b-scr-game .bomba-game-card { overflow: visible !important; }
+body.game-bomba.bomba-360 .bomba-word-stage {
+  display: block;
+  min-height: clamp(280px, 48dvh, 440px);
+  isolation: isolate;
+  overflow: visible;
+}
+body.game-bomba.bomba-360 #b-txtWord { display: none; }
+body.game-bomba.bomba-360 .bomba-word-copy {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  max-width: 72%;
+  color: var(--text);
+  font-size: clamp(.95rem, 3.8vw, 1.35rem);
+  font-weight: 850;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  user-select: none;
+}
+body.game-bomba.bomba-360 .bomba-word-copy-top {
+  top: 7px;
+  left: 12px;
+  right: 12px;
+  max-width: none;
+  transform: rotate(180deg);
+}
+body.game-bomba.bomba-360 .bomba-word-copy-bottom {
+  right: 12px;
+  bottom: 7px;
+  left: 12px;
+  max-width: none;
+}
+body.game-bomba.bomba-360 .bomba-word-copy-left {
+  top: 50%;
+  left: 0;
+  width: min(58vw, 250px);
+  transform: translate(-43%, -50%) rotate(-90deg);
+}
+body.game-bomba.bomba-360 .bomba-word-copy-right {
+  top: 50%;
+  right: 0;
+  width: min(58vw, 250px);
+  transform: translate(43%, -50%) rotate(90deg);
+}
+body.game-bomba.bomba-360 #b-bombEmoji {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(76px, 20vw, 112px);
+  margin: 0;
+  transform: translate(-50%, -50%) !important;
+  pointer-events: none;
+}
+body.game-bomba.bomba-360 #b-bombEmoji .ui-icon { width: 100%; height: auto; }
+
+/* Impostor: the vote list owns scrolling; the confirm action stays reachable. */
+@media (max-width: 700px) {
+  body.game-impostor.playing #i-scr-vote.active {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+  }
+  body.game-impostor.playing #i-scr-vote.active > .box {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
+  }
+  body.game-impostor.playing #i-scr-vote .panel-soft {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  body.game-impostor.playing #i-uiVoteList {
+    display: grid !important;
+    flex: 1 1 0 !important;
+    min-height: 72px !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    position: relative !important;
+    z-index: 3 !important;
+    pointer-events: auto !important;
+    touch-action: pan-y !important;
+    overscroll-behavior: contain !important;
+  }
+  body.game-impostor.playing #i-uiVoteList .vote-btn {
+    position: relative !important;
+    z-index: 4 !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+  }
+  body.game-impostor.playing #i-btnConfirmVote {
+    position: relative !important;
+    z-index: 5 !important;
+    flex: 0 0 auto !important;
+    min-height: 50px !important;
+    margin-top: 0 !important;
+    pointer-events: auto !important;
+  }
+}
