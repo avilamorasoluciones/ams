@@ -1684,6 +1684,7 @@ const ImpostorGame = (() => {
     const addBtn = $("i-btnAddPlayer");
     const clearBtn = $("i-btnClearPlayers");
     const startBtn = $("i-btnStartGame");
+    const cancelMatchBtn = $("i-btnCancelMatch");
     const revealBtn = $("i-btnReveal");
     const hideBtn = $("i-btnHide");
     const pauseBtn = $("i-btnPause");
@@ -1720,6 +1721,9 @@ const ImpostorGame = (() => {
 
     if (startBtn) {
       startBtn.onclick = startGame;
+    }
+    if (cancelMatchBtn) {
+      cancelMatchBtn.onclick = () => { if (window.confirm("¿Cancelar la partida? Se perderá el progreso actual. Los participantes y la configuración se conservarán.")) returnToLobby(); };
     }
 
     if (revealBtn) {
