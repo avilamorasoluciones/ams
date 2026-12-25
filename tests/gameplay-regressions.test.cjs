@@ -37,8 +37,10 @@ test("Nos conocemos persists a serializable private-confirmation action and retu
 
 test("Tabú keeps undo snapshots out of the 250ms timer session writes", () => {
   const source = read("juegos/tabu.js");
-  const saveSession = source.match(/function saveSession\([^)]*\)\s*\{([\s\S]*?)\n  \}/)?.[1] || "";
-  assert.ok(saveSession, "Tabú saveSession must exist");
+  const saveSessionStart = source.indexOf("function saveSession(");
+  const saveSessionEnd = source.indexOf("\n  }", saveSessionStart);
+  const saveSession = source.slice(saveSessionStart, saveSessionEnd);
+  assert.ok(saveSessionStart >= 0 && saveSessionEnd > saveSessionStart, "Tabú saveSession must exist");
   assert.doesNotMatch(saveSession, /actionHistory/);
   assert.match(source, /MAX_UNDO_HISTORY = 12/);
   assert.match(source, /function persistActionHistory\(\)/);
