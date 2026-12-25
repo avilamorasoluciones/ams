@@ -201,6 +201,29 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   assert.equal(session.load("impostor"), null);
   assert.equal(storage.getItem("ams_game_session_v2_impostor"), null);
 
+  storage.setItem("ams_game_session_v2_impostor", JSON.stringify({
+    screen: "i-scr-vote", players: ["A", "B", "C"], roles: ["civil", "civil", "impostor"],
+    selectedCard: { word: "Luna", category: "Espacio" }, currentIndex: 3, starterIndex: 0, secondsLeft: 0,
+    voteQueue: [0, 1, 1], currentVoterIndex: 1, votes: {}, savedAt: Date.now()
+  }));
+  assert.equal(session.load("impostor"), null, "Impostor must reject duplicated voter queue indexes");
+  assert.equal(storage.getItem("ams_game_session_v2_impostor"), null);
+
+  session.save("impostor", {
+    screen: "i-scr-game", players: ["A", "B", "C"], roles: ["civil", "civil", "impostor"],
+    selectedCard: { word: "Luna", category: "Espacio" }, currentIndex: 3, starterIndex: 0, secondsLeft: 90,
+    timerRunning: true, voteQueue: [], votes: {}
+  });
+  assert.equal(session.load("impostor").currentIndex, 3, "Impostor must allow the post-handoff debate index");
+
+  storage.setItem("ams_game_session_v2_nosconocemos", JSON.stringify({
+    screen: "nc-scr-guess", players: ["A", "B", "C"], currentMainIndex: 8,
+    currentQuestion: { q: "Pregunta", opts: ["A", "B"] }, guesserQueue: ["B"], currentGuesser: "B",
+    mainAnswer: "A", guesses: {}, savedAt: Date.now()
+  }));
+  assert.equal(session.load("nosconocemos"), null, "Nos conocemos must reject an out-of-range main player index");
+  assert.equal(storage.getItem("ams_game_session_v2_nosconocemos"), null);
+
   storage.setItem("ams_game_session_v2_tabu", JSON.stringify({ screen: "t-scr-game", savedAt: "invalid" }));
   assert.equal(session.load("tabu"), null);
   assert.equal(storage.getItem("ams_game_session_v2_tabu"), null);
@@ -221,7 +244,7 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   assert.equal(session.load("yonunca").prompt, "Prueba");
 
   const validSessions = [
-    ["impostor", { screen: "i-scr-pass", players: ["A", "B", "C"], roles: ["civil", "civil", "impostor"], selectedCard: { word: "Luna", category: "Espacio" } }],
+    ["impostor", { screen: "i-scr-pass", players: ["A", "B", "C"], roles: ["civil", "civil", "impostor"], selectedCard: { word: "Luna", category: "Espacio" }, currentIndex: 0, starterIndex: 0, secondsLeft: 120 }],
     ["nosconocemos", { screen: "nc-scr-secret", players: ["A", "B", "C"], currentQuestion: { q: "Pregunta", opts: ["A", "B"] } }],
     ["rompehielo", { screen: "r-scr-game", pool: [], currentQuestion: { q: "Pregunta", cat: "Inicio" } }],
     ["tabu", { screen: "t-scr-teams", teams: [{ members: [] }, { members: [] }], pool: [] }],
