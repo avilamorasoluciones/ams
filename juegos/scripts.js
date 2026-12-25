@@ -416,7 +416,8 @@ const GameSession = (() => {
           (isRecord(data.currentWord) && typeof data.currentWord.word === "string" &&
             typeof data.currentWord.cat === "string" && Array.isArray(data.currentWord.forbidden));
         return Array.isArray(data.teams) && data.teams.length >= 2 &&
-          data.teams.every(team => isRecord(team)) && Array.isArray(data.pool) && validCurrentWord;
+          data.teams.every(team => isRecord(team)) && Array.isArray(data.pool) && validCurrentWord &&
+          (data.screen !== "t-scr-game" || isRecord(data.currentWord));
       }
       case "verdadreto":
         return Array.isArray(data.players) && data.players.length >= 2 &&
