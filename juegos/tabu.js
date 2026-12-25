@@ -339,6 +339,7 @@ const TabuGame = (() => {
   }
 
   function startGame() {
+    clearActionHistory();
     selectedCategories = readSelectedCategories();
     if (!window.PlayerRosterTools.ensureUnique(players)) return;
     if (!selectedCategories.length) return alert("Selecciona al menos una categoría para jugar.");
