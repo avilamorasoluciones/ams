@@ -193,7 +193,7 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   vm.runInContext(source.slice(start, end) + "\nwindow.GameSession = GameSession;", context);
 
   const session = context.window.GameSession;
-  session.save("bomba", { screen: "b-scr-game", word: "prueba" });
+  session.save("bomba", { screen: "b-scr-game", word: "prueba", pool: [] });
   assert.equal(session.load("bomba").word, "prueba");
 
   storage.setItem("ams_game_session_v2_impostor", "{not-json");
@@ -216,8 +216,28 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   assert.equal(session.load("verdadreto"), null);
   assert.equal(storage.getItem("ams_game_session_v2_verdadreto"), null);
 
-  session.save("yonunca", { screen: "yn-scr-game", prompt: "Prueba" });
+  session.save("yonunca", { screen: "yn-scr-game", prompt: "Prueba", pool: [] });
   assert.equal(session.load("yonunca").prompt, "Prueba");
+
+  const validSessions = [
+    ["impostor", { screen: "i-scr-pass", players: ["A", "B", "C"], roles: ["civil", "civil", "impostor"], selectedCard: { word: "Luna", category: "Espacio" } }],
+    ["nosconocemos", { screen: "nc-scr-secret", players: ["A", "B", "C"], currentQuestion: { q: "Pregunta", opts: ["A", "B"] } }],
+    ["rompehielo", { screen: "r-scr-game", pool: [], currentQuestion: { q: "Pregunta", cat: "Inicio" } }],
+    ["tabu", { screen: "t-scr-teams", teams: [{ members: [] }, { members: [] }], pool: [] }],
+    ["verdadreto", { screen: "vr-scr-choose", players: ["A", "B"], poolVerdad: [], poolReto: [] }]
+  ];
+  for (const [game, state] of validSessions) {
+    session.save(game, state);
+    assert.deepEqual(JSON.parse(JSON.stringify(session.load(game))), JSON.parse(JSON.stringify({ ...state, savedAt: session.load(game).savedAt })), game + " valid session should load");
+  }
+
+  storage.setItem("ams_game_session_v2_tabu", JSON.stringify({ screen: "t-scr-teams", teams: [null, {}], pool: [], savedAt: Date.now() }));
+  assert.equal(session.load("tabu"), null, "Tabú must reject null team entries");
+  assert.equal(storage.getItem("ams_game_session_v2_tabu"), null);
+
+  storage.setItem("ams_game_session_v2_impostor", JSON.stringify({ screen: "i-scr-pass", players: ["A", "B", "C"], roles: ["civil"], selectedCard: { word: "Luna", category: "Espacio" }, savedAt: Date.now() }));
+  assert.equal(session.load("impostor"), null, "Impostor must reject mismatched role/player arrays");
+  assert.equal(storage.getItem("ams_game_session_v2_impostor"), null);
 });
 
 
