@@ -36,9 +36,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Juegos Avila Mora" />
   <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml" />
-  <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=25";document.head.appendChild(m);}</script>
+  <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=26";document.head.appendChild(m);}</script>
   <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=20261225-11-gameplay-vertical-centering" />
+  <link rel="stylesheet" href="styles.css?v=20261225-12-full-game-fixes" />
   <style>
     .team-card { padding: 12px; border-radius: 12px; background: var(--player-bg); border: 1px solid var(--border-light); margin-bottom: 10px;}
     .team-name { font-weight: 900; color: var(--primary); margin-bottom: 6px; font-size: 1.1rem; }
@@ -441,7 +441,7 @@
               <div id="t-scr-lobby" class="im-screen active">
                 <div class="box stack">
                   <div class="inline-input-group">
-                    <input type="text" id="t-inpName" placeholder="Añadir jugador..." autocomplete="off" maxlength="40" />
+                    <input type="text" id="t-inpName" aria-label="Nombre del jugador" placeholder="Añadir jugador..." autocomplete="off" maxlength="40" />
                     <button type="button" class="btn btn-inline-square" id="t-btnAddPlayer"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#plus"></use></svg><span>Agregar</span></button>
                   </div>
                   
@@ -469,7 +469,7 @@
                 <div class="config-grid">
                   <div class="box stack compact">
                     <span class="label-muted">Equipos</span>
-                    <select id="t-selTeams">
+                    <select id="t-selTeams" aria-label="Cantidad de equipos">
                       <option value="2" selected>2 equipos</option>
                       <option value="3">3 equipos</option>
                       <option value="4">4 equipos</option>
@@ -478,7 +478,7 @@
                   </div>
                   <div class="box stack compact">
                     <span class="label-muted">Tiempo por turno</span>
-                    <select id="t-selTime">
+                    <select id="t-selTime" aria-label="Duración de cada turno">
                       <option value="30">30 segundos</option>
                       <option value="60" selected>60 segundos</option>
                       <option value="90">90 segundos</option>
@@ -486,7 +486,7 @@
                   </div>
                   <div class="box stack compact">
                     <span class="label-muted">Rondas</span>
-                    <select id="t-selRounds">
+                    <select id="t-selRounds" aria-label="Cantidad de rondas">
                       <option value="2">2 rondas</option>
                       <option value="3" selected>3 rondas</option>
                       <option value="5">5 rondas</option>
@@ -498,7 +498,7 @@
                   <legend>Modalidad de participación</legend>
                   <div class="box stack compact">
                     <label for="t-selRoleMode">¿Cómo quieren jugar?</label>
-                    <select id="t-selRoleMode">
+                    <select id="t-selRoleMode" aria-label="Modo de rotación de roles">
                       <option value="classic">👥 Normal — una persona da pistas y el resto adivina</option>
                       <option value="duel">🤝 Parejas — una da pistas y otra adivina</option>
                       <option value="half">🔀 50/50 — dos grupos intercambian funciones</option>
@@ -511,7 +511,7 @@
                   <legend>Orden de los equipos</legend>
                   <div class="box stack compact">
                     <label for="t-selTeamOrder">¿Cómo se alternan los turnos?</label>
-                    <select id="t-selTeamOrder">
+                    <select id="t-selTeamOrder" aria-label="Orden de los turnos">
                       <option value="blocks">⏩ Seguidos — un equipo completa sus turnos y luego sigue el otro</option>
                       <option value="alternate">🔁 Intercalados — los equipos se turnan</option>
                     </select>
@@ -644,8 +644,8 @@
     </div>
   </main>
   <script src="datos.js?v=20261215-01" defer></script>
-  <script src="scripts.js?v=20261223-11-review" defer></script>
-  <script src="tabu.js?v=20261224-03-deck-fix" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
+  <script src="scripts.js?v=20261225-12-full-game-fixes" defer></script>
+  <script src="tabu.js?v=20261225-12-full-game-fixes" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
 </body>
