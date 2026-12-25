@@ -13,6 +13,7 @@ const ImpostorGame = (() => {
   let matchMode = "classic";
   let roundDurationSeconds = 300;
   let expelledPlayers = [];
+  let roundVoteHistory = [];
 
   let currentIndex = 0;
   let starterIndex = 0;
@@ -39,7 +40,7 @@ const ImpostorGame = (() => {
   let lastTimerCueSecond = null;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "i-scr-lobby") {
-    window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: usedWordsDate || getLocalDateKey(), roles, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, matchMode, roundDurationSeconds, expelledPlayers, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
+    window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: usedWordsDate || getLocalDateKey(), roles, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, matchMode, roundDurationSeconds, expelledPlayers, roundVoteHistory, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
   }
 
   function $(id) {
@@ -1032,6 +1033,7 @@ const ImpostorGame = (() => {
     matchMode = modeSelect?.value === "continuity" ? "continuity" : "classic";
     roundDurationSeconds = debateTime;
     expelledPlayers = [];
+    roundVoteHistory = [];
     impostorHintsEnabled = hintModeSelect.value !== "no-hints";
     const minimum = matchMode === "continuity" ? (impostors * 2 + 2) : getMinimumPlayers(impostors);
 
@@ -1508,6 +1510,31 @@ const ImpostorGame = (() => {
     $("i-scr-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function recordRoundHistory(eliminatedName, eliminatedRole, tied, counts) {
+    const record = {
+      word: selectedCard?.word || "", category: selectedCard?.category || "",
+      players: players.slice(), roles: roles.slice(),
+      votes: {...votes}, voteQueue: voteQueue.slice(), counts: counts.slice(),
+      expelled: tied ? null : {name: eliminatedName, role: eliminatedRole}, tied: Boolean(tied)
+    };
+    const previous = roundVoteHistory[roundVoteHistory.length - 1];
+    if (previous && previous.word === record.word && JSON.stringify(previous.players) === JSON.stringify(record.players) && JSON.stringify(previous.votes) === JSON.stringify(record.votes)) return;
+    roundVoteHistory.push(record);
+  }
+
+  function buildVoteHistoryPage() {
+    const rounds = roundVoteHistory.map((round, index) => {
+      const details = round.voteQueue.map(voterIndex => {
+        const targetIndex = Number(round.votes[String(voterIndex)]);
+        if (!Number.isInteger(targetIndex) || !round.players[voterIndex] || !round.players[targetIndex]) return "";
+        return '<div class="box compact-surface im-result-list-item"><strong class="im-result-voter">'+escapeHTML(round.players[voterIndex])+'</strong><span class="muted" aria-hidden="true">→</span><strong>'+escapeHTML(round.players[targetIndex])+'</strong></div>';
+      }).filter(Boolean).join("");
+      const counts = round.players.map((player,i)=>({player,count:round.counts[i]||0})).sort((a,b)=>b.count-a.count).map(item=>'<div class="box compact-surface im-result-count-item"><span><strong>'+escapeHTML(item.player)+'</strong></span><strong>'+item.count+' '+(item.count===1?'voto':'votos')+'</strong></div>').join("");
+      const outcome = round.tied ? 'Empate, nadie expulsado' : 'Expulsado: '+escapeHTML(round.expelled?.name || '—')+' ('+(round.expelled?.role==='impostor'?'Impostor':'Inocente')+')';
+      return '<section class="im-result-step-card panel-soft"><div class="label-muted">Ronda '+(index+1)+' · '+escapeHTML(round.word||'Sin palabra')+'</div><p class="muted">'+outcome+'</p><div class="label-muted">Recuento</div><div class="im-result-list">'+counts+'</div><div class="label-muted">Quién votó por quién</div><div class="im-result-list">'+(details||'<p class="muted">Sin detalle de votos.</p>')+'</div></section>';
+    }).join("");
+    return '<section class="im-result-step-card panel-soft"><div class="label-muted">Historial completo de votaciones</div><p class="muted">Recuento y detalle de cada ronda de esta partida.</p>'+rounds+'</section>';
+  }
   function chunkResultItems(items, size = 4) {
     const chunks = [];
     for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size));
@@ -1544,8 +1571,10 @@ const ImpostorGame = (() => {
         pages.push(`<section class="im-result-step-card panel-soft"><div class="label-muted">La partida continúa</div><h2 class="big-player-name">Quedan ${players.length - 1} jugadores</h2><p class="muted strong-copy">Los supervivientes conservan exactamente sus roles. En la siguiente ronda recibirán una palabra nueva y el temporizador volverá a empezar.</p><p class="muted">Impostores restantes: ${remainingImpostors} · Inocentes restantes: ${remainingCrew}</p></section>`);
       }
     }
+    recordRoundHistory(eliminatedName, eliminatedRole, tied, counts);
     const ranking = players.map((player, playerIndex) => ({player, count:counts[playerIndex] || 0})).sort((a,b)=>b.count-a.count);
     pages.push(`<section class="im-result-step-card panel-soft"><div class="label-muted">Recuento de votos</div><div class="im-result-list">${ranking.map(item=>`<div class="box compact-surface im-result-count-item"><span><strong>${escapeHTML(item.player)}</strong></span><strong>${item.count} ${item.count===1?"voto":"votos"}</strong></div>`).join("")}</div></section>`);
+    if (finalRound) pages.push(buildVoteHistoryPage());
     resultSteps = pages;
     resultStepIndex = 0;
     renderResultStep();
@@ -1624,6 +1653,7 @@ const ImpostorGame = (() => {
     const impostorsWin = !tied && role !== "impostor";
     const finalRound = crewWin || impostorsWin;
     if (!tied && !expelledPlayers.some(item => item.name === name && item.role === role && !item._removed)) expelledPlayers.push({name:name,role:role});
+    recordRoundHistory(name, role, tied, counts);
     const title = $("i-txtResultTitle");
     if (!title) return;
     title.textContent = crewWin ? "¡LOS INOCENTES GANARON!" : impostorsWin ? "¡GANARON LOS IMPOSTORES!" : tied ? "¡VOTACIÓN EMPATADA!" : "¡IMPOSTOR EXPULSADO!";
@@ -1640,6 +1670,7 @@ const ImpostorGame = (() => {
     const ranking = players.map((player,i)=>({player:player,count:counts[i]||0})).sort((a,b)=>b.count-a.count);
     pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Recuento de votos</div><div class="im-result-list">'+ranking.map(item=>'<div class="box compact-surface im-result-count-item"><span><strong>'+escapeHTML(item.player)+'</strong></span><strong>'+item.count+' '+(item.count===1?"voto":"votos")+'</strong></div>').join("")+'</div></section>');
     pages.push('<section class="im-result-step-card panel-soft im-result-word"><div class="label-muted">Palabra de esta ronda</div><h2 class="big-player-name">'+escapeHTML(selectedCard && selectedCard.word || "—")+'</h2><p class="muted">Categoría: '+escapeHTML(selectedCard && selectedCard.category || "—")+'</p></section>');
+    if (finalRound) pages.push(buildVoteHistoryPage());
     resultSteps=pages; resultStepIndex=0; renderResultStep();
     const restart=$("i-btnRestart"); if(restart){restart.dataset.continuityFinal=finalRound?"true":"false";restart.innerHTML=finalRound?window.uiIcon("refresh")+'<span>Nueva partida</span>':window.uiIcon("play")+'<span>Continuar partida</span>';}
     const back=$("i-btnBackLobby"); if(back) back.innerHTML=window.uiIcon("home")+'<span>Finalizar partida</span>';
@@ -1659,6 +1690,8 @@ const ImpostorGame = (() => {
     voteTransitionTimeoutId = null;
 
     roles = [];
+    expelledPlayers = [];
+    roundVoteHistory = [];
     selectedCard = null;
     currentIndex = 0;
     timerRunning = false;
@@ -1917,6 +1950,7 @@ const ImpostorGame = (() => {
       matchMode = saved.matchMode === "continuity" ? "continuity" : "classic";
       roundDurationSeconds = Number(saved.roundDurationSeconds || 300);
       expelledPlayers = Array.isArray(saved.expelledPlayers) ? saved.expelledPlayers : [];
+      roundVoteHistory = Array.isArray(saved.roundVoteHistory) ? saved.roundVoteHistory : [];
       selectedCard = saved.selectedCard;
       currentIndex = Number(saved.currentIndex || 0);
       starterIndex = Number(saved.starterIndex || 0);
