@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261224-11-impostor-comfort";
+const CACHE_NAME = "ams-games-20261224-12-private-vote-handoff";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -11,11 +11,11 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=25",
-  "./styles.css?v=20261224-06-impostor-comfort",
+  "./styles.css?v=20261224-07-private-vote-handoff",
   "./scripts.js?v=20261223-11-review",
   "./datos.js?v=20261215-01",
   "./impostor.html",
-  "./impostor.js?v=20261224-03-impostor-comfort",
+  "./impostor.js?v=20261224-04-private-vote-handoff",
   "./bomba.html",
   "./bomba.js?v=20261224-01-word-change-sound",
   "./nosconocemos.html",
