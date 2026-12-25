@@ -1,4 +1,5 @@
 const YoNuncaGame = (() => {
+  let cancelReturnScreen = "yn-scr-lobby";
   let pool = [];
 
   function $(id) { return document.getElementById(id); }
@@ -43,7 +44,32 @@ const YoNuncaGame = (() => {
     $("yn-btnNext").onclick = nextTurn;
     const endGame = () => { window.GameSession?.clear("yonunca"); changeScreen("yn-scr-lobby"); };
     $("yn-btnEnd").onclick = endGame;
-    $("yn-btnCancelMatch").onclick = () => { if (window.confirm("¿Cancelar la partida? Se perderá el progreso actual. Los participantes y la configuración se conservarán.")) endGame(); };
+
+    const requestCancelMatch = () => {
+      cancelReturnScreen = document.querySelector(".im-screen.active")?.id || "yn-scr-lobby";
+      document.body.classList.add("cancel-confirm-open");
+      changeScreen("yn-scr-cancel");
+      saveSession(cancelReturnScreen);
+    };
+    const keepMatch = () => {
+      document.body.classList.remove("cancel-confirm-open");
+      changeScreen(cancelReturnScreen || "yn-scr-lobby");
+    };
+    const confirmCancelMatch = () => {
+      document.body.classList.remove("cancel-confirm-open");
+      endGame();
+    };
+    $("yn-btnCancelMatch").onclick = requestCancelMatch;
+    $("yn-btnKeepMatch").onclick = keepMatch;
+    $("yn-btnConfirmCancel").onclick = confirmCancelMatch;
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.querySelector(".im-screen.active")?.id === "yn-scr-cancel") {
+        event.preventDefault();
+        keepMatch();
+      }
+    });
+
+
     window.GameSession?.register(saveSession);
     const saved = window.GameSession?.load("yonunca");
     if (saved?.screen === "yn-scr-game" && saved?.prompt) {
