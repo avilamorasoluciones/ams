@@ -9,7 +9,7 @@
     "window-controls-overlay",
     "standalone"
   ],
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#080705",
   "theme_color": "#241800",
   "lang": "es",
