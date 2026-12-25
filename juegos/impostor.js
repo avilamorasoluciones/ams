@@ -13,6 +13,7 @@ const ImpostorGame = (() => {
   let matchMode = "classic";
   let roundDurationSeconds = 300;
   let expelledPlayers = [];
+  let originalPlayers = [];
   let roundVoteHistory = [];
 
   let currentIndex = 0;
@@ -40,7 +41,7 @@ const ImpostorGame = (() => {
   let lastTimerCueSecond = null;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "i-scr-lobby") {
-    window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: usedWordsDate || getLocalDateKey(), roles, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, matchMode, roundDurationSeconds, expelledPlayers, roundVoteHistory, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
+    window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: usedWordsDate || getLocalDateKey(), roles, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, matchMode, roundDurationSeconds, originalPlayers, expelledPlayers, roundVoteHistory, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
   }
 
   function $(id) {
@@ -1045,6 +1046,7 @@ const ImpostorGame = (() => {
       return;
     }
     if (!window.PlayerRosterTools.ensureUnique(players)) return;
+    originalPlayers = players.slice();
     selectedCard = pickCard();
 
     if (!selectedCard) {
@@ -1697,6 +1699,11 @@ const ImpostorGame = (() => {
     finishClassicRound(index, voteCounts, tied);
   }
   function restartGame() {
+    if (Array.isArray(originalPlayers) && originalPlayers.length) {
+      players = originalPlayers.slice();
+      savePlayers();
+    }
+    originalPlayers = [];
     resultSteps = [];
     resultStepIndex = 0;
     if ($("i-btnRestart")) { $("i-btnRestart").dataset.continuityFinal = "false"; $("i-btnRestart").innerHTML = `${window.uiIcon("refresh")}<span>Nueva ronda</span>`; }
@@ -1966,6 +1973,9 @@ const ImpostorGame = (() => {
       matchMode = saved.matchMode === "continuity" ? "continuity" : "classic";
       roundDurationSeconds = Number(saved.roundDurationSeconds || 300);
       expelledPlayers = Array.isArray(saved.expelledPlayers) ? saved.expelledPlayers : [];
+      originalPlayers = Array.isArray(saved.originalPlayers) && saved.originalPlayers.length
+        ? saved.originalPlayers.slice()
+        : [...new Set([...expelledPlayers.map(item => item.name), ...saved.players].filter(Boolean))];
       roundVoteHistory = Array.isArray(saved.roundVoteHistory) ? saved.roundVoteHistory : [];
       selectedCard = saved.selectedCard;
       currentIndex = Number(saved.currentIndex || 0);
