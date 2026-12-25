@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261224-14-one-screen-protocol";
+const CACHE_NAME = "ams-games-20261224-15-impostor-modal-clean";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -11,7 +11,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=25",
-  "./styles.css?v=20261224-09-one-screen-protocol",
+  "./styles.css?v=20261224-10-impostor-modal-clean",
   "./scripts.js?v=20261223-11-review",
   "./datos.js?v=20261215-01",
   "./impostor.html",
