@@ -6548,7 +6548,7 @@ body.game-impostor #i-scr-vote .impostor-vote-grid {
   width: 100%;
   min-width: 0;
   min-height: 0;
-  max-height: 100%;
+  max-height: min(58dvh, 560px);
   padding: 3px 3px 8px;
   overflow-x: hidden;
   overflow-y: auto;
