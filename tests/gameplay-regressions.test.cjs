@@ -91,6 +91,44 @@ test("Impostor offers voice and secret voting with the same tally flow", () => {
   assert.match(styles, /\.im-vote-mode-grid/);
   assert.match(script, /else if \(saved\.timerRunning && secondsLeft <= 0\) \{\s*timerRunning = false;[\s\S]*?updatePauseButton\(false\);\s*saveSession\("i-scr-game"\);/);
 });
+test("Game pages use one social metadata set and share the offline stylesheet version", () => {
+  const pages = ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"];
+  for (const page of pages) {
+    const html = read("juegos/" + page);
+    for (const [tag, pattern] of [
+      ["Open Graph title", /<meta property="og:title"/g],
+      ["Open Graph URL", /<meta property="og:url"/g],
+      ["Open Graph locale", /<meta property="og:locale"/g],
+      ["Open Graph image type", /<meta property="og:image:type"/g],
+      ["Twitter card", /<meta name="twitter:card"/g],
+      ["Description", /<meta name="description"/g]
+    ]) assert.equal((html.match(pattern) || []).length, 1, page + " must have one " + tag);
+    assert.match(html, /styles\.css\?v=20261225-25-games-cleanup/);
+    assert.equal(html.charCodeAt(0) === 0xfeff, false, page + " must not contain a UTF-8 BOM");
+  }
+  const worker = read("juegos/sw.js");
+  assert.match(worker, /styles\.css\?v=20261225-25-games-cleanup/);
+  assert.match(worker, /ams-scrollbar\.css\?v=20261213-1/);
+  const manifest = JSON.parse(read("juegos/manifest.webmanifest"));
+  assert.ok(manifest.icons.every(icon => icon.src === "../img/AMS-circle.svg?v=3"));
+});
+
+test("Game scripts and styles do not retain unreachable Impostor confirmation code or unused placeholders", () => {
+  const impostor = read("juegos/impostor.js");
+  const impostorHtml = read("juegos/impostor.html");
+  const styles = read("juegos/styles.css");
+  for (const dead of ["STORAGE_PLAYERS", "STORAGE_USED_DATE", "IMPOSTOR_HINTS", "openActionConfirmation", "closeActionConfirmation", "createRoles", "chunkResultItems", "cancelScreenPlaceholder"]) {
+    assert.equal(impostor.includes(dead), false, "Unexpected unused Impostor symbol: " + dead);
+  }
+  assert.doesNotMatch(impostorHtml, /i-scr-confirm|i-actionModal/);
+  assert.doesNotMatch(styles, /im-action-modal|im-confirm-screen|im-confirm-panel|im-confirm-actions/);
+  for (const page of ["bomba.js", "nosconocemos.js", "rompehielo.js", "tabu.js", "verdadreto.js", "yonunca.js"]) {
+    const source = read("juegos/" + page);
+    assert.doesNotMatch(source, /cancelScreenPlaceholder/);
+    if (["nosconocemos.js", "tabu.js", "verdadreto.js"].includes(page)) assert.doesNotMatch(source, /STORAGE_KEY/);
+  }
+});
+
 test("Game setup controls have accessible names", () => {
   const controls = [
     ["juegos/impostor.html", ["i-inpName", "i-selImposters", "i-selTime", "i-selHintMode"]],
@@ -112,7 +150,7 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   const manifest = JSON.parse(read("juegos/manifest.webmanifest"));
   assert.equal(manifest.orientation, "any");
   const worker = read("juegos/sw.js");
-  assert.match(worker, /styles\.css\?v=20261225-24-impostor-vote-methods/);
+  assert.match(worker, /styles\.css\?v=20261225-25-games-cleanup/);
   assert.match(worker, /scripts\.js\?v=20261225-20-impostor-result-validation/);
   assert.match(worker, /verdadreto\.js\?v=20261225-02-action-guard/);
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
@@ -121,7 +159,7 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   assert.match(worker, /tabu\.js\?v=20261225-13-session-save-throttle/);
   for (const page of ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"]) {
     const html = read("juegos/" + page);
-    assert.match(html, page === "impostor.html" ? /styles\.css\?v=20261225-24-impostor-vote-methods/ : /styles\.css\?v=20261225-17-impostor-secret-scroll/);
+    assert.match(html, /styles\.css\?v=20261225-25-games-cleanup/);
   }
   assert.match(read("juegos/bomba.html"), /bomba\.js\?v=20261225-14-session-save-throttle/);
   assert.match(read("juegos/impostor.html"), /impostor\.js\?v=20261225-40-vote-methods-final/);
