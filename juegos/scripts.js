@@ -396,7 +396,11 @@ const GameSession = (() => {
 
     switch (game) {
       case "bomba":
-        return typeof data.word === "string" && data.word.length > 0 && Array.isArray(data.pool);
+        return typeof data.word === "string" && data.word.trim().length > 0 && Array.isArray(data.pool) &&
+          Number.isFinite(Number(data.timeRemaining)) && Number(data.timeRemaining) >= 0 &&
+          Number.isFinite(Number(data.roundEndsAt)) && Number(data.roundEndsAt) >= 0 &&
+          Number.isFinite(Number(data.roundTotalTime)) && Number(data.roundTotalTime) > 0 &&
+          Number.isFinite(Number(data.nextCategoryChangeAt)) && Number(data.nextCategoryChangeAt) >= 0;
       case "impostor": {
         if (!Array.isArray(data.players) || data.players.length < 3 ||
             !Array.isArray(data.roles) || data.roles.length !== data.players.length ||
