@@ -6391,6 +6391,8 @@ body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-y
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
+    gap: 6px !important;
+    padding: 4px 2px !important;
     min-height: 0 !important;
     height: 100% !important;
     overflow: hidden !important;
@@ -6400,6 +6402,8 @@ body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-y
     display: flex !important;
     flex: 1 1 0 !important;
     flex-direction: column !important;
+    padding: 9px 8px !important;
+    gap: 7px !important;
     min-height: 0 !important;
     height: 100% !important;
     overflow: visible !important;
@@ -6410,6 +6414,8 @@ body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-y
     flex: 1 1 0 !important;
     flex-direction: column !important;
     min-height: 0 !important;
+    padding: 8px !important;
+    gap: 5px !important;
     overflow: hidden !important;
   }
   body.game-impostor.playing #i-uiVoteList {
@@ -6589,21 +6595,6 @@ body.game-impostor #i-scr-vote #i-btnConfirmVote {
   min-height: 54px;
 }
 @media (max-width: 700px) {
-  body.game-impostor.playing #i-scr-vote.active {
-    justify-content: flex-start !important;
-    gap: 6px !important;
-    padding: 4px 2px !important;
-  }
-  body.game-impostor.playing #i-scr-vote.active > .box {
-    flex: 1 1 0;
-    padding: 9px 8px !important;
-    gap: 7px !important;
-  }
-  body.game-impostor.playing #i-scr-vote .panel-soft {
-    flex: 1 1 0;
-    padding: 8px !important;
-    gap: 5px !important;
-  }
   body.game-impostor.playing #i-scr-vote .impostor-vote-grid {
     gap: 7px;
     padding: 2px 2px 8px;
