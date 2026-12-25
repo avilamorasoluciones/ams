@@ -6399,9 +6399,18 @@ body.game-impostor.playing .shell > .stack {
   box-shadow: 0 8px 26px rgba(0,0,0,.24);
   font-weight: 900;
 }
-body.playing .game-global-cancel { display: flex; }
-body:is(.game-bomba,.game-nosconocemos,.game-rompehielo,.game-verdadreto,.game-yonunca).playing #mainContent {
-  padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+/* Solo estos dos juegos conservan el botón global de cancelar.
+   En los demás ya existe una acción propia para detener/finalizar la partida. */
+body.playing .game-global-cancel { display: none; }
+body:is(.game-nosconocemos,.game-verdadreto).playing .game-global-cancel {
+  display: flex;
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 68px));
+}
+body:is(.game-nosconocemos,.game-verdadreto).playing #mainContent {
+  padding-bottom: calc(154px + env(safe-area-inset-bottom)) !important;
+}
+body:is(.game-bomba,.game-rompehielo,.game-yonunca).playing .game-global-cancel {
+  display: none !important;
 }
 body.cancel-confirm-open .game-global-cancel,
 .game-global-cancel[hidden] { display: none !important; }
