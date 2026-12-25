@@ -1,4 +1,5 @@
 const RompehieloGame = (() => {
+  let cancelReturnScreen = "r-scr-lobby";
   let pool = [];
   let currentQuestion = null;
 
@@ -56,7 +57,32 @@ const RompehieloGame = (() => {
     $("r-btnNext").onclick = nextQuestion;
     const endGame = () => { window.GameSession?.clear("rompehielo"); changeScreen("r-scr-lobby"); };
     $("r-btnEnd").onclick = endGame;
-    $("r-btnCancelMatch").onclick = () => { if (window.confirm("¿Cancelar la partida? Se perderá el progreso actual. Los participantes y la configuración se conservarán.")) endGame(); };
+
+    const requestCancelMatch = () => {
+      cancelReturnScreen = document.querySelector(".im-screen.active")?.id || "r-scr-lobby";
+      document.body.classList.add("cancel-confirm-open");
+      changeScreen("r-scr-cancel");
+      saveSession(cancelReturnScreen);
+    };
+    const keepMatch = () => {
+      document.body.classList.remove("cancel-confirm-open");
+      changeScreen(cancelReturnScreen || "r-scr-lobby");
+    };
+    const confirmCancelMatch = () => {
+      document.body.classList.remove("cancel-confirm-open");
+      endGame();
+    };
+    $("r-btnCancelMatch").onclick = requestCancelMatch;
+    $("r-btnKeepMatch").onclick = keepMatch;
+    $("r-btnConfirmCancel").onclick = confirmCancelMatch;
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.querySelector(".im-screen.active")?.id === "r-scr-cancel") {
+        event.preventDefault();
+        keepMatch();
+      }
+    });
+
+
     window.GameSession?.register(saveSession);
     if (!restoreSession(window.GameSession?.load("rompehielo"))) changeScreen("r-scr-lobby");
   }
