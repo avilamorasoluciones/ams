@@ -397,17 +397,37 @@ const GameSession = (() => {
     switch (game) {
       case "bomba":
         return typeof data.word === "string" && data.word.length > 0 && Array.isArray(data.pool);
-      case "impostor":
-        return Array.isArray(data.players) && data.players.length >= 3 &&
-          Array.isArray(data.roles) && data.roles.length === data.players.length &&
-          data.roles.every(role => role === "civil" || role === "impostor") &&
-          data.roles.includes("impostor") &&
-          isRecord(data.selectedCard) && typeof data.selectedCard.word === "string" &&
-          typeof data.selectedCard.category === "string";
+      case "impostor": {
+        if (!Array.isArray(data.players) || data.players.length < 3 ||
+            !Array.isArray(data.roles) || data.roles.length !== data.players.length ||
+            !data.roles.every(role => role === "civil" || role === "impostor") ||
+            !data.roles.includes("impostor") ||
+            !isRecord(data.selectedCard) || typeof data.selectedCard.word !== "string" ||
+            !data.selectedCard.word.trim() || typeof data.selectedCard.category !== "string" ||
+            !Number.isInteger(data.currentIndex) || data.currentIndex < 0 || data.currentIndex >= data.players.length ||
+            !Number.isInteger(data.starterIndex) || data.starterIndex < 0 || data.starterIndex >= data.players.length ||
+            !Number.isFinite(Number(data.secondsLeft)) || Number(data.secondsLeft) < 0) return false;
+        if (["i-scr-vote-pass", "i-scr-vote"].includes(data.screen)) {
+          if (!Array.isArray(data.voteQueue) || data.voteQueue.length !== data.players.length ||
+              new Set(data.voteQueue).size !== data.players.length ||
+              !data.voteQueue.every(index => Number.isInteger(index) && index >= 0 && index < data.players.length) ||
+              !Number.isInteger(data.currentVoterIndex) || data.currentVoterIndex < 0 || data.currentVoterIndex >= data.voteQueue.length) return false;
+          if (!isRecord(data.votes) || Object.entries(data.votes).some(([voter, target]) =>
+            !Number.isInteger(Number(voter)) || Number(voter) < 0 || Number(voter) >= data.players.length ||
+            !Number.isInteger(target) || target < 0 || target >= data.players.length)) return false;
+        }
+        return true;
+      }
       case "nosconocemos":
         return Array.isArray(data.players) && data.players.length >= 3 &&
+          Number.isInteger(data.currentMainIndex) && data.currentMainIndex >= 0 && data.currentMainIndex < data.players.length &&
           isRecord(data.currentQuestion) && typeof data.currentQuestion.q === "string" &&
-          Array.isArray(data.currentQuestion.opts) && data.currentQuestion.opts.length > 0;
+          Array.isArray(data.currentQuestion.opts) && data.currentQuestion.opts.length > 0 &&
+          Array.isArray(data.guesserQueue) && data.guesserQueue.every(name => data.players.includes(name)) &&
+          (data.currentGuesser === "" || data.players.includes(data.currentGuesser)) &&
+          typeof data.mainAnswer === "string" &&
+          isRecord(data.guesses) && Object.entries(data.guesses).every(([name, answer]) =>
+            data.players.includes(name) && typeof answer === "string");
       case "rompehielo":
         return Array.isArray(data.pool) && isRecord(data.currentQuestion) &&
           typeof data.currentQuestion.q === "string" && typeof data.currentQuestion.cat === "string";
@@ -421,9 +441,12 @@ const GameSession = (() => {
       }
       case "verdadreto":
         return Array.isArray(data.players) && data.players.length >= 2 &&
+          Number.isInteger(data.currentPlayerIndex) && data.currentPlayerIndex >= 0 && data.currentPlayerIndex < data.players.length &&
+          Number.isInteger(data.turnsPlayed) && data.turnsPlayed >= 0 &&
+          Number.isInteger(data.maxTurns) && data.maxTurns >= 0 &&
           Array.isArray(data.poolVerdad) && Array.isArray(data.poolReto) &&
           (data.screen !== "vr-scr-action" ||
-            (typeof data.actionText === "string" && ["verdad", "reto"].includes(data.actionType)));
+            (typeof data.actionText === "string" && data.actionText.length > 0 && ["verdad", "reto"].includes(data.actionType)));
       case "yonunca":
         return Array.isArray(data.pool) && typeof data.prompt === "string" && data.prompt.length > 0;
       default:
