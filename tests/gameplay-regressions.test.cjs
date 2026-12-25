@@ -130,6 +130,34 @@ test("Game scripts and styles do not retain unreachable Impostor confirmation co
   }
 });
 
+test("Every game script parses, page IDs are unique, and game datasets contain no duplicate entries", () => {
+  const pages = ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"];
+  for (const page of pages) {
+    const html = read("juegos/" + page);
+    const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length, "Duplicate HTML id in " + page);
+  }
+  for (const file of ["datos.js", "scripts.js", "bomba.js", "impostor.js", "nosconocemos.js", "rompehielo.js", "tabu.js", "verdadreto.js", "yonunca.js"]) {
+    assert.doesNotThrow(() => new vm.Script(read("juegos/" + file), { filename: file }), "Syntax error in " + file);
+  }
+  const data = vm.runInNewContext(read("juegos/datos.js") + "\\n;({ DB_NOS_CONOCEMOS, DB_ROMPEHIELO, DB_IMPOSTOR, DB_YONUNCA, DB_VERDADRETO, DB_BOMBA, DB_TABU })");
+  const datasets = [
+    ["Nos conocemos", data.DB_NOS_CONOCEMOS.map(item => item.q)],
+    ["Rompehielo", data.DB_ROMPEHIELO.map(item => item.q)],
+    ["Impostor", Object.values(data.DB_IMPOSTOR).flat().map(item => item[1])],
+    ["Yo nunca", data.DB_YONUNCA],
+    ["Verdad o reto", Object.values(data.DB_VERDADRETO).flat()],
+    ["Bomba", data.DB_BOMBA],
+    ["Tabú", data.DB_TABU.map(item => item.word)]
+  ];
+  for (const [name, items] of datasets) {
+    assert.ok(items.length > 0, name + " must contain game content");
+    assert.equal(new Set(items).size, items.length, name + " contains duplicate entries");
+  }
+  assert.ok(data.DB_TABU.every(item => item.word && Array.isArray(item.forbidden) && item.forbidden.length > 0), "Every Tabú card needs a word and forbidden terms");
+  assert.ok(Object.values(data.DB_IMPOSTOR).flat().every(item => Array.isArray(item) && item.length === 2), "Every Impostor card needs an icon and a word");
+});
+
 test("Game setup controls have accessible names", () => {
   const controls = [
     ["juegos/impostor.html", ["i-inpName", "i-selImposters", "i-selTime", "i-selHintMode"]],
