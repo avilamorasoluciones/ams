@@ -400,21 +400,29 @@ const GameSession = (() => {
       case "impostor":
         return Array.isArray(data.players) && data.players.length >= 3 &&
           Array.isArray(data.roles) && data.roles.length === data.players.length &&
+          data.roles.every(role => role === "civil" || role === "impostor") &&
+          data.roles.includes("impostor") &&
           isRecord(data.selectedCard) && typeof data.selectedCard.word === "string" &&
           typeof data.selectedCard.category === "string";
       case "nosconocemos":
         return Array.isArray(data.players) && data.players.length >= 3 &&
           isRecord(data.currentQuestion) && typeof data.currentQuestion.q === "string" &&
-          Array.isArray(data.currentQuestion.opts);
+          Array.isArray(data.currentQuestion.opts) && data.currentQuestion.opts.length > 0;
       case "rompehielo":
         return Array.isArray(data.pool) && isRecord(data.currentQuestion) &&
           typeof data.currentQuestion.q === "string" && typeof data.currentQuestion.cat === "string";
-      case "tabu":
+      case "tabu": {
+        const validCurrentWord = data.currentWord == null ||
+          (isRecord(data.currentWord) && typeof data.currentWord.word === "string" &&
+            typeof data.currentWord.cat === "string" && Array.isArray(data.currentWord.forbidden));
         return Array.isArray(data.teams) && data.teams.length >= 2 &&
-          data.teams.every(team => isRecord(team)) && Array.isArray(data.pool);
+          data.teams.every(team => isRecord(team)) && Array.isArray(data.pool) && validCurrentWord;
+      }
       case "verdadreto":
         return Array.isArray(data.players) && data.players.length >= 2 &&
-          Array.isArray(data.poolVerdad) && Array.isArray(data.poolReto);
+          Array.isArray(data.poolVerdad) && Array.isArray(data.poolReto) &&
+          (data.screen !== "vr-scr-action" ||
+            (typeof data.actionText === "string" && ["verdad", "reto"].includes(data.actionType)));
       case "yonunca":
         return Array.isArray(data.pool) && typeof data.prompt === "string" && data.prompt.length > 0;
       default:
