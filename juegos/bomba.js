@@ -12,6 +12,7 @@ const BombaGame = (() => {
   let cancelRemainingMs = 0;
   let cancelCategoryRemainingMs = 0;
   let categorySoundUntil = 0;
+  let lastSavedElapsedSecond = -1;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "b-scr-lobby") {
     window.GameSession?.save("bomba", { pool, word: $("b-txtWord")?.textContent || "", screen, timeRemaining, roundEndsAt, roundTotalTime, halfWarningPlayed, nextCategoryChangeAt });
@@ -129,6 +130,7 @@ const BombaGame = (() => {
   }
 
   function startTicks(totalTime) {
+    lastSavedElapsedSecond = -1;
     const bombEmoji = $("b-bombEmoji");
 
     tickInterval = setInterval(() => {
@@ -153,7 +155,11 @@ const BombaGame = (() => {
         changeCategoryAutomatically();
       }
 
-      saveSession("b-scr-game");
+      const elapsedSecond = Math.floor(elapsed / 1000);
+      if (elapsedSecond !== lastSavedElapsedSecond) {
+        lastSavedElapsedSecond = elapsedSecond;
+        saveSession("b-scr-game");
+      }
       const progress = Math.min(1, elapsed / totalTime);
       const freq = 400 + progress * 500;
       if (Date.now() >= categorySoundUntil) {
