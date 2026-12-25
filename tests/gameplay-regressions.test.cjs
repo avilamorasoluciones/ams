@@ -78,6 +78,9 @@ test("Impostor voting keeps the player list scrollable and interactive on phones
   assert.match(html, /id="i-uiVoteList"/);
   assert.match(styles, /#i-uiVoteList\s*\{[\s\S]*?overflow-y:\s*auto\s*!important;[\s\S]*?pointer-events:\s*auto\s*!important;/);
   assert.match(styles, /#i-btnConfirmVote\s*\{[\s\S]*?pointer-events:\s*auto\s*!important;/);
+  assert.equal((styles.match(/body\.game-impostor\.playing #i-scr-vote\.active\s*>\s*\.box\s*\{/g) || []).length, 1);
+  assert.equal((styles.match(/body\.game-impostor\.playing #i-scr-vote \.panel-soft\s*\{/g) || []).length, 1);
+  assert.equal((styles.match(/body\.game-impostor\.playing #i-uiVoteList\s*\{/g) || []).length, 1);
 });
 
 test("Game setup controls have accessible names", () => {
