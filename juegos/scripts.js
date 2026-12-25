@@ -57,7 +57,7 @@ const PlayerRosterTools = (() => {
     return String(value ?? "").trim().replace(/\s+/g, " ").toLocaleUpperCase("es");
   }
   function normalizeName(value) {
-    return cleanName(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
+    return cleanName(value).normalize("NFD").replace(/[\u0300-\u036f]/g, (mark, offset, value) => mark === "\u0303" && value[offset - 1]?.toLowerCase() === "n" ? mark : "").toLocaleLowerCase("es");
   }
   function findDuplicates(values) {
     const groups = new Map();
@@ -139,7 +139,16 @@ const PlayerRosterTools = (() => {
     trigger.textContent = "Copiar / mover a otro juego";
     toolbar.appendChild(trigger);
     let overlay = null;
-    function close() { overlay?.remove(); overlay = null; document.body.style.overflow = ""; }
+    let dialogKeydownHandler = null;
+    function close() {
+      if (!overlay) return;
+      if (dialogKeydownHandler) overlay.removeEventListener("keydown", dialogKeydownHandler);
+      overlay.remove();
+      overlay = null;
+      dialogKeydownHandler = null;
+      document.body.style.overflow = "";
+      if (trigger.isConnected) trigger.focus();
+    }
     trigger.addEventListener("click", () => {
       if (overlay) return;
       overlay = document.createElement("div");
@@ -155,6 +164,26 @@ const PlayerRosterTools = (() => {
         '<div class="player-transfer-actions"><button type="button" class="btn ghost player-transfer-cancel">Cancelar</button><button type="button" class="btn primary player-transfer-confirm">Continuar</button></div><p class="player-transfer-status" role="status" aria-live="polite"></p></section>';
       document.body.appendChild(overlay);
       document.body.style.overflow = "hidden";
+      dialogKeydownHandler = event => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          close();
+          return;
+        }
+        if (event.key !== "Tab") return;
+        const focusable = [...overlay.querySelectorAll('button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      };
+      overlay.addEventListener("keydown", dialogKeydownHandler);
       overlay.addEventListener("click", e => { if (e.target === overlay || e.target.closest(".player-transfer-close") || e.target.closest(".player-transfer-cancel")) close(); });
       overlay.querySelector(".player-transfer-confirm").addEventListener("click", () => {
         const source = [...getPlayers()];
@@ -186,7 +215,7 @@ const PlayerRosterTools = (() => {
           (skipped ? " Se omitieron " + skipped + " repetido(s)." : "");
         overlay.querySelector(".player-transfer-confirm").disabled = true;
       });
-      overlay.querySelector(".player-transfer-close")?.focus();
+      (overlay.querySelector(".player-transfer-action") || overlay.querySelector(".player-transfer-close"))?.focus();
     });
   }
   function bindBulk({ prefix, getPlayers, addPlayers }) {
