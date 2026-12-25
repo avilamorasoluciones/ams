@@ -795,6 +795,11 @@ const ImpostorGame = (() => {
     return String(word || "").trim().toLocaleLowerCase("es");
   }
 
+  function getLocalDateKey() {
+    const now = new Date();
+    return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  }
+
   function saveUsedWords() {
     // El historial es global para ambos modos y persiste hasta que el usuario lo restablezca.
     usedWords = [...new Set(usedWords.map(normalizeWord).filter(Boolean))];
@@ -819,7 +824,8 @@ const ImpostorGame = (() => {
 
   function getWordPoolStats() {
     const total = new Set(getAllCards().map(card => normalizeWord(card.word)).filter(Boolean)).size;
-    const used = usedWords.filter(word => getAllCards().some(card => normalizeWord(card.word) === word)).length;
+    const knownWords = new Set(getAllCards().map(card => normalizeWord(card.word)).filter(Boolean));
+    const used = usedWords.filter(word => knownWords.has(word)).length;
     return { total, used: Math.min(used, total), remaining: Math.max(0, total - used) };
   }
 
