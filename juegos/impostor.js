@@ -1563,16 +1563,19 @@ const ImpostorGame = (() => {
   }
 
   function continueMatchRound() {
-    if (matchMode !== "continuity" || $("i-btnRestart")?.dataset.continuityFinal === "true") { restartGame(); return; }
+    if ($("i-btnRestart")?.dataset.continuityFinal === "true") { restartGame(); return; }
     const lastEliminated = expelledPlayers[expelledPlayers.length - 1];
     if (lastEliminated && !lastEliminated._removed) {
       const index = players.indexOf(lastEliminated.name);
       if (index >= 0) { players.splice(index, 1); roles.splice(index, 1); }
       lastEliminated._removed = true;
     }
-    if (players.length < 3 || roles.filter(role=>role==="impostor").length === 0 || roles.filter(role=>role==="impostor").length >= roles.filter(role=>role!=="impostor").length) {
+    const impostorCount = roles.filter(role=>role==="impostor").length;
+    const innocentCount = roles.length - impostorCount;
+    const terminal = matchMode === "classic" ? (impostorCount === 0 || innocentCount === 0) : (players.length < 3 || impostorCount === 0 || impostorCount >= innocentCount);
+    if (terminal) {
       // Protección adicional: nunca iniciar una ronda en un estado terminal.
-      finishContinuityEnd();
+      if (matchMode === "continuity") finishContinuityEnd(); else restartGame();
       return;
     }
     selectedCard = pickCard();
@@ -1609,8 +1612,41 @@ const ImpostorGame = (() => {
     saveSession("i-scr-result");
   }
 
+  function finishClassicRound(index, voteCounts, tied = false) {
+    const counts = Array.isArray(voteCounts) ? voteCounts.slice() : Array(players.length).fill(0);
+    const name = tied ? "" : players[index];
+    const role = tied ? "" : roles[index];
+    const impostorsLeft = roles.filter(r => r === "impostor").length - (role === "impostor" ? 1 : 0);
+    const innocentsLeft = roles.filter(r => r !== "impostor").length - (role === "civil" ? 1 : 0);
+    const crewWin = !tied && role === "impostor" && impostorsLeft === 0;
+    const impostorsWin = !tied && role !== "impostor";
+    const finalRound = crewWin || impostorsWin;
+    const title = $("i-txtResultTitle");
+    if (!title) return;
+    title.textContent = crewWin ? "¡LOS INOCENTES GANARON!" : impostorsWin ? "¡GANARON LOS IMPOSTORES!" : tied ? "¡VOTACIÓN EMPATADA!" : "¡IMPOSTOR EXPULSADO!";
+    title.style.color = crewWin ? "var(--success)" : impostorsWin ? "var(--danger)" : "var(--primary)";
+    const pages = [];
+    pages.push('<section class="im-result-step-card im-result-hero"><div class="pass-art">' + window.uiIcon("impostor") + '</div><div class="label-muted">' + (tied ? "Sin expulsión" : "Resultado de la ronda") + '</div><h2 class="big-player-name">' + escapeHTML(tied ? "Empate" : name) + '</h2><p class="muted strong-copy">' + (tied ? "Nadie es expulsado. Todos conservan su rol y la siguiente ronda tendrá una palabra nueva." : role === "impostor" ? "Era un impostor. Los demás impostores siguen ocultos." : "Era inocente. Los impostores ganan inmediatamente.") + '</p></section>');
+    if (!tied && role === "impostor") pages.push('<section class="im-result-step-card panel-soft im-result-reveal"><div class="label-muted">Impostor expulsado</div><h2 class="big-player-name">' + escapeHTML(name) + '</h2><p class="muted">Solo se revela la identidad de la persona expulsada.</p></section>');
+    if (finalRound) {
+      const expelled = expelledPlayers.concat({name:name,role:role});
+      const survivors = players.map((player,i)=>({name:player,role:roles[i]})).filter((item,i)=>i!==index);
+      const roster = expelled.concat(survivors).map(item=>'<div class="box compact-surface im-result-count-item"><span><strong>'+escapeHTML(item.name)+'</strong></span><strong>'+(item.role==="impostor"?"Impostor":"Inocente")+'</strong></div>').join("");
+      pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Fin de la partida</div><h2 class="big-player-name">'+(crewWin?"No quedan impostores":"Fue expulsado un inocente")+'</h2><p class="muted strong-copy">'+(crewWin?"Todos los impostores fueron descubiertos. Victoria de los inocentes.":"Al expulsar a un inocente, los impostores ganan inmediatamente.")+'</p><p class="muted">Impostores restantes: '+impostorsLeft+' · Inocentes restantes: '+innocentsLeft+'</p><div class="im-result-list">'+roster+'</div></section>');
+    } else pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">La partida continúa</div><h2 class="big-player-name">'+(tied?"Nueva votación":"Quedan "+(players.length-1)+" jugadores")+'</h2><p class="muted strong-copy">Los jugadores conservan sus roles. La siguiente ronda tendrá una palabra secreta diferente y el temporizador se reiniciará.</p><p class="muted">Impostores restantes: '+impostorsLeft+' · Inocentes restantes: '+innocentsLeft+'</p></section>');
+    const ranking = players.map((player,i)=>({player:player,count:counts[i]||0})).sort((a,b)=>b.count-a.count);
+    pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Recuento de votos</div><div class="im-result-list">'+ranking.map(item=>'<div class="box compact-surface im-result-count-item"><span><strong>'+escapeHTML(item.player)+'</strong></span><strong>'+item.count+' '+(item.count===1?"voto":"votos")+'</strong></div>').join("")+'</div></section>');
+    pages.push('<section class="im-result-step-card panel-soft im-result-word"><div class="label-muted">Palabra de esta ronda</div><h2 class="big-player-name">'+escapeHTML(selectedCard && selectedCard.word || "—")+'</h2><p class="muted">Categoría: '+escapeHTML(selectedCard && selectedCard.category || "—")+'</p></section>');
+    resultSteps=pages; resultStepIndex=0; renderResultStep();
+    if (!tied) expelledPlayers.push({name:name,role:role});
+    const restart=$("i-btnRestart"); if(restart){restart.dataset.continuityFinal=finalRound?"true":"false";restart.innerHTML=finalRound?window.uiIcon("refresh")+'<span>Nueva partida</span>':window.uiIcon("play")+'<span>Continuar partida</span>';}
+    const back=$("i-btnBackLobby"); if(back) back.innerHTML=window.uiIcon("home")+'<span>Finalizar partida</span>';
+    safeSound(finalRound&&crewWin?760:finalRound?300:520,0.16,"triangle"); changeScreen("i-scr-result"); saveSession("i-scr-result");
+  }
   function finishGame(index, voteCounts, tied = false) {
     if (matchMode === "continuity") { finishContinuityRound(index, voteCounts, tied); return; }
+    finishClassicRound(index, voteCounts, tied);
+    return;
     const counts = Array.isArray(voteCounts)
       ? voteCounts
       : Array(players.length).fill(0);
@@ -1965,7 +2001,7 @@ const ImpostorGame = (() => {
     if (resultNextBtn) resultNextBtn.onclick = () => moveResultStep(1);
 
     if (restartBtn) {
-      restartBtn.onclick = () => matchMode === "continuity" ? continueMatchRound() : restartGame();
+      restartBtn.onclick = () => continueMatchRound();
     }
 
     const backLobbyBtn = $("i-btnBackLobby");
