@@ -1392,7 +1392,7 @@ const ImpostorGame = (() => {
     const voteInstruction = $("i-txtVoteInstruction");
     if (voteInstruction) voteInstruction.textContent = matchMode === "continuity"
       ? "Elige en secreto a quién quieres expulsar. La persona más votada saldrá de la partida; si hay empate, nadie será expulsado."
-      : "Elige en secreto a quién crees que es el impostor. Si expulsan a un inocente, ganan los impostores; si expulsan a un impostor, la partida continúa mientras quede alguno.");
+      : "Elige en secreto a quién crees que es el impostor. Si expulsan a un inocente, ganan los impostores; si expulsan a un impostor, la partida continúa mientras quede alguno.";
     selectedVoteIndex = null;
     const confirmBtn = $("i-btnConfirmVote");
     if (confirmBtn) {
@@ -1671,7 +1671,7 @@ const ImpostorGame = (() => {
       const survivors = players.map((player,i)=>({name:player,role:roles[i]})).filter((item,i)=>i!==index);
       const roster = expelled.concat(survivors).map(item=>'<div class="box compact-surface im-result-count-item"><span><strong>'+escapeHTML(item.name)+'</strong></span><strong>'+(item.role==="impostor"?"Impostor":"Inocente")+'</strong></div>').join("");
       pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Fin de la partida</div><h2 class="big-player-name">'+(crewWin?"No quedan impostores":"Fue expulsado un inocente")+'</h2><p class="muted strong-copy">'+(crewWin?"Todos los impostores fueron descubiertos. Victoria de los inocentes.":"Al expulsar a un inocente, los impostores ganan inmediatamente.")+'</p><p class="muted">Impostores restantes: '+impostorsLeft+' · Inocentes restantes: '+innocentsLeft+'</p><div class="im-result-list">'+roster+'</div></section>');
-    } else pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">La partida continúa</div><h2 class="big-player-name">'+(tied?"Nueva votación":"Quedan "+(players.length-1)+" jugadores")+'</h2><p class="muted strong-copy">Los jugadores conservan sus roles. La siguiente ronda tendrá una palabra secreta diferente y el temporizador se reiniciará.</p><p class="muted">Impostores restantes: '+impostorsLeft+' · Inocentes restantes: '+innocentsLeft+'</p></section>');
+    } else pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">La partida continúa</div><h2 class="big-player-name">'+(tied?"Nueva votación":"Quedan "+(players.length-1)+" jugadores")+'</h2><p class="muted strong-copy">Los jugadores conservan sus roles. La siguiente ronda tendrá una palabra secreta diferente y el temporizador se reiniciará.</p></section>');
     const ranking = players.map((player,i)=>({player:player,count:counts[i]||0})).sort((a,b)=>b.count-a.count);
     pages.push('<section class="im-result-step-card panel-soft"><div class="label-muted">Recuento de votos</div><div class="im-result-list">'+ranking.map(item=>'<div class="box compact-surface im-result-count-item"><span><strong>'+escapeHTML(item.player)+'</strong></span><strong>'+item.count+' '+(item.count===1?"voto":"votos")+'</strong></div>').join("")+'</div></section>');
     pages.push('<section class="im-result-step-card panel-soft im-result-word"><div class="label-muted">Palabra de esta ronda</div><h2 class="big-player-name">'+escapeHTML(selectedCard && selectedCard.word || "—")+'</h2><p class="muted">Categoría: '+escapeHTML(selectedCard && selectedCard.category || "—")+'</p></section>');
