@@ -1,7 +1,5 @@
 const ImpostorGame = (() => {
-  const STORAGE_PLAYERS = "ams_players_impostor_v1";
   const STORAGE_USED = "impostor_used_words_final_ok";
-  const STORAGE_USED_DATE = "impostor_used_words_date_v1";
 
   let players = [];
   let usedWords = [];
@@ -51,7 +49,6 @@ const ImpostorGame = (() => {
     return document.getElementById(id);
   }
 
-  let cancelScreenPlaceholder = null;
   let cancelScreenId = "";
   let cancelButtonId = "";
 
@@ -72,32 +69,6 @@ const ImpostorGame = (() => {
     cancelButtonId = "";
   }
 
-  let confirmationAction = null;
-  let confirmationTrigger = null;
-  let confirmationReturnScreen = "i-scr-lobby";
-
-  function openActionConfirmation(title, message, confirmLabel, action) {
-    confirmationTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const screen = document.querySelector(".im-screen.active");
-    confirmationReturnScreen = screen?.id || "i-scr-lobby";
-    $("i-actionModalTitle").textContent = title;
-    $("i-actionModalMessage").textContent = message;
-    $("i-actionModalConfirm").textContent = confirmLabel;
-    confirmationAction = action;
-    changeScreen("i-scr-confirm");
-    $("i-actionModalConfirm").focus();
-  }
-
-  function closeActionConfirmation() {
-    confirmationAction = null;
-    changeScreen(confirmationReturnScreen || "i-scr-lobby");
-    const trigger = confirmationTrigger;
-    confirmationTrigger = null;
-    if (trigger && trigger.isConnected) trigger.focus();
-    revealConfirmationArmed = false;
-    hideConfirmationArmed = false;
-    voteHandoffConfirmationArmed = false;
-  }
 
   function safeSound(freq, duration, type) {
     if (typeof window.emitSound === "function") {
@@ -174,377 +145,6 @@ const ImpostorGame = (() => {
 
     return cards;
   }
-
-  const IMPOSTOR_HINTS = {
-    "Manzana":"Fruta crujiente, redonda y muy común en meriendas y postres.",
-    "Banano":"Fruta alargada que normalmente se pela antes de comer.",
-    "Fresa":"Fruta roja, pequeña y con semillas visibles por fuera.",
-    "Sandía":"Fruta grande y jugosa, famosa por su pulpa roja y sus muchas semillas.",
-    "Uva":"Fruto pequeño que crece en racimos y puede ser verde o morado.",
-    "Piña":"Fruta tropical de cáscara áspera y pulpa amarilla.",
-    "Mango":"Fruta tropical dulce y jugosa que suele tener una pepa grande.",
-    "Naranja":"Cítrico redondo y anaranjado, conocido por su jugo.",
-    "Limón":"Cítrico pequeño y ácido que se usa mucho para dar sabor.",
-    "Aguacate":"Fruto verde y cremoso, muy usado en ensaladas y para hacer guacamole.",
-    "Tomate":"Fruto rojo y jugoso que aparece en muchas salsas y ensaladas.",
-    "Papa":"Tubérculo que crece bajo tierra y aparece en innumerables platos.",
-    "Cebolla":"Bulbo que hace llorar al cortarlo y sirve como base de muchos guisos.",
-    "Ajo":"Pequeño bulbo de sabor fuerte que se usa para sazonar comidas.",
-    "Ají":"Ingrediente que puede ser muy picante y se usa para dar sabor.",
-    "Champiñón":"Hongo comestible de sombrero redondo, común en pizzas y salsas.",
-    "León":"Gran felino conocido por su melena y por vivir en grupos llamados manadas.",
-    "Tigre":"Gran felino rayado que vive de forma solitaria y es excelente cazador.",
-    "Panda":"Oso de pelaje blanco y negro famoso por comer bambú.",
-    "Koala":"Marsupial australiano que vive en árboles y come principalmente hojas.",
-    "Zorro":"Mamífero de hocico fino y cola muy peluda, famoso por su astucia.",
-    "Lobo":"Canino salvaje que suele vivir y cazar en manada.",
-    "Elefante":"Mamífero enorme reconocido por su trompa y sus grandes orejas.",
-    "Jirafa":"Animal muy alto con cuello largo y manchas en el cuerpo.",
-    "Cebra":"Animal parecido a un caballo, pero cubierto de rayas blancas y negras.",
-    "Canguro":"Marsupial australiano que se desplaza dando grandes saltos.",
-    "Caballo":"Animal doméstico que se monta y también se usa para labores del campo.",
-    "Vaca":"Animal de granja que produce leche y suele pastar en potreros.",
-    "Perro":"Animal doméstico conocido por ser compañero fiel y tener un gran olfato.",
-    "Gato":"Animal doméstico independiente que suele ronronear y cazar pequeños animales.",
-    "Águila":"Ave rapaz de gran tamaño, famosa por su excelente visión.",
-    "Búho":"Ave nocturna de ojos grandes que puede volar casi en silencio.",
-    "Delfín":"Mamífero marino inteligente que respira aire y suele vivir en grupos.",
-    "Ballena":"Mamífero marino gigantesco que necesita salir a la superficie para respirar.",
-    "Pulpo":"Animal marino con ocho brazos y capacidad para cambiar de color.",
-    "Cangrejo":"Crustáceo de cuerpo ancho que camina de lado y tiene pinzas.",
-    "Tortuga":"Reptil protegido por un caparazón duro que puede vivir en tierra o agua.",
-    "Rana":"Anfibio que salta, vive cerca del agua y suele croar.",
-    "Serpiente":"Reptil alargado sin patas que se desplaza arrastrándose.",
-    "Mariposa":"Insecto de alas coloridas que comienza su vida como oruga.",
-    "Abeja":"Insecto que visita flores, produce miel y vive en colonias.",
-    "Sol":"Estrella que ilumina y calienta nuestro planeta durante el día.",
-    "Nube":"Masa visible de pequeñas gotas de agua o cristales suspendidos en el cielo.",
-    "Lluvia":"Agua que cae del cielo en forma de gotas.",
-    "Tormenta":"Fenómeno con lluvia fuerte que puede venir acompañado de truenos y relámpagos.",
-    "Rayo":"Descarga eléctrica brillante que aparece durante algunas tormentas.",
-    "Nieve":"Precipitación formada por cristales de hielo que cae en lugares fríos.",
-    "Viento":"Movimiento del aire que podemos sentir aunque no podamos verlo.",
-    "Tornado":"Columna de aire que gira violentamente y se extiende desde una tormenta.",
-    "Arcoíris":"Arco de colores que puede aparecer cuando la luz atraviesa gotas de agua.",
-    "Ola":"Elevación de agua que avanza y rompe con frecuencia cerca de la costa.",
-    "Fuego":"Combustión que produce calor, luz y llamas.",
-    "Cactus":"Planta adaptada a lugares secos, normalmente con espinas y poca agua.",
-    "Rosa":"Flor famosa por sus pétalos y por aparecer mucho en regalos románticos.",
-    "Girasol":"Flor grande que suele ser amarilla y se orienta hacia la luz.",
-    "Fútbol":"Deporte donde se intenta marcar goles usando principalmente los pies.",
-    "Baloncesto":"Deporte de equipo donde se encesta un balón en un aro elevado.",
-    "Tenis":"Deporte de raqueta en el que se golpea una pelota sobre una red.",
-    "Voleibol":"Deporte de equipo en el que la pelota debe pasar por encima de una red.",
-    "Boxeo":"Deporte de combate donde dos personas se golpean usando guantes.",
-    "Karate":"Arte marcial de origen japonés basado en golpes, patadas y disciplina.",
-    "Golf":"Deporte en el que se intenta llevar una pequeña pelota hasta un hoyo con pocos golpes.",
-    "Ajedrez":"Juego de estrategia sobre un tablero de casillas con piezas de dos colores.",
-    "Baile":"Actividad artística que consiste en moverse siguiendo ritmo y música.",
-    "Natación":"Deporte acuático en el que se avanza usando brazos y piernas.",
-    "Silla":"Asiento individual con respaldo, normalmente usado para sentarse.",
-    "Sofá":"Mueble acolchado y alargado diseñado para sentarse varias personas.",
-    "Cama":"Mueble donde se duerme y se descansa durante la noche.",
-    "Puerta":"Elemento que permite entrar o salir de una habitación.",
-    "Ventana":"Abertura en una pared que deja entrar luz y aire y puede tener vidrio.",
-    "Mesa":"Superficie elevada con patas donde se come, trabaja o se colocan objetos.",
-    "Reloj":"Objeto que sirve para medir y mostrar el paso de las horas.",
-    "Bombillo":"Dispositivo que produce luz al recibir electricidad.",
-    "Llave":"Objeto pequeño que encaja en una cerradura para abrirla o cerrarla.",
-    "Espejo":"Superficie que refleja la imagen de quien se coloca delante.",
-    "Jabón":"Producto que se usa con agua para limpiar las manos o el cuerpo.",
-    "Escoba":"Utensilio con mango y cerdas que sirve para barrer el suelo.",
-    "Balde":"Recipiente que se utiliza para transportar o recoger agua.",
-    "Libro":"Conjunto de páginas encuadernadas que se lee para obtener información o entretenimiento.",
-    "Plato":"Objeto plano donde se sirven los alimentos.",
-    "Tenedor":"Utensilio con dientes que ayuda a llevar comida a la boca.",
-    "Cuchara":"Utensilio que sirve para recoger alimentos líquidos o blandos.",
-    "Cuchillo":"Utensilio con filo que sirve para cortar alimentos.",
-    "Vaso":"Recipiente abierto que normalmente se usa para beber líquidos.",
-    "Taza":"Recipiente pequeño con asa que suele utilizarse para bebidas calientes.",
-    "Sartén":"Utensilio de cocina con mango y una superficie donde se cocinan alimentos.",
-    "Automóvil":"Vehículo de cuatro ruedas diseñado principalmente para transportar personas.",
-    "Taxi":"Vehículo que lleva pasajeros a cambio de un pago.",
-    "Bicicleta":"Vehículo de dos ruedas que se mueve mediante pedales.",
-    "Motocicleta":"Vehículo de dos ruedas con motor y asiento para el conductor.",
-    "Tren":"Vehículo ferroviario que se desplaza sobre rieles.",
-    "Metro":"Sistema de transporte urbano que usa trenes para mover pasajeros por la ciudad.",
-    "Avión":"Vehículo que vuela gracias a sus alas y motores y transporta pasajeros.",
-    "Helicóptero":"Aeronave que se sostiene en el aire mediante grandes aspas giratorias.",
-    "Pizza":"Comida redonda de masa horneada cubierta normalmente con salsa y queso.",
-    "Hamburguesa":"Comida de pan que normalmente lleva una carne en el centro y otros ingredientes.",
-    "Taco":"Comida servida en una tortilla doblada con distintos rellenos.",
-    "Sándwich":"Comida preparada con pan que encierra ingredientes como carne, queso o verduras.",
-    "Ensalada":"Plato que combina distintos vegetales y suele servirse con aderezo.",
-    "Espagueti":"Pasta larga que suele acompañarse con salsa.",
-    "Sushi":"Comida japonesa conocida por preparaciones de arroz combinadas con otros ingredientes.",
-    "Empanada":"Preparación de masa rellena que puede cocinarse frita u horneada.",
-    "Queso":"Alimento elaborado a partir de leche, disponible en muchas variedades.",
-    "Dona":"Postre pequeño y redondo, normalmente con un agujero en el centro.",
-    "Galleta":"Alimento dulce y horneado que suele ser pequeño y crujiente.",
-    "Pastel":"Postre horneado que suele servirse en celebraciones.",
-    "Helado":"Postre frío y cremoso que normalmente se conserva congelado.",
-    "Chocolate":"Dulce elaborado a partir de cacao.",
-    "Miel":"Alimento espeso y dulce que producen las abejas.",
-    "Leche":"Alimento líquido producido por mamíferos y muy común en el desayuno.",
-    "Café":"Bebida oscura y aromática preparada con granos tostados.",
-    "Gaseosa":"Bebida dulce que contiene burbujas.",
-    "Jugo":"Bebida líquida obtenida normalmente de frutas.",
-    "Guitarra":"Instrumento de cuerda que se toca pulsando o rasgueando sus cuerdas.",
-    "Violín":"Instrumento de cuerda que se toca con un arco.",
-    "Piano":"Instrumento de teclas que produce sonidos mediante mecanismos internos.",
-    "Tambor":"Instrumento de percusión que se toca golpeando una membrana.",
-    "Acordeón":"Instrumento musical de fuelle que se toca con un teclado y botones.",
-    "Flauta":"Instrumento de viento alargado que se toca soplando por una abertura.",
-    "Maracas":"Instrumentos pequeños que se agitan para producir ritmos.",
-    "Arpa":"Instrumento grande de cuerda que se toca con los dedos.",
-    "Hospital":"Centro de atención médica donde se diagnostican y tratan enfermedades.",
-    "Escuela":"Lugar donde estudiantes reciben clases y aprenden distintas materias.",
-    "Banco":"Institución donde se guardan, prestan o administran recursos y dinero.",
-    "Hotel":"Lugar de alojamiento donde las personas pagan por dormir y recibir servicios.",
-    "Supermercado":"Establecimiento grande donde se compran alimentos y productos para el hogar.",
-    "Fábrica":"Lugar donde se fabrican productos mediante máquinas y trabajadores.",
-    "Castillo":"Edificación histórica asociada con reyes, murallas y grandes salones.",
-    "Iglesia":"Lugar destinado al culto religioso y normalmente asociado al cristianismo.",
-    "Estadio":"Lugar grande con graderías donde se realizan partidos y espectáculos.",
-    "Playa":"Lugar de arena o costa donde la gente va a bañarse o tomar el sol.",
-    "Montaña":"Elevación natural del terreno mucho más alta que las zonas que la rodean.",
-    "Volcán":"Montaña que puede expulsar lava, ceniza y gases desde su interior.",
-    "Desierto":"Región muy seca donde llueve poco y predominan grandes extensiones de arena o roca.",
-    "Isla":"Porción de tierra rodeada de agua por todos sus lados.",
-    "Parque":"Espacio público donde la gente puede caminar, jugar o descansar.",
-    "Cine":"Lugar donde se proyectan películas en una pantalla grande para el público.",
-    "Aeropuerto":"Lugar donde despegan y aterrizan aviones y funcionan terminales para pasajeros.",
-    "Médico":"Profesional de la salud que diagnostica enfermedades y atiende pacientes.",
-    "Estudiante":"Persona que asiste a clases para aprender y formarse.",
-    "Profesor":"Persona que enseña conocimientos y guía a sus estudiantes.",
-    "Juez":"Persona encargada de decidir asuntos legales en un tribunal.",
-    "Agricultor":"Persona que trabaja cultivando la tierra o criando animales para producir alimentos.",
-    "Chef":"Profesional que prepara alimentos y trabaja en una cocina.",
-    "Mecánico":"Profesional que repara y mantiene vehículos y máquinas.",
-    "Bombero":"Persona especializada en apagar incendios y rescatar en emergencias.",
-    "Policía":"Agente encargado de hacer cumplir la ley y proteger a la comunidad.",
-    "Detective":"Persona que investiga hechos para descubrir qué ocurrió.",
-    "Piloto":"Persona entrenada para controlar y conducir una aeronave.",
-    "Abogado":"Profesional especializado en asesorar y representar en asuntos legales.",
-    "Fotógrafo":"Persona que utiliza una cámara para crear imágenes.",
-    "Dentista":"Profesional de la salud especializado en los dientes y la boca.",
-    "Escritor":"Persona que crea textos como libros, cuentos, artículos o guiones.",
-    "Camiseta":"Prenda de vestir de la parte superior del cuerpo, normalmente con mangas cortas.",
-    "Camisa":"Prenda de vestir que suele tener cuello y botones.",
-    "Pantalón":"Prenda que cubre las piernas y normalmente llega hasta los tobillos.",
-    "Vestido":"Prenda de una sola pieza que puede ser casual o elegante.",
-    "Medias":"Prenda que cubre los pies y suele usarse dentro de los zapatos.",
-    "Zapatillas":"Calzado deportivo cómodo para caminar, correr o hacer ejercicio.",
-    "Tacones":"Calzado con una parte elevada bajo el talón, común en ocasiones formales.",
-    "Botas":"Calzado resistente que cubre gran parte del pie.",
-    "Corona":"Adorno que representa autoridad o realeza y se coloca sobre la cabeza.",
-    "Sombrero":"Accesorio para cubrir la cabeza, normalmente con ala.",
-    "Gorra":"Gorro de tela con visera que se usa para protegerse del sol.",
-    "Maleta":"Bolso o equipaje usado para transportar ropa y objetos durante un viaje.",
-    "Gafas":"Objeto con lentes que ayuda a ver mejor o protege los ojos.",
-    "Anillo":"Joya circular que normalmente se lleva en un dedo.",
-    "Bufanda":"Prenda alargada que se usa alrededor del cuello para protegerse del frío.",
-    "Guantes":"Prenda que cubre las manos y ayuda a mantenerlas calientes.",
-    "Corbata":"Prenda estrecha que se lleva alrededor del cuello y es típica de ropa formal.",
-    "Sombrilla":"Objeto plegable que protege de la lluvia o del sol.",
-    "Martillo":"Herramienta con cabeza pesada que sirve para golpear, clavar o romper.",
-    "Hacha":"Herramienta con una hoja pesada que se usa para cortar madera o ramas.",
-    "Tornillo":"Pieza metálica roscada que se usa para sujetar objetos.",
-    "Cadena":"Conjunto de eslabones unidos que sirve para sujetar o asegurar.",
-    "Imán":"Objeto que atrae ciertos metales mediante una fuerza invisible.",
-    "Pistola":"Arma de fuego pequeña que se puede sostener con una mano.",
-    "Bomba":"Objeto que puede contener material explosivo y producir una fuerte detonación.",
-    "Dinamita":"Material explosivo conocido por su uso histórico en minería y demolición.",
-    "Destornillador":"Herramienta con punta que gira para apretar o quitar tornillos.",
-    "Escalera":"Objeto con peldaños que permite alcanzar lugares altos.",
-    "Regla":"Instrumento recto con marcas que sirve para medir y dibujar líneas.",
-    "Billete":"Dinero de papel utilizado como medio de pago.",
-    "Moneda":"Objeto metálico de pequeño tamaño usado como dinero.",
-    "Tarjeta":"Medio de pago de plástico que permite comprar o retirar dinero.",
-    "Diamante":"Piedra preciosa muy dura y transparente, famosa por su brillo.",
-    "Alcancía":"Recipiente usado para guardar monedas y ahorrar dinero.",
-    "Pérdida":"Resultado desfavorable en el que se pierde dinero, puntos o una oportunidad.",
-    "Ganancia":"Resultado favorable en el que se obtiene dinero, puntos o beneficio.",
-    "Recibo":"Documento que demuestra que se realizó un pago o una compra.",
-    "Candado":"Dispositivo que impide abrir algo sin una llave o combinación.",
-    "Bola":"Objeto redondo que puede rebotar, rodar o usarse en juegos.",
-    "Varita":"Objeto asociado con la magia que suele aparecer en manos de un mago.",
-    "Escudo":"Objeto protector que se lleva para bloquear golpes o ataques.",
-    "Espada":"Arma blanca larga con una hoja y un mango.",
-    "Barbería":"Lugar donde se corta, afeita y arregla el cabello.",
-    "Peluche":"Juguete suave y acolchado que suele representar un animal o personaje.",
-    "Confeti":"Pequeños trozos de papel que se lanzan para decorar celebraciones.",
-    "Globo":"Objeto ligero y redondo que se infla y se usa mucho en fiestas.",
-    "Cerebro":"Órgano dentro de la cabeza encargado de controlar el cuerpo y procesar información.",
-    "Corazón":"Órgano muscular que bombea sangre por todo el cuerpo.",
-    "Pulmón":"Órgano encargado de tomar oxígeno del aire y expulsar dióxido de carbono.",
-    "Diente":"Parte dura de la boca que sirve para masticar alimentos.",
-    "Hueso":"Estructura rígida que forma parte del esqueleto y sostiene el cuerpo.",
-    "Ojo":"Órgano que permite captar imágenes y percibir la luz.",
-    "Oreja":"Órgano que permite escuchar sonidos y ayuda al equilibrio.",
-    "Nariz":"Órgano del rostro que permite oler y participa en la respiración.",
-    "Lengua":"Órgano muscular que ayuda a hablar, saborear y mover alimentos.",
-    "Boca":"Parte del cuerpo que se usa para hablar y comer.",
-    "Curita":"Pequeño material adhesivo que se coloca sobre una herida superficial.",
-    "Estetoscopio":"Instrumento médico usado para escuchar sonidos del corazón y los pulmones.",
-    "Pastilla":"Medicamento sólido que normalmente se traga para tratar una enfermedad o síntoma.",
-    "Jeringa":"Instrumento médico con aguja usado para aplicar o extraer líquidos.",
-    "Termómetro":"Instrumento que sirve para medir la temperatura.",
-    "Planeta":"Cuerpo celeste que gira alrededor de una estrella.",
-    "Luna":"Satélite natural de la Tierra que vemos cambiar de forma durante el mes.",
-    "Saturno":"Planeta famoso por sus grandes anillos.",
-    "Estrella":"Cuerpo celeste que produce su propia luz.",
-    "Cometa":"Cuerpo rocoso que viaja por el espacio y puede formar una cola brillante.",
-    "Lápiz":"Utensilio con una mina que se usa para escribir y dibujar.",
-    "Pluma":"Instrumento de escritura que normalmente contiene tinta.",
-    "Bolígrafo":"Instrumento de escritura de tinta con una punta metálica.",
-    "Pincel":"Herramienta con cerdas que sirve para aplicar pintura.",
-    "Calendario":"Objeto que muestra los días, semanas y meses del año.",
-    "Tijeras":"Herramienta de dos hojas afiladas que sirve para cortar.",
-    "Cereza":"Fruta pequeña y redonda, normalmente roja, con una sola semilla grande en el centro.",
-    "Durazno":"Fruta de piel aterciopelada, pulpa jugosa y una pepa grande en el centro.",
-    "Kiwi":"Fruta pequeña de piel marrón y pulpa verde con muchas semillas negras.",
-    "Zanahoria":"Hortaliza alargada y generalmente naranja que crece bajo tierra.",
-    "Brócoli":"Verdura verde formada por pequeños ramilletes que parecen arbolitos.",
-    "Maíz":"Cereal que crece en mazorcas y cuyos granos pueden ser amarillos, blancos o de otros colores.",
-    "Pepino":"Hortaliza alargada, verde y muy crujiente, común en ensaladas.",
-    "Lechuga":"Vegetal de hojas verdes y crujientes que se usa mucho en ensaladas.",
-    "Coco":"Fruto tropical de cáscara dura que contiene agua y pulpa blanca.",
-    "Melón":"Fruta grande y dulce de pulpa jugosa, normalmente de color claro o anaranjado.",
-    "Pera":"Fruta dulce con forma característica de lágrima y pulpa jugosa.",
-    "Berenjena":"Hortaliza de piel normalmente morada y forma alargada, usada en muchos platos.",
-    "Calabaza":"Fruto grande de cáscara dura, asociado también con decoraciones de Halloween.",
-    "Maní":"Semilla comestible que crece bajo tierra y se consume tostada, salada o en crema.",
-    "Oso":"Mamífero grande de cuerpo robusto que puede hibernar y vive en distintos hábitats.",
-    "Mono":"Primate ágil que suele trepar árboles y tiene manos adaptadas para agarrarse.",
-    "Gorila":"Primate grande y muy fuerte que vive en los bosques de África.",
-    "Rinoceronte":"Mamífero enorme de piel gruesa que tiene uno o dos cuernos sobre el hocico.",
-    "Hipopótamo":"Mamífero enorme que pasa mucho tiempo en el agua y tiene una boca muy grande.",
-    "Ciervo":"Mamífero de patas delgadas; los machos de muchas especies tienen astas.",
-    "Jabalí":"Cerdo salvaje de cuerpo robusto, hocico fuerte y colmillos visibles.",
-    "Camello":"Animal del desierto famoso por sus jorobas y su capacidad para soportar largos periodos sin agua.",
-    "Llama":"Camélido sudamericano de cuello largo y abundante lana.",
-    "Leopardo":"Felino ágil de pelaje con manchas que puede trepar árboles con facilidad.",
-    "Cerdo":"Animal de granja de hocico corto que también es conocido por su afición a revolcarse en el barro.",
-    "Oveja":"Animal de granja cubierto de lana que suele vivir en rebaños.",
-    "Cabra":"Animal de granja ágil, con cuernos en muchas especies y conocido por comer gran variedad de plantas.",
-    "Conejo":"Mamífero pequeño de orejas largas y patas traseras fuertes.",
-    "Ratón":"Pequeño roedor de cuerpo diminuto, orejas redondas y cola larga.",
-    "Tejón":"Mamífero de patas cortas y cuerpo robusto, conocido por excavar madrigueras.",
-    "Ardilla":"Roedor pequeño y ágil que suele trepar árboles y almacenar alimento.",
-    "Erizo":"Pequeño mamífero cubierto de púas que puede hacerse una bola cuando se siente amenazado.",
-    "Pato":"Ave acuática con pico ancho y patas adaptadas para nadar.",
-    "Pingüino":"Ave que no vuela y está adaptada para nadar en aguas frías.",
-    "Pájaro":"Animal con plumas, alas y pico que pertenece al grupo de las aves.",
-    "Gallo":"Ave doméstica macho conocida por su cresta y por cantar al amanecer.",
-    "Paloma":"Ave común que suele verse en plazas y ciudades y puede orientarse a grandes distancias.",
-    "Flamenco":"Ave de patas largas y plumaje rosado que suele vivir cerca de aguas poco profundas.",
-    "Tiburón":"Pez marino de cuerpo alargado, varias filas de dientes y gran capacidad para detectar presas.",
-    "Calamar":"Animal marino de cuerpo alargado y tentáculos que se desplaza expulsando agua.",
-    "Langosta":"Crustáceo marino de caparazón duro y grandes pinzas.",
-    "Cocodrilo":"Reptil grande de hocico alargado que vive cerca de ríos, lagos y zonas pantanosas.",
-    "Murciélago":"Mamífero capaz de volar que suele descansar colgado boca abajo.",
-    "Mariquita":"Pequeño escarabajo redondo, muchas veces rojo con puntos negros.",
-    "Hormiga":"Insecto social que vive en colonias y puede transportar objetos mucho más pesados que ella.",
-    "Mosquito":"Insecto pequeño que zumba y cuya hembra de algunas especies se alimenta de sangre.",
-    "Escorpión":"Arácnido con pinzas delanteras y una cola curvada terminada en aguijón.",
-    "Caracol":"Molusco de movimiento lento que lleva una concha en espiral sobre su cuerpo.",
-    "Tronco":"Parte gruesa y principal del tallo de un árbol, normalmente cubierta de corteza.",
-    "Pino":"Árbol de hojas en forma de agujas que produce piñas y suele mantenerse verde todo el año.",
-    "Hoja":"Parte generalmente plana y verde de una planta que ayuda a producir su alimento.",
-    "Trébol":"Planta pequeña cuyas hojas suelen tener tres partes; algunas variedades tienen cuatro.",
-    "Planta":"Ser vivo que normalmente produce su propio alimento usando luz, agua y dióxido de carbono.",
-    "Béisbol":"Deporte de bate y pelota en el que los jugadores corren por bases después de golpear.",
-    "Sóftbol":"Deporte parecido al béisbol que usa una pelota más grande y se juega en un campo diferente.",
-    "Rugby":"Deporte de contacto en el que se avanza con un balón ovalado y se puede llevar con las manos.",
-    "Disco volador":"Disco plástico que se lanza por el aire y se atrapa con las manos.",
-    "Hockey":"Deporte en el que se usa un palo para mover un disco o una pelota hacia una portería.",
-    "Pesca":"Actividad que consiste en capturar peces usando herramientas como caña, anzuelo o redes.",
-    "Buceo":"Actividad de sumergirse bajo el agua usando técnicas y, muchas veces, equipo especial.",
-    "Esquí":"Deporte de nieve en el que se baja o se avanza sobre dos tablas largas sujetas a los pies.",
-    "Ciclismo":"Actividad o deporte que se practica desplazándose sobre una bicicleta.",
-    "Escalada":"Actividad de subir paredes, rocas o estructuras usando manos y pies.",
-    "Gimnasia":"Deporte basado en movimientos corporales, equilibrio, flexibilidad, fuerza y acrobacias.",
-    "Bolos":"Juego en el que se lanza una bola pesada por una pista para derribar pinos.",
-    "Dardos":"Juego en el que se lanzan pequeños proyectiles con punta hacia una diana.",
-    "Vela":"Deporte o actividad náutica que utiliza el viento para impulsar una embarcación.",
-    "Caja":"Recipiente con forma normalmente rectangular que sirve para guardar o transportar objetos.",
-    "Cuadro":"Obra visual que suele estar pintada o impresa y se coloca en una pared.",
-    "Alarma":"Dispositivo que emite un sonido o aviso para despertar o alertar.",
-    "Peineta":"Accesorio con dientes que se coloca en el cabello para peinarlo o sujetarlo.",
-    "Timbre":"Dispositivo que produce un sonido cuando alguien lo pulsa para avisar que ha llegado.",
-    "Camioneta":"Vehículo más grande que un automóvil, normalmente con espacio para carga o varias personas.",
-    "Autobús":"Vehículo grande que transporta a muchos pasajeros y sigue rutas determinadas.",
-    "Patrulla":"Vehículo utilizado por la policía para recorrer una zona y atender situaciones.",
-    "Ambulancia":"Vehículo equipado para trasladar y atender personas enfermas o heridas.",
-    "Tractor":"Vehículo de trabajo agrícola diseñado para mover herramientas, remolques y maquinaria.",
-    "Scooter":"Vehículo pequeño, normalmente de dos ruedas, que puede ser eléctrico o impulsado con el pie.",
-    "Velero":"Embarcación que se desplaza principalmente aprovechando la fuerza del viento sobre sus velas.",
-    "Yate":"Embarcación destinada principalmente a paseos, recreación o viajes privados.",
-    "Crucero":"Gran barco de pasajeros diseñado para viajes turísticos con alojamiento y entretenimiento.",
-    "Canoa":"Embarcación estrecha y ligera que normalmente se mueve con remos.",
-    "OVNI":"Objeto visto en el cielo que no ha sido identificado en el momento de observarlo.",
-    "Patineta":"Tabla con ruedas sobre la que una persona se desplaza manteniendo el equilibrio.",
-    "Panqueque":"Preparación redonda y plana hecha con una mezcla que se cocina en una sartén.",
-    "Waffle":"Masa cocinada en una plancha que deja un patrón de cuadros y suele servirse dulce.",
-    "Costilla":"Corte de carne que contiene hueso y suele cocinarse asado, al horno o a la parrilla.",
-    "Filete":"Porción de carne o pescado cortada en una pieza que suele cocinarse a la plancha o parrilla.",
-    "Tocino":"Tiras de carne de cerdo curada que suelen freírse hasta quedar crujientes.",
-    "Dulce":"Alimento de sabor azucarado que normalmente se come como golosina o postre.",
-    "Té":"Bebida caliente preparada al infusionar hojas o hierbas en agua.",
-    "Saxofón":"Instrumento de viento metálico con una boquilla y una forma curva característica.",
-    "Trompeta":"Instrumento de viento metálico que produce sonidos al hacer vibrar los labios en una boquilla.",
-    "Banjo":"Instrumento de cuerda con cuerpo circular y un mástil largo, asociado a la música folclórica.",
-    "Campana":"Objeto que produce un sonido fuerte y resonante al ser golpeado o moverse su badajo.",
-    "Megáfono":"Aparato que amplifica la voz para que se escuche a distancia.",
-    "Campamento":"Lugar o actividad de pasar tiempo al aire libre, normalmente usando carpas o refugios.",
-    "Monumento":"Construcción o escultura creada para recordar a una persona, hecho o acontecimiento.",
-    "Circo":"Espectáculo que puede incluir payasos, acrobacias, malabaristas y otros artistas.",
-    "Montaña rusa":"Atracción de parque de diversiones formada por un recorrido de rieles con subidas, bajadas y curvas.",
-    "Fuente":"Estructura que hace brotar o circular agua, normalmente con una función decorativa.",
-    "Edificio":"Construcción grande con espacios interiores destinados a vivienda, trabajo u otros usos.",
-    "Barrio":"Zona de una ciudad formada por calles, viviendas y servicios cercanos.",
-    "Puerto":"Lugar junto al mar o un río donde embarcaciones llegan, salen o cargan mercancías.",
-    "Obrero":"Trabajador que realiza labores manuales, especialmente en construcción o industria.",
-    "Oficinista":"Persona que realiza tareas administrativas y de escritorio en una oficina.",
-    "Científico":"Persona que estudia fenómenos del mundo mediante investigación, observación y experimentos.",
-    "Cantante":"Persona que utiliza su voz para interpretar canciones.",
-    "Pintor":"Artista que crea imágenes aplicando pintura sobre una superficie.",
-    "Astronauta":"Persona entrenada para viajar y trabajar fuera de la Tierra en el espacio.",
-    "Guardia":"Persona encargada de vigilar y proteger un lugar o personas.",
-    "Constructor":"Trabajador o profesional que participa en la construcción de edificios y otras estructuras.",
-    "Mesero":"Persona que atiende a los clientes y lleva comida y bebidas en un restaurante.",
-    "Peluquero":"Profesional que corta, peina, arregla y estiliza el cabello.",
-    "Diseñador":"Persona que crea la apariencia y la solución visual o funcional de productos y proyectos.",
-    "Carpintero":"Profesional que trabaja principalmente con madera para fabricar o reparar objetos y estructuras.",
-    "Albañil":"Trabajador especializado en construir paredes y estructuras usando materiales como ladrillo y cemento.",
-    "Conserje":"Persona encargada del mantenimiento, cuidado o vigilancia de un edificio.",
-    "Salvavidas":"Persona entrenada para prevenir accidentes y rescatar a quienes tienen problemas en el agua.",
-    "Locutor":"Persona que habla frente a un micrófono en radio, televisión o eventos.",
-    "Blusa":"Prenda de vestir para la parte superior del cuerpo, normalmente asociada a ropa femenina.",
-    "Pantaloneta":"Prenda corta que cubre desde la cintura hasta parte de las piernas y se usa mucho para deporte.",
-    "Abrigo":"Prenda gruesa que se usa encima de la ropa para protegerse del frío.",
-    "Maletín":"Bolso estructurado que se usa para transportar documentos, computador u objetos de trabajo.",
-    "Abanico":"Objeto que se mueve con la mano para producir una corriente de aire.",
-    "Pico":"Herramienta de metal con una punta fuerte que sirve para romper o excavar tierra y roca.",
-    "Serrucho":"Herramienta con una hoja dentada que se mueve a mano para cortar madera.",
-    "Llave inglesa":"Herramienta ajustable que sirve para apretar o aflojar tuercas y piezas metálicas.",
-    "Caja de herramientas":"Recipiente donde se guardan organizadas herramientas para reparar o construir.",
-    "Escuadra":"Instrumento con forma de ángulo que se usa para medir o dibujar líneas rectas y perpendiculares.",
-    "Gancho":"Objeto curvo diseñado para sujetar, colgar o enganchar cosas.",
-    "Tubo":"Tubo de vidrio de forma cilíndrica que se usa en laboratorios para contener pequeñas muestras.",
-    "Bolsa":"Recipiente flexible con asas o abertura que se usa para transportar objetos.",
-    "Buzón":"Compartimento donde se reciben cartas y otros envíos postales.",
-    "Vasija":"Recipiente generalmente de barro, cerámica u otro material, usado para contener líquidos u objetos.",
-    "Rosario":"Objeto formado por cuentas que se utiliza tradicionalmente para rezar ciertas oraciones.",
-    "Moño":"Lazo hecho con una cinta que se usa como adorno o para sujetar el cabello.",
-    "Crayón":"Barra de cera o material similar que se usa principalmente para colorear y dibujar.",
-    "Nota":"Mensaje breve escrito para recordar algo, comunicar información o acompañar un objeto.",
-    "Carpeta":"Objeto o archivo destinado a guardar y organizar documentos.",
-    "Clip":"Pequeña pieza de metal que sirve para mantener varias hojas de papel juntas.",
-    "Chincheta":"Pequeño objeto con punta que se usa para fijar papeles en una pared o tablero.",
-    "Cuaderno":"Conjunto de hojas encuadernadas que se utiliza para escribir, tomar apuntes o dibujar.",
-  };
 
   const IMPOSTOR_SOFT_GROUPS = [
     {
@@ -1005,17 +605,6 @@ const ImpostorGame = (() => {
     // Clásico necesita al menos dos inocentes para que exista una votación
     // con desenlace. Supervivencia debe iniciar con más inocentes que impostores.
     return mode === "continuity" ? (impostors * 2) + 1 : impostors + 2;
-  }
-
-  function createRoles(totalPlayers, totalImpostors) {
-    const newRoles = Array(totalPlayers).fill("civil");
-    const indexes = shuffle([...Array(totalPlayers).keys()]);
-
-    for (let i = 0; i < totalImpostors; i++) {
-      newRoles[indexes[i]] = "impostor";
-    }
-
-    return newRoles;
   }
 
   function startGame() {
@@ -1610,12 +1199,6 @@ const ImpostorGame = (() => {
     }).join("");
     return '<section class="im-result-step-card panel-soft"><div class="label-muted">Historial de votos</div><p class="muted">Votos de todas las rondas.</p>'+rounds+'</section>';
   }
-  function chunkResultItems(items, size = 4) {
-    const chunks = [];
-    for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size));
-    return chunks;
-  }
-
   function finishContinuityRound(index, voteCounts, tied = false) {
     const counts = Array.isArray(voteCounts) ? voteCounts.slice() : Array(players.length).fill(0);
     const pages = [];
@@ -1828,7 +1411,6 @@ const ImpostorGame = (() => {
     voteWinnerIndex = null;
     revealConfirmationArmed = false;
     hideConfirmationArmed = false;
-    closeActionConfirmation();
     selectedVoteIndex = null;
     window.__impostorVoteCounts = null;
     window.__impostorVoteTied = false;
@@ -1961,28 +1543,12 @@ const ImpostorGame = (() => {
     const voteList = $("i-uiVoteList");
     const confirmVoteBtn = $("i-btnConfirmVote");
     const voteHandoffBtn = $("i-btnVoteHandoff");
-    const actionModalConfirm = $("i-actionModalConfirm");
-    const actionModalCancel = $("i-actionModalCancel");
     const modeSelect = $("i-selMode");
     const impostorsSelect = $("i-selImposters");
     if (modeSelect) modeSelect.addEventListener("change", updateModeDescription);
     if (impostorsSelect) impostorsSelect.addEventListener("change", updateConfigurationGuidance);
     updateModeDescription();
     updateConfigurationGuidance();
-    if (actionModalConfirm) actionModalConfirm.onclick = () => {
-      const action = confirmationAction;
-      closeActionConfirmation();
-      if (typeof action === "function") action();
-    };
-    if (actionModalCancel) actionModalCancel.onclick = closeActionConfirmation;
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && document.querySelector(".im-screen.active")?.id === "i-scr-confirm") {
-        event.preventDefault();
-        closeActionConfirmation();
-      }
-    });
-
-
     if (addBtn) {
       addBtn.onclick = addPlayer;
     }
