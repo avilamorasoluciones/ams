@@ -6397,3 +6397,40 @@ body:is(.game-impostor,.game-bomba,.game-nosconocemos,.game-rompehielo,.game-ver
     bottom: max(26px, calc(env(safe-area-inset-bottom) + 20px));
   }
 }
+
+
+/* Tabú follows the same spacing and viewport behavior as the other games. */
+body.game-tabu #t-scr-game .tabu-game-cancel-btn {
+  display: flex;
+  width: min(calc(100% - 8px), 430px);
+  min-height: 52px;
+  margin: 12px auto 22px;
+  justify-content: center;
+}
+@media (max-width: 700px) {
+  body.game-tabu.playing:has(#t-scr-cancel.active) #mainContent {
+    min-height: calc(100svh - 66px);
+    padding-bottom: 0 !important;
+  }
+  body.game-tabu.playing:has(#t-scr-cancel.active) #mainContent > .wrap {
+    box-sizing: border-box;
+    min-height: calc(100svh - 66px);
+    padding-top: 8px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  body.game-tabu.playing:has(#t-scr-cancel.active) #mainContent > .wrap > .section,
+  body.game-tabu.playing:has(#t-scr-cancel.active) #mainContent > .wrap > .section > .stack,
+  body.game-tabu.playing:has(#t-scr-cancel.active) .shell,
+  body.game-tabu.playing:has(#t-scr-cancel.active) .shell > .stack {
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  body.game-tabu.playing #t-scr-cancel.active {
+    display: flex;
+    min-height: calc(100svh - 150px);
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 12px 3px 16px;
+    gap: 16px;
+  }
+}
