@@ -194,7 +194,7 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   vm.runInContext(source.slice(start, end) + "\nwindow.GameSession = GameSession;", context);
 
   const session = context.window.GameSession;
-  session.save("bomba", { screen: "b-scr-game", word: "prueba", pool: [] });
+  session.save("bomba", { screen: "b-scr-game", word: "prueba", pool: [], timeRemaining: 30000, roundEndsAt: Date.now() + 30000, roundTotalTime: 60000, nextCategoryChangeAt: 0 });
   assert.equal(session.load("bomba").word, "prueba");
 
   storage.setItem("ams_game_session_v2_impostor", "{not-json");
