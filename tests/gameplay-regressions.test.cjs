@@ -109,6 +109,6 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
   for (const page of ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"]) {
     const html = read("juegos/" + page);
-    assert.match(html, /styles\.css\?v=20261225-12-full-game-fixes/);
+    assert.match(html, /styles\.css\?v=20261225-13-full-game-fixes/);
   }
 });
