@@ -1,23 +1,16 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <!-- Google Tag Manager -->
-  
+
   <!-- End Google Tag Manager -->
   <script src="../assets/js/github-redirect.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta property="og:title" content="¿Nos Conocemos? | Juego para grupos | Avila Mora Soluciones" />
-<meta property="og:url" content="https://avilamorasoluciones.com/juegos/nosconocemos.html" />
-<meta property="og:locale" content="es_CO" />
-<meta property="og:image:type" content="image/webp" />
-<meta property="og:image:height" content="640" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:description" content="¿Nos Conocemos? es un juego gratuito de preguntas para descubrir cuánto se conocen los jugadores." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="¿Nos Conocemos? | Juego para grupos | Avila Mora Soluciones" />
   <meta property="og:description" content="¿Nos Conocemos? es un juego gratuito de preguntas para descubrir cuánto se conocen los jugadores." />
-  
+
   <meta property="og:site_name" content="Avila Mora Soluciones" />
   <meta property="og:locale" content="es_CO" />
   <meta property="og:image" content="https://avilamorasoluciones.com/img/AMS.webp?v=1" />
@@ -38,7 +31,7 @@
   <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml" />
   <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=26";document.head.appendChild(m);}</script>
   <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=20261225-17-impostor-secret-scroll" />
+  <link rel="stylesheet" href="styles.css?v=20261225-25-games-cleanup" />
   <style>
     .guess-results { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
   </style>
@@ -51,7 +44,7 @@
 </head>
 <body class="game-nosconocemos has-game-tools">
   <!-- Google Tag Manager (noscript) -->
-  
+
   <!-- End Google Tag Manager (noscript) -->
   <div class="ams-bg-blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
   <header class="topbar">
@@ -85,7 +78,7 @@
                     <input type="text" id="nc-inpName" aria-label="Nombre del jugador" placeholder="Nombre del jugador..." autocomplete="off" maxlength="40" />
                     <button type="button" class="btn btn-inline-square" id="nc-btnAddPlayer"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#plus"></use></svg><span>Agregar</span></button>
                   </div>
-                  
+
                   <div class="player-roster-toolbar">
                     <strong class="player-roster-count" id="nc-uiPlayerCount">0 participantes</strong>
                     <button type="button" class="btn ghost player-bulk-toggle" id="nc-btnBulkToggle" aria-expanded="false" aria-controls="nc-bulkPanel"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#plus"></use></svg><span>Agregar varios</span></button>
@@ -185,17 +178,14 @@
         </div>
       </section>
     </div>
-  
-      
+
   </main>
   <button type="button" class="btn danger game-global-cancel" id="nc-btnCancelMatch" aria-label="Cancelar partida" title="Cancelar partida"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Cancelar partida</span></button>
-
 
   <div class="fab-right-container game-tools-fab" aria-label="Comodines del juego">
     <button type="button" class="fab-btn" onclick="Tools.openModal('dice')" title="Lanzar dado" aria-label="Lanzar dado"><img src="tool-dice.svg" alt=""></button>
     <button type="button" class="fab-btn" onclick="Tools.openModal('cards')" title="Sacar carta" aria-label="Sacar carta"><img src="tool-cards.svg" alt=""></button>
   </div>
-
 
   <script src="datos.js?v=20261215-01" defer></script>
   <script src="scripts.js?v=20261225-20-impostor-result-validation" defer></script>
@@ -204,6 +194,3 @@
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
 </body>
 </html>
-
-
-
