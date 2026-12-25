@@ -1393,8 +1393,8 @@ const ImpostorGame = (() => {
     if (voteQuestion) voteQuestion.textContent = matchMode === "continuity" ? "¿A quién expulsamos?" : "¿Quién es el impostor?";
     const voteInstruction = $("i-txtVoteInstruction");
     if (voteInstruction) voteInstruction.textContent = matchMode === "continuity"
-      ? "Elige en secreto a quién quieres expulsar. La persona más votada saldrá de la partida; si hay empate, nadie será expulsado."
-      : "Elige en secreto a quién crees que es el impostor. Si expulsan a un inocente, ganan los impostores; si expulsan a un impostor, la partida continúa mientras quede alguno.";
+      ? "Todos votan, incluidos los impostores. Elige en secreto a quién expulsar; la persona más votada sale. Si hay empate, nadie es expulsado."
+      : "Elige en secreto a quién crees que es el impostor. Si expulsan a un inocente, ganan los impostores; si expulsan a un impostor y quedan otros, la partida continúa; si expulsan al último, ganan los inocentes.";
     selectedVoteIndex = null;
     const confirmBtn = $("i-btnConfirmVote");
     if (confirmBtn) {
