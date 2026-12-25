@@ -33,7 +33,6 @@ const BombaGame = (() => {
     if (main) main.textContent = value;
   }
 
-  let cancelScreenPlaceholder = null;
   let cancelScreenId = "";
   let cancelButtonId = "";
 
