@@ -5723,3 +5723,145 @@ body.game-impostor.playing .im-screen.active .btn {
   .im-action-modal-card p { font-size: 1.08rem; }
   .im-action-modal-actions .btn { min-height: 54px; font-size: 1.05rem; }
 }
+
+
+/* AMS mobile single-screen flow: applied only where the active game benefits from it. */
+@media (max-width: 700px) {
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent {
+    position: fixed;
+    inset: 66px 0 0;
+    z-index: 2;
+    height: calc(100dvh - 66px);
+    min-height: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 0;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent > .wrap {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    margin: 0;
+    padding: 8px 10px max(8px, env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent > .wrap > .section,
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent > .wrap > .section > .stack {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent > .wrap > .section > .stack > .box:not(.shell) {
+    display: none !important;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .shell {
+    display: flex;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    max-height: 100%;
+    padding: 10px !important;
+    overflow: hidden;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .shell > .stack {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .im-screen.active {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 0;
+    max-height: 100%;
+    padding: 6px 3px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .im-screen.active > .box {
+    width: 100%;
+    min-height: 0;
+    max-width: 100%;
+    gap: 12px;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .im-screen.active .prompt-main,
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .im-screen.active .prompt-block {
+    font-size: clamp(1.45rem, 6vw, 2.15rem);
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .im-screen.active .pass-name {
+    font-size: clamp(2rem, 8vw, 2.8rem);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .im-screen.active .btn {
+    min-height: 54px;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .im-screen.active .option-btn {
+    min-height: 52px;
+    font-size: 1rem;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .im-screen.active .row {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .im-screen.active .row > .btn {
+    flex: 1 1 140px;
+  }
+  /* Long question/answer lists stay inside the game view rather than moving the page. */
+  body.game-nosconocemos.playing #nc-scr-secret.active,
+  body.game-nosconocemos.playing #nc-scr-guess.active,
+  body.game-nosconocemos.playing #nc-scr-result.active {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 700px) and (max-height: 620px) {
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent {
+    inset-block-start: 58px;
+    height: calc(100dvh - 58px);
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent > .wrap {
+    padding-top: 4px;
+  }
+  body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .shell {
+    padding: 7px !important;
+  }
+}
+
+/* Impostor: las instrucciones deben leerse con la misma jerarquía que el resto del contenido. */
+body.game-impostor.playing #i-scr-vote .muted,
+body.game-impostor.playing #i-scr-vote .muted[style] {
+  font-size: 1.08rem !important;
+  line-height: 1.45 !important;
+}
+@media (max-width: 700px) {
+  body.game-impostor.playing #i-scr-vote .muted,
+  body.game-impostor.playing #i-scr-vote .muted[style] {
+    font-size: 1.04rem !important;
+    line-height: 1.4 !important;
+  }
+  body.game-impostor.playing #i-scr-reveal.active > p {
+    font-size: 1.02rem !important;
+    line-height: 1.4 !important;
+  }
+}
