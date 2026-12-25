@@ -5592,3 +5592,134 @@ body.game-impostor.playing #mainContent {
     min-height: 56px;
   }
 }
+
+
+/* Impostor: lectura prioritaria y tipografía accesible en todas las pantallas. */
+body.game-impostor.playing .im-screen.active {
+  font-size: 1.12rem;
+}
+body.game-impostor.playing .im-screen.active .label-muted {
+  font-size: clamp(1rem, 2.2vw, 1.18rem);
+  line-height: 1.35;
+  font-weight: 750;
+}
+body.game-impostor.playing .im-screen.active .muted {
+  font-size: clamp(1.02rem, 2.4vw, 1.2rem);
+  line-height: 1.48;
+}
+body.game-impostor.playing .pass-name,
+body.game-impostor.playing .big-player-name {
+  font-size: clamp(2rem, 5vw, 3.15rem);
+  line-height: 1.12;
+  font-weight: 850;
+}
+body.game-impostor.playing #i-txtRevealPlayer {
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  line-height: 1.25;
+  font-weight: 800;
+}
+body.game-impostor.playing #i-uiSecretArea .game-title {
+  font-size: clamp(1.65rem, 4vw, 2.2rem);
+  line-height: 1.15;
+}
+body.game-impostor.playing #i-uiSecretArea .strong-copy,
+body.game-impostor.playing #i-uiSecretArea p {
+  font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+  line-height: 1.5;
+}
+body.game-impostor.playing #i-uiSecretArea .label-muted {
+  font-size: clamp(1rem, 2.2vw, 1.15rem);
+}
+body.game-impostor.playing #i-uiTimer {
+  font-size: clamp(3.6rem, 12vw, 6.2rem);
+  line-height: 1;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+body.game-impostor.playing #i-scr-vote .im-vote-progress,
+body.game-impostor.playing #i-scr-vote-pass .im-vote-progress {
+  font-size: 1rem;
+  line-height: 1.3;
+  font-weight: 800;
+}
+body.game-impostor.playing #i-uiVoteList .vote-btn {
+  min-height: 54px;
+  padding: 11px 13px;
+  font-size: clamp(1rem, 2.3vw, 1.16rem);
+  line-height: 1.3;
+  font-weight: 750;
+}
+body.game-impostor.playing .im-screen.active > button.btn,
+body.game-impostor.playing .im-screen.active .btn {
+  font-size: clamp(1.02rem, 2.4vw, 1.18rem);
+  line-height: 1.3;
+  font-weight: 750;
+}
+.im-action-modal-card h2 {
+  font-size: clamp(1.4rem, 3vw, 1.7rem);
+  line-height: 1.25;
+}
+.im-action-modal-card p {
+  font-size: clamp(1.08rem, 2.5vw, 1.2rem);
+  line-height: 1.55;
+}
+.im-action-modal-actions .btn {
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+/* Mantener legibilidad sin desbordar la vista completa en teléfonos. */
+@media (max-width: 700px) {
+  body.game-impostor.playing .im-screen.active .label-muted {
+    font-size: 1.02rem;
+  }
+  body.game-impostor.playing .im-screen.active .muted {
+    font-size: 1.02rem;
+    line-height: 1.42;
+  }
+  body.game-impostor.playing .pass-name {
+    font-size: clamp(2.15rem, 9vw, 2.9rem);
+    line-height: 1.12;
+  }
+  body.game-impostor.playing #i-txtRevealPlayer {
+    font-size: 1.35rem;
+  }
+  body.game-impostor.playing #i-uiSecretArea .game-title {
+    font-size: clamp(1.55rem, 7vw, 2rem);
+  }
+  body.game-impostor.playing #i-uiSecretArea .strong-copy,
+  body.game-impostor.playing #i-uiSecretArea p {
+    font-size: 1.04rem;
+    line-height: 1.42;
+  }
+  body.game-impostor.playing #i-uiTimer {
+    font-size: clamp(3.5rem, 18vw, 5.2rem);
+  }
+  body.game-impostor.playing #i-scr-vote .big-player-name {
+    font-size: clamp(1.8rem, 7vw, 2.3rem);
+    line-height: 1.12;
+  }
+  body.game-impostor.playing #i-scr-vote .muted {
+    font-size: .98rem !important;
+    line-height: 1.35;
+  }
+  body.game-impostor.playing #i-uiVoteList .vote-btn {
+    min-height: 54px;
+    padding: 10px 9px;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  body.game-impostor.playing #i-btnConfirmVote,
+  body.game-impostor.playing #i-btnVoteHandoff,
+  body.game-impostor.playing #i-btnReveal,
+  body.game-impostor.playing #i-btnHide {
+    min-height: 58px;
+    font-size: 1.08rem;
+  }
+  body.game-impostor.playing #i-scr-vote-pass .pass-name {
+    font-size: clamp(2.2rem, 9vw, 2.9rem);
+  }
+  .im-action-modal-card h2 { font-size: 1.45rem; }
+  .im-action-modal-card p { font-size: 1.08rem; }
+  .im-action-modal-actions .btn { min-height: 54px; font-size: 1.05rem; }
+}
