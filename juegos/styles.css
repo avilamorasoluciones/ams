@@ -5865,3 +5865,74 @@ body.game-impostor.playing #i-scr-vote .muted[style] {
     line-height: 1.4 !important;
   }
 }
+
+
+/* Impostor: modal de confirmación integrado al sistema visual AMS. */
+body.game-impostor .im-action-modal {
+  z-index: 20000;
+  isolation: isolate;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: rgba(3, 7, 18, .78);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+body.game-impostor .im-action-modal-card {
+  isolation: isolate;
+  overflow: hidden;
+  width: min(100%, 430px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  gap: 14px;
+  padding: 22px 20px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--card), var(--card2));
+  color: var(--text);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+body.game-impostor .im-action-modal-card h2 {
+  color: var(--primary);
+  font-size: clamp(1.3rem, 4vw, 1.55rem);
+  line-height: 1.2;
+  font-weight: 900;
+  text-align: center;
+}
+body.game-impostor .im-action-modal-card p {
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.5;
+  font-weight: 700;
+  text-align: center;
+}
+body.game-impostor .im-action-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 10px;
+  margin-top: 2px;
+}
+body.game-impostor .im-action-modal-actions .btn {
+  min-width: 0;
+  min-height: 52px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  line-height: 1.25;
+  white-space: normal;
+}
+body.game-impostor .im-action-modal-actions .btn.ghost {
+  background: var(--player-bg);
+  border: 1px solid var(--border-light);
+  color: var(--text);
+}
+body.game-impostor.im-modal-open .topbar,
+body.game-impostor.im-modal-open footer,
+body.game-impostor.im-modal-open .fab-left,
+body.game-impostor.im-modal-open .fab-right-container {
+  pointer-events: none;
+}
+@media (max-width: 420px) {
+  body.game-impostor .im-action-modal-card { padding: 20px 16px 16px; }
+  body.game-impostor .im-action-modal-actions { grid-template-columns: 1fr; }
+  body.game-impostor .im-action-modal-actions .btn { min-height: 50px; }
+}
