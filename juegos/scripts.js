@@ -375,7 +375,7 @@ const GameSession = (() => {
   const MAX_FUTURE_SKEW = 60 * 1000;
   const VALID_SCREENS = {
     bomba: ["b-scr-lobby", "b-scr-game", "b-scr-boom", "b-scr-cancel"],
-    impostor: ["i-scr-lobby", "i-scr-pass", "i-scr-reveal", "i-scr-game", "i-scr-vote-pass", "i-scr-vote", "i-scr-confirm", "i-scr-result", "i-scr-cancel"],
+    impostor: ["i-scr-lobby", "i-scr-pass", "i-scr-reveal", "i-scr-game", "i-scr-vote-pass", "i-scr-vote", "i-scr-result", "i-scr-cancel"],
     nosconocemos: ["nc-scr-lobby", "nc-scr-pass-main", "nc-scr-secret", "nc-scr-pass-guess", "nc-scr-guess", "nc-scr-confirm", "nc-scr-result", "nc-scr-cancel"],
     rompehielo: ["r-scr-lobby", "r-scr-game", "r-scr-cancel"],
     tabu: ["t-scr-lobby", "t-scr-teams", "t-scr-preturn", "t-scr-game", "t-scr-cancel", "t-scr-turn-summary", "t-scr-result"],
