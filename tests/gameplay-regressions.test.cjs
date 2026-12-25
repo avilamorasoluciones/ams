@@ -89,6 +89,7 @@ test("Impostor offers voice and secret voting with the same tally flow", () => {
   assert.match(script, /showVoteScreen\("secret"\)/);
   assert.match(recordVote, /if \(voteMethod === "voice"\) renderCurrentVote\(\);\s*else showVotePassScreen\(\);/);
   assert.match(styles, /\.im-vote-mode-grid/);
+  assert.match(script, /else if \(saved\.timerRunning && secondsLeft <= 0\) \{\s*timerRunning = false;[\s\S]*?updatePauseButton\(false\);\s*saveSession\("i-scr-game"\);/);
 });
 test("Game setup controls have accessible names", () => {
   const controls = [
@@ -116,14 +117,14 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   assert.match(worker, /verdadreto\.js\?v=20261225-02-action-guard/);
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
   assert.match(worker, /bomba\.js\?v=20261225-14-session-save-throttle/);
-  assert.match(worker, /impostor\.js\?v=20261225-38-vote-methods/);
+  assert.match(worker, /impostor\.js\?v=20261225-40-vote-methods-final/);
   assert.match(worker, /tabu\.js\?v=20261225-13-session-save-throttle/);
   for (const page of ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"]) {
     const html = read("juegos/" + page);
     assert.match(html, page === "impostor.html" ? /styles\.css\?v=20261225-24-impostor-vote-methods/ : /styles\.css\?v=20261225-17-impostor-secret-scroll/);
   }
   assert.match(read("juegos/bomba.html"), /bomba\.js\?v=20261225-14-session-save-throttle/);
-  assert.match(read("juegos/impostor.html"), /impostor\.js\?v=20261225-38-vote-methods/);
+  assert.match(read("juegos/impostor.html"), /impostor\.js\?v=20261225-40-vote-methods-final/);
   assert.match(read("juegos/tabu.html"), /tabu\.js\?v=20261225-13-session-save-throttle/);
 });
 
