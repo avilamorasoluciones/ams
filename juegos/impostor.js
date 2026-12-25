@@ -1750,9 +1750,7 @@ const ImpostorGame = (() => {
 
   function returnToLobby() {
     restartGame();
-    // "Nueva ronda" conserva el historial; "Volver al menú" inicia otra partida.
-    usedWords = [];
-    usedWordsDate = getLocalDateKey();
+    // El historial global de palabras se conserva hasta el restablecimiento manual.
     impostorCounts = {};
     saveUsedWords();
     window.GameSession?.clear("impostor");
