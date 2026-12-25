@@ -2522,9 +2522,7 @@ body.appearance-picker-open #appearance-modal {
   pointer-events: auto;
 }
 
-body.playing .pwa-dock {
-  display: none;
-}
+
 
 .appearance-modal-card {
   position: relative;
@@ -3359,9 +3357,6 @@ footer {
 @media (max-width: 560px) {
   .game-slide {
     min-height: 350px;
-  }
-  .swipe-hint {
-    font-size: .68rem;
   }
   .swipe-arrows {
     padding: 5px 8px;
@@ -5365,53 +5360,6 @@ body.game-impostor #i-btnConfirmVote:disabled {
   body.game-impostor.playing .im-screen.active > .box { padding: 9px; gap: 7px; }
 }
 
-/* Confirmaciones contextuales: mantienen la partida en la misma vista. */
-.im-action-modal[hidden] { display: none !important; }
-.im-action-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  background: rgba(3, 7, 18, .76);
-  backdrop-filter: blur(7px);
-}
-.im-action-modal-card {
-  position: relative;
-  display: grid;
-  gap: 13px;
-  width: min(100%, 410px);
-  padding: 24px 20px 18px;
-  border: 1px solid var(--border-light);
-  border-radius: 22px;
-  background: var(--card);
-  color: var(--text);
-  box-shadow: 0 24px 80px rgba(0,0,0,.42);
-  text-align: center;
-}
-.im-action-modal-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin: 0 auto;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--primary) 15%, transparent);
-  color: var(--primary);
-  font-size: 1.5rem;
-  font-weight: 900;
-}
-.im-action-modal-card h2 { margin: 0; font-size: 1.25rem; line-height: 1.2; }
-.im-action-modal-card p { margin: 0; color: var(--muted); line-height: 1.5; }
-.im-action-modal-actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: 9px; margin-top: 4px; }
-.im-action-modal-actions .btn { min-height: 50px; }
-body.im-modal-open { overflow: hidden !important; }
-@media (max-width: 420px) {
-  .im-action-modal-card { padding: 20px 15px 15px; }
-  .im-action-modal-actions { grid-template-columns: 1fr; }
-}
-
 @media (max-width: 700px) {
   body.game-impostor.playing #i-scr-reveal.active > p {
     margin: 0;
@@ -5460,10 +5408,6 @@ body.game-impostor.playing #mainContent {
   }
   body.game-impostor.playing #i-scr-reveal.active > .impostor-secret-card #i-uiSecretArea {
     flex: 0 0 auto;
-  }
-  .im-action-modal-card {
-    max-height: calc(100dvh - 32px);
-    overflow-y: auto;
   }
 }
 @media (max-width: 700px) and (max-height: 620px) {
@@ -5568,19 +5512,6 @@ body.game-impostor.playing .im-screen.active .btn {
   line-height: 1.3;
   font-weight: 750;
 }
-.im-action-modal-card h2 {
-  font-size: clamp(1.4rem, 3vw, 1.7rem);
-  line-height: 1.25;
-}
-.im-action-modal-card p {
-  font-size: clamp(1.08rem, 2.5vw, 1.2rem);
-  line-height: 1.55;
-}
-.im-action-modal-actions .btn {
-  font-size: 1.05rem;
-  font-weight: 750;
-}
-
 /* Mantener legibilidad sin desbordar la vista completa en teléfonos. */
 @media (max-width: 700px) {
   body.game-impostor.playing .im-screen.active .label-muted {
@@ -5632,9 +5563,6 @@ body.game-impostor.playing .im-screen.active .btn {
   body.game-impostor.playing #i-scr-vote-pass .pass-name {
     font-size: clamp(2.2rem, 9vw, 2.9rem);
   }
-  .im-action-modal-card h2 { font-size: 1.45rem; }
-  .im-action-modal-card p { font-size: 1.08rem; }
-  .im-action-modal-actions .btn { min-height: 54px; font-size: 1.05rem; }
 }
 
 
@@ -5738,131 +5666,7 @@ body.game-impostor.playing #i-scr-vote .muted[style] {
 }
 
 
-/* Impostor: modal de confirmación integrado al sistema visual AMS. */
-body.game-impostor .im-action-modal {
-  z-index: 20000;
-  isolation: isolate;
-  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-  background: rgba(3, 7, 18, .78);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-}
-body.game-impostor .im-action-modal-card {
-  isolation: isolate;
-  overflow: hidden;
-  width: min(100%, 430px);
-  max-height: calc(100dvh - 32px);
-  overflow-y: auto;
-  gap: 14px;
-  padding: 22px 20px 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: linear-gradient(180deg, var(--card), var(--card2));
-  color: var(--text);
-  box-shadow: var(--shadow);
-  text-align: left;
-}
-body.game-impostor .im-action-modal-card h2 {
-  color: var(--primary);
-  font-size: clamp(1.3rem, 4vw, 1.55rem);
-  line-height: 1.2;
-  font-weight: 900;
-  text-align: center;
-}
-body.game-impostor .im-action-modal-card p {
-  color: var(--muted);
-  font-size: 1.02rem;
-  line-height: 1.5;
-  font-weight: 700;
-  text-align: center;
-}
-body.game-impostor .im-action-modal-actions {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 10px;
-  margin-top: 2px;
-}
-body.game-impostor .im-action-modal-actions .btn {
-  min-width: 0;
-  min-height: 52px;
-  padding: 12px;
-  border-radius: var(--radius-sm);
-  font-size: 1rem;
-  line-height: 1.25;
-  white-space: normal;
-}
-body.game-impostor .im-action-modal-actions .btn.ghost {
-  background: var(--player-bg);
-  border: 1px solid var(--border-light);
-  color: var(--text);
-}
-body.game-impostor.im-modal-open .topbar,
-body.game-impostor.im-modal-open footer,
-body.game-impostor.im-modal-open .fab-left,
-body.game-impostor.im-modal-open .fab-right-container {
-  pointer-events: none;
-}
-@media (max-width: 420px) {
-  body.game-impostor .im-action-modal-card { padding: 20px 16px 16px; }
-  body.game-impostor .im-action-modal-actions { grid-template-columns: 1fr; }
-  body.game-impostor .im-action-modal-actions .btn { min-height: 50px; }
-}
-
-
-/* Impostor: confirmaciones como pantalla nativa del juego, no como modal. */
-body.game-impostor .im-confirm-screen {
-  width: 100%;
-  min-height: min(58vh, 560px);
-  justify-content: center;
-  gap: clamp(22px, 5vh, 38px);
-  padding: clamp(8px, 3vw, 22px) 0;
-}
-body.game-impostor .im-confirm-panel {
-  width: 100%;
-  max-width: 560px;
-  gap: 16px;
-  padding: clamp(22px, 5vw, 34px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: linear-gradient(180deg, var(--card), var(--card2));
-  box-shadow: var(--shadow);
-  text-align: center;
-}
-body.game-impostor .im-confirm-panel h2 {
-  margin: 0;
-  color: var(--primary);
-  font-size: clamp(1.45rem, 5vw, 2rem);
-  line-height: 1.2;
-  font-weight: 900;
-}
-body.game-impostor .im-confirm-panel p {
-  max-width: 46ch;
-  margin: 0;
-  font-size: clamp(1rem, 3.5vw, 1.12rem);
-  line-height: 1.6;
-  font-weight: 650;
-}
-body.game-impostor .im-confirm-actions {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;
-  gap: 12px;
-  width: 100%;
-  max-width: 560px;
-}
-body.game-impostor .im-confirm-actions .btn {
-  min-width: 0;
-  min-height: 56px;
-  padding: 13px 16px;
-  white-space: normal;
-  border-radius: var(--radius-sm);
-  font-size: 1rem;
-}
 body.game-impostor.playing #i-gameLegalFooter { display: none !important; }
-@media (max-width: 420px) {
-  body.game-impostor .im-confirm-actions { grid-template-columns: 1fr; }
-  body.game-impostor .im-confirm-actions .btn { min-height: 52px; }
-}
-
 /* AMS Games: final accessibility and mobile readability pass. */
 /* Keep roster actions comfortable to tap without enlarging the player chips excessively. */
 .player-tag .delete-btn,
