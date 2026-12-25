@@ -6031,7 +6031,7 @@ body.game-tabu #t-scr-game .tabu-game-cancel-btn {
     gap: 16px;
   }
 }
-/* AMS Games — locked app viewport for active play (all games). */
+/* Impostor alone uses a locked app viewport during active play. */
 @media (max-width: 700px) {
   body.game-impostor.playing {
     position: fixed !important;
@@ -6066,8 +6066,8 @@ body.game-tabu #t-scr-game .tabu-game-cancel-btn {
     padding: 8px 10px !important;
     overflow: hidden !important;
   }
-  body:is(.game-tabu,.game-impostor).playing #mainContent > .wrap > .section,
-  body:is(.game-tabu,.game-impostor).playing #mainContent > .wrap > .section > .stack {
+  body.game-impostor.playing #mainContent > .wrap > .section,
+  body.game-impostor.playing #mainContent > .wrap > .section > .stack {
     display: flex !important;
     flex: 1 1 auto !important;
     flex-direction: column !important;
