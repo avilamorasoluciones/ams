@@ -2184,7 +2184,11 @@ const ImpostorGame = (() => {
         if (saved.timerRunning && secondsLeft > 0) {
           startTimer();
         } else if (saved.timerRunning && secondsLeft <= 0) {
-          showVoteScreen();
+          timerRunning = false;
+          timerEndsAt = 0;
+          updateTimer();
+          updatePauseButton(false);
+          saveSession("i-scr-game");
         } else {
           clearInterval(timerId);
           timerId = null;
