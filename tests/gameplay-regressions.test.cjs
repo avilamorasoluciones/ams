@@ -105,14 +105,14 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
   assert.match(worker, /bomba\.js\?v=20261225-14-session-save-throttle/);
   assert.match(worker, /impostor\.js\?v=20261225-14-timer-persist/);
-  assert.match(worker, /tabu\.js\?v=20261225-14-timer-persist/);
+  assert.match(worker, /tabu\.js\?v=20261225-13-session-save-throttle/);
   for (const page of ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"]) {
     const html = read("juegos/" + page);
     assert.match(html, /styles\.css\?v=20261225-16-tabu-scroll-audit/);
   }
   assert.match(read("juegos/bomba.html"), /bomba\.js\?v=20261225-14-session-save-throttle/);
   assert.match(read("juegos/impostor.html"), /impostor\.js\?v=20261225-14-timer-persist/);
-  assert.match(read("juegos/tabu.html"), /tabu\.js\?v=20261225-14-timer-persist/);
+  assert.match(read("juegos/tabu.html"), /tabu\.js\?v=20261225-13-session-save-throttle/);
 });
 
 
