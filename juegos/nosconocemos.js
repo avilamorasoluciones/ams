@@ -292,6 +292,7 @@ const NosConocemosGame = (() => {
     };
     
     const endFn = () => { window.GameSession?.clear("nosconocemos"); changeScreen("nc-scr-lobby"); };
+    $("nc-btnCancelMatch").onclick = () => { if (window.confirm("¿Cancelar la partida? Se perderá el progreso actual. Los participantes y la configuración se conservarán.")) endFn(); };
     $("nc-btnEnd").onclick = endFn;
     $("nc-btnEndSecret").onclick = endFn;
     
