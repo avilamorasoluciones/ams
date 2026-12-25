@@ -5229,6 +5229,11 @@ body.game-impostor #i-uiVoteList .vote-btn.is-selected {
   background: color-mix(in srgb, var(--primary, #7c5cff) 18%, var(--surface, #20283a));
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary, #7c5cff) 28%, transparent);
 }
+
+/* En tema claro, el nombre seleccionado necesita contraste sobre el resaltado. */
+body.light-theme.game-impostor #i-uiVoteList .vote-btn.is-selected {
+  color: #ffffff !important;
+}
 body.game-impostor #i-btnConfirmVote:disabled {
   opacity: .48;
   cursor: not-allowed;
