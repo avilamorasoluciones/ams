@@ -78,13 +78,23 @@
 
               <div id="b-scr-lobby" class="im-screen active">
                 <button type="button" class="btn primary btn-xl" id="b-btnStart"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#play"></use></svg><span>Iniciar</span></button>
+                <label class="bomba-360-toggle" for="b-toggle360">
+                  <input type="checkbox" id="b-toggle360" />
+                  <span><strong>Modo 360°</strong><small>La palabra se lee desde los cuatro lados de la mesa.</small></span>
+                </label>
               </div>
 
               <div id="b-scr-game" class="im-screen center">
-                <div class="box stack">
+                <div class="box stack bomba-game-card">
                   <span class="cat-text">Digan palabras que pertenezcan a:</span>
-                  <h2 id="b-txtWord" class="prompt-main" style="color: var(--text)">-</h2>
-                  <div id="b-bombEmoji" class="emoji-display giant-emoji"></div>
+                  <div class="bomba-word-stage" id="b-wordStage">
+                    <h2 id="b-txtWord" class="prompt-main" style="color: var(--text)">-</h2>
+                    <span class="bomba-word-copy bomba-word-copy-top" data-bomba-word-copy aria-hidden="true">-</span>
+                    <span class="bomba-word-copy bomba-word-copy-right" data-bomba-word-copy aria-hidden="true">-</span>
+                    <span class="bomba-word-copy bomba-word-copy-bottom" data-bomba-word-copy aria-hidden="true">-</span>
+                    <span class="bomba-word-copy bomba-word-copy-left" data-bomba-word-copy aria-hidden="true">-</span>
+                    <div id="b-bombEmoji" class="emoji-display giant-emoji"></div>
+                  </div>
                 </div>
 
                 <button type="button" class="btn ghost btn-full" id="b-btnStop"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#stop"></use></svg><span>Parar</span></button>
