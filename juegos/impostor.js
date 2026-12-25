@@ -33,6 +33,7 @@ const ImpostorGame = (() => {
   let hideConfirmationArmed = false;
   let selectedVoteIndex = null;
   let voteHandoffConfirmationArmed = false;
+  let lastTimerCueSecond = null;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "i-scr-lobby") {
     window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: usedWordsDate || getLocalDateKey(), roles, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
@@ -1210,9 +1211,7 @@ const ImpostorGame = (() => {
       speaker.textContent = players[starterIndex];
     }
 
-    if (pauseBtn) {
-      pauseBtn.innerHTML = `${window.uiIcon("pause")}<span>Pausar</span>`;
-    }
+    updatePauseButton(true);
 
     updateTimer();
     changeScreen("i-scr-game");
@@ -1220,8 +1219,18 @@ const ImpostorGame = (() => {
     startTimer();
   }
 
+  function updatePauseButton(isRunning) {
+    const button = $("i-btnPause");
+    if (!button) return;
+    button.innerHTML = isRunning
+      ? `${window.uiIcon("pause")}<span>Pausar</span>`
+      : `${window.uiIcon("play")}<span>Reanudar</span>`;
+  }
+
   function startTimer() {
     clearInterval(timerId);
+    lastTimerCueSecond = null;
+    updatePauseButton(true);
 
     if (!timerEndsAt) {
       timerEndsAt = Date.now() + (Math.max(0, secondsLeft) * 1000);
@@ -1234,7 +1243,8 @@ const ImpostorGame = (() => {
       secondsLeft = Math.ceil(remaining / 1000);
       updateTimer();
 
-      if (secondsLeft > 0 && secondsLeft <= 10) {
+      if (secondsLeft > 0 && secondsLeft <= 10 && secondsLeft !== lastTimerCueSecond) {
+        lastTimerCueSecond = secondsLeft;
         safeSound(1000, 0.03, "sine");
       }
 
@@ -1283,9 +1293,7 @@ const ImpostorGame = (() => {
 
       updateTimer();
 
-      if (btn) {
-        btn.innerHTML = `${window.uiIcon("play")}<span>Reanudar</span>`;
-      }
+      updatePauseButton(false);
 
       saveSession("i-scr-game");
       safeSound(380, 0.08, "triangle");
@@ -1296,9 +1304,7 @@ const ImpostorGame = (() => {
       return;
     }
 
-    if (btn) {
-      btn.innerHTML = `${window.uiIcon("pause")}<span>Pausar</span>`;
-    }
+    updatePauseButton(true);
 
     safeSound(620, 0.08, "triangle");
     timerEndsAt = Date.now() + (Math.max(0, secondsLeft) * 1000);
@@ -1948,11 +1954,14 @@ const ImpostorGame = (() => {
         showPassScreen();
       } else if (saved.screen === "i-scr-reveal") {
         revealRole();
+      } else if (saved.screen === "i-scr-vote-pass") {
+        if (!voteQueue.length) voteQueue = players.map((_, index) => index);
+        currentVoterIndex = Math.max(0, Math.min(currentVoterIndex, voteQueue.length - 1));
+        showVotePassScreen();
       } else if (saved.screen === "i-scr-vote") {
         selectedVoteIndex = null;
-        if (!voteQueue.length) {
-          voteQueue = players.map((_, index) => index);
-        }
+        if (!voteQueue.length) voteQueue = players.map((_, index) => index);
+        currentVoterIndex = Math.max(0, Math.min(currentVoterIndex, voteQueue.length - 1));
         renderCurrentVote();
       } else if (saved.screen === "i-scr-result" && lastVoteIndex !== null) {
         finishGame(lastVoteIndex, Array.isArray(saved.voteCounts) ? saved.voteCounts : undefined, Boolean(saved.voteTied));
@@ -1974,9 +1983,11 @@ const ImpostorGame = (() => {
           showVoteScreen();
         } else {
           clearInterval(timerId);
+          timerId = null;
           timerRunning = false;
           timerEndsAt = 0;
           updateTimer();
+          updatePauseButton(false);
         }
       } else {
         changeScreen(saved.screen);
