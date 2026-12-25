@@ -1237,6 +1237,8 @@ const ImpostorGame = (() => {
     }
 
     timerRunning = true;
+    // Persistir el inicio/reanudación inmediatamente: no depender del primer tick.
+    saveSession("i-scr-game");
 
     timerId = setInterval(() => {
       const previousSecondsLeft = secondsLeft;
