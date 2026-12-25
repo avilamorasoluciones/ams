@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-05-clean-shared-layout";
+const CACHE_NAME = "ams-games-20261225-06-bomb-restore-svg";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -17,7 +17,7 @@ const APP_SHELL = [
   "./impostor.html",
   "./impostor.js?v=20261224-12-inline-screens-refresh",
   "./bomba.html",
-  "./bomba.js?v=20261224-03-inline-screens-refresh",
+  "./bomba.js?v=20261225-06-bomb-restore-svg",
   "./nosconocemos.html",
   "./nosconocemos.js?v=20261225-02-inline-confirm-screen",
   "./rompehielo.html",
