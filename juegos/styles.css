@@ -6115,7 +6115,11 @@ body.game-tabu #t-scr-game .tabu-game-cancel-btn {
     overflow: hidden !important;
   }
   body.game-impostor.playing #i-scr-reveal.active > .impostor-secret-card {
-    overflow: hidden !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    scrollbar-gutter: stable;
   }
   body.game-impostor.playing .game-global-cancel {
     position: fixed !important;
