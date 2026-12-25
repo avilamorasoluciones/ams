@@ -99,7 +99,7 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   const manifest = JSON.parse(read("juegos/manifest.webmanifest"));
   assert.equal(manifest.orientation, "any");
   const worker = read("juegos/sw.js");
-  assert.match(worker, /styles\\.css\\?v=20261225-17-impostor-secret-scroll/);
+  assert.match(worker, /styles\.css\?v=20261225-17-impostor-secret-scroll/);
   assert.match(worker, /scripts\.js\?v=20261225-20-impostor-result-validation/);
   assert.match(worker, /verdadreto\.js\?v=20261225-02-action-guard/);
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
@@ -108,7 +108,7 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   assert.match(worker, /tabu\.js\?v=20261225-13-session-save-throttle/);
   for (const page of ["index.html", "bomba.html", "impostor.html", "nosconocemos.html", "rompehielo.html", "tabu.html", "verdadreto.html", "yonunca.html"]) {
     const html = read("juegos/" + page);
-    assert.match(html, /styles\\.css\\?v=20261225-17-impostor-secret-scroll/);
+    assert.match(html, /styles\.css\?v=20261225-17-impostor-secret-scroll/);
   }
   assert.match(read("juegos/bomba.html"), /bomba\.js\?v=20261225-14-session-save-throttle/);
   assert.match(read("juegos/impostor.html"), /impostor\.js\?v=20261225-15-vote-duplicate-guard/);
@@ -446,6 +446,6 @@ test("Impostor secret role card remains vertically scrollable on small screens",
   const finalRule = css.slice(css.lastIndexOf("body.game-impostor.playing #i-scr-reveal.active > .impostor-secret-card"));
   assert.match(finalRule, /overflow-y:\s*auto !important/);
   assert.match(finalRule, /overflow-x:\s*hidden !important/);
-  assert.match(finalRule, /touch-action:\\s*pan-y/);
-  assert.doesNotMatch(finalRule, /overflow:\\s*hidden !important/);
+  assert.match(finalRule, /touch-action:\s*pan-y/);
+  assert.doesNotMatch(finalRule, /overflow:\s*hidden !important/);
 });
