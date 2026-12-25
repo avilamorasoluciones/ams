@@ -6649,8 +6649,10 @@ body.game-impostor #i-scr-result .im-result-step-card{
 }
 body.game-impostor #i-scr-result .im-result-count-item,
 body.game-impostor #i-scr-result .im-result-innocent-item,
+body.game-impostor #i-scr-result .im-result-list-item,
 body.game-impostor #i-scr-result .im-result-count-item strong,
 body.game-impostor #i-scr-result .im-result-innocent-item strong,
+body.game-impostor #i-scr-result .im-result-list-item strong,
 body.game-impostor #i-scr-result .im-result-voter,
 body.game-impostor #i-scr-result .big-player-name,
 body.game-impostor #i-scr-result .im-result-step-card .muted,
@@ -6670,7 +6672,8 @@ body.light-theme.game-impostor #i-uiVoteList .vote-btn.is-selected{
   -webkit-text-fill-color:#fff!important;
 }
 body.game-impostor #i-scr-result .im-result-count-item,
-body.game-impostor #i-scr-result .im-result-innocent-item{
+body.game-impostor #i-scr-result .im-result-innocent-item,
+body.game-impostor #i-scr-result .im-result-list-item{
   min-width:0;
   overflow-wrap:anywhere;
 }
