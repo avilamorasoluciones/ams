@@ -1000,8 +1000,10 @@ const ImpostorGame = (() => {
     return card;
   }
 
-  function getMinimumPlayers(impostors) {
-    return impostors + 2;
+  function getMinimumPlayers(impostors, mode = matchMode) {
+    // Clásico necesita al menos dos inocentes para que exista una votación
+    // con desenlace. Supervivencia debe iniciar con más inocentes que impostores.
+    return mode === "continuity" ? (impostors * 2) + 1 : impostors + 2;
   }
 
   function createRoles(totalPlayers, totalImpostors) {
@@ -1036,22 +1038,29 @@ const ImpostorGame = (() => {
       return;
     }
 
-    const impostors = parseInt(impostorsSelect.value, 10);
-    const debateTime = parseInt(timeSelect.value, 10);
+    const impostors = Number.parseInt(impostorsSelect.value, 10);
+    const debateTime = Number.parseInt(timeSelect.value, 10);
     matchMode = modeSelect?.value === "continuity" ? "continuity" : "classic";
+    if (!Number.isInteger(impostors) || impostors < 1 || impostors > 5) {
+      alert("Selecciona una cantidad válida de impostores (entre 1 y 5).");
+      return;
+    }
+    if (!Number.isInteger(debateTime) || debateTime <= 0) {
+      alert("Selecciona una duración válida para el debate.");
+      return;
+    }
+    const minimum = getMinimumPlayers(impostors, matchMode);
+    if (players.length < minimum) {
+      const message = matchMode === "continuity"
+        ? `En Supervivencia, con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}, necesitas al menos ${minimum} jugadores: debe haber como mínimo ${impostors + 1} ${impostors + 1 === 1 ? "inocente" : "inocentes"}, es decir, más inocentes que impostores.`
+        : `En Clásico, con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}, necesitas al menos ${minimum} jugadores para que haya al menos dos inocentes.`;
+      alert(message);
+      return;
+    }
     roundDurationSeconds = debateTime;
     expelledPlayers = [];
     roundVoteHistory = [];
     impostorHintsEnabled = hintModeSelect.value !== "no-hints";
-    const minimum = getMinimumPlayers(impostors);
-
-    if (players.length < minimum) {
-      const rule = matchMode === "continuity"
-        ? "Para que la partida pueda continuar después de una expulsión, "
-        : "";
-      alert(`${rule}con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}, necesitas al menos ${minimum} jugadores.`);
-      return;
-    }
     if (!window.PlayerRosterTools.ensureUnique(players)) return;
     const wordStats = getWordPoolStats();
     if (!wordStats.remaining) {
@@ -1853,7 +1862,7 @@ const ImpostorGame = (() => {
     const description = $("i-uiModeDescription");
     if (!modeSelect || !description) return;
     description.textContent = modeSelect.value === "continuity"
-      ? "Todos votan, incluidos los impostores, y la persona más votada es expulsada. Solo se revela el rol de quien sale. Si no quedan impostores, ganan los inocentes; si los impostores igualan o superan a los inocentes, ganan los impostores. En caso de empate nadie sale y comienza otra ronda con una palabra nueva."
+      ? "Todos votan, incluidos los impostores, y la persona más votada es expulsada. Solo se revela el rol de quien sale. Al iniciar debe haber más inocentes que impostores (por ejemplo, 2 impostores requieren al menos 5 jugadores). Si no quedan impostores, ganan los inocentes; si los impostores igualan o superan a los inocentes, ganan los impostores. En caso de empate nadie sale y comienza otra ronda con una palabra nueva."
       : "Si expulsan a un inocente, ganan los impostores inmediatamente. Si expulsan a un impostor y quedan otros, la partida continúa con los jugadores restantes y una palabra nueva. Los inocentes ganan al expulsar al último impostor.";
   }
 
