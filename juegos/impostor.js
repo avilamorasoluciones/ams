@@ -1033,10 +1033,13 @@ const ImpostorGame = (() => {
     roundDurationSeconds = debateTime;
     expelledPlayers = [];
     impostorHintsEnabled = hintModeSelect.value !== "no-hints";
-    const minimum = getMinimumPlayers(impostors);
+    const minimum = matchMode === "continuity" ? (impostors * 2 + 2) : getMinimumPlayers(impostors);
 
     if (players.length < minimum) {
-      alert(`Con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}, necesitas al menos ${minimum} jugadores.`);
+      const rule = matchMode === "continuity"
+        ? "Para que la partida pueda continuar después de una expulsión, "
+        : "";
+      alert(`${rule}con ${impostors} ${impostors === 1 ? "impostor" : "impostores"}, necesitas al menos ${minimum} jugadores.`);
       return;
     }
     if (!window.PlayerRosterTools.ensureUnique(players)) return;
