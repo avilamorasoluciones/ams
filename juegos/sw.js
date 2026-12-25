@@ -10,7 +10,7 @@ const APP_SHELL = [
   "../img/AMS-circle.svg?v=3",
   "./",
   "./index.html",
-  "./manifest.webmanifest?v=25",
+  "./manifest.webmanifest?v=26",
   "./styles.css?v=20261225-12-full-game-fixes",
   "./scripts.js?v=20261225-12-full-game-fixes",
   "./datos.js?v=20261215-01",
