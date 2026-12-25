@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-46-games-cleanup";
+const CACHE_NAME = "ams-games-20261225-47-games-cleanup";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -11,7 +11,7 @@ const APP_SHELL = [
   "../img/AMS-circle.svg?v=3",
   "./",
   "./index.html",
-  "./manifest.webmanifest?v=26",
+  "./manifest.webmanifest?v=27",
   "./styles.css?v=20261225-26-games-cleanup",
   "./scripts.js?v=20261225-21-games-cleanup",
   "./datos.js?v=20261215-01",
