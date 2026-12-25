@@ -104,10 +104,12 @@ test("Game pages use one social metadata set and share the offline stylesheet ve
       ["Description", /<meta name="description"/g]
     ]) assert.equal((html.match(pattern) || []).length, 1, page + " must have one " + tag);
     assert.match(html, /styles\.css\?v=20261225-26-games-cleanup/);
+    assert.match(html, /manifest\.webmanifest\?v=27/);
     assert.equal(html.charCodeAt(0) === 0xfeff, false, page + " must not contain a UTF-8 BOM");
   }
   const worker = read("juegos/sw.js");
   assert.match(worker, /styles\.css\?v=20261225-26-games-cleanup/);
+  assert.match(worker, /manifest\.webmanifest\?v=27/);
   assert.match(worker, /ams-scrollbar\.css\?v=20261213-1/);
   const manifest = JSON.parse(read("juegos/manifest.webmanifest"));
   assert.ok(manifest.icons.every(icon => icon.src === "../img/AMS-circle.svg?v=3"));
