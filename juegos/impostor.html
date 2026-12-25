@@ -110,6 +110,14 @@
 
                 <div class="config-grid">
                   <div class="box stack compact">
+                    <span class="label-muted">Modo de partida</span>
+                    <select id="i-selMode" aria-label="Modo de partida">
+                      <option value="classic" selected>Clásico</option>
+                      <option value="continuity">Supervivencia</option>
+                    </select>
+                    <small class="muted">Clásico termina tras la votación. Supervivencia expulsa y continúa con una palabra nueva.</small>
+                  </div>
+                  <div class="box stack compact">
                     <span class="label-muted">Impostores</span>
                     <select id="i-selImposters" aria-label="Cantidad de impostores">
                       <option value="1" selected>1 impostor</option>
@@ -191,7 +199,7 @@
                   <div class="label-muted">Turno de votar</div>
                   <h2 id="i-txtVoter" class="big-player-name">-</h2>
                   <p id="i-txtVoteProgress" class="im-vote-progress" aria-live="polite">Voto 1 de 1</p>
-                  <p class="muted">Elige en secreto a la persona que crees que es el impostor.</p>
+                  <p class="muted">Elige en secreto a la persona que crees que es el impostor. En Supervivencia, la persona más votada será expulsada y la partida podrá continuar.</p>
                   <div class="box panel-soft full-width">
                     <div class="label-muted">¿Quién es el impostor?</div>
                     <div class="impostor-vote-grid" id="i-uiVoteList"></div>
