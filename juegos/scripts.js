@@ -383,6 +383,45 @@ const GameSession = (() => {
     yonunca: ["yn-scr-lobby", "yn-scr-game", "yn-scr-cancel"]
   };
 
+  function isRecord(value) {
+    return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function validPayload(game, data) {
+    if (!isRecord(data)) return false;
+    if (data.screen === "b-scr-lobby" || data.screen === "i-scr-lobby" ||
+        data.screen === "nc-scr-lobby" || data.screen === "r-scr-lobby" ||
+        data.screen === "t-scr-lobby" || data.screen === "vr-scr-lobby" ||
+        data.screen === "yn-scr-lobby") return true;
+
+    switch (game) {
+      case "bomba":
+        return typeof data.word === "string" && data.word.length > 0 && Array.isArray(data.pool);
+      case "impostor":
+        return Array.isArray(data.players) && data.players.length >= 3 &&
+          Array.isArray(data.roles) && data.roles.length === data.players.length &&
+          isRecord(data.selectedCard) && typeof data.selectedCard.word === "string" &&
+          typeof data.selectedCard.category === "string";
+      case "nosconocemos":
+        return Array.isArray(data.players) && data.players.length >= 3 &&
+          isRecord(data.currentQuestion) && typeof data.currentQuestion.q === "string" &&
+          Array.isArray(data.currentQuestion.opts);
+      case "rompehielo":
+        return Array.isArray(data.pool) && isRecord(data.currentQuestion) &&
+          typeof data.currentQuestion.q === "string" && typeof data.currentQuestion.cat === "string";
+      case "tabu":
+        return Array.isArray(data.teams) && data.teams.length >= 2 &&
+          data.teams.every(team => isRecord(team)) && Array.isArray(data.pool);
+      case "verdadreto":
+        return Array.isArray(data.players) && data.players.length >= 2 &&
+          Array.isArray(data.poolVerdad) && Array.isArray(data.poolReto);
+      case "yonunca":
+        return Array.isArray(data.pool) && typeof data.prompt === "string" && data.prompt.length > 0;
+      default:
+        return false;
+    }
+  }
+
   function save(game, state) {
     try {
       localStorage.setItem(PREFIX + game, JSON.stringify({ ...state, savedAt: Date.now() }));
@@ -397,9 +436,9 @@ const GameSession = (() => {
       const data = JSON.parse(raw);
       const savedAt = Number(data?.savedAt);
       const allowedScreens = VALID_SCREENS[game];
-      const validScreen = Array.isArray(allowedScreens) && allowedScreens.includes(data?.screen);
+      const validScreen = Array.isArray(allowedScreens) && allowedScreens.includes(data?.screen);\n      const validState = validPayload(game, data);
       const age = Date.now() - savedAt;
-      if (!data || !validScreen || !Number.isFinite(savedAt) || savedAt <= 0 || age > MAX_AGE || age < -MAX_FUTURE_SKEW) {
+      if (!data || !validScreen || !validState || !Number.isFinite(savedAt) || savedAt <= 0 || age > MAX_AGE || age < -MAX_FUTURE_SKEW) {
         localStorage.removeItem(key);
         return null;
       }
