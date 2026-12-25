@@ -100,6 +100,7 @@ test("Games PWA supports both orientations and precaches exact versioned assets"
   const worker = read("juegos/sw.js");
   assert.match(worker, /styles\.css\?v=20261225-16-tabu-scroll-audit/);
   assert.match(worker, /scripts\.js\?v=20261225-13-session-recovery/);
+  assert.match(worker, /verdadreto\.js\?v=20261225-01-safe-session-state/);
   assert.match(worker, /game-impostor\.svg\?v=20260926-2/);
   assert.match(worker, /bomba\.js\?v=20261225-14-session-save-throttle/);
   assert.match(worker, /impostor\.js\?v=20261225-13-session-save-throttle/);
@@ -206,4 +207,14 @@ test("GameSession removes corrupted, invalid-timestamp and expired recovery reco
   storage.setItem("ams_game_session_v2_rompehielo", JSON.stringify({ screen: "r-scr-game", savedAt: Date.now() - 25 * 60 * 60 * 1000 }));
   assert.equal(session.load("rompehielo"), null);
   assert.equal(storage.getItem("ams_game_session_v2_rompehielo"), null);
+});
+
+
+test("Verdad o Reto restores only a validated action type, never persisted HTML", () => {
+  const source = read("juegos/verdadreto.js");
+  assert.match(source, /actionType: currentActionType/);
+  assert.match(source, /saved\.actionType === "verdad" \|\| saved\.actionType === "reto"/);
+  assert.doesNotMatch(source, /saved\.actionBadge|actionBadge:/);
+  assert.match(source, /window\.uiIcon\("question"\) \+ " Verdad"/);
+  assert.match(source, /window\.uiIcon\("flame"\) \+ " Reto"/);
 });
