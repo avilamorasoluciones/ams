@@ -454,3 +454,12 @@ test("Impostor secret role card remains vertically scrollable on small screens",
   assert.ok(rule.includes("touch-action: pan-y;"));
   assert.ok(!rule.includes("overflow: hidden !important;"));
 });
+
+
+test("Impostor results use two visible cards and keep names readable in both themes", () => {
+  const styles = read("juegos/styles.css");
+  assert.match(styles, /body\.game-impostor #i-scr-result \.result-area\{min-height:0!important;padding:0!important;border:0!important/);
+  assert.match(styles, /body\.game-impostor #i-scr-result \.im-result-step-card/);
+  assert.match(styles, /body\.game-impostor \.player-list \.player-tag-name/);
+  assert.match(styles, /-webkit-text-fill-color:currentColor!important/);
+});
