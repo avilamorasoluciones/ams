@@ -1,6 +1,7 @@
 const YoNuncaGame = (() => {
   let cancelReturnScreen = "yn-scr-lobby";
   let pool = [];
+  let lastNextTurnAt = 0;
 
   function $(id) { return document.getElementById(id); }
 
@@ -43,10 +44,15 @@ const YoNuncaGame = (() => {
     if(pool.length === 0) return;
     
     window.emitSound(450, 0.1, "square");
+    changeScreen("yn-scr-game");
+    lastNextTurnAt = 0;
     nextTurn();
   }
 
   function nextTurn() {
+    const now = Date.now();
+    if (!$("yn-scr-game")?.classList.contains("active") || now - lastNextTurnAt < 350) return;
+    lastNextTurnAt = now;
     if (pool.length === 0) {
       alert("¡Se acabaron las frases! Volviendo al menú.");
       window.GameSession?.clear("yonunca");
