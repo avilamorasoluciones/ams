@@ -54,7 +54,9 @@ const RompehieloGame = (() => {
   function init() {
     $("r-btnStart").onclick = startGame;
     $("r-btnNext").onclick = nextQuestion;
-    $("r-btnEnd").onclick = () => { window.GameSession?.clear("rompehielo"); changeScreen("r-scr-lobby"); };
+    const endGame = () => { window.GameSession?.clear("rompehielo"); changeScreen("r-scr-lobby"); };
+    $("r-btnEnd").onclick = endGame;
+    $("r-btnCancelMatch").onclick = () => { if (window.confirm("¿Cancelar la partida? Se perderá el progreso actual. Los participantes y la configuración se conservarán.")) endGame(); };
     window.GameSession?.register(saveSession);
     if (!restoreSession(window.GameSession?.load("rompehielo"))) changeScreen("r-scr-lobby");
   }
