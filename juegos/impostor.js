@@ -1579,12 +1579,6 @@ const ImpostorGame = (() => {
       </div>
     `);
 
-    const verdictText = !tied && votedRole === "impostor"
-      ? "Los inocentes se salvaron: el más votado sí era el impostor."
-      : tied
-        ? "Hubo empate: los inocentes no lograron ponerse de acuerdo y el impostor se salvó."
-        : "El más votado era inocente: el impostor se salvó.";
-
     const resultWasCatch = !tied && votedRole === "impostor";
     title.textContent = resultWasCatch ? (impostors.length > 1 ? "¡ATRAPARON A UN IMPOSTOR!" : "¡ATRAPARON AL IMPOSTOR!") : (tied ? (impostors.length > 1 ? "¡EMPATE! GANAN LOS IMPOSTORES" : "¡EMPATE! GANA EL IMPOSTOR") : (impostors.length > 1 ? "¡GANARON LOS IMPOSTORES!" : "¡GANÓ EL IMPOSTOR!"));
     title.style.color = resultWasCatch ? "var(--success)" : "var(--danger)";
@@ -1625,7 +1619,7 @@ const ImpostorGame = (() => {
           <div class="label-muted">¿Por qué ganaron ${impostorPlural ? "los impostores" : "el impostor"}?</div>
           <h2 class="big-player-name">${tied ? "Empate en la votación" : `${escapeHTML(topVoted.player)} · ${topVoted.count} ${topVoted.count === 1 ? "voto" : "votos"}`}</h2>
           <p class="muted strong-copy">${tied
-            ? `Los inocentes no lograron ponerse de acuerdo y ${impostorNoun} se salvaron.`
+            ? `Los inocentes no lograron ponerse de acuerdo y ${impostorNoun} ${impostorPlural ? "se salvaron" : "se salvó"}.`
             : `La persona más votada era inocente; ${impostorNoun} no fueron descubiertos.`}</p>
         </section>
       `);
