@@ -449,8 +449,8 @@ test("Impostor secret role card remains vertically scrollable on small screens",
   const end = css.indexOf("}", start);
   assert.ok(end > start, "secret card rule closes");
   const rule = css.slice(start, end);
-  assert.match(rule, /overflow-y:\\s*auto !important/);
-  assert.match(rule, /overflow-x:\\s*hidden !important/);
-  assert.match(rule, /touch-action:\\s*pan-y/);
-  assert.doesNotMatch(rule, /overflow:\\s*hidden !important/);
+  assert.ok(rule.includes("overflow-y: auto !important;"));
+  assert.ok(rule.includes("overflow-x: hidden !important;"));
+  assert.ok(rule.includes("touch-action: pan-y;"));
+  assert.ok(!rule.includes("overflow: hidden !important;"));
 });
