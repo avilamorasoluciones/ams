@@ -29,6 +29,7 @@ const ImpostorGame = (() => {
   let revealConfirmationArmed = false;
   let hideConfirmationArmed = false;
   let selectedVoteIndex = null;
+  let voteHandoffConfirmationArmed = false;
 
   function saveSession(screen = document.querySelector(".im-screen.active")?.id || "i-scr-lobby") {
     window.GameSession?.save("impostor", { players, usedWords, usedWordsDate: usedWordsDate || getLocalDateKey(), roles, selectedCard, currentIndex, starterIndex, secondsLeft, timerRunning, timerEndsAt, lastVoteIndex, impostorCounts, impostorHintsEnabled, voteQueue, currentVoterIndex, votes, voteWinnerIndex, voteCounts: Array.isArray(window.__impostorVoteCounts) ? window.__impostorVoteCounts : null, voteTied: Boolean(window.__impostorVoteTied), screen });
@@ -67,6 +68,7 @@ const ImpostorGame = (() => {
     if (trigger && trigger.isConnected) trigger.focus();
     revealConfirmationArmed = false;
     hideConfirmationArmed = false;
+    voteHandoffConfirmationArmed = false;
   }
 
   function safeSound(freq, duration, type) {
@@ -1332,7 +1334,40 @@ const ImpostorGame = (() => {
     lastVoteIndex = null;
 
     safeSound(340, 0.14, "triangle");
-    renderCurrentVote();
+    showVotePassScreen();
+  }
+
+  function showVotePassScreen() {
+    if (currentVoterIndex >= voteQueue.length) {
+      resolveVotes();
+      return;
+    }
+    const voterName = players[voteQueue[currentVoterIndex]];
+    const passName = $("i-txtVotePassName");
+    const progress = $("i-txtVotePassProgress");
+    const button = $("i-btnVoteHandoff");
+    if (passName) passName.textContent = voterName || "-";
+    if (progress) progress.textContent = `Votante ${currentVoterIndex + 1} de ${voteQueue.length}`;
+    if (button) button.innerHTML = `${window.uiIcon("user")}<span>Ya tengo el dispositivo</span>`;
+    voteHandoffConfirmationArmed = false;
+    changeScreen("i-scr-vote-pass");
+  }
+
+  function confirmVoteHandoff() {
+    if (voteHandoffConfirmationArmed) return;
+    const voterName = players[voteQueue[currentVoterIndex]];
+    if (!voterName) return;
+    voteHandoffConfirmationArmed = true;
+    safeSound(420, 0.06, "triangle");
+    openActionConfirmation(
+      "¿Eres " + voterName + "?",
+      "Confirma que tienes el dispositivo y que nadie más está mirando. La votación se abrirá únicamente después de confirmar.",
+      "Sí, comenzar a votar",
+      () => {
+        voteHandoffConfirmationArmed = false;
+        renderCurrentVote();
+      }
+    );
   }
 
   function renderCurrentVote() {
@@ -1415,7 +1450,7 @@ const ImpostorGame = (() => {
       return;
     }
 
-    renderCurrentVote();
+    showVotePassScreen();
   }
 
   function resolveVotes() {
@@ -1663,6 +1698,7 @@ const ImpostorGame = (() => {
     const playerList = $("i-uiPlayerList");
     const voteList = $("i-uiVoteList");
     const confirmVoteBtn = $("i-btnConfirmVote");
+    const voteHandoffBtn = $("i-btnVoteHandoff");
     const actionModalConfirm = $("i-actionModalConfirm");
     const actionModalCancel = $("i-actionModalCancel");
     const actionModal = $("i-actionModal");
@@ -1705,6 +1741,9 @@ const ImpostorGame = (() => {
 
     if (confirmVoteBtn) {
       confirmVoteBtn.onclick = confirmVote;
+    }
+    if (voteHandoffBtn) {
+      voteHandoffBtn.onclick = confirmVoteHandoff;
     }
 
     if (pauseBtn) {
