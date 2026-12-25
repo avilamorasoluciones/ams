@@ -60,6 +60,8 @@ const ImpostorGame = (() => {
     if (modal) modal.hidden = true;
     document.body.classList.remove("im-modal-open");
     confirmationAction = null;
+    revealConfirmationArmed = false;
+    hideConfirmationArmed = false;
   }
 
   function safeSound(freq, duration, type) {
