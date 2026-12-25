@@ -115,7 +115,7 @@
                       <option value="classic" selected>Clásico</option>
                       <option value="continuity">Supervivencia</option>
                     </select>
-                    <small class="muted">Clásico continúa si se expulsa a un impostor; si sale un inocente, ganan los impostores. Supervivencia continúa por rondas y aplica la regla de paridad. En ambos modos cambia la palabra en cada ronda.</small>
+                    <small class="muted">Clásico: si expulsan a un inocente, ganan los impostores; si expulsan al último impostor, ganan los inocentes. Supervivencia: se expulsa a una persona por ronda; si los impostores igualan o superan a los inocentes, ganan. La palabra cambia en cada ronda.</small>
                   </div>
                   <div class="box stack compact">
                     <span class="label-muted">Impostores</span>
@@ -201,7 +201,7 @@
                   <p id="i-txtVoteProgress" class="im-vote-progress" aria-live="polite">Voto 1 de 1</p>
                   <p class="muted" id="i-txtVoteInstruction">Elige en secreto a la persona que crees que es el impostor.</p>
                   <div class="box panel-soft full-width">
-                    <div class="label-muted">¿Quién es el impostor?</div>
+                    <div class="label-muted" id="i-txtVoteQuestion">¿Quién es el impostor?</div>
                     <div class="impostor-vote-grid" id="i-uiVoteList"></div>
                   </div>
                   <p class="muted im-vote-guidance">Selecciona a alguien y confirma tu voto. Puedes cambiar la selección antes de confirmar; tu voto permanecerá oculto hasta que todos voten.</p>
@@ -260,7 +260,7 @@
 
   <script src="datos.js?v=20261215-01" defer></script>
   <script src="scripts.js?v=20261225-20-impostor-result-validation" defer></script>
-  <script src="impostor.js?v=20261225-23-impostor-full-audit" defer></script><div id="i-gameLegalFooter" style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
+  <script src="impostor.js?v=20261225-24-impostor-copy-final-pass" defer></script><div id="i-gameLegalFooter" style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
 
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
