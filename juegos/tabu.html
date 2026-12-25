@@ -1,23 +1,16 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <!-- Google Tag Manager -->
-  
+
   <!-- End Google Tag Manager -->
   <script src="../assets/js/github-redirect.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta property="og:title" content="Tabú | Juego de palabras para grupos | Avila Mora Soluciones" />
-<meta property="og:url" content="https://avilamorasoluciones.com/juegos/tabu.html" />
-<meta property="og:locale" content="es_CO" />
-<meta property="og:image:type" content="image/webp" />
-<meta property="og:image:height" content="640" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:description" content="Tabú es un juego gratuito de palabras y rondas para jugar en grupo desde el navegador." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Tabú | Juego de palabras para grupos | Avila Mora Soluciones" />
   <meta property="og:description" content="Tabú es un juego gratuito de palabras y rondas para jugar en grupo desde el navegador." />
-  
+
   <meta property="og:site_name" content="Avila Mora Soluciones" />
   <meta property="og:locale" content="es_CO" />
   <meta property="og:image" content="https://avilamorasoluciones.com/img/AMS.webp?v=1" />
@@ -38,7 +31,7 @@
   <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml" />
   <script>if(location.protocol==="http:"||location.protocol==="https:"){var m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest?v=26";document.head.appendChild(m);}</script>
   <link rel="apple-touch-icon" href="../img/AMS-circle.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=20261225-17-impostor-secret-scroll" />
+  <link rel="stylesheet" href="styles.css?v=20261225-25-games-cleanup" />
   <style>
     .team-card { padding: 12px; border-radius: 12px; background: var(--player-bg); border: 1px solid var(--border-light); margin-bottom: 10px;}
     .team-name { font-weight: 900; color: var(--primary); margin-bottom: 6px; font-size: 1.1rem; }
@@ -216,7 +209,7 @@
       .tabu-controls { gap: 8px; }
       .tabu-controls .btn { min-height: 54px; }
     }
-  
+
     /* Tablet horizontal: configuración en dos paneles; ronda a ancho completo. */
     @media (min-width:760px) and (max-width:1366px) and (orientation:landscape) {
       body.game-tabu #mainContent > .wrap {
@@ -249,7 +242,6 @@
       }
     }
 
-  
     /* Tabú: roster y control de mazos con barras amplias y mejor aprovechamiento del ancho. */
     body.game-tabu #t-uiPlayerList.player-list {
       display:grid;
@@ -391,7 +383,7 @@
 </head>
 <body class="game-tabu">
   <!-- Google Tag Manager (noscript) -->
-  
+
   <!-- End Google Tag Manager (noscript) -->
   <div class="ams-bg-blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
   <header class="topbar">
@@ -444,7 +436,7 @@
                     <input type="text" id="t-inpName" aria-label="Nombre del jugador" placeholder="Añadir jugador..." autocomplete="off" maxlength="40" />
                     <button type="button" class="btn btn-inline-square" id="t-btnAddPlayer"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#plus"></use></svg><span>Agregar</span></button>
                   </div>
-                  
+
                   <div class="player-roster-toolbar">
                     <strong class="player-roster-count" id="t-uiPlayerCount">0 participantes</strong>
                     <button type="button" class="btn ghost player-bulk-toggle" id="t-btnBulkToggle" aria-expanded="false" aria-controls="t-bulkPanel"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#plus"></use></svg><span>Agregar varios</span></button>
@@ -650,6 +642,3 @@
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
 </body>
 </html>
-
-
-
