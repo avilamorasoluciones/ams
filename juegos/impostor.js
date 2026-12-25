@@ -1614,6 +1614,8 @@ const ImpostorGame = (() => {
 
   function finishClassicRound(index, voteCounts, tied = false) {
     const counts = Array.isArray(voteCounts) ? voteCounts.slice() : Array(players.length).fill(0);
+    lastVoteIndex = index; voteWinnerIndex = index;
+    window.__impostorVoteCounts = counts.slice(); window.__impostorVoteTied = Boolean(tied);
     const name = tied ? "" : players[index];
     const role = tied ? "" : roles[index];
     const impostorsLeft = roles.filter(r => r === "impostor").length - (role === "impostor" ? 1 : 0);
