@@ -6303,3 +6303,20 @@ body.cancel-confirm-open {
     margin-block: 0;
   }
 }
+
+
+/* La Bomba: lectura orientada a cuatro lados (modo 360°). */
+.b-mode360-option{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:13px 15px;border:1px solid var(--border,rgba(148,163,184,.28));border-radius:14px;background:var(--surface,rgba(148,163,184,.07));text-align:left;cursor:pointer}
+.b-mode360-option input{width:21px;height:21px;flex:0 0 21px;accent-color:var(--accent,#ef4444)}
+.b-mode360-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.b-mode360-copy strong{color:var(--text);font-size:.95rem}
+.b-mode360-copy small{color:var(--text-muted);font-size:.8rem;line-height:1.4}
+.game-bomba #b-scr-game .box{position:relative}
+.game-bomba #b-txtWord[hidden],.game-bomba #b-word360[hidden]{display:none!important}
+.game-bomba .b-word360{position:relative;width:min(76vw,560px);height:min(76vw,560px);max-height:58vh;margin:0 auto;display:block;overflow:visible}
+.game-bomba .b-word360 span{position:absolute;left:50%;top:50%;display:flex;align-items:center;justify-content:center;width:min(72vw,520px);min-height:52px;padding:8px 12px;color:var(--text);font-size:clamp(1rem,4.2vw,1.8rem);font-weight:800;line-height:1.15;text-align:center;overflow-wrap:anywhere;transform-origin:center;}
+.game-bomba .b-word360 span:nth-child(1){transform:translate(-50%,-50%) rotate(0deg)}
+.game-bomba .b-word360 span:nth-child(2){transform:translate(-50%,-50%) rotate(90deg)}
+.game-bomba .b-word360 span:nth-child(3){transform:translate(-50%,-50%) rotate(180deg)}
+.game-bomba .b-word360 span:nth-child(4){transform:translate(-50%,-50%) rotate(270deg)}
+@media(max-width:420px){.game-bomba .b-word360{width:78vw;height:78vw}.game-bomba .b-word360 span{width:70vw;font-size:clamp(.9rem,3.8vw,1.25rem)}}
