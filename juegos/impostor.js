@@ -1892,8 +1892,8 @@ const ImpostorGame = (() => {
     setGuidance("i-uiPlayerGuidance", playerMessage, valid ? "valid" : "invalid");
 
     const modeMessage = mode === "continuity"
-      ? `Supervivencia: los inocentes deben ser más que los impostores desde el inicio. Con ${impostors} impostores necesitas ${impostors + 1} ${innocentWord} como mínimo (${survivalMinimum} participantes). Ejemplo: 2 impostores + 3 inocentes = 5 jugadores.`
-      : `Clásico: necesitas al menos 2 inocentes al iniciar. Con ${impostors} impostores necesitas ${classicMinimum} participantes. Ejemplo: 2 impostores + 2 inocentes = 4 jugadores.`;
+      ? `Supervivencia: los inocentes deben ser más que los impostores desde el inicio. Con ${impostors} impostores necesitas ${impostors + 1} ${innocentWord} como mínimo (${survivalMinimum} participantes). Ejemplo para esta selección: ${impostors} impostores + ${impostors + 1} inocentes = ${survivalMinimum} jugadores.`
+      : `Clásico: necesitas al menos 2 inocentes al iniciar. Con ${impostors} impostores necesitas ${classicMinimum} participantes. Ejemplo para esta selección: ${impostors} impostores + 2 inocentes = ${classicMinimum} jugadores.`;
     setGuidance("i-uiModeGuidance", modeMessage, valid ? "valid" : "invalid");
 
     const selectedModeMinimum = mode === "continuity" ? survivalMinimum : classicMinimum;
