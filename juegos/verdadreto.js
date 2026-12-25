@@ -133,7 +133,7 @@ const VerdadRetoGame = (() => {
   }
 
   function pickAction(type) {
-    if (type !== "verdad" && type !== "reto") return;
+    if (!$("vr-scr-choose")?.classList.contains("active") || (type !== "verdad" && type !== "reto")) return;
     currentActionType = type;
     let text = "";
     let colorClass = "";
