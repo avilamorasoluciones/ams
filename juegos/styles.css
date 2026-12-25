@@ -6561,3 +6561,123 @@ body.game-tabu #t-scr-game .tabu-game-cancel-btn {
     margin: 8px auto 0 !important;
   }
 }
+
+
+/* Impostor vote screen: compact, usable layout on short mobile viewports. */
+@media (max-width: 700px) {
+  body.game-impostor.playing #i-scr-vote.active {
+    box-sizing: border-box !important;
+    justify-content: flex-start !important;
+    min-height: 0 !important;
+    padding: 5px 3px !important;
+    gap: 6px !important;
+  }
+  body.game-impostor.playing #i-scr-vote.active > .box {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    gap: 5px !important;
+    padding: 7px 9px !important;
+    overflow: hidden !important;
+  }
+  body.game-impostor.playing #i-scr-vote .label-muted {
+    flex: 0 0 auto !important;
+    font-size: .92rem !important;
+    line-height: 1.2 !important;
+  }
+  body.game-impostor.playing #i-scr-vote .big-player-name {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    font-size: clamp(1.45rem, 6vw, 2rem) !important;
+    line-height: 1.08 !important;
+  }
+  body.game-impostor.playing #i-scr-vote .im-vote-progress {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 3px 9px !important;
+    font-size: .82rem !important;
+  }
+  body.game-impostor.playing #i-scr-vote .muted {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    font-size: .84rem !important;
+    line-height: 1.25 !important;
+  }
+  body.game-impostor.playing #i-scr-vote .panel-soft {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    gap: 5px !important;
+    padding: 6px !important;
+    overflow: hidden !important;
+  }
+  body.game-impostor.playing #i-scr-vote .panel-soft > .label-muted {
+    flex: 0 0 auto !important;
+  }
+  body.game-impostor.playing #i-uiVoteList {
+    display: grid !important;
+    flex: 1 1 0 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-content: start !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 2px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: thin;
+  }
+  body.game-impostor.playing #i-uiVoteList .vote-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    padding: 7px 8px !important;
+    font-size: .9rem !important;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere !important;
+    touch-action: manipulation !important;
+  }
+  body.game-impostor.playing #i-btnConfirmVote {
+    position: relative !important;
+    inset: auto !important;
+    z-index: 2 !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-height: 50px !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+}
+@media (max-width: 700px) and (max-height: 620px) {
+  body.game-impostor.playing #i-scr-vote.active { gap: 4px !important; }
+  body.game-impostor.playing #i-scr-vote.active > .box {
+    gap: 3px !important;
+    padding: 5px 7px !important;
+  }
+  body.game-impostor.playing #i-scr-vote .muted {
+    font-size: .78rem !important;
+    line-height: 1.15 !important;
+  }
+  body.game-impostor.playing #i-uiVoteList .vote-btn {
+    min-height: 38px !important;
+    padding: 5px 7px !important;
+    font-size: .84rem !important;
+  }
+  body.game-impostor.playing #i-btnConfirmVote { min-height: 46px !important; }
+}
