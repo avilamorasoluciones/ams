@@ -6546,3 +6546,33 @@ body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-y
 body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing .shell {
   padding: 0 !important;
 }
+
+
+/* Center active play screens in the available viewport without locking page scroll.
+   The five standard games retain native scrolling and pull-to-refresh. */
+body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: stretch;
+}
+body:is(.game-bomba,.game-rompehielo,.game-yonunca).playing #mainContent > .wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100dvh - 88px - var(--safe-bottom));
+}
+body:is(.game-nosconocemos,.game-verdadreto).playing #mainContent > .wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100dvh - 154px - var(--safe-bottom));
+}
+body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent > .wrap > .section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+}
+body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca).playing #mainContent > .wrap > .section > .stack {
+  width: 100%;
+}
