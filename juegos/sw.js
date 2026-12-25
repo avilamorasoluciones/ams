@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-34-live-setup-guidance";
+const CACHE_NAME = "ams-games-20261225-36-impostor-offline-sync";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -11,11 +11,11 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=26",
-  "./styles.css?v=20261225-17-impostor-secret-scroll",
+  "./styles.css?v=20261225-19-vote-grid-scroll",
   "./scripts.js?v=20261225-20-impostor-result-validation",
   "./datos.js?v=20261215-01",
   "./impostor.html",
-  "./impostor.js?v=20261225-34-live-setup-guidance",
+  "./impostor.js?v=20261225-35-cancel-match",
   "./bomba.html",
   "./bomba.js?v=20261225-14-session-save-throttle",
   "./nosconocemos.html",
