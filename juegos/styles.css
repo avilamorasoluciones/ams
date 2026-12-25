@@ -6025,7 +6025,7 @@ body.game-yonunca.playing #mainContent {
 /* AMS Games: Tabú-style in-game cancel confirmation screens. */
 .game-cancel-screen {
   width: 100%;
-  min-height: min(58vh, 560px);
+  min-height: 0;
   justify-content: center;
   gap: 22px;
   padding: clamp(12px, 3vw, 24px) 0;
@@ -6209,50 +6209,3 @@ body.game-impostor #i-scr-result .result-area {
   .im-result-list-item { gap: 6px; padding: 10px 8px; font-size: .9rem; }
 }
 
-
-/* AMS Games: keep cancel confirmation inside the active game viewport.
-   The game shell is already fixed and clips overflow; do not position this child fixed. */
-body.cancel-confirm-open .game-cancel-screen.active {
-  position: relative !important;
-  inset: auto !important;
-  z-index: 3 !important;
-  display: flex !important;
-  flex: 1 1 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: auto;
-  min-height: 0 !important;
-  max-height: 100%;
-  box-sizing: border-box;
-  overflow-x: hidden;
-  overflow-y: auto !important;
-  overscroll-behavior: contain;
-  padding: 14px 12px max(18px, env(safe-area-inset-bottom));
-  gap: 14px;
-  -webkit-overflow-scrolling: touch;
-}
-body.cancel-confirm-open .game-cancel-screen.active > .box,
-body.cancel-confirm-open .game-cancel-screen.active > .game-cancel-actions {
-  flex: 0 0 auto;
-}
-body.cancel-confirm-open .game-cancel-screen.active > .box {
-  width: 100%;
-  margin-block: auto 0;
-}
-body.cancel-confirm-open .game-cancel-screen.active .game-cancel-actions {
-  margin: 0 auto auto;
-  padding-bottom: 2px;
-}
-@media (max-height: 560px) {
-  body.cancel-confirm-open .game-cancel-screen.active {
-    justify-content: flex-start;
-    gap: 10px;
-    padding-top: 8px;
-  }
-  body.cancel-confirm-open .game-cancel-screen.active > .box,
-  body.cancel-confirm-open .game-cancel-screen.active > .game-cancel-actions {
-    margin-block: 0;
-  }
-}
