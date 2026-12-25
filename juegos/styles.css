@@ -6020,3 +6020,47 @@ body.game-verdadreto.playing #mainContent,
 body.game-yonunca.playing #mainContent {
   padding-bottom: calc(76px + env(safe-area-inset-bottom));
 }
+
+
+/* AMS Games: Tabú-style in-game cancel confirmation screens. */
+.game-cancel-screen {
+  width: 100%;
+  min-height: min(58vh, 560px);
+  justify-content: center;
+  gap: 22px;
+  padding: clamp(12px, 3vw, 24px) 0;
+}
+.game-cancel-screen > .box {
+  width: 100%;
+  max-width: 560px;
+  padding: clamp(22px, 5vw, 34px);
+  gap: 14px;
+  text-align: center;
+}
+.game-cancel-screen .game-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 4.5vw, 1.9rem);
+}
+.game-cancel-screen p {
+  margin: 0;
+  line-height: 1.55;
+  font-weight: 650;
+}
+.game-cancel-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+}
+.game-cancel-actions .btn {
+  min-width: 0;
+  min-height: 54px;
+  padding: 12px 14px;
+  white-space: normal;
+  justify-content: center;
+}
+body.cancel-confirm-open .game-global-cancel { display: none !important; }
+@media (max-width: 420px) {
+  .game-cancel-actions { grid-template-columns: 1fr; }
+}
