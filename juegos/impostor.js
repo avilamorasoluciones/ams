@@ -41,28 +41,23 @@ const ImpostorGame = (() => {
 
   let confirmationAction = null;
   let confirmationTrigger = null;
+  let confirmationReturnScreen = "i-scr-lobby";
 
   function openActionConfirmation(title, message, confirmLabel, action) {
     confirmationTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const modal = $("i-actionModal");
-    if (!modal) {
-      action();
-      return;
-    }
+    const screen = document.querySelector(".im-screen.active");
+    confirmationReturnScreen = screen?.id || "i-scr-lobby";
     $("i-actionModalTitle").textContent = title;
     $("i-actionModalMessage").textContent = message;
     $("i-actionModalConfirm").textContent = confirmLabel;
     confirmationAction = action;
-    modal.hidden = false;
-    document.body.classList.add("im-modal-open");
+    changeScreen("i-scr-confirm");
     $("i-actionModalConfirm").focus();
   }
 
   function closeActionConfirmation() {
-    const modal = $("i-actionModal");
-    if (modal) modal.hidden = true;
-    document.body.classList.remove("im-modal-open");
     confirmationAction = null;
+    changeScreen(confirmationReturnScreen || "i-scr-lobby");
     const trigger = confirmationTrigger;
     confirmationTrigger = null;
     if (trigger && trigger.isConnected) trigger.focus();
@@ -1701,7 +1696,6 @@ const ImpostorGame = (() => {
     const voteHandoffBtn = $("i-btnVoteHandoff");
     const actionModalConfirm = $("i-actionModalConfirm");
     const actionModalCancel = $("i-actionModalCancel");
-    const actionModal = $("i-actionModal");
     if (actionModalConfirm) actionModalConfirm.onclick = () => {
       const action = confirmationAction;
       closeActionConfirmation();
@@ -1709,13 +1703,10 @@ const ImpostorGame = (() => {
     };
     if (actionModalCancel) actionModalCancel.onclick = closeActionConfirmation;
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && actionModal && !actionModal.hidden) {
+      if (event.key === "Escape" && document.querySelector(".im-screen.active")?.id === "i-scr-confirm") {
         event.preventDefault();
         closeActionConfirmation();
       }
-    });
-    if (actionModal) actionModal.addEventListener("click", event => {
-      if (event.target === actionModal) closeActionConfirmation();
     });
 
 
