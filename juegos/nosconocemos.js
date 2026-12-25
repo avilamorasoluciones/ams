@@ -194,6 +194,7 @@ const NosConocemosGame = (() => {
   }
 
   function saveMainAnswer(opt) {
+    if (!$("nc-scr-secret")?.classList.contains("active") || typeof opt !== "string") return;
     mainAnswer = opt;
     window.emitSound(600, 0.1, "triangle");
     nextGuesser();
@@ -231,6 +232,7 @@ const NosConocemosGame = (() => {
   }
 
   function saveGuess(opt) {
+    if (!$("nc-scr-guess")?.classList.contains("active") || !currentGuesser || typeof opt !== "string" || Object.prototype.hasOwnProperty.call(guesses, currentGuesser)) return;
     guesses[currentGuesser] = opt;
     window.emitSound(600, 0.1, "triangle");
     nextGuesser();
