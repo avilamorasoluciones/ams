@@ -379,3 +379,63 @@ test("Gameplay actions reject duplicate or out-of-screen submissions", () => {
   assert.match(yoNunca, /now - lastNextTurnAt < 350/);
   assert.match(yoNunca, /!\$\("yn-scr-game"\)\?\.classList\.contains\("active"\)/);
 });
+
+
+test("All seven game decks contain usable, well-formed content", () => {
+  const names = [
+    "DB_NOS_CONOCEMOS",
+    "DB_ROMPEHIELO",
+    "DB_IMPOSTOR",
+    "DB_YONUNCA",
+    "DB_VERDADRETO",
+    "DB_BOMBA",
+    "DB_TABU"
+  ];
+  const source = read("juegos/datos.js") + "\\n;globalThis.__GAME_DECKS = {" +
+    names.map(name => name + ":" + name).join(",") + "};";
+  const context = vm.createContext({});
+  vm.runInContext(source, context);
+  const decks = context.__GAME_DECKS;
+
+  assert.ok(Array.isArray(decks.DB_NOS_CONOCEMOS) && decks.DB_NOS_CONOCEMOS.length > 0);
+  for (const [index, item] of decks.DB_NOS_CONOCEMOS.entries()) {
+    assert.ok(item && typeof item.q === "string" && item.q.trim(), "Nos conocemos question " + index);
+    assert.ok(Array.isArray(item.opts) && item.opts.length >= 2, "Nos conocemos options " + index);
+    assert.ok(item.opts.every(option => typeof option === "string" && option.trim()), "Nos conocemos option text " + index);
+  }
+
+  assert.ok(Array.isArray(decks.DB_ROMPEHIELO) && decks.DB_ROMPEHIELO.length > 0);
+  for (const [index, item] of decks.DB_ROMPEHIELO.entries()) {
+    assert.ok(item && typeof item.cat === "string" && item.cat.trim(), "Rompehielo category " + index);
+    assert.ok(typeof item.q === "string" && item.q.trim(), "Rompehielo question " + index);
+  }
+
+  assert.ok(decks.DB_IMPOSTOR && typeof decks.DB_IMPOSTOR === "object");
+  const impostorCards = Object.entries(decks.DB_IMPOSTOR).flatMap(([category, cards]) => {
+    assert.ok(category.trim() && Array.isArray(cards) && cards.length > 0, "Impostor category " + category);
+    cards.forEach((card, index) => {
+      assert.ok(Array.isArray(card) && card.length >= 2, "Impostor card " + category + ":" + index);
+      assert.ok(typeof card[1] === "string" && card[1].trim(), "Impostor word " + category + ":" + index);
+    });
+    return cards;
+  });
+  assert.ok(impostorCards.length > 0);
+
+  assert.ok(Array.isArray(decks.DB_YONUNCA) && decks.DB_YONUNCA.length > 0);
+  assert.ok(decks.DB_YONUNCA.every(prompt => typeof prompt === "string" && prompt.trim()));
+
+  assert.ok(decks.DB_VERDADRETO && Array.isArray(decks.DB_VERDADRETO.Verdad) && Array.isArray(decks.DB_VERDADRETO.Reto));
+  assert.ok(decks.DB_VERDADRETO.Verdad.length > 0 && decks.DB_VERDADRETO.Reto.length > 0);
+  assert.ok([...decks.DB_VERDADRETO.Verdad, ...decks.DB_VERDADRETO.Reto].every(prompt => typeof prompt === "string" && prompt.trim()));
+
+  assert.ok(Array.isArray(decks.DB_BOMBA) && decks.DB_BOMBA.length > 0);
+  assert.ok(decks.DB_BOMBA.every(category => typeof category === "string" && category.trim()));
+
+  assert.ok(Array.isArray(decks.DB_TABU) && decks.DB_TABU.length > 0);
+  for (const [index, card] of decks.DB_TABU.entries()) {
+    assert.ok(card && typeof card.cat === "string" && card.cat.trim(), "Tabú category " + index);
+    assert.ok(typeof card.word === "string" && card.word.trim(), "Tabú word " + index);
+    assert.ok(Array.isArray(card.forbidden) && card.forbidden.length === 5, "Tabú forbidden list " + index);
+    assert.ok(card.forbidden.every(word => typeof word === "string" && word.trim()), "Tabú forbidden text " + index);
+  }
+});
