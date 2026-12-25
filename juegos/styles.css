@@ -6503,3 +6503,61 @@ body.cancel-confirm-open .game-global-cancel,
   .game-cancel-screen.active .game-cancel-actions { grid-template-columns: 1fr; }
   .game-cancel-screen.active .game-cancel-actions .btn { min-height: 52px; }
 }
+
+
+/* Shared Games index canvas and identical setup/game card treatment.
+   The page background is global; game screens only render their content cards. */
+body:is(.game-tabu,.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca) {
+  background:
+    radial-gradient(900px 500px at 20% 10%, rgba(124, 58, 237, 0.15), transparent 60%),
+    radial-gradient(900px 500px at 80% 15%, rgba(34, 211, 238, 0.12), transparent 55%),
+    radial-gradient(900px 500px at 50% 110%, rgba(255, 61, 154, 0.08), transparent 60%),
+    var(--bg) !important;
+}
+body:is(.game-tabu,.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(650px 650px at 10% 15%, rgba(99,102,241,.12), transparent 60%),
+    radial-gradient(550px 550px at 90% 12%, rgba(236,72,153,.09), transparent 60%),
+    radial-gradient(700px 700px at 50% 90%, rgba(34,211,238,.06), transparent 65%);
+  animation: juegosBgFlow 18s ease-in-out infinite;
+}
+body.light-theme:is(.game-tabu,.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca) {
+  background: #f8fafc !important;
+}
+body:is(.game-tabu,.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca) .box {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.02)) !important;
+  backdrop-filter: blur(10px) !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.18);
+}
+body.light-theme:is(.game-tabu,.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca) .box {
+  background: #ffffff !important;
+  border-color: rgba(15,23,42,.12) !important;
+  box-shadow: 0 10px 30px rgba(15,23,42,.06) !important;
+  color: #0f172a !important;
+}
+/* The card shown during play uses the exact same surface as the setup card. */
+body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca) .im-screen.active > .box,
+body:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca) .im-screen.active > .box .box {
+  border: 1px solid rgba(255,255,255,.09) !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.02)) !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.18);
+}
+body.light-theme:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca) .im-screen.active > .box,
+body.light-theme:is(.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca) .im-screen.active > .box .box {
+  background: #ffffff !important;
+  border-color: rgba(15,23,42,.12) !important;
+  box-shadow: 0 10px 30px rgba(15,23,42,.06) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body:is(.game-tabu,.game-impostor,.game-bomba,.game-nosconocemos,.game-verdadreto,.game-rompehielo,.game-yonunca)::before {
+    animation: none;
+  }
+}
