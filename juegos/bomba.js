@@ -227,6 +227,7 @@ const BombaGame = (() => {
     $("b-btnStop").onclick = stopGame;
     $("b-btnNext").onclick = nextRound;
     $("b-btnBackLobby").onclick = stopGame;
+    $("b-btnCancelMatch").onclick = () => { if (window.confirm("¿Cancelar la partida? Se perderá el progreso actual. Los participantes y la configuración se conservarán.")) stopGame(); };
     window.GameSession?.register(saveSession);
     if (!restoreSession(window.GameSession?.load("bomba"))) changeScreen("b-scr-lobby");
   }
