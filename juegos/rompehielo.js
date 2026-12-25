@@ -2,6 +2,7 @@ const RompehieloGame = (() => {
   let cancelReturnScreen = "r-scr-lobby";
   let pool = [];
   let currentQuestion = null;
+  let lastNextQuestionAt = 0;
 
   function $(id) { return document.getElementById(id); }
 
@@ -44,11 +45,15 @@ const RompehieloGame = (() => {
     if(pool.length === 0) return;
     
     window.emitSound(450, 0.1, "square");
-    nextQuestion();
     changeScreen("r-scr-game");
+    lastNextQuestionAt = 0;
+    nextQuestion();
   }
 
   function nextQuestion() {
+    const now = Date.now();
+    if (!$("r-scr-game")?.classList.contains("active") || now - lastNextQuestionAt < 350) return;
+    lastNextQuestionAt = now;
     if (pool.length === 0) {
       alert("¡Se acabaron las preguntas!");
       window.GameSession?.clear("rompehielo");
