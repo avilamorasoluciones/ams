@@ -6623,3 +6623,12 @@ body.game-impostor #i-scr-vote #i-btnConfirmVote {
     min-height: 50px;
   }
 }
+
+
+/* Impostor: el área de resultados no debe dibujar una tarjeta vacía. */
+body.game-impostor #i-scr-result .result-area{min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important}
+body.game-impostor #i-scr-result .im-result-step-card{box-sizing:border-box;min-width:0;width:100%;max-width:760px}
+body.game-impostor #i-scr-result .im-result-list-item,body.game-impostor #i-scr-result .im-result-count-item,body.game-impostor #i-scr-result .im-result-list-item strong,body.game-impostor #i-scr-result .im-result-count-item strong,body.game-impostor #i-uiVoteList .vote-btn,body.game-impostor .player-list .player-tag-name,body.game-impostor .pass-name,body.game-impostor .big-player-name,body.game-impostor .reveal-player-name{color:var(--text)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;transition:none!important;text-shadow:none}
+body.light-theme.game-impostor #i-uiVoteList .vote-btn.is-selected{color:#fff!important;-webkit-text-fill-color:#fff!important}
+body.game-impostor #i-scr-result .im-result-list-item,body.game-impostor #i-scr-result .im-result-count-item{overflow-wrap:anywhere;min-width:0}
+@media(max-width:600px){body.game-impostor #i-scr-result .result-area{width:100%}body.game-impostor #i-scr-result .im-result-step-card{min-height:0;padding:16px 12px;gap:10px}body.game-impostor #i-scr-result .im-result-list-item,body.game-impostor #i-scr-result .im-result-count-item{padding:10px 8px;gap:7px}}
