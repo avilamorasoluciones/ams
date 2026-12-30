@@ -557,3 +557,17 @@ test("Impostor results use two visible cards and keep names readable in both the
   assert.match(styles, /body\.game-impostor #i-uiPlayerList \.player-tag-name/);
   assert.match(styles, /-webkit-text-fill-color:currentColor!important/);
 });
+
+
+test("Impostor vote screen scrolls as a complete page on tablets in both voting modes", () => {
+  const styles = read("juegos/styles.css");
+  const html = read("juegos/impostor.html");
+  const tabletRule = styles.slice(styles.lastIndexOf("@media (min-width: 701px) and (max-width: 1200px)"));
+  assert.match(tabletRule, /#i-scr-vote\.active[\s\S]*?overflow-y:\s*auto\s*!important/);
+  assert.match(tabletRule, /#i-uiVoteList[\s\S]*?overflow:\s*visible\s*!important/);
+  assert.match(tabletRule, /#i-btnConfirmVote[\s\S]*?min-height:\s*56px\s*!important/);
+  assert.match(html, /Voto por Viva voz[\s\S]*?Voto Secreto/);
+  const script = read("juegos/impostor.js");
+  assert.match(script, /voteMethod === "voice" \? "Voto por Viva voz" : "Voto secreto"/);
+  assert.match(script, /if \(voteMethod === "voice"\) renderCurrentVote\(\);\s*else showVotePassScreen\(\);/);
+});
