@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="../assets/js/github-redirect.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Basta | Juego para grupos | Avila Mora Soluciones</title>
+<meta name="description" content="Juega Basta desde un solo celular o tablet. Categorías, letras, rondas y puntuación para todo el grupo.">
+<meta name="theme-color" content="#7c3aed">
+<link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css?v=20261225-26-games-cleanup">
+<link rel="stylesheet" href="../assets/css/ams-shared.css?v=20261213-6">
+<link rel="stylesheet" href="../assets/css/ams-font.css?v=20261116-2">
+<style>
+.basta-wrap{max-width:900px;margin:auto;padding:22px 16px 90px}.basta-panel{background:var(--card,rgba(20,27,45,.92));border:1px solid rgba(148,163,184,.2);border-radius:22px;padding:clamp(16px,3vw,26px);box-shadow:0 14px 40px #0002}.basta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.basta-field{display:flex;flex-direction:column;gap:7px;text-align:left}.basta-field input,.basta-field select,.basta-field textarea{width:100%;min-height:46px;border:1px solid var(--border,rgba(148,163,184,.3));border-radius:12px;padding:11px 12px;background:var(--input-bg,rgba(148,163,184,.1));color:var(--text,#fff);font:inherit}.basta-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.basta-cat{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid rgba(148,163,184,.2);border-radius:12px}.basta-cat input{width:18px;height:18px;accent-color:#8b5cf6}.basta-letter{font-size:clamp(4rem,18vw,7rem);font-weight:900;line-height:1;color:#a78bfa;text-align:center;margin:8px}.basta-player{padding:13px;border:1px solid rgba(148,163,184,.2);border-radius:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}.basta-player.active{border-color:#a78bfa;background:rgba(139,92,246,.12)}.basta-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.basta-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.basta-actions>*{flex:1;min-width:130px}.basta-muted{color:var(--muted,#94a3b8)}.basta-timer{font-variant-numeric:tabular-nums;font-size:1.4rem;font-weight:800}.basta-results{overflow-x:auto}.basta-results table{width:100%;border-collapse:collapse;min-width:460px}.basta-results th,.basta-results td{padding:10px;border-bottom:1px solid rgba(148,163,184,.2);text-align:left}.basta-results input{width:74px;padding:7px;border-radius:8px;background:transparent;color:inherit;border:1px solid rgba(148,163,184,.3)}.basta-hidden{display:none!important}.basta-screen-title{margin:0 0 8px}.basta-tip{padding:12px;border-radius:12px;background:rgba(139,92,246,.1);font-size:.92rem}.basta-round-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}@media(max-width:560px){.basta-grid,.basta-categories,.basta-answers{grid-template-columns:1fr}.basta-wrap{padding-inline:12px}.basta-panel{border-radius:17px}.basta-actions{flex-direction:column}.basta-actions>*{width:100%}}
+</style>
+<script src="/assets/js/ams-analytics.js?v=20261214-2" defer></script>
+</head>
+<body class="game-basta">
+<div class="ams-bg-blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<header class="topbar"><div class="topbar-inner"><a class="brand brand-link" href="index.html"><span class="logo brand-logo-svg"><img src="game-basta.svg" alt=""></span><span class="txt"><span class="name brand-text-animated">Avila Mora Soluciones</span><small>Juegos · Basta</small></span></a><div class="topbar-actions"><button type="button" class="icon-btn theme-switch-btn ams-pwa-theme-button" data-theme-toggle aria-label="Cambiar modo claro u oscuro" title="Cambiar tema"><svg class="ui-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8C12.92 3.04 12.46 3 12 3z"/></svg></button><a class="game-back-btn" href="index.html"><span>← Volver</span></a></div></div></header>
+<main id="mainContent" class="basta-wrap">
+<section class="box narrow stack center" style="margin:0 auto 18px"><div class="game-page-hero-icon"><img src="game-basta.svg" alt=""></div><h1 class="game-title">¡Basta!</h1><p class="game-sub">Una letra, varias categorías y respuestas contrarreloj. Todo el grupo juega desde el mismo dispositivo.</p><div class="basta-tip">📱 <strong>Modo un solo dispositivo:</strong> cada participante recibe el celular o tablet por turno para escribir sus respuestas. Al final se comparan y puntúan entre todos.</div></section>
+<section id="setup" class="basta-panel">
+<h2 class="basta-screen-title">Configurar partida</h2><p class="basta-muted">Define jugadores, modo y categorías antes de empezar.</p>
+<div class="basta-grid">
+<label class="basta-field">Nombre de los jugadores <span class="basta-muted">Uno por línea o separados por coma</span><textarea id="playersInput" rows="4" placeholder="Ana&#10;Luis&#10;Sofía&#10;Carlos">Jugador 1, Jugador 2</textarea></label>
+<div class="basta-grid" style="grid-template-columns:1fr">
+<label class="basta-field">Modo de juego<select id="mode"><option value="classic">Basta clásico</option><option value="quick">Basta rápido</option><option value="custom">Personalizado</option></select></label>
+<label class="basta-field">Tiempo por jugador<select id="duration"><option value="0">Sin límite</option><option value="45">45 segundos</option><option value="60" selected>60 segundos</option><option value="90">90 segundos</option><option value="120">2 minutos</option></select></label>
+<label class="basta-field">Cantidad de rondas<select id="rounds"><option>3</option><option selected>5</option><option>7</option><option>10</option><option>15</option></select></label>
+</div></div>
+<h3>Categorías</h3><div id="categories" class="basta-categories"></div>
+<label class="basta-field">Agregar categoría personalizada <span class="basta-muted">Opcional; presiona Enter para agregar</span><input id="newCategory" placeholder="Ej. Marcas de autos"></label>
+<div class="basta-actions"><button class="btn primary btn-xl" id="startBtn" type="button">Comenzar partida</button></div>
+</section>
+<section id="turnScreen" class="basta-panel basta-hidden">
+<div class="basta-round-head"><div><span class="badge badge-indigo" id="roundLabel">Ronda 1</span><h2 id="turnTitle">Turno de Jugador 1</h2></div><div class="basta-timer" id="timer">01:00</div></div>
+<div class="basta-letter" id="letter">A</div><p class="basta-muted center" id="turnHint">Escribe una respuesta por categoría. Cuando termines, pasa el dispositivo.</p>
+<div id="answerFields" class="basta-answers"></div>
+<div class="basta-actions"><button class="btn primary btn-xl" id="saveTurnBtn" type="button">Guardar respuestas y pasar</button><button class="btn ghost" id="stopRoundBtn" type="button">¡BASTA! Terminar ronda</button></div>
+</section>
+<section id="reviewScreen" class="basta-panel basta-hidden">
+<h2 id="reviewTitle">Revisar respuestas</h2><p class="basta-muted">Comparen las respuestas en voz alta. Asignen puntos según las reglas elegidas y guarden la ronda.</p>
+<div id="reviewContent"></div><div class="basta-actions"><button class="btn primary btn-xl" id="scoreBtn" type="button">Guardar puntuación</button></div>
+</section>
+<section id="scoreScreen" class="basta-panel basta-hidden">
+<h2>Clasificación</h2><div id="scoreTable" class="basta-results"></div><div class="basta-actions"><button class="btn primary btn-xl" id="nextRoundBtn" type="button">Siguiente ronda</button><button class="btn ghost" id="newGameBtn" type="button">Nueva partida</button></div>
+</section>
+</main>
+<script src="basta.js?v=20261230-01" defer></script>
+<script src="../assets/js/contacto.js?v=20261212-2" defer></script><script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
+</body></html>
