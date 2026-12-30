@@ -1,22 +1,21 @@
 (() => {
 "use strict";
-const $=id=>document.getElementById(id);
-const letters=[..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"];
-const NS="http://www.w3.org/2000/svg";
-let rotation=0,spinning=false,dragging=false,startAngle=0,startRotation=0,lastAngle=0,velocity=0,dragMoved=false,cancelReturn="ba-scr-lobby",spinTimer=null;
-function screen(id){document.querySelectorAll(".im-screen").forEach(s=>s.classList.toggle("active",s.id===id));document.body.classList.toggle("playing",id!=="ba-scr-lobby");}
-function polar(cx,cy,r,a){const rad=(a-90)*Math.PI/180;return{x:cx+r*Math.cos(rad),y:cy+r*Math.sin(rad)};}
-function sectorPath(a0,a1){const p1=polar(250,250,244,a0),p2=polar(250,250,244,a1);return `M250 250 L${p1.x} ${p1.y} A244 244 0 0 1 ${p2.x} ${p2.y} Z`;}
-function renderWheel(){const svg=$("bastaWheelSvg"),step=360/letters.length;svg.innerHTML="";letters.forEach((letter,i)=>{const a0=i*step,a1=(i+1)*step;const g=document.createElementNS(NS,"g");const path=document.createElementNS(NS,"path");path.setAttribute("d",sectorPath(a0,a1));path.setAttribute("fill",i%2?"#6d28d9":"#8b5cf6");path.setAttribute("stroke","#fff");path.setAttribute("stroke-width","2");g.appendChild(path);const pos=polar(250,250,190,(a0+a1)/2);const t=document.createElementNS(NS,"text");t.setAttribute("x",pos.x);t.setAttribute("y",pos.y+13);t.setAttribute("text-anchor","middle");t.setAttribute("font-size",letters.length>25?"25":"29");t.setAttribute("font-weight","900");t.setAttribute("fill","#fff");t.textContent=letter;g.appendChild(t);svg.appendChild(g);});const ring=document.createElementNS(NS,"circle");ring.setAttribute("cx","250");ring.setAttribute("cy","250");ring.setAttribute("r","246");ring.setAttribute("fill","none");ring.setAttribute("stroke","#fff");ring.setAttribute("stroke-width","7");svg.appendChild(ring);}
-function setRotation(value,transition){rotation=value;$("bastaWheel").style.transition=transition;$("bastaWheel").style.transform=`rotate(${rotation}deg)`;}
-function angleAt(e){const r=$("bastaWheel").getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;}
-function startSpin(){if(spinning)return;spinning=true;dragging=false;$("ba-btnSpin").disabled=true;$("ba-status").textContent="La rueda está girando…";$("ba-result").textContent="";$("bastaWheelStage")?.classList.add("is-spinning");const step=360/letters.length,index=Math.floor(Math.random()*letters.length);const target=360-(index*step+step/2);const current=((rotation%360)+360)%360;const delta=((target-current+360)%360);const final=rotation+360*(5+Math.floor(Math.random()*3))+delta;setRotation(final,"transform 5.2s cubic-bezier(.12,.72,.12,1)");spinTimer=setTimeout(()=>{spinning=false;$("ba-btnSpin").disabled=false;$("ba-status").textContent="¡Letra elegida!";$("ba-result").textContent=letters[index];$("bastaWheel").parentElement.classList.remove("is-spinning");},5350);}
-function pointerDown(e){if(spinning)return;dragging=true;dragMoved=false;startAngle=angleAt(e);lastAngle=startAngle;startRotation=rotation;velocity=0;$("bastaWheel").style.transition="none";$("bastaWheel").setPointerCapture?.(e.pointerId);}
-function pointerMove(e){if(!dragging)return;const a=angleAt(e),d=a-lastAngle;velocity=d;rotation=startRotation+(a-startAngle);lastAngle=a;dragMoved=true;$("bastaWheel").style.transform=`rotate(${rotation}deg)`;}
-function pointerUp(){if(!dragging)return;dragging=false;if(Math.abs(velocity)>2){setRotation(rotation+velocity*7,"transform 900ms cubic-bezier(.12,.72,.12,1)");}else setRotation(rotation,"transform 180ms ease-out");$("ba-status").textContent="Ajusta la rueda o pulsa GIRAR";$("ba-result").textContent="?";}
-function requestCancel(){cancelReturn=document.querySelector(".im-screen.active")?.id||"ba-scr-lobby";if(spinning){clearTimeout(spinTimer);spinning=false;$("ba-btnSpin").disabled=false;$("bastaWheel").style.transition="none";}$("ba-scr-cancel").dataset.return=cancelReturn;screen("ba-scr-cancel");}
-function keepMatch(){screen(cancelReturn);$("ba-btnCancelMatch").hidden=false;}
-function cancel(){clearTimeout(spinTimer);spinning=false;rotation=0;setRotation(0,"transform 0ms");$("ba-btnSpin").disabled=false;$("ba-status").textContent="Gira la rueda";$("ba-result").textContent="?";$("ba-btnCancelMatch").hidden=false;screen("ba-scr-lobby");}
-function init(){renderWheel();$("ba-btnStart").addEventListener("click",()=>{screen("ba-scr-game");$("ba-status").textContent="Gira la rueda";});$("ba-btnSpin").addEventListener("click",startSpin);$("ba-btnBackLobby").addEventListener("click",cancel);$("ba-btnCancelMatch").addEventListener("click",()=>{ $("ba-btnCancelMatch").hidden=true;requestCancel();});$("ba-btnKeepMatch").addEventListener("click",keepMatch);$("ba-btnConfirmCancel").addEventListener("click",cancel);const wheel=$("bastaWheel");wheel.addEventListener("pointerdown",pointerDown);wheel.addEventListener("pointermove",pointerMove);wheel.addEventListener("pointerup",pointerUp);wheel.addEventListener("pointercancel",pointerUp);wheel.addEventListener("click",()=>{if(dragMoved)dragMoved=false;});}
-document.addEventListener("DOMContentLoaded",init);
+const alphabet = [..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"];
+const letter = document.getElementById("bastaLetter");
+let current = -1;
+function changeLetter(button) {
+  let next;
+  do { next = Math.floor(Math.random() * alphabet.length); } while (alphabet.length > 1 && next === current);
+  current = next;
+  letter.classList.add("is-changing");
+  window.setTimeout(() => {
+    letter.textContent = alphabet[current];
+    letter.classList.remove("is-changing");
+  }, 90);
+  button.classList.add("is-pressed");
+  window.setTimeout(() => button.classList.remove("is-pressed"), 150);
+}
+document.querySelectorAll(".basta-pad").forEach(button => {
+  button.addEventListener("click", () => changeLetter(button));
+});
 })();
