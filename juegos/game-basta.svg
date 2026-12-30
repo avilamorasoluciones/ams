@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Basta"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect x="5" y="5" width="118" height="118" rx="30" fill="#17152d"/><rect x="12" y="12" width="104" height="104" rx="25" fill="none" stroke="url(#g)" stroke-width="3"/><path d="M34 34h60M34 48h60M34 62h60M34 76h42" stroke="#a78bfa" stroke-width="5" stroke-linecap="round" opacity=".6"/><text x="64" y="101" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="900" fill="#fff">BASTA!</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">¡Basta!</title>
+  <desc id="desc">Una tarjeta con la letra A y líneas que representan categorías de palabras.</desc>
+  <circle cx="64" cy="64" r="58" fill="#312e81" stroke="#a78bfa" stroke-width="5"/>
+  <rect x="31" y="24" width="66" height="80" rx="10" fill="#1e1b4b" stroke="#c4b5fd" stroke-width="3"/>
+  <path d="M43 38h42" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/>
+  <path d="M45 85l19-34 19 34M53 71h22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M43 94h42" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+</svg>
