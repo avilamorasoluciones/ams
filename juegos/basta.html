@@ -17,36 +17,22 @@
 </head>
 <body class="game-basta">
 <div class="ams-bg-blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-<header class="topbar"><div class="topbar-inner"><a class="brand brand-link" href="index.html"><span class="logo brand-logo-svg"><img src="game-basta.svg" alt=""></span><span class="txt"><span class="name brand-text-animated">Avila Mora Soluciones</span><small>Juegos · Basta</small></span></a><div class="topbar-actions"><button type="button" class="icon-btn theme-switch-btn ams-pwa-theme-button" data-theme-toggle aria-label="Cambiar modo claro u oscuro" title="Cambiar tema"><svg class="ui-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8C12.92 3.04 12.46 3 12 3z"/></svg></button><a class="game-back-btn" href="index.html"><span>← Volver</span></a></div></div></header>
-<main id="mainContent" class="basta-wrap">
-<section class="box narrow stack center" style="margin:0 auto 18px"><div class="game-page-hero-icon"><img src="game-basta.svg" alt=""></div><h1 class="game-title">¡Basta!</h1><p class="game-sub">Una letra, varias categorías y respuestas contrarreloj. Todo el grupo juega desde el mismo dispositivo.</p><div class="basta-tip">📱 <strong>Modo un solo dispositivo:</strong> cada participante recibe el celular o tablet por turno para escribir sus respuestas. Al final se comparan y puntúan entre todos.</div></section>
-<section id="setup" class="basta-panel">
-<h2 class="basta-screen-title">Configurar partida</h2><p class="basta-muted">Define jugadores, modo y categorías antes de empezar.</p>
-<div class="basta-grid">
-<label class="basta-field">Nombre de los jugadores <span class="basta-muted">Uno por línea o separados por coma</span><textarea id="playersInput" rows="4" placeholder="Ana&#10;Luis&#10;Sofía&#10;Carlos">Jugador 1, Jugador 2</textarea></label>
-<div class="basta-grid" style="grid-template-columns:1fr">
-<label class="basta-field">Modo de juego<select id="mode"><option value="classic">Basta clásico</option><option value="quick">Basta rápido</option><option value="custom">Personalizado</option></select></label>
-<label class="basta-field">Tiempo por jugador<select id="duration"><option value="0">Sin límite</option><option value="45">45 segundos</option><option value="60" selected>60 segundos</option><option value="90">90 segundos</option><option value="120">2 minutos</option></select></label>
-<label class="basta-field">Cantidad de rondas<select id="rounds"><option>3</option><option selected>5</option><option>7</option><option>10</option><option>15</option></select></label>
-</div></div>
-<h3>Categorías</h3><div id="categories" class="basta-categories"></div>
-<label class="basta-field">Agregar categoría personalizada <span class="basta-muted">Opcional; presiona Enter para agregar</span><input id="newCategory" placeholder="Ej. Marcas de autos"></label>
-<div class="basta-actions"><button class="btn primary btn-xl" id="startBtn" type="button">Comenzar partida</button></div>
-</section>
-<section id="turnScreen" class="basta-panel basta-hidden">
-<div class="basta-round-head"><div><span class="badge badge-indigo" id="roundLabel">Ronda 1</span><h2 id="turnTitle">Turno de Jugador 1</h2></div><div class="basta-timer" id="timer">01:00</div></div>
-<div class="basta-tabletop" id="tabletop"><div class="basta-orbit" id="playerOrbit" aria-label="Posiciones táctiles de los jugadores"></div><div class="basta-table-center"><div class="basta-letter" id="letter">A</div><span class="basta-center-caption">LETRA DE LA RONDA</span></div></div><p class="basta-muted center" id="turnHint">La zona iluminada indica quién tiene el turno. Toca tu posición alrededor del dispositivo para confirmar.</p>
-<div id="answerFields" class="basta-answers"></div>
-<div class="basta-actions"><button class="btn primary btn-xl" id="saveTurnBtn" type="button">Guardar respuestas y pasar</button><button class="btn ghost" id="stopRoundBtn" type="button">¡BASTA! Terminar ronda</button></div>
-</section>
-<section id="reviewScreen" class="basta-panel basta-hidden">
-<h2 id="reviewTitle">Revisar respuestas</h2><p class="basta-muted">Comparen las respuestas en voz alta. Asignen puntos según las reglas elegidas y guarden la ronda.</p>
-<div id="reviewContent"></div><div class="basta-actions"><button class="btn primary btn-xl" id="scoreBtn" type="button">Guardar puntuación</button></div>
-</section>
-<section id="scoreScreen" class="basta-panel basta-hidden">
-<h2>Clasificación</h2><div id="scoreTable" class="basta-results"></div><div class="basta-actions"><button class="btn primary btn-xl" id="nextRoundBtn" type="button">Siguiente ronda</button><button class="btn ghost" id="newGameBtn" type="button">Nueva partida</button></div>
-</section>
-</main>
-<script src="basta.js?v=20261230-01" defer></script>
-<script src="../assets/js/contacto.js?v=20261212-2" defer></script><script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
-</body></html>
+<header class="topbar"><div class="topbar-inner"><a class="brand brand-link" href="index.html"><span class="logo brand-logo-svg"><img src="game-basta.svg" alt=""></span><span class="txt"><span class="name brand-text-animated">Avila Mora Soluciones</span><small>Juegos · ¡Basta!</small></span></a><div class="topbar-actions"><button type="button" class="icon-btn theme-switch-btn ams-pwa-theme-button" data-theme-toggle aria-label="Cambiar modo claro u oscuro" title="Cambiar tema"><svg class="ui-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4-9.8C12.92 3.04 12.46 3 12 3z"/></svg></button><a class="game-back-btn" href="index.html"><span>← Volver</span></a></div></div></header>
+<main id="mainContent"><div class="wrap"><section class="section active"><div class="stack">
+<div class="box narrow stack center"><div class="game-page-hero-icon"><img src="game-basta.svg" alt=""></div><h1 class="game-title">¡Basta!</h1><p class="game-sub">Una rueda, una letra y todos juegan. Gira la rueda para elegir la letra de la ronda. No hay registro de jugadores ni configuración.</p></div>
+<div class="box narrow shell"><div class="stack">
+<div id="ba-scr-lobby" class="im-screen active"><div class="center stack"><p class="muted">¿Listos para jugar?</p><button type="button" class="btn primary btn-xl" id="ba-btnStart"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#play"></use></svg><span>Iniciar rueda</span></button></div></div>
+<div id="ba-scr-game" class="im-screen center">
+<div class="basta-wheel-stage"><div class="basta-wheel-pointer" aria-hidden="true"></div><div class="basta-wheel" id="bastaWheel"><svg id="bastaWheelSvg" viewBox="0 0 500 500" role="img" aria-label="Ruleta con las letras del abecedario"></svg></div><div class="basta-wheel-hub" aria-hidden="true">AMS</div></div>
+<div class="basta-wheel-result" aria-live="polite"><span id="ba-status">Gira la rueda</span><strong id="ba-result">?</strong></div>
+<p class="muted">Toca GIRAR o desliza la rueda con el dedo. La letra que quede bajo la flecha será la elegida.</p>
+<button type="button" class="btn primary btn-xl" id="ba-btnSpin"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#refresh"></use></svg><span>GIRAR</span></button>
+<button type="button" class="btn ghost" id="ba-btnBackLobby">Volver al inicio</button>
+</div>
+<div id="ba-scr-cancel" class="im-screen center game-cancel-screen" aria-live="polite"><div class="box stack"><h2 class="game-title">¿Cancelar partida?</h2><p class="muted">Volverás a la pantalla inicial de Basta.</p></div><div class="game-cancel-actions"><button type="button" class="btn ghost" id="ba-btnKeepMatch">No, continuar</button><button type="button" class="btn danger" id="ba-btnConfirmCancel"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Sí, cancelar</span></button></div></div>
+</div></div></div></section></div></main>
+<button type="button" class="btn danger game-global-cancel" id="ba-btnCancelMatch" aria-label="Cancelar partida" title="Cancelar partida"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Cancelar partida</span></button>
+<style>
+.basta-wheel-stage{width:min( min(86vw,570px), 100%);aspect-ratio:1;position:relative;margin:12px auto 18px;touch-action:none;user-select:none}.basta-wheel{position:absolute;inset:0;border-radius:50%;filter:drop-shadow(0 15px 25px rgba(0,0,0,.25));will-change:transform}.basta-wheel svg{display:block;width:100%;height:100%;overflow:visible}.basta-wheel-pointer{position:absolute;z-index:5;left:50%;top:-7px;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:0;border-bottom:34px solid #fbbf24;filter:drop-shadow(0 3px 4px #0006)}.basta-wheel-hub{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:19%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#7c3aed,#4c1d95);border:5px solid rgba(255,255,255,.9);color:#fff;font-weight:950;letter-spacing:.08em;font-size:clamp(.8rem,3vw,1.25rem);box-shadow:0 4px 14px #0005;pointer-events:none}.basta-wheel-result{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 12px}.basta-wheel-result span{font-size:.9rem;color:var(--muted,#94a3b8);font-weight:700}.basta-wheel-result strong{font-size:clamp(2.8rem,10vw,4.5rem);line-height:1;color:#a78bfa}.basta-wheel-stage.is-spinning .basta-wheel{filter:drop-shadow(0 16px 26px rgba(124,58,237,.35))}@media(max-width:560px){.basta-wheel-stage{width:min(88vw,440px);margin-top:8px}.basta-wheel-pointer{border-left-width:14px;border-right-width:14px;border-bottom-width:28px}.basta-wheel-hub{border-width:3px}}
+</style>
+<script src="scripts.js?v=20261225-21-games-cleanup" defer></script><script src="basta.js?v=20261230-02-wheel" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div><script src="../assets/js/contacto.js?v=20261212-2" defer></script><script src="../assets/js/ams-shared.js?v=20261213-6" defer></script></body></html>
