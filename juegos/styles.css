@@ -6304,3 +6304,56 @@ body.game-impostor #i-scr-vote #i-btnConfirmVote:not([hidden]){display:flex}
   body.game-impostor.playing #i-scr-game.active .im-vote-mode-grid{grid-template-columns:1fr}
   body.game-impostor.playing #i-scr-game.active .im-vote-mode-btn{min-height:62px}
 }
+
+
+/* Impostor: tablet vote view uses natural vertical scrolling for every voter.
+   Both secret and viva-voz share this screen; keep all player choices reachable. */
+@media (min-width: 701px) and (max-width: 1200px) {
+  body.game-impostor.playing #i-scr-vote.active {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    padding: 12px 10px 24px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: pan-y !important;
+    gap: 12px !important;
+  }
+  body.game-impostor.playing #i-scr-vote.active > .box {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    gap: 12px !important;
+  }
+  body.game-impostor.playing #i-scr-vote .panel-soft {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  body.game-impostor.playing #i-uiVoteList {
+    display: grid !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    touch-action: auto !important;
+  }
+  body.game-impostor.playing #i-btnConfirmVote {
+    flex: 0 0 auto !important;
+    min-height: 56px !important;
+  }
+}
