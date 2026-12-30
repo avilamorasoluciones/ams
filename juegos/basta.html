@@ -2,37 +2,63 @@
 <html lang="es">
 <head>
 <script src="../assets/js/github-redirect.js"></script>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Basta | Juego para grupos | Avila Mora Soluciones</title>
-<meta name="description" content="Juega Basta desde un solo celular o tablet. Categorías, letras, rondas y puntuación para todo el grupo.">
-<meta name="theme-color" content="#7c3aed">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>¡Basta! | Avila Mora Soluciones</title>
+<meta name="description" content="Cambia la letra de Basta con cuatro paneles táctiles.">
+<meta name="theme-color" content="#080b16">
 <link rel="icon" href="../img/AMS-circle.svg?v=3" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css?v=20261225-26-games-cleanup">
 <link rel="stylesheet" href="../assets/css/ams-shared.css?v=20261213-6">
 <link rel="stylesheet" href="../assets/css/ams-font.css?v=20261116-2">
-<style>
-.basta-wrap{max-width:900px;margin:auto;padding:22px 16px 90px}.basta-panel{background:var(--card,rgba(20,27,45,.92));border:1px solid rgba(148,163,184,.2);border-radius:22px;padding:clamp(16px,3vw,26px);box-shadow:0 14px 40px #0002}.basta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.basta-field{display:flex;flex-direction:column;gap:7px;text-align:left}.basta-field input,.basta-field select,.basta-field textarea{width:100%;min-height:46px;border:1px solid var(--border,rgba(148,163,184,.3));border-radius:12px;padding:11px 12px;background:var(--input-bg,rgba(148,163,184,.1));color:var(--text,#fff);font:inherit}.basta-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.basta-cat{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid rgba(148,163,184,.2);border-radius:12px}.basta-cat input{width:18px;height:18px;accent-color:#8b5cf6}.basta-letter{font-size:clamp(4rem,18vw,7rem);font-weight:900;line-height:1;color:#a78bfa;text-align:center;margin:8px}.basta-player{padding:13px;border:1px solid rgba(148,163,184,.2);border-radius:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}.basta-player.active{border-color:#a78bfa;background:rgba(139,92,246,.12)}.basta-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.basta-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.basta-actions>*{flex:1;min-width:130px}.basta-muted{color:var(--muted,#94a3b8)}.basta-timer{font-variant-numeric:tabular-nums;font-size:1.4rem;font-weight:800}.basta-results{overflow-x:auto}.basta-results table{width:100%;border-collapse:collapse;min-width:460px}.basta-results th,.basta-results td{padding:10px;border-bottom:1px solid rgba(148,163,184,.2);text-align:left}.basta-results input{width:74px;padding:7px;border-radius:8px;background:transparent;color:inherit;border:1px solid rgba(148,163,184,.3)}.basta-hidden{display:none!important}.basta-screen-title{margin:0 0 8px}.basta-tip{padding:12px;border-radius:12px;background:rgba(139,92,246,.1);font-size:.92rem}.basta-round-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}@media(max-width:560px){.basta-grid,.basta-categories,.basta-answers{grid-template-columns:1fr}.basta-wrap{padding-inline:12px}.basta-panel{border-radius:17px}.basta-actions{flex-direction:column}.basta-actions>*{width:100%}}
- .basta-tabletop{position:relative;width:min(100%,650px);height:clamp(340px,62vw,490px);margin:18px auto 12px;border-radius:30px;background:radial-gradient(ellipse at center,rgba(139,92,246,.13) 0 27%,rgba(139,92,246,.06) 28% 52%,transparent 53%);border:1px solid rgba(167,139,250,.23);overflow:hidden;touch-action:pan-y}.basta-tabletop:before{content:"";position:absolute;inset:12%;border:1px dashed rgba(167,139,250,.35);border-radius:50%;pointer-events:none}.basta-orbit{position:absolute;inset:0}.basta-seat{position:absolute;transform:translate(-50%,-50%);width:clamp(86px,15vw,126px);min-height:54px;padding:9px 7px;border:1px solid rgba(148,163,184,.35);border-radius:16px;background:var(--card,rgba(20,27,45,.95));color:var(--text,#fff);font:inherit;font-size:clamp(.72rem,1.7vw,.92rem);font-weight:750;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 5px 18px #0002;touch-action:manipulation;cursor:pointer;z-index:2}.basta-seat .seat-number{font-size:.65rem;opacity:.7;font-weight:600}.basta-seat.is-active{border:2px solid #a78bfa;background:rgba(124,58,237,.22);box-shadow:0 0 0 4px rgba(167,139,250,.13),0 8px 24px #0003;transform:translate(-50%,-50%) scale(1.06)}.basta-seat.is-done{opacity:.55}.basta-table-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(116px,24vw,180px);height:clamp(116px,24vw,180px);border-radius:50%;border:2px solid rgba(167,139,250,.55);background:var(--card,rgba(20,27,45,.96));display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 32px #0003;z-index:1}.basta-table-center .basta-letter{margin:0;font-size:clamp(3.6rem,12vw,6rem)}.basta-center-caption{font-size:.58rem;letter-spacing:.12em;font-weight:800;color:var(--muted,#94a3b8)}@media(max-width:560px){.basta-tabletop{height:clamp(330px,100vw,410px);margin-inline:-3px}.basta-seat{width:clamp(76px,23vw,102px);min-height:50px;padding:7px 4px;border-radius:13px}.basta-seat .seat-number{font-size:.6rem}.basta-table-center{width:112px;height:112px}.basta-table-center .basta-letter{font-size:3.8rem}}@media(min-width:561px) and (max-width:900px){.basta-tabletop{height:440px}}</style>
 <script src="/assets/js/ams-analytics.js?v=20261214-2" defer></script>
+<style>
+:root{--basta-accent:#a78bfa;--basta-panel:rgba(22,28,48,.88)}
+.game-basta main{min-height:calc(100svh - 90px);display:flex;align-items:center;justify-content:center;padding:clamp(16px,3vw,32px) 14px 36px}
+.basta-app{width:min(100%,760px);margin:auto}
+.basta-intro{text-align:center;margin:0 auto clamp(20px,4vh,34px);max-width:560px}
+.basta-intro h1{margin:0 0 7px;font-size:clamp(1.9rem,5vw,2.7rem);font-weight:900;letter-spacing:-.045em}
+.basta-intro p{margin:0;color:var(--muted,#9ba8bd);font-size:clamp(.9rem,2.3vw,1.02rem)}
+.basta-board{width:min(100%,590px);margin:auto;display:grid;grid-template-columns:1fr minmax(112px,1.35fr) 1fr;grid-template-rows:1fr minmax(112px,1.35fr) 1fr;gap:clamp(9px,2vw,16px);aspect-ratio:1.08/1;max-height:590px}
+.basta-pad{border:1px solid rgba(167,139,250,.25);border-radius:clamp(17px,3vw,25px);background:linear-gradient(145deg,rgba(34,41,67,.96),rgba(17,22,39,.96));color:#e9e7ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:0;box-shadow:0 9px 24px rgba(0,0,0,.19),inset 0 1px rgba(255,255,255,.06);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,border-color .12s ease,background .12s ease}
+.basta-pad:active,.basta-pad.is-pressed{transform:scale(.96);border-color:#c4b5fd;background:linear-gradient(145deg,rgba(91,66,157,.95),rgba(44,34,83,.98))}
+.basta-pad:focus-visible{outline:3px solid #c4b5fd;outline-offset:3px}
+.basta-pad .arrow{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1;font-weight:800;color:#c4b5fd}
+.basta-pad .pad-label{font-size:clamp(.68rem,1.8vw,.82rem);font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c5c9d8}
+.basta-letter-cell{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center;position:relative;border-radius:28px;background:radial-gradient(circle,rgba(139,92,246,.2),rgba(139,92,246,.055) 65%,transparent 72%);border:1px solid rgba(167,139,250,.22);box-shadow:inset 0 0 35px rgba(139,92,246,.08)}
+.basta-letter{font-size:clamp(6rem,24vw,11rem);line-height:.9;font-weight:950;letter-spacing:-.07em;color:#c4b5fd;text-shadow:0 8px 34px rgba(139,92,246,.3);font-family:inherit;user-select:none;transition:transform .16s ease,opacity .16s ease}
+.basta-letter.is-changing{transform:scale(.82);opacity:.25}
+.pad-up{grid-column:2;grid-row:1}.pad-left{grid-column:1;grid-row:2}.pad-right{grid-column:3;grid-row:2}.pad-down{grid-column:2;grid-row:3}
+.basta-hint{text-align:center;color:var(--muted,#929db1);font-size:.82rem;margin:18px 0 0}
+@media(max-width:520px){.game-basta main{padding:14px 12px 28px}.basta-board{gap:8px;aspect-ratio:1/1.08;grid-template-columns:1fr minmax(92px,1.25fr) 1fr;grid-template-rows:1fr minmax(92px,1.25fr) 1fr}.basta-pad{border-radius:17px}.basta-letter-cell{border-radius:22px}.basta-letter{font-size:clamp(5.3rem,23vw,7.8rem)}}
+@media(orientation:landscape) and (max-height:560px){.game-basta main{padding:8px 14px}.basta-app{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(300px,1.3fr);align-items:center;gap:20px;max-width:900px}.basta-intro{margin:0}.basta-board{max-height:min(78svh,470px);width:min(100%,470px)}.basta-hint{grid-column:1/-1;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.basta-pad,.basta-letter{transition:none}}
+</style>
 </head>
 <body class="game-basta">
 <div class="ams-bg-blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-<header class="topbar"><div class="topbar-inner"><a class="brand brand-link" href="index.html"><span class="logo brand-logo-svg"><img src="game-basta.svg" alt=""></span><span class="txt"><span class="name brand-text-animated">Avila Mora Soluciones</span><small>Juegos · ¡Basta!</small></span></a><div class="topbar-actions"><button type="button" class="icon-btn theme-switch-btn ams-pwa-theme-button" data-theme-toggle aria-label="Cambiar modo claro u oscuro" title="Cambiar tema"><svg class="ui-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4-9.8C12.92 3.04 12.46 3 12 3z"/></svg></button><a class="game-back-btn" href="index.html"><span>← Volver</span></a></div></div></header>
-<main id="mainContent"><div class="wrap"><section class="section active"><div class="stack">
-<div class="box narrow stack center"><div class="game-page-hero-icon"><img src="game-basta.svg" alt=""></div><h1 class="game-title">¡Basta!</h1><p class="game-sub">Una rueda, una letra y todos juegan. Gira la rueda para elegir la letra de la ronda. No hay registro de jugadores ni configuración.</p></div>
-<div class="box narrow shell"><div class="stack">
-<div id="ba-scr-lobby" class="im-screen active"><div class="center stack"><p class="muted">¿Listos para jugar?</p><button type="button" class="btn primary btn-xl" id="ba-btnStart"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#play"></use></svg><span>Iniciar rueda</span></button></div></div>
-<div id="ba-scr-game" class="im-screen center">
-<div class="basta-wheel-stage" id="bastaWheelStage"><div class="basta-wheel-pointer" aria-hidden="true"></div><div class="basta-wheel" id="bastaWheel"><svg id="bastaWheelSvg" viewBox="0 0 500 500" role="img" aria-label="Ruleta con las letras del abecedario"></svg></div><div class="basta-wheel-hub" aria-hidden="true">AMS</div></div>
-<div class="basta-wheel-result" aria-live="polite"><span id="ba-status">Gira la rueda</span><strong id="ba-result">?</strong></div>
-<p class="muted">Toca GIRAR o desliza la rueda con el dedo. La letra que quede bajo la flecha será la elegida.</p>
-<button type="button" class="btn primary btn-xl" id="ba-btnSpin"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#refresh"></use></svg><span>GIRAR</span></button>
-<button type="button" class="btn ghost" id="ba-btnBackLobby">Volver al inicio</button>
-</div>
-<div id="ba-scr-cancel" class="im-screen center game-cancel-screen" aria-live="polite"><div class="box stack"><h2 class="game-title">¿Cancelar partida?</h2><p class="muted">Volverás a la pantalla inicial de Basta.</p></div><div class="game-cancel-actions"><button type="button" class="btn ghost" id="ba-btnKeepMatch">No, continuar</button><button type="button" class="btn danger" id="ba-btnConfirmCancel"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Sí, cancelar</span></button></div></div>
-</div></div></div></section></div></main>
-<button type="button" class="btn danger game-global-cancel" id="ba-btnCancelMatch" aria-label="Cancelar partida" title="Cancelar partida"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Cancelar partida</span></button>
-<style>
-.basta-wheel-stage{width:min( min(86vw,570px), 100%);aspect-ratio:1;position:relative;margin:12px auto 18px;touch-action:none;user-select:none}.basta-wheel{position:absolute;inset:0;border-radius:50%;filter:drop-shadow(0 15px 25px rgba(0,0,0,.25));will-change:transform}.basta-wheel svg{display:block;width:100%;height:100%;overflow:visible}.basta-wheel-pointer{position:absolute;z-index:5;left:50%;top:-7px;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:0;border-bottom:34px solid #fbbf24;filter:drop-shadow(0 3px 4px #0006)}.basta-wheel-hub{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:19%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#7c3aed,#4c1d95);border:5px solid rgba(255,255,255,.9);color:#fff;font-weight:950;letter-spacing:.08em;font-size:clamp(.8rem,3vw,1.25rem);box-shadow:0 4px 14px #0005;pointer-events:none}.basta-wheel-result{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 12px}.basta-wheel-result span{font-size:.9rem;color:var(--muted,#94a3b8);font-weight:700}.basta-wheel-result strong{font-size:clamp(2.8rem,10vw,4.5rem);line-height:1;color:#a78bfa}.basta-wheel-stage.is-spinning .basta-wheel{filter:drop-shadow(0 16px 26px rgba(124,58,237,.35))}@media(max-width:560px){.basta-wheel-stage{width:min(88vw,440px);margin-top:8px}.basta-wheel-pointer{border-left-width:14px;border-right-width:14px;border-bottom-width:28px}.basta-wheel-hub{border-width:3px}}
-</style>
-<script src="scripts.js?v=20261225-21-games-cleanup" defer></script><script src="basta.js?v=20261230-02-wheel" defer></script><div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div><script src="../assets/js/contacto.js?v=20261212-2" defer></script><script src="../assets/js/ams-shared.js?v=20261213-6" defer></script></body></html>
+<header class="topbar">
+ <div class="topbar-inner">
+  <a class="brand brand-link" href="index.html"><span class="logo brand-logo-svg"><img src="game-basta.svg" alt=""></span><span class="txt"><span class="name brand-text-animated">Avila Mora Soluciones</span><small>Juegos · ¡Basta!</small></span></a>
+  <div class="topbar-actions"><button type="button" class="icon-btn theme-switch-btn ams-pwa-theme-button" data-theme-toggle aria-label="Cambiar modo claro u oscuro" title="Cambiar tema"><svg class="ui-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4-9.8C12.92 3.04 12.46 3 12 3z"/></svg></button><a class="game-back-btn" href="index.html"><span>← Volver</span></a></div>
+ </div>
+</header>
+<main id="mainContent">
+ <section class="basta-app" aria-labelledby="bastaTitle">
+  <div class="basta-intro"><h1 id="bastaTitle">¡Basta!</h1><p>Toca uno de los cuatro paneles para cambiar la letra.</p></div>
+  <div class="basta-board" aria-label="Panel de control para cambiar la letra">
+   <button class="basta-pad pad-up" type="button" data-direction="up" aria-label="Cambiar letra desde arriba"><span class="arrow" aria-hidden="true">↑</span><span class="pad-label">Arriba</span></button>
+   <button class="basta-pad pad-left" type="button" data-direction="left" aria-label="Cambiar letra desde la izquierda"><span class="arrow" aria-hidden="true">←</span><span class="pad-label">Izquierda</span></button>
+   <div class="basta-letter-cell" aria-live="polite" aria-atomic="true"><span class="basta-letter" id="bastaLetter">A</span></div>
+   <button class="basta-pad pad-right" type="button" data-direction="right" aria-label="Cambiar letra desde la derecha"><span class="arrow" aria-hidden="true">→</span><span class="pad-label">Derecha</span></button>
+   <button class="basta-pad pad-down" type="button" data-direction="down" aria-label="Cambiar letra desde abajo"><span class="arrow" aria-hidden="true">↓</span><span class="pad-label">Abajo</span></button>
+  </div>
+  <p class="basta-hint">Cada toque muestra una nueva letra.</p>
+ </section>
+</main>
+<footer style="text-align:center;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></footer>
+<script src="scripts.js?v=20261225-21-games-cleanup" defer></script>
+<script src="basta.js?v=20261230-03-touch-panels" defer></script>
+<script src="../assets/js/contacto.js?v=20261212-2" defer></script>
+<script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
+</body></html>
