@@ -2,7 +2,7 @@ const CATEGORIES=["Nombre de persona","Apellido","País","Ciudad","Capital","Rí
 const LETTERS=[..."ABCDEFGHIJKLMNOPQRSTUVWY"];
 const $=id=>document.getElementById(id);
 const KEYS={players:"ams_basta_player_count",mode:"ams_basta_mode",used:"ams_basta_used_cards"};
-let playerCount=4,mode="shared",usedCards=[],pool=[],currentCard="",currentLetter="",currentPlayer=1,round=0,active=false,screenBeforeCancel="ba-scr-card",timerId=null,endsAt=0,totalMs=0,pausedRemainingMs=0,halfWarning=false,lastBeep=0;
+let playerCount=4,mode="shared",usedCards=[],pool=[],currentCard="",currentLetter="",currentPlayer=1,round=0,active=false,screenBeforeCancel="ba-scr-card",timerId=null,endsAt=0,totalMs=0,pausedRemainingMs=0,halfWarning=false,lastBeep=0,soundTimeouts=[];
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function setScreen(id){document.querySelectorAll(".im-screen,.basta-screen").forEach(s=>s.classList.toggle("active",s.id===id));document.body.classList.toggle("playing",id!=="ba-scr-lobby");}
 function sound(freq,duration,type="square",gain=.3){try{window.emitSound?.(freq,duration,type,gain);}catch(e){}}
@@ -14,13 +14,13 @@ function resetUsage(){if(!confirm("¿Reiniciar el contador? Todas las tarjetas v
 function nextCard(){const available=CATEGORIES.filter(card=>!usedCards.includes(card));if(!available.length){renderUsage();return false;}currentCard=available[Math.floor(Math.random()*available.length)];usedCards.push(currentCard);saveUsage();$("ba-card-text").textContent=currentCard;$("ba-game-category").textContent=currentCard;return true;}
 function chooseLetter(){let next;do{next=LETTERS[Math.floor(Math.random()*LETTERS.length)];}while(next===currentLetter);currentLetter=next;$("bastaLetter").textContent=next;}
 function updateTurn(){$("ba-turn-label").textContent="TURNO DEL JUGADOR "+currentPlayer+" DE "+playerCount;}
-function clearBomb(){clearInterval(timerId);timerId=null;endsAt=0;}
+function clearBomb(){clearInterval(timerId);timerId=null;endsAt=0;soundTimeouts.forEach(id=>clearTimeout(id));soundTimeouts=[];}
 function startBomb(){clearBomb();const seconds=30+Math.floor(Math.random()*31);totalMs=seconds*1000;endsAt=Date.now()+totalMs;halfWarning=false;lastBeep=-1;timerId=setInterval(tickBomb,250);tickBomb();}
-function halfwayWarning(){if(halfWarning)return;halfWarning=true;[[720,0],[1080,120],[760,240],[1160,360],[820,480],[1240,600],[900,720],[1320,840]].forEach(([f,d])=>setTimeout(()=>sound(f,.13,"sawtooth",.68),d));}
+function halfwayWarning(){if(halfWarning)return;halfWarning=true;[[720,0],[1080,120],[760,240],[1160,360],[820,480],[1240,600],[900,720],[1320,840]].forEach(([f,d])=>{const id=setTimeout(()=>{soundTimeouts=soundTimeouts.filter(x=>x!==id);if(active&&$("ba-scr-game").classList.contains("active"))sound(f,.13,"sawtooth",.68);},d);soundTimeouts.push(id);});}
 function tickBomb(){const remaining=Math.max(0,endsAt-Date.now());const elapsed=totalMs-remaining;if(!halfWarning&&remaining<=totalMs/2)halfwayWarning();if(remaining<=0){finishRound();return;}const beat=Math.floor(elapsed/250);if(beat!==lastBeep){lastBeep=beat;const progress=elapsed/totalMs;const urgency=remaining<=10000?1.45:1;sound((520+progress*720)*urgency,.045,"square",remaining<=10000?.42:.32);} }
 function startRound(){if(!active)return;round++;$("ba-game-category").textContent=currentCard;currentPlayer=1;chooseLetter();updateTurn();setScreen("ba-scr-game");startBomb();}
 function showNextCard(){clearBomb();sound(520,.09,"triangle",.3);if(!nextCard()){setScreen("ba-scr-lobby");active=false;alert("Se utilizaron todas las tarjetas. Reinicia el contador para jugar otro ciclo.");return;}setScreen("ba-scr-card");}
-function finishRound(){clearBomb();sound(150,.5,"sawtooth",.8);setTimeout(()=>sound(100,.8,"sawtooth",1),100);showNextCard();}
+function finishRound(){clearBomb();sound(150,.5,"sawtooth",.8);const id=setTimeout(()=>sound(100,.8,"sawtooth",1),100);soundTimeouts.push(id);showNextCard();}
 function startGame(){readSettings();if(usedCards.length>=CATEGORIES.length){alert("Reinicia el contador de tarjetas para comenzar un nuevo ciclo.");return;}active=true;round=0;currentLetter="";if(!nextCard()){active=false;return;}setScreen("ba-scr-card");}
 function advanceTurn(button){if(!active||!$("ba-scr-game").classList.contains("active"))return;if(mode==="rotating"){chooseLetter();currentPlayer=currentPlayer>=playerCount?1:currentPlayer+1;}else if(currentPlayer>=playerCount){currentPlayer=1;chooseLetter();}else{currentPlayer++;}updateTurn();if(button){button.classList.add("is-pressed");setTimeout(()=>button.classList.remove("is-pressed"),150);}sound(620,.07,"triangle",.38);}
 function askExit(){screenBeforeCancel=document.querySelector(".im-screen.active,.basta-screen.active")?.id||"ba-scr-card";pausedRemainingMs=screenBeforeCancel==="ba-scr-game"?Math.max(0,endsAt-Date.now()):0;clearBomb();setScreen("ba-scr-cancel");}
