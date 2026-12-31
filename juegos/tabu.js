@@ -19,7 +19,7 @@ const TabuGame = (() => {
   let activeTeamIndex = 0;
   let timePerTurn = 60;
   let roleMode = "classic";
-  let teamOrder = "blocks";
+  let teamOrder = "alternate";
 
   let timerId = null;
   let secondsLeft = 0;
@@ -444,7 +444,7 @@ const TabuGame = (() => {
 
   function getTeamTurnLimit(team) {
     if (roleMode === "half") return 2;
-    return Math.max(1, ...teams.map(item => item.members?.length || 1));
+    return Math.max(1, team?.members?.length || 1);
   }
 
   function findNextUndoneTeam(startIndex, doneIndexes = []) {
@@ -478,6 +478,25 @@ const TabuGame = (() => {
     const nextSpeakers = nextRoles.speakers.join(" · ");
     const roleLabel = nextRoles.speakers.length > 1 ? " · dan pistas " : " · da pistas ";
     return "Siguiente: " + (nextTeam?.name || "Equipo") + (nextSpeakers ? roleLabel + nextSpeakers : "");
+  }
+
+  function getTurnProgress() {
+    const turnsPerRound = teams.reduce((total, team) => total + getTeamTurnLimit(team), 0);
+    const completedThisRound = teams.reduce((total, team) => {
+      const limit = getTeamTurnLimit(team);
+      return total + (team.roundDone ? limit : Math.min(limit, Math.max(0, Number(team.turnInRound) || 0)));
+    }, 0);
+    const totalTurns = turnsPerRound * maxRounds;
+    const currentTurn = Math.min(totalTurns, ((currentRound - 1) * turnsPerRound) + completedThisRound + 1);
+    return { current: currentTurn, total: totalTurns };
+  }
+
+  function updateTurnProgressUI() {
+    const element = $("t-liveTurnProgress");
+    if (!element) return;
+    const progress = getTurnProgress();
+    element.textContent = "Turno " + progress.current + " de " + progress.total;
+    element.setAttribute("aria-label", "Turno " + progress.current + " de " + progress.total);
   }
 
   function updateRoleModeHint() {
@@ -534,6 +553,7 @@ const TabuGame = (() => {
     const roles = getTurnRoles(activeTeam, activeTeam.turnInRound || 0);
 
     $("t-txtTurnRound").textContent = `Ronda ${currentRound} de ${maxRounds}`;
+    updateTurnProgressUI();
     $("t-txtActiveTeam").textContent = activeTeam.name;
     $("t-txtSpeaker").textContent = roles.speakers.join(" · ") || "Sin asignar";
     $("t-txtActiveMembers").textContent = roles.guessers.join(" · ") || "Sin compañeros asignados";
@@ -637,6 +657,7 @@ const TabuGame = (() => {
     updateTimerUI();
     $("t-liveTeam").textContent = teams[activeTeamIndex]?.name || "Equipo";
     $("t-liveRound").textContent = "Ronda " + currentRound + " de " + maxRounds;
+    updateTurnProgressUI();
     updateLiveTurnContext();
     changeScreen("t-scr-game");
 
