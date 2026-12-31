@@ -506,7 +506,7 @@
                     <label for="t-selTeamOrder">¿Cómo se alternan los turnos?</label>
                     <select id="t-selTeamOrder" aria-label="Orden de los turnos">
                       <option value="blocks">⏩ Seguidos — un equipo completa sus turnos y luego sigue el otro</option>
-                      <option value="alternate">🔁 Intercalados — los equipos se turnan</option>
+                      <option value="alternate" selected>🔁 Intercalados — los equipos se turnan</option>
                     </select>
                     <p class="muted">Elige si cada equipo juega seguido o por turnos intercalados.</p>
                   </div>
@@ -569,6 +569,7 @@
                   <div class="tabu-game-context">
                     <span class="tabu-turn-badge" id="t-liveTeam">Equipo 1</span>
                     <span class="label-muted" id="t-liveRound">Ronda 1 de 3</span>
+                    <span class="tabu-turn-progress" id="t-liveTurnProgress" aria-live="polite">Turno 1 de 1</span>
                   </div>
                   <div class="card-word stack compact">
                     <div class="badge badge-cyan" id="t-catBadge">-</div>
