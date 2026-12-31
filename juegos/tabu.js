@@ -444,7 +444,31 @@ const TabuGame = (() => {
 
   function getTeamTurnLimit(team) {
     if (roleMode === "half") return 2;
-    return Math.max(1, team?.members?.length || 1);
+    // Todos los equipos juegan la cantidad de turnos del equipo más grande.
+    // Así se igualan las oportunidades de puntuar cuando los equipos tienen
+    // tamaños distintos; los equipos pequeños repetirán su rotación al final.
+    const largestTeam = teams.reduce((largest, item) => Math.max(largest, item?.members?.length || 0), 1);
+    return Math.max(1, largestTeam);
+  }
+
+  function isExtraTeamTurn(team = teams[activeTeamIndex]) {
+    if (roleMode === "half" || !team) return false;
+    return (Number(team.turnInRound) || 0) >= (team.members?.length || 0);
+  }
+
+  function updateExtraTurnNotice() {
+    const preturnNotice = $("t-extraTurnNotice");
+    const liveNotice = $("t-liveExtraTurnNotice");
+    const extra = isExtraTeamTurn();
+    const teamName = teams[activeTeamIndex]?.name || "Este equipo";
+    const message = extra
+      ? `Turno extra de equilibrio: ${teamName} tiene menos integrantes que el equipo más grande. Por eso repite la rotación para que todos los equipos tengan la misma cantidad de turnos y oportunidades de sumar puntos.`
+      : "";
+    [preturnNotice, liveNotice].forEach(element => {
+      if (!element) return;
+      element.hidden = !extra;
+      element.textContent = message;
+    });
   }
 
   function findNextUndoneTeam(startIndex, doneIndexes = []) {
@@ -551,6 +575,7 @@ const TabuGame = (() => {
     const watcherTeamIndex = (activeTeamIndex + 1) % teams.length;
     const watcherTeam = teams[watcherTeamIndex];
     const roles = getTurnRoles(activeTeam, activeTeam.turnInRound || 0);
+    updateExtraTurnNotice();
 
     $("t-txtTurnRound").textContent = `Ronda ${currentRound} de ${maxRounds}`;
     updateTurnProgressUI();
@@ -659,6 +684,7 @@ const TabuGame = (() => {
     $("t-liveRound").textContent = "Ronda " + currentRound + " de " + maxRounds;
     updateTurnProgressUI();
     updateLiveTurnContext();
+    updateExtraTurnNotice();
     changeScreen("t-scr-game");
 
     timerId = setInterval(() => {
