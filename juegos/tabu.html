@@ -47,6 +47,9 @@
     .tabu-game-context { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .tabu-turn-badge { font-weight: 900; color: var(--primary); }
     .tabu-turn-progress { display:inline-flex; align-items:center; justify-content:center; padding:5px 10px; border:1px solid var(--border-light); border-radius:999px; background:var(--card2); color:var(--text); font-size:.82rem; font-weight:850; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .tabu-extra-turn-notice { display:flex; align-items:flex-start; gap:8px; width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid var(--warning); border-radius:12px; background:color-mix(in srgb,var(--warning) 10%,var(--card2)); color:var(--text); text-align:left; font-size:.88rem; line-height:1.4; font-weight:700; }
+    .tabu-extra-turn-notice[hidden] { display:none; }
+    .tabu-extra-turn-notice::before { content:"TURNO EXTRA"; flex:0 0 auto; display:inline-flex; padding:3px 7px; border-radius:999px; background:var(--warning); color:#171717; font-size:.68rem; line-height:1.3; font-weight:950; letter-spacing:.02em; }
     .tabu-live-turn { display:grid; gap:7px; margin:2px 0 8px; padding:12px 14px; border:1px solid var(--border-light); border-radius:13px; background:var(--card2); text-align:left; }
     .tabu-live-turn p { display:flex; flex-wrap:wrap; gap:5px; align-items:baseline; margin:0; line-height:1.4; }
     .tabu-live-label { color:var(--muted); font-size:.88rem; font-weight:700; }
@@ -588,6 +591,7 @@
                   <h2 class="big-player-name" id="t-txtActiveTeam">-</h2>
                   <p class="muted strong-copy">Da las pistas: <span id="t-txtSpeaker" class="color-primary"></span></p>
                   <p class="muted strong-copy tabu-active-members">Adivinan: <span id="t-txtActiveMembers" class="color-primary"></span></p>
+                  <div id="t-extraTurnNotice" class="tabu-extra-turn-notice" role="status" aria-live="polite" hidden></div>
                   <div class="box panel-soft">
                     <p class="muted"><strong>👀 Equipo que vigila:</strong> <span id="t-txtWatcher" class="color-danger"></span></p>
                     <p class="tabu-watchers muted" id="t-txtWatcherMembers"></p>
@@ -609,6 +613,7 @@
                     <span class="tabu-turn-badge" id="t-liveTeam">Equipo 1</span>
                     <span class="label-muted" id="t-liveRound">Ronda 1 de 3</span>
                     <span class="tabu-turn-progress" id="t-liveTurnProgress" aria-live="polite">Turno 1 de 1</span>
+                    <div id="t-liveExtraTurnNotice" class="tabu-extra-turn-notice" role="status" aria-live="polite" hidden></div>
                   </div>
                   <div class="card-word stack compact">
                     <div class="badge badge-cyan" id="t-catBadge">-</div>
