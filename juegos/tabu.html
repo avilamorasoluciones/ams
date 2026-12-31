@@ -207,6 +207,7 @@
     .tabu-undo-btn:disabled { opacity:.42; cursor:not-allowed; filter:saturate(.4); }
     .tabu-undo-btn:not(:disabled):active { transform:scale(.98); }
     .tabu-confirm-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .tabu-confirm-actions #t-btnViewResults { grid-column:1 / -1; }
     @media (max-width: 520px) {
       .tabu-controls { gap: 8px; }
       .tabu-controls .btn { min-height: 54px; }
@@ -601,11 +602,12 @@
               <div id="t-scr-cancel" class="im-screen center">
                 <div class="box stack">
                   <h2 class="game-title">¿Cancelar partida?</h2>
-                  <p class="muted">Si cancelas, se perderá el progreso de esta partida y volverás al menú de configuración.</p>
+                  <p class="muted">Puedes continuar jugando, cancelar y volver a la configuración, o consultar los resultados acumulados hasta este momento.</p>
                 </div>
                 <div class="tabu-confirm-actions">
                   <button type="button" class="btn ghost" id="t-btnKeepGame">No, continuar</button>
                   <button type="button" class="btn danger" id="t-btnConfirmCancel"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Sí, cancelar</span></button>
+                  <button type="button" class="btn primary" id="t-btnViewResults"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#trophy"></use></svg><span>Ver resultados hasta ahora</span></button>
                 </div>
               </div>
 
