@@ -861,12 +861,19 @@ const TabuGame = (() => {
     turnTransitionBusy = false;
   }
 
+  let cancelIncludesCurrentTurn = false;
+
   function requestCancelGame() {
+    cancelIncludesCurrentTurn = $("t-scr-game")?.classList.contains("active") === true;
     clearInterval(timerId);
     timerId = null;
     clearCountdownTimers(true);
     $("t-countdown").hidden = true;
     changeScreen("t-scr-cancel");
+  }
+
+  function showCancelledResults() {
+    endGame({ cancelled: true, includeCurrentTurn: cancelIncludesCurrentTurn });
   }
 
   function keepGame() {
@@ -909,13 +916,34 @@ const TabuGame = (() => {
     changeScreen("t-scr-lobby");
   }
 
-  function endGame() {
+  function endGame(options = {}) {
+    const { cancelled = false, includeCurrentTurn = false } = options;
     clearActionHistory();
-    teams.sort((a, b) => b.stats.score - a.stats.score);
-    const topScore = teams[0]?.stats.score ?? 0;
-    const winners = teams.filter(t => t.stats.score === topScore);
-    $("t-scr-result").querySelector(".winner-title").textContent = winners.length > 1 ? "¡Empate!" : "¡Tenemos ganador!";
-    $("t-uiFinalResults").innerHTML = teams.map((t, i) => `
+
+    // Los resultados parciales se calculan sobre copias para no sumar dos veces
+    // el turno actual ni alterar las estadísticas originales de la partida.
+    const resultTeams = teams.map(team => ({
+      ...team,
+      stats: { ...team.stats }
+    }));
+
+    if (cancelled && includeCurrentTurn) {
+      const activeTeam = resultTeams[activeTeamIndex];
+      if (activeTeam) {
+        activeTeam.stats.correct += Number(turnStats.correct) || 0;
+        activeTeam.stats.taboo += Number(turnStats.taboo) || 0;
+        activeTeam.stats.skip += Number(turnStats.skip) || 0;
+        activeTeam.stats.score += (Number(turnStats.correct) || 0) - (Number(turnStats.taboo) || 0);
+      }
+    }
+
+    resultTeams.sort((a, b) => b.stats.score - a.stats.score);
+    const topScore = resultTeams[0]?.stats.score ?? 0;
+    const winners = resultTeams.filter(t => t.stats.score === topScore);
+    $("t-scr-result").querySelector(".winner-title").textContent = cancelled
+      ? "Resultados hasta la cancelación"
+      : (winners.length > 1 ? "¡Empate!" : "¡Tenemos ganador!");
+    $("t-uiFinalResults").innerHTML = resultTeams.map(t => `
       <div class="team-card" style="${t.stats.score === topScore ? 'border-color:var(--warning); background: rgba(245,158,11,0.1);' : ''}">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h2 class="team-name" style="${t.stats.score === topScore ? 'color:var(--warning); font-size:1.5rem;' : ''}">
@@ -929,12 +957,13 @@ const TabuGame = (() => {
       </div>
     `).join("");
 
-    window.emitSound(800, 0.1, "triangle");
-    setTimeout(() => window.emitSound(1000, 0.2, "triangle"), 150);
-    setTimeout(() => window.emitSound(1200, 0.4, "triangle"), 350);
+    if (!cancelled) {
+      window.emitSound(800, 0.1, "triangle");
+      setTimeout(() => window.emitSound(1000, 0.2, "triangle"), 150);
+      setTimeout(() => window.emitSound(1200, 0.4, "triangle"), 350);
+    }
 
     changeScreen("t-scr-result");
-
     window.GameSession?.clear("tabu");
   }
 
@@ -1007,6 +1036,7 @@ const TabuGame = (() => {
     $("t-btnCancelPreturn").onclick = requestCancelGame;
     $("t-btnKeepGame").onclick = keepGame;
     $("t-btnConfirmCancel").onclick = confirmCancelGame;
+    $("t-btnViewResults").onclick = showCancelledResults;
 
     $("t-btnCorrect").onclick = () => { setActionFeedback($("t-btnCorrect")); recordAction("correct"); };
     $("t-btnTaboo").onclick = () => { setActionFeedback($("t-btnTaboo")); recordAction("taboo"); };
