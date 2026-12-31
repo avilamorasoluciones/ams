@@ -606,6 +606,18 @@ const TabuGame = (() => {
     }
   }
 
+  function cancelCountdown() {
+    // Cancela únicamente el preconteo: no consume tarjetas, no modifica puntos
+    // ni avanza el turno. El equipo vuelve a la pantalla previa para prepararse.
+    if (!countdownTimerId && !countdownTimeoutId && !countdownStartTimeoutId) return;
+    clearCountdownTimers(true);
+    const overlay = $("t-countdown");
+    if (overlay) overlay.hidden = true;
+    if ($("t-scr-preturn")?.classList.contains("active")) {
+      saveSession("t-scr-preturn");
+    }
+  }
+
   function startCountdown() {
     if (!$("t-scr-preturn")?.classList.contains("active") || countdownTimerId || countdownTimeoutId || countdownStartTimeoutId || deckDecisionPending) return;
     clearCountdownTimers(true);
@@ -1058,6 +1070,7 @@ const TabuGame = (() => {
     $("t-btnStart").onclick = startGame;
     $("t-btnConfirmTeams").onclick = confirmTeamNames;
     $("t-btnStartTurn").onclick = startCountdown;
+    $("t-btnCancelCountdown").onclick = cancelCountdown;
     $("t-btnCancelGame").onclick = requestCancelGame;
     $("t-btnCancelPreturn").onclick = requestCancelGame;
     $("t-btnKeepGame").onclick = keepGame;
