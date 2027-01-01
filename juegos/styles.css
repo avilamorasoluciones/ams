@@ -6419,3 +6419,62 @@ body.light-theme.game-impostor .im-secret-word {
     padding: 18px 12px;
   }
 }
+
+
+/* Impostor: permitir el gesto nativo de actualizar el navegador
+   únicamente mientras se muestra la tarjeta privada de la palabra. */
+@media (max-width: 700px) {
+  body.game-impostor.playing:has(#i-scr-reveal.active) {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: auto !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+  body.game-impostor.playing:has(#i-scr-reveal.active) #mainContent {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: calc(100dvh - 66px) !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overscroll-behavior-y: auto !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+  body.game-impostor.playing:has(#i-scr-reveal.active) #mainContent > .wrap,
+  body.game-impostor.playing:has(#i-scr-reveal.active) #mainContent > .wrap > .section,
+  body.game-impostor.playing:has(#i-scr-reveal.active) #mainContent > .wrap > .section > .stack,
+  body.game-impostor.playing:has(#i-scr-reveal.active) .shell,
+  body.game-impostor.playing:has(#i-scr-reveal.active) .shell > .stack {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body.game-impostor.playing:has(#i-scr-reveal.active) #mainContent > .wrap {
+    min-height: calc(100dvh - 66px) !important;
+    padding-bottom: max(96px, calc(env(safe-area-inset-bottom) + 84px)) !important;
+  }
+  body.game-impostor.playing:has(#i-scr-reveal.active) #i-scr-reveal.active {
+    flex: 0 0 auto !important;
+    min-height: calc(100dvh - 90px) !important;
+    max-height: none !important;
+    overflow: visible !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+  body.game-impostor.playing:has(#i-scr-reveal.active) #i-scr-reveal.active > .impostor-secret-card {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overscroll-behavior-y: auto !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+}
