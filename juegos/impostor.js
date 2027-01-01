@@ -766,7 +766,6 @@ const ImpostorGame = (() => {
           <div class="badge badge-pink">Rol secreto</div>
           <h2 class="game-title" style="margin-top:6px;color:var(--danger);">ERES EL IMPOSTOR</h2>
           <p class="muted strong-copy">No conoces la palabra exacta.</p>
-          <p class="muted strong-copy">Categoría: <strong>${escapeHTML(selectedCard.category)}</strong></p>
           <div class="box panel-soft full-width">
             <div class="label-muted color-warning">Pista para ti</div>
             <p class="muted strong-copy">${escapeHTML(getImpostorHint(selectedCard))}</p>
@@ -793,7 +792,6 @@ const ImpostorGame = (() => {
         <div class="badge badge-cyan">Palabra secreta</div>
         <h2 class="game-title" style="margin-top:6px;">${escapeHTML(selectedCard.word)}</h2>
         <p class="muted strong-copy">Todos los inocentes comparten esta palabra.</p>
-        <p class="muted strong-copy">Categoría: <strong>${escapeHTML(selectedCard.category)}</strong></p>
         <div class="box panel-soft full-width">
           <div class="label-muted">Tu misión</div>
           <p class="muted strong-copy">Da una pista corta y descubre quién está fingiendo.</p>
