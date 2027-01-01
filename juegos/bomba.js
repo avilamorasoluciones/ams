@@ -138,7 +138,7 @@ const BombaGame = (() => {
   function startGame() {
 
     const stats = getUsageStats();
-    const remaining = stats.all.filter(category => !stats.knownUsed.includes(category));
+    const remaining = stats.all.filter(category => !stats.knownUsed.includes(category.key)).map(category => category.label);
     if (!remaining.length) {
       alert("Se utilizaron todas las categorías. Abre «Ver uso de categorías» y restablece el historial para comenzar un nuevo ciclo.");
       return;
