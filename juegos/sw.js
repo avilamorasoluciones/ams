@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20270101-reading-economy-v2";
+const CACHE_NAME = "ams-games-20270101-no-category-v1";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -16,7 +16,7 @@ const APP_SHELL = [
   "./scripts.js?v=20261225-21-games-cleanup",
   "./datos.js?v=20261215-01",
   "./impostor.html",
-  "./impostor.js?v=20261225-40-vote-methods-final",
+  "./impostor.js?v=20270101-04-sin-categoria",
   "./bomba.html",
   "./bomba.js?v=20261225-14-session-save-throttle",
   "./nosconocemos.html",
