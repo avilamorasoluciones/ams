@@ -39,6 +39,10 @@
   <link rel="stylesheet" href="../assets/css/ams-shared.css?v=20261213-6">
   <link rel="stylesheet" href="../assets/css/ams-font.css?v=20261116-2" />
   <script src="/assets/js/ams-analytics.js?v=20261214-2" defer></script>
+
+<style>
+.bomba-usage-panel{margin:0 0 14px;text-align:left}.bomba-usage-details{max-height:280px;overflow:auto;border:1px solid var(--border,rgba(148,163,184,.25));border-radius:12px;padding:8px}.bomba-usage-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--border,rgba(148,163,184,.16));font-size:.88rem}.bomba-usage-row:last-child{border-bottom:0}.bomba-usage-row .is-used{color:var(--danger)}.bomba-usage-row .is-available{color:var(--success)}
+</style>
 </head>
 <body class="game-bomba">
   <!-- Google Tag Manager (noscript) -->
@@ -71,6 +75,13 @@
             <div class="stack">
 
               <div id="b-scr-lobby" class="im-screen active">
+                <section class="box panel-soft stack compact bomba-usage-panel" aria-label="Uso de categorías">
+                  <strong id="b-usageCount" aria-live="polite">Cargando categorías...</strong>
+                  <p class="muted">Las categorías utilizadas no se repetirán en este dispositivo hasta completar el mazo.</p>
+                  <button type="button" class="btn ghost" id="b-btnUsageView" aria-expanded="false"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#database"></use></svg><span>Ver uso de categorías</span></button>
+                  <div id="b-usageDetails" class="bomba-usage-details" hidden aria-live="polite"></div>
+                  <button type="button" class="btn ghost" id="b-btnResetUsage">Restablecer historial de uso</button>
+                </section>
                 <button type="button" class="btn primary btn-xl" id="b-btnStart"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#play"></use></svg><span>Iniciar</span></button>
                 </div>
 
@@ -115,9 +126,9 @@
   </main>
   <button type="button" class="btn danger game-global-cancel" id="b-btnCancelMatch" aria-label="Cancelar partida" title="Cancelar partida"><svg class="ui-icon" aria-hidden="true"><use href="ui-icons.svg#close"></use></svg><span>Cancelar partida</span></button>
 
-  <script src="datos.js?v=20261215-01" defer></script>
+  <script src="datos.js?v=20270101-1000-bomba-categories" defer></script>
   <script src="scripts.js?v=20261225-21-games-cleanup" defer></script>
-  <script src="bomba.js?v=20261225-14-session-save-throttle" defer></script>
+  <script src="bomba.js?v=20270101-usage-tracker-1000" defer></script>
 <div style="text-align:center;margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1);font:11px system-ui,Arial;color:#9ca9bd"><a href="../legal/privacidad.html" style="color:inherit;margin:0 7px">Privacidad</a><a href="../legal/terminos.html" style="color:inherit;margin:0 7px">Términos</a><a href="../legal/cookies.html" style="color:inherit;margin:0 7px">Cookies</a><a href="mailto:equipo@avilamorasoluciones.com" style="color:inherit;margin:0 7px">equipo@avilamorasoluciones.com</a></div>
 <script src="../assets/js/contacto.js?v=20261212-2" defer></script>
   <script src="../assets/js/ams-shared.js?v=20261213-6" defer></script>
