@@ -6363,3 +6363,59 @@ body:has(.im-screen[id$="-result"].active) main .wrap > .section > .stack > .box
 body:has(.im-screen[id$="-result"].active) main .wrap > .section > .stack > .impostor-hero {
   display: none !important;
 }
+
+
+/* Impostor: palabra secreta destacada con contraste explícito en ambos temas. */
+body.game-impostor .im-secret-word-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  min-width: 0;
+  margin: 8px auto 4px;
+  padding: clamp(18px, 4vw, 26px) 16px;
+  border: 2px solid #22d3ee;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #083344, #164e63);
+  box-shadow: 0 8px 24px rgba(6, 182, 212, .2), inset 0 1px 0 rgba(255,255,255,.12);
+  text-align: center;
+}
+body.game-impostor .im-secret-word-label {
+  color: #a5f3fc;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+body.game-impostor .im-secret-word {
+  display: block;
+  max-width: 100%;
+  color: #ffffff;
+  font-size: clamp(1.8rem, 6vw, 2.7rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+body.light-theme.game-impostor .im-secret-word-card {
+  border-color: #0891b2;
+  background: linear-gradient(145deg, #ecfeff, #cffafe);
+  box-shadow: 0 8px 22px rgba(8, 145, 178, .12), inset 0 1px 0 rgba(255,255,255,.9);
+}
+body.light-theme.game-impostor .im-secret-word-label {
+  color: #155e75;
+}
+body.light-theme.game-impostor .im-secret-word {
+  color: #0c2430;
+}
+@media (max-width: 480px) {
+  body.game-impostor .im-secret-word-card {
+    border-radius: 16px;
+    padding: 18px 12px;
+  }
+}
