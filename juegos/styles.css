@@ -124,10 +124,10 @@ img {
 }
 
 
-body.playing .topbar,
-body.playing footer,
-body.playing .fab-left,
-body.playing .fab-right-container {
+body[class*="game-"].playing .topbar,
+body[class*="game-"].playing footer,
+body[class*="game-"].playing .fab-left,
+body[class*="game-"].playing .fab-right-container {
   display: none !important;
 }
 
@@ -1952,7 +1952,7 @@ body.light-theme.appearance-luxe {
   }
 }
 
-body.playing .pwa-dock {
+body[class*="game-"].playing .pwa-dock {
   display: none;
 }
 
@@ -3559,7 +3559,7 @@ body.light-theme .theme-switch-btn { background: rgba(255,255,255,.82); }
 body.light-theme .brand .txt .name { color: var(--text); }
 body.light-theme .topbar { backdrop-filter: blur(14px); }
 
-body.playing:not(.has-game-tools) .fab-right-container { display: none !important; }
+body[class*="game-"].playing:not(.has-game-tools) .fab-right-container { display: none !important; }
 .game-tools-fab .fab-btn { width: 46px; height: 46px; }
 
 .game-carousel {
@@ -5823,7 +5823,7 @@ body.game-impostor.playing #mainContent {
 
 /* Solo estos dos juegos conservan el botón global de cancelar.
    En los demás ya existe una acción propia para detener/finalizar la partida. */
-body.playing .game-global-cancel { display: none; }
+body[class*="game-"].playing .game-global-cancel { display: none; }
 body:is(.game-nosconocemos,.game-verdadreto).playing .game-global-cancel {
   display: flex;
   bottom: max(76px, calc(env(safe-area-inset-bottom) + 68px));
@@ -6484,7 +6484,7 @@ body.light-theme.game-impostor .im-secret-word {
    El documento vuelve a ser el contenedor de scroll; los paneles internos
    pueden seguir desplazándose y propagar el gesto al llegar a sus extremos. */
 @media (max-width: 1366px) {
-  body.playing {
+  body[class*="game-"].playing {
     position: relative !important;
     inset: auto !important;
     width: 100% !important;
@@ -6497,7 +6497,7 @@ body.light-theme.game-impostor .im-secret-word {
     overscroll-behavior-y: auto !important;
     touch-action: pan-y pinch-zoom !important;
   }
-  body.playing #mainContent {
+  body[class*="game-"].playing #mainContent {
     position: relative !important;
     inset: auto !important;
     width: 100% !important;
@@ -6508,26 +6508,26 @@ body.light-theme.game-impostor .im-secret-word {
     overscroll-behavior-y: auto !important;
     touch-action: pan-y pinch-zoom !important;
   }
-  body.playing #mainContent > .wrap,
-  body.playing #mainContent > .wrap > .section,
-  body.playing #mainContent > .wrap > .section > .stack,
-  body.playing .shell,
-  body.playing .shell > .stack {
+  body[class*="game-"].playing #mainContent > .wrap,
+  body[class*="game-"].playing #mainContent > .wrap > .section,
+  body[class*="game-"].playing #mainContent > .wrap > .section > .stack,
+  body[class*="game-"].playing .shell,
+  body[class*="game-"].playing .shell > .stack {
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
   }
-  body.playing .im-screen.active,
-  body.playing .sub-screen.active {
+  body[class*="game-"].playing .im-screen.active,
+  body[class*="game-"].playing .sub-screen.active {
     min-height: 0 !important;
     max-height: none !important;
     overscroll-behavior-y: auto !important;
   }
-  body.playing [style*="overflow-y: auto"],
-  body.playing [style*="overflow: auto"],
-  body.playing .player-list,
-  body.playing .impostor-vote-grid {
+  body[class*="game-"].playing [style*="overflow-y: auto"],
+  body[class*="game-"].playing [style*="overflow: auto"],
+  body[class*="game-"].playing .player-list,
+  body[class*="game-"].playing .impostor-vote-grid {
     overscroll-behavior-y: auto !important;
     -webkit-overflow-scrolling: touch;
   }
