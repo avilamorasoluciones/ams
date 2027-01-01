@@ -6,6 +6,23 @@ const RompehieloGame = (() => {
 
   function $(id) { return document.getElementById(id); }
 
+  const USAGE_KEY = "ams_rompehielo_used_questions_v1";
+  let usedQuestions = [];
+  function usageInventory() { return DB_ROMPEHIELO.map(item => item.q); }
+  function loadUsage() { try { const v=JSON.parse(localStorage.getItem(USAGE_KEY)||"[]");usedQuestions=Array.isArray(v)?[...new Set(v.filter(x=>usageInventory().includes(x)))]:[]; } catch(e) { usedQuestions=[]; } renderUsage(); }
+  function saveUsage() { try { localStorage.setItem(USAGE_KEY,JSON.stringify(usedQuestions)); } catch(e) {} renderUsage(); }
+  function renderUsage() {
+    const total=usageInventory(), root=$("r-usage-list"), count=$("r-usage-count");
+    if(!root||!count)return;
+    count.textContent=`${usedQuestions.length} de ${total.length} preguntas utilizadas · ${total.length-usedQuestions.length} disponibles`;
+    root.innerHTML="";
+    total.forEach((label)=>{const row=document.createElement("div");row.className="bomba-usage-row";const name=document.createElement("span");name.textContent=label;const state=document.createElement("strong");const used=usedQuestions.includes(label);state.className=used?"is-used":"is-available";state.textContent=used?"Utilizada":"Disponible";row.append(name,state);root.appendChild(row);});
+    $("r-btnStart").disabled=usedQuestions.length>=total.length;
+  }
+  function resetUsage() { if(!confirm("¿Restablecer el historial de preguntas? Todas volverán a estar disponibles."))return;usedQuestions=[];pool=[];saveUsage(); }
+  function toggleUsage() { const panel=$("r-usage-panel"),btn=$("r-usage-toggle");const open=panel.hidden;panel.hidden=!open;btn.setAttribute("aria-expanded",String(open));btn.textContent=open?"Ocultar uso de preguntas":"Ver uso de preguntas"; }
+
+
   let cancelScreenId = "";
   let cancelButtonId = "";
 
@@ -38,9 +55,9 @@ const RompehieloGame = (() => {
   }
 
   function startGame() {
-    const shuffled = window.Utils.shuffleArray([...DB_ROMPEHIELO]);
-    
-    pool = shuffled;
+    const available = DB_ROMPEHIELO.filter(item => !usedQuestions.includes(item.q));
+    if (!available.length) { alert("Se utilizaron todas las preguntas. Restablece el historial para comenzar un nuevo ciclo."); return; }
+    pool = window.Utils.shuffleArray([...available]);
     if(pool.length === 0) return;
     
     window.emitSound(450, 0.1, "square");
@@ -60,6 +77,7 @@ const RompehieloGame = (() => {
       return;
     }
     const q = pool.pop();
+    if (!usedQuestions.includes(q.q)) { usedQuestions.push(q.q); saveUsage(); }
     $("r-catBadge").textContent = q.cat;
     $("r-txtQuestion").textContent = q.q;
     currentQuestion = q;
@@ -79,6 +97,9 @@ const RompehieloGame = (() => {
 
   function init() {
     $("r-btnStart").onclick = startGame;
+    $("r-usage-toggle").onclick = toggleUsage;
+    $("r-usage-reset").onclick = resetUsage;
+    loadUsage();
     $("r-btnNext").onclick = nextQuestion;
     const endGame = () => { window.GameSession?.clear("rompehielo"); changeScreen("r-scr-lobby"); };
     $("r-btnEnd").onclick = endGame;
