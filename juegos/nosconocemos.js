@@ -15,6 +15,23 @@ const NosConocemosGame = (() => {
 
   function $(id) { return document.getElementById(id); }
 
+  const USAGE_KEY = "ams_nosconocemos_used_questions_v1";
+  let usedQuestions = [];
+  function usageInventory() { return DB_NOS_CONOCEMOS.map(item => item.q); }
+  function loadUsage() { try { const v=JSON.parse(localStorage.getItem(USAGE_KEY)||"[]"); usedQuestions=Array.isArray(v)?[...new Set(v.filter(x=>usageInventory().includes(x)))]:[]; } catch(e) { usedQuestions=[]; } renderUsage(); }
+  function saveUsage() { try { localStorage.setItem(USAGE_KEY,JSON.stringify(usedQuestions)); } catch(e) {} renderUsage(); }
+  function renderUsage() {
+    const total=usageInventory(), root=$("nc-usage-list"), count=$("nc-usage-count");
+    if(!root||!count)return;
+    count.textContent=`${usedQuestions.length} de ${total.length} preguntas utilizadas · ${total.length-usedQuestions.length} disponibles`;
+    root.innerHTML="";
+    total.forEach((label)=>{const row=document.createElement("div");row.className="bomba-usage-row";const name=document.createElement("span");name.textContent=label;const state=document.createElement("strong");const used=usedQuestions.includes(label);state.className=used?"is-used":"is-available";state.textContent=used?"Utilizada":"Disponible";row.append(name,state);root.appendChild(row);});
+    $("nc-btnStart").disabled=usedQuestions.length>=total.length;
+  }
+  function resetUsage() { if(!confirm("¿Restablecer el historial de preguntas? Todas volverán a estar disponibles."))return;usedQuestions=[];pool=[];saveUsage(); }
+  function toggleUsage() { const panel=$("nc-usage-panel"),btn=$("nc-usage-toggle");const open=panel.hidden;panel.hidden=!open;btn.setAttribute("aria-expanded",String(open));btn.textContent=open?"Ocultar uso de preguntas":"Ver uso de preguntas"; }
+
+
   let cancelScreenId = "";
   let cancelButtonId = "";
 
@@ -147,8 +164,9 @@ const NosConocemosGame = (() => {
     if (!window.PlayerRosterTools.ensureUnique(players)) return;
     if (players.length < 3) return alert("Se necesitan al menos 3 jugadores.");
     
-    const shuffled = window.Utils.shuffleArray([...DB_NOS_CONOCEMOS]);
-    pool = shuffled;
+    const available = DB_NOS_CONOCEMOS.filter(item => !usedQuestions.includes(item.q));
+    if (!available.length) { alert("Se utilizaron todas las preguntas. Restablece el historial para comenzar un nuevo ciclo."); return; }
+    pool = window.Utils.shuffleArray([...available]);
     
     if(pool.length === 0) return;
     currentMainIndex = 0;
@@ -164,6 +182,7 @@ const NosConocemosGame = (() => {
     }
     
     currentQuestion = pool.pop();
+    if (!usedQuestions.includes(currentQuestion.q)) { usedQuestions.push(currentQuestion.q); saveUsage(); }
     guesses = {};
     const mainPlayer = players[currentMainIndex];
     
@@ -343,6 +362,9 @@ const NosConocemosGame = (() => {
     $("nc-btnEnd").onclick = endFn;
     $("nc-btnEndSecret").onclick = endFn;
     
+    $("nc-usage-toggle").onclick = toggleUsage;
+    $("nc-usage-reset").onclick = resetUsage;
+    loadUsage();
     renderPlayers();
     window.GameSession?.register(saveSession);
     const saved = window.GameSession?.load("nosconocemos");
