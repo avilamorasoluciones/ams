@@ -789,8 +789,10 @@ const ImpostorGame = (() => {
     } else {
       area.innerHTML = `
         <div class="pass-art">${window.uiIcon("impostor")}</div>
-        <div class="badge badge-cyan">Palabra secreta</div>
-        <h2 class="game-title" style="margin-top:6px;">${escapeHTML(selectedCard.word)}</h2>
+        <div class="im-secret-word-card" aria-label="Palabra secreta">
+          <span class="im-secret-word-label">Palabra secreta</span>
+          <strong class="im-secret-word">${escapeHTML(selectedCard.word)}</strong>
+        </div>
         <p class="muted strong-copy">Todos los inocentes comparten esta palabra.</p>
         <div class="box panel-soft full-width">
           <div class="label-muted">Tu misión</div>
