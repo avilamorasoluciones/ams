@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20270101-results-clean-v1";
+const CACHE_NAME = "ams-games-20270101-secret-word-v1";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -12,7 +12,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest?v=27",
-  "./styles.css?v=20270101-02-resultados-limpios",
+  "./styles.css?v=20270101-03-palabra-destacada",
   "./scripts.js?v=20261225-21-games-cleanup",
   "./datos.js?v=20261215-01",
   "./impostor.html",
