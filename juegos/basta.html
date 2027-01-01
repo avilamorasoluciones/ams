@@ -62,7 +62,7 @@ body.game-basta.playing .basta-screen{min-height:calc(100dvh - 24px - var(--safe
 </div></header>
 <main id="mainContent"><div class="wrap">
 <section id="ba-scr-lobby" class="im-screen active">
-<div class="box narrow stack center basta-lobby-title"><div class="game-page-hero-icon"><img src="game-basta.svg" alt=""></div><h1 class="game-title">¡Basta!</h1><p class="game-sub">Di una palabra de la tarjeta que empiece con la letra de la ronda.</p></div>
+<div class="box narrow stack center basta-lobby-title"><div class="game-page-hero-icon"><img src="game-basta.svg" alt=""></div><h1 class="game-title">¡Basta!</h1><p class="game-sub">Di una palabra con la letra indicada.</p></div>
 <div class="box narrow shell"><div class="stack">
 <div class="basta-settings-grid">
 <div class="basta-field"><label for="ba-player-count">¿Cuántos jugadores somos?</label><input id="ba-player-count" type="number" inputmode="numeric" min="1" max="99" step="1" value="4"></div>
@@ -84,7 +84,7 @@ body.game-basta.playing .basta-screen{min-height:calc(100dvh - 24px - var(--safe
 <button type="button" class="btn danger basta-exit" id="ba-btnExitGame">Salir de la partida</button>
 </section>
 <section id="ba-scr-cancel" class="basta-screen">
-<div class="box narrow stack center"><h2 class="game-title">¿Salir de la partida?</h2><p class="muted">La ronda se detendrá y volverás al menú. Tus ajustes y el contador de tarjetas se conservarán.</p></div>
+<div class="box narrow stack center"><h2 class="game-title">¿Salir de la partida?</h2><p class="muted">Se perderá el avance de esta partida.</p></div>
 <div class="basta-cancel-actions"><button type="button" class="btn ghost" id="ba-btnKeepMatch">Seguir jugando</button><button type="button" class="btn danger" id="ba-btnConfirmCancel">Salir de la partida</button></div>
 </section>
 </div></main>
