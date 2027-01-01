@@ -976,7 +976,7 @@ const ImpostorGame = (() => {
     timerEndsAt = 0;
     secondsLeft = 0;
 
-    voteQueue = players.map((_, index) => index);
+    voteQueue = voteMethod === "voice" ? [0] : players.map((_, index) => index);
     currentVoterIndex = 0;
     votes = {};
     voteWinnerIndex = null;
@@ -996,7 +996,7 @@ const ImpostorGame = (() => {
       resolveVotes();
       return;
     }
-    const voterName = players[voteQueue[currentVoterIndex]];
+    const voterName = voteMethod === "voice" ? "Decisión del grupo" : players[voteQueue[currentVoterIndex]];
     const passName = $("i-txtVotePassName");
     const progress = $("i-txtVotePassProgress");
     const button = $("i-btnVoteHandoff");
@@ -1037,25 +1037,25 @@ const ImpostorGame = (() => {
     if (methodLabel) methodLabel.textContent = voteMethod === "voice" ? "Voto por Viva voz" : "Voto secreto";
     const progressLabel = $("i-txtVoteProgress");
     if (progressLabel) progressLabel.textContent = voteMethod === "voice"
-      ? `Votante ${currentVoterIndex + 1} de ${voteQueue.length}`
+      ? "Un único voto por mayoría"
       : `Voto ${currentVoterIndex + 1} de ${voteQueue.length}`;
     const voteQuestion = $("i-txtVoteQuestion");
     if (voteQuestion) voteQuestion.textContent = matchMode === "continuity" ? "¿A quién expulsamos?" : "¿Quién es el impostor?";
     const voteInstruction = $("i-txtVoteInstruction");
     if (voteInstruction) voteInstruction.textContent = voteMethod === "voice"
-      ? "Todos votan en voz alta. Registra cada elección."
+      ? "Conversen fuera del juego y acuerden un solo nombre por mayoría."
       : matchMode === "continuity"
         ? "Todos votan en secreto. Empate: nadie sale."
         : "Elige al impostor en secreto.";
     if (guidance) guidance.textContent = voteMethod === "voice"
-      ? "Toca el nombre que la persona acaba de decir."
+      ? "Selecciona al jugador que el grupo decidió expulsar y confirma una sola vez."
       : "Elige y confirma. Tu voto será secreto.";
     selectedVoteIndex = null;
     const confirmBtn = $("i-btnConfirmVote");
     if (confirmBtn) {
-      confirmBtn.hidden = voteMethod === "voice";
+      confirmBtn.hidden = false;
       confirmBtn.disabled = true;
-      confirmBtn.innerHTML = `${window.uiIcon("check")}<span>Confirmar voto</span>`;
+      confirmBtn.innerHTML = voteMethod === "voice" ? `${window.uiIcon("check")}<span>Confirmar decisión del grupo</span>` : `${window.uiIcon("check")}<span>Confirmar voto</span>`;
     }
     list.innerHTML = players
       .map((player, index) => {
@@ -1073,10 +1073,6 @@ const ImpostorGame = (() => {
 
   function selectVote(index) {
     if (!Number.isInteger(index) || !players[index]) return;
-    if (voteMethod === "voice") {
-      recordVote(index);
-      return;
-    }
     selectedVoteIndex = index;
     const list = $("i-uiVoteList");
     if (list) {
@@ -1089,12 +1085,12 @@ const ImpostorGame = (() => {
     const confirmBtn = $("i-btnConfirmVote");
     if (confirmBtn) {
       confirmBtn.disabled = false;
-      confirmBtn.innerHTML = `${window.uiIcon("check")}<span>Confirmar voto por ${escapeHTML(players[index])}</span>`;
+      confirmBtn.innerHTML = voteMethod === "voice" ? `${window.uiIcon("check")}<span>Confirmar decisión: ${escapeHTML(players[index])}</span>` : `${window.uiIcon("check")}<span>Confirmar voto por ${escapeHTML(players[index])}</span>`;
     }
   }
 
   function confirmVote() {
-    if (voteMethod !== "secret" || !Number.isInteger(selectedVoteIndex)) return;
+    if (!Number.isInteger(selectedVoteIndex)) return;
     const index = selectedVoteIndex;
     selectedVoteIndex = null;
     recordVote(index);
@@ -1181,7 +1177,7 @@ const ImpostorGame = (() => {
     const record = {
       word: selectedCard?.word || "", category: selectedCard?.category || "",
       players: players.slice(), roles: roles.slice(),
-      votes: {...votes}, voteQueue: voteQueue.slice(), counts: counts.slice(),
+      votes: {...votes}, voteQueue: voteQueue.slice(), voteMethod, counts: counts.slice(),
       expelled: tied ? null : {name: eliminatedName, role: eliminatedRole}, tied: Boolean(tied)
     };
     const previous = roundVoteHistory[roundVoteHistory.length - 1];
@@ -1194,7 +1190,7 @@ const ImpostorGame = (() => {
       const details = round.voteQueue.map(voterIndex => {
         const targetIndex = Number(round.votes[String(voterIndex)]);
         if (!Number.isInteger(targetIndex) || !round.players[voterIndex] || !round.players[targetIndex]) return "";
-        return '<div class="box compact-surface im-result-list-item"><strong class="im-result-voter">'+escapeHTML(round.players[voterIndex])+'</strong><span class="muted" aria-hidden="true">→</span><strong>'+escapeHTML(round.players[targetIndex])+'</strong></div>';
+        return '<div class="box compact-surface im-result-list-item"><strong class="im-result-voter">'+(round.voteMethod === 'voice' ? 'Decisión del grupo' : escapeHTML(round.players[voterIndex]))+'</strong><span class="muted" aria-hidden="true">→</span><strong>'+escapeHTML(round.players[targetIndex])+'</strong></div>';
       }).filter(Boolean).join("");
       const counts = round.players.map((player,i)=>({player,count:round.counts[i]||0})).sort((a,b)=>b.count-a.count).map(item=>'<div class="box compact-surface im-result-count-item"><span><strong>'+escapeHTML(item.player)+'</strong></span><strong>'+item.count+' '+(item.count===1?'voto':'votos')+'</strong></div>').join("");
       const outcome = round.tied ? 'Empate · sin expulsión' : 'Salió: '+escapeHTML(round.expelled?.name || '—')+' ('+(round.expelled?.role==='impostor'?'Impostor':'Inocente')+')';
