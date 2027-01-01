@@ -10,6 +10,29 @@ const VerdadRetoGame = (() => {
 
   function $(id) { return document.getElementById(id); }
 
+  const USAGE_TRUTH_KEY = "ams_verdadreto_used_truth_v1";
+  const USAGE_DARE_KEY = "ams_verdadreto_used_dares_v1";
+  let usedTruth = [], usedDares = [];
+  function loadUsage() {
+    try { const a=JSON.parse(localStorage.getItem(USAGE_TRUTH_KEY)||"[]"),b=JSON.parse(localStorage.getItem(USAGE_DARE_KEY)||"[]");usedTruth=Array.isArray(a)?[...new Set(a.filter(x=>DB_VERDADRETO.Verdad.includes(x)))]:[];usedDares=Array.isArray(b)?[...new Set(b.filter(x=>DB_VERDADRETO.Reto.includes(x)))]:[]; } catch(e) { usedTruth=[];usedDares=[]; }
+    renderUsage();
+  }
+  function saveUsage() { try { localStorage.setItem(USAGE_TRUTH_KEY,JSON.stringify(usedTruth));localStorage.setItem(USAGE_DARE_KEY,JSON.stringify(usedDares)); } catch(e) {} renderUsage(); }
+  function renderUsage() {
+    const root=$("vr-usage-list"),count=$("vr-usage-count");if(!root||!count)return;
+    const total=DB_VERDADRETO.Verdad.length+DB_VERDADRETO.Reto.length,used=usedTruth.length+usedDares.length;
+    count.textContent=`${used} de ${total} consignas utilizadas · ${total-used} disponibles`;
+    root.innerHTML="";
+    [["Verdades",DB_VERDADRETO.Verdad,usedTruth],["Retos",DB_VERDADRETO.Reto,usedDares]].forEach(([heading,items,usedItems])=>{
+      const h=document.createElement("h4");h.className="usage-list-heading";h.textContent=heading;root.appendChild(h);
+      items.forEach(label=>{const row=document.createElement("div");row.className="bomba-usage-row";const name=document.createElement("span");name.textContent=label;const state=document.createElement("strong");const isUsed=usedItems.includes(label);state.className=isUsed?"is-used":"is-available";state.textContent=isUsed?"Utilizada":"Disponible";row.append(name,state);root.appendChild(row);});
+    });
+    $("vr-btnStart").disabled=usedTruth.length>=DB_VERDADRETO.Verdad.length&&usedDares.length>=DB_VERDADRETO.Reto.length;
+  }
+  function resetUsage() { if(!confirm("¿Restablecer el historial de Verdad o Reto? Todas las verdades y retos volverán a estar disponibles."))return;usedTruth=[];usedDares=[];poolVerdad=[];poolReto=[];saveUsage(); }
+  function toggleUsage() { const panel=$("vr-usage-panel"),btn=$("vr-usage-toggle");const open=panel.hidden;panel.hidden=!open;btn.setAttribute("aria-expanded",String(open));btn.textContent=open?"Ocultar uso de consignas":"Ver uso de consignas"; }
+
+
   let cancelScreenId = "";
   let cancelButtonId = "";
 
@@ -111,8 +134,9 @@ const VerdadRetoGame = (() => {
     turnsPlayed = 0;
     currentPlayerIndex = 0;
 
-    poolVerdad = window.Utils.shuffleArray([...DB_VERDADRETO.Verdad]);
-    poolReto = window.Utils.shuffleArray([...DB_VERDADRETO.Reto]);
+    poolVerdad = window.Utils.shuffleArray(DB_VERDADRETO.Verdad.filter(item => !usedTruth.includes(item)));
+    poolReto = window.Utils.shuffleArray(DB_VERDADRETO.Reto.filter(item => !usedDares.includes(item)));
+    if (!poolVerdad.length && !poolReto.length) { alert("Se utilizaron todas las verdades y retos. Restablece el historial para comenzar un nuevo ciclo."); return; }
     
     startTurn();
   }
@@ -140,11 +164,13 @@ const VerdadRetoGame = (() => {
     if (type === "verdad") {
       if (poolVerdad.length === 0) return alert("¡Ya no quedan verdades!");
       text = poolVerdad.pop();
+      if (!usedTruth.includes(text)) { usedTruth.push(text); saveUsage(); }
       badge = window.uiIcon("question") + " Verdad";
       colorClass = "color-primary";
     } else {
       if (poolReto.length === 0) return alert("¡Ya no quedan retos!");
       text = poolReto.pop();
+      if (!usedDares.includes(text)) { usedDares.push(text); saveUsage(); }
       badge = window.uiIcon("flame") + " Reto";
       colorClass = "color-danger";
     }
@@ -228,6 +254,9 @@ const VerdadRetoGame = (() => {
       startTurn();
     };
 
+    $("vr-usage-toggle").onclick = toggleUsage;
+    $("vr-usage-reset").onclick = resetUsage;
+    loadUsage();
     renderPlayers();
     window.GameSession?.register(saveSession);
     const saved = window.GameSession?.load("verdadreto");
