@@ -6357,3 +6357,9 @@ body.game-impostor #i-scr-vote #i-btnConfirmVote:not([hidden]){display:flex}
     min-height: 56px !important;
   }
 }
+
+/* Resultados: mostrar únicamente el contenido propio del resultado, sin el encabezado ni las instrucciones del juego. */
+body:has(.im-screen[id$="-result"].active) main .wrap > .section > .stack > .box.narrow.stack.center,
+body:has(.im-screen[id$="-result"].active) main .wrap > .section > .stack > .impostor-hero {
+  display: none !important;
+}
