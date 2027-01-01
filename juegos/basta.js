@@ -12,7 +12,7 @@ const CATEGORIES = [
   "Nombra una prenda de vestir o accesorio",
   "Nombra una profesión u oficio",
   "Nombra un personaje de ficción",
-  "Nombra una cantante, cantante o grupo musical",
+  "Nombra una cantante, artista o grupo musical",
   "Nombra una película o serie",
   "Nombra un deporte o actividad física",
   "Nombra un vehículo o medio de transporte",
