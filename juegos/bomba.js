@@ -87,7 +87,7 @@ const BombaGame = (() => {
     details.hidden = !details.hidden;
     if (button) {
       button.setAttribute("aria-expanded", String(!details.hidden));
-      button.innerHTML = `${window.uiIcon("database")}<span>${details.hidden ? "Ver uso de categorías" : "Ocultar uso de categorías"}</span>`;
+      button.textContent = details.hidden ? "Ver uso de categorías" : "Ocultar uso de categorías";
     }
     renderUsage();
   }
