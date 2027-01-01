@@ -1225,12 +1225,12 @@ const ImpostorGame = (() => {
       title.style.color = crewWin ? "var(--success)" : impostorsWin ? "var(--danger)" : "var(--primary)";
       const roleText = eliminatedRole === "impostor" ? "Impostor" : "Inocente";
       const nextText = finalRound ? "" : "La partida continúa.";
-      const roles = finalRound
+      const roleMarkup = finalRound
         ? [...expelledPlayers.filter(item => !item._removed), ...players.map((player,i)=>({name:player,role:roles[i]})).filter((item,i)=>i!==index)]
             .filter((item,itemIndex,all)=>all.findIndex(other=>other.name===item.name)===itemIndex)
             .map(item=>`<div class="box compact-surface im-result-count-item"><strong>${escapeHTML(item.name)}</strong><strong>${item.role==="impostor"?"Impostor":"Inocente"}</strong></div>`).join("")
         : "";
-      resultSteps = [`<section class="im-result-step-card im-result-hero"><h2 class="big-player-name">${escapeHTML(eliminatedName)}</h2><p class="muted strong-copy">${roleText}</p>${nextText ? `<p class="muted">${nextText}</p>` : ""}${roles ? `<div class="im-result-list">${roles}</div>` : ""}</section>`];
+      resultSteps = [`<section class="im-result-step-card im-result-hero"><h2 class="big-player-name">${escapeHTML(eliminatedName)}</h2><p class="muted strong-copy">${roleText}</p>${nextText ? `<p class="muted">${nextText}</p>` : ""}${roleMarkup ? `<div class="im-result-list">${roleMarkup}</div>` : ""}</section>`];
     }
     resultStepIndex = 0;
     renderResultStep();
@@ -1311,7 +1311,6 @@ const ImpostorGame = (() => {
 
   function finishContinuityEnd() {
     const impostors = roles.filter(role=>role==="impostor").length;
-    const crew = roles.length - impostors;
     const crewWin = impostors === 0;
     const title = $("i-txtResultTitle");
     if (!title) return;
@@ -1320,7 +1319,7 @@ const ImpostorGame = (() => {
     const roster = expelledPlayers.concat(players.map((name,index)=>({name,role:roles[index]})))
       .filter((item,itemIndex,all)=>all.findIndex(other=>other.name===item.name)===itemIndex)
       .map(item=>`<div class="box compact-surface im-result-count-item"><strong>${escapeHTML(item.name)}</strong><strong>${item.role==="impostor"?"Impostor":"Inocente"}</strong></div>`).join("");
-    resultSteps = [`<section class="im-result-step-card im-result-hero"><h2 class="big-player-name">${crewWin ? "No quedan impostores" : "Los impostores alcanzaron la paridad"}</h2><div class="im-result-list">${roster}</div></section>`];
+    resultSteps = [`<section class="im-result-step-card im-result-hero"><h2 class="big-player-name">${crewWin ? "No quedan impostores" : "Los impostores alcanzaron a los inocentes"}</h2><div class="im-result-list">${roster}</div></section>`];
     resultStepIndex = 0;
     renderResultStep();
     const restart = $("i-btnRestart");
@@ -1347,7 +1346,6 @@ const ImpostorGame = (() => {
     recordRoundHistory(name, role, tied, counts);
     const title = $("i-txtResultTitle");
     if (!title) return;
-
     if (tied) {
       title.textContent = "Empate";
       title.style.color = "var(--warning)";
