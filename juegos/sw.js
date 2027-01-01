@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20261225-47-games-cleanup";
+const CACHE_NAME = "ams-games-20270101-usage-history-v1";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
@@ -20,15 +20,15 @@ const APP_SHELL = [
   "./bomba.html",
   "./bomba.js?v=20261225-14-session-save-throttle",
   "./nosconocemos.html",
-  "./nosconocemos.js?v=20261225-13-duplicate-action-guard",
+  "./nosconocemos.js?v=20270101-usage-history-v1",
   "./rompehielo.html",
-  "./rompehielo.js?v=20261225-06-next-guard",
+  "./rompehielo.js?v=20270101-usage-history-v1",
   "./tabu.html",
   "./tabu.js?v=20261225-13-session-save-throttle",
   "./verdadreto.html",
-  "./verdadreto.js?v=20261225-02-action-guard",
+  "./verdadreto.js?v=20270101-usage-history-v1",
   "./yonunca.html",
-  "./yonunca.js?v=20261225-06-next-guard",
+  "./yonunca.js?v=20270101-usage-history-v1",
   "./game-impostor.svg?v=20260926-2",
   "./game-bomba.svg",
   "./game-nosconocemos.svg",
