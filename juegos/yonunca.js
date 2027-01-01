@@ -5,6 +5,22 @@ const YoNuncaGame = (() => {
 
   function $(id) { return document.getElementById(id); }
 
+  const USAGE_KEY = "ams_yonunca_used_prompts_v1";
+  let usedPrompts = [];
+  function usageInventory() { return DB_YONUNCA; }
+  function loadUsage() { try { const v=JSON.parse(localStorage.getItem(USAGE_KEY)||"[]");usedPrompts=Array.isArray(v)?[...new Set(v.filter(x=>usageInventory().includes(x)))]:[]; } catch(e) { usedPrompts=[]; } renderUsage(); }
+  function saveUsage() { try { localStorage.setItem(USAGE_KEY,JSON.stringify(usedPrompts)); } catch(e) {} renderUsage(); }
+  function renderUsage() {
+    const total=usageInventory(),root=$("yn-usage-list"),count=$("yn-usage-count");if(!root||!count)return;
+    count.textContent=`${usedPrompts.length} de ${total.length} frases utilizadas · ${total.length-usedPrompts.length} disponibles`;
+    root.innerHTML="";
+    total.forEach(label=>{const row=document.createElement("div");row.className="bomba-usage-row";const name=document.createElement("span");name.textContent="Yo nunca "+label;const state=document.createElement("strong");const used=usedPrompts.includes(label);state.className=used?"is-used":"is-available";state.textContent=used?"Utilizada":"Disponible";row.append(name,state);root.appendChild(row);});
+    $("yn-btnStart").disabled=usedPrompts.length>=total.length;
+  }
+  function resetUsage() { if(!confirm("¿Restablecer el historial de frases? Todas volverán a estar disponibles."))return;usedPrompts=[];pool=[];saveUsage(); }
+  function toggleUsage() { const panel=$("yn-usage-panel"),btn=$("yn-usage-toggle");const open=panel.hidden;panel.hidden=!open;btn.setAttribute("aria-expanded",String(open));btn.textContent=open?"Ocultar uso de frases":"Ver uso de frases"; }
+
+
   let cancelScreenId = "";
   let cancelButtonId = "";
 
@@ -37,9 +53,9 @@ const YoNuncaGame = (() => {
   }
 
   function startGame() {
-    const shuffled = window.Utils.shuffleArray([...DB_YONUNCA]);
-    
-    pool = shuffled;
+    const available = DB_YONUNCA.filter(item => !usedPrompts.includes(item));
+    if (!available.length) { alert("Se utilizaron todas las frases. Restablece el historial para comenzar un nuevo ciclo."); return; }
+    pool = window.Utils.shuffleArray([...available]);
     if(pool.length === 0) return;
     
     window.emitSound(450, 0.1, "square");
@@ -59,7 +75,9 @@ const YoNuncaGame = (() => {
       return;
     }
     
-    $("yn-txtPrompt").textContent = pool.pop();
+    const nextPrompt = pool.pop();
+    $("yn-txtPrompt").textContent = nextPrompt;
+    if (!usedPrompts.includes(nextPrompt)) { usedPrompts.push(nextPrompt); saveUsage(); }
     saveSession("yn-scr-game");
     window.emitSound(600, 0.1, "triangle");
     changeScreen("yn-scr-game");
@@ -67,6 +85,9 @@ const YoNuncaGame = (() => {
 
   function init() {
     $("yn-btnStart").onclick = startGame;
+    $("yn-usage-toggle").onclick = toggleUsage;
+    $("yn-usage-reset").onclick = resetUsage;
+    loadUsage();
     $("yn-btnNext").onclick = nextTurn;
     const endGame = () => { window.GameSession?.clear("yonunca"); changeScreen("yn-scr-lobby"); };
     $("yn-btnEnd").onclick = endGame;
