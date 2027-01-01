@@ -6478,3 +6478,57 @@ body.light-theme.game-impostor .im-secret-word {
     touch-action: pan-y pinch-zoom !important;
   }
 }
+
+
+/* Recarga nativa del navegador: habilitada en todas las pantallas y juegos.
+   El documento vuelve a ser el contenedor de scroll; los paneles internos
+   pueden seguir desplazándose y propagar el gesto al llegar a sus extremos. */
+@media (max-width: 1366px) {
+  body.playing {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-x: none !important;
+    overscroll-behavior-y: auto !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+  body.playing #mainContent {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: calc(100dvh - 58px) !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overscroll-behavior-y: auto !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+  body.playing #mainContent > .wrap,
+  body.playing #mainContent > .wrap > .section,
+  body.playing #mainContent > .wrap > .section > .stack,
+  body.playing .shell,
+  body.playing .shell > .stack {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body.playing .im-screen.active,
+  body.playing .sub-screen.active {
+    min-height: 0 !important;
+    max-height: none !important;
+    overscroll-behavior-y: auto !important;
+  }
+  body.playing [style*="overflow-y: auto"],
+  body.playing [style*="overflow: auto"],
+  body.playing .player-list,
+  body.playing .impostor-vote-grid {
+    overscroll-behavior-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
