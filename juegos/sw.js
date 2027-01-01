@@ -1,4 +1,4 @@
-const CACHE_NAME = "ams-games-20270101-minimal-hud-v1";
+const CACHE_NAME = "ams-games-20270101-reading-economy-v2";
 const CACHE_PREFIX = "ams-games-";
 const APP_SHELL = [
   "../assets/css/ams-font.css?v=20261116-2",
