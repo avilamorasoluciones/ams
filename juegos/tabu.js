@@ -15,7 +15,7 @@ const TabuGame = (() => {
   let selectedCategories = [...allCategories];
 
   let currentRound = 1;
-  let maxRounds = 3;
+  let maxRounds = 1;
   let activeTeamIndex = 0;
   let timePerTurn = 60;
   let roleMode = "classic";
@@ -1117,7 +1117,7 @@ const TabuGame = (() => {
       pool = Array.isArray(saved.pool) ? saved.pool : [];
       usedWords = Array.isArray(saved.usedWords) ? saved.usedWords.map(normalizeWord).filter(Boolean) : [];
       currentRound = Number(saved.currentRound || 1);
-      maxRounds = Number(saved.maxRounds || 3);
+      maxRounds = Number(saved.maxRounds || 1);
       activeTeamIndex = Number(saved.activeTeamIndex || 0);
       timePerTurn = Number(saved.timePerTurn || 60);
       roleMode = ["classic", "duel", "half"].includes(saved.roleMode) ? saved.roleMode : (saved.roleModeEnabled === true ? (saved.roleMode === "half" ? "half" : "duel") : "classic");
