@@ -53,8 +53,15 @@ const BombaGame = (() => {
   }
 
   function getUsageStats() {
-    const all = [...new Set((Array.isArray(DB_BOMBA) ? DB_BOMBA : []).map(normalizeCategory).filter(Boolean))];
-    const knownUsed = usedCategories.filter(word => all.includes(word));
+    const all = [];
+    const seen = new Set();
+    (Array.isArray(DB_BOMBA) ? DB_BOMBA : []).forEach(label => {
+      const key = normalizeCategory(label);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      all.push({ key, label: String(label) });
+    });
+    const knownUsed = usedCategories.filter(word => seen.has(word));
     return { total: all.length, used: knownUsed.length, available: Math.max(0, all.length - knownUsed.length), all, knownUsed };
   }
 
@@ -64,11 +71,12 @@ const BombaGame = (() => {
     const details = $("b-usageDetails");
     const toggle = $("b-btnUsageView");
     if (count) count.textContent = `${stats.used} de ${stats.total} categorías utilizadas · ${stats.available} disponibles`;
-    if (details) details.innerHTML = stats.all.map(category => {
-      const used = stats.knownUsed.includes(category);
-      const label = (Array.isArray(DB_BOMBA) ? DB_BOMBA : []).find(item => normalizeCategory(item) === category) || category;
-      return `<div class="bomba-usage-row"><span>${window.Utils.escapeHTML(label)}</span><strong class="${used ? "is-used" : "is-available"}">${used ? "Utilizada" : "Disponible"}</strong></div>`;
-    }).join("");
+    if (details && !details.hidden) {
+      details.innerHTML = stats.all.map(category => {
+        const used = stats.knownUsed.includes(category.key);
+        return `<div class="bomba-usage-row"><span>${window.Utils.escapeHTML(category.label)}</span><strong class="${used ? "is-used" : "is-available"}">${used ? "Utilizada" : "Disponible"}</strong></div>`;
+      }).join("");
+    }
     if (toggle) toggle.setAttribute("aria-expanded", String(Boolean(details && !details.hidden)));
   }
 
@@ -81,6 +89,7 @@ const BombaGame = (() => {
       button.setAttribute("aria-expanded", String(!details.hidden));
       button.innerHTML = `${window.uiIcon("database")}<span>${details.hidden ? "Ver uso de categorías" : "Ocultar uso de categorías"}</span>`;
     }
+    renderUsage();
   }
 
   function resetUsage() {
