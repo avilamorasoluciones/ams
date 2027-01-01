@@ -1,8 +1,34 @@
-const CATEGORIES=["Nombre de persona","Apellido","País","Ciudad","Capital","Río","Montaña","Isla","Idioma","Gentilicio","Departamento de Colombia","Municipio de Colombia","Lugar turístico","Parque natural","Playa","Volcán","Desierto","Lago","Cascada","Edificio famoso","Animal","Animal doméstico","Animal salvaje","Animal marino","Ave","Pez","Insecto","Reptil","Anfibio","Mamífero","Raza de perro","Raza de gato","Animal de granja","Animal de la selva","Animal que vuela","Animal nocturno","Animal herbívoro","Animal carnívoro","Animal venenoso","Animal en peligro de extinción","Fruta","Verdura","Hortaliza","Tubérculo","Legumbre","Cereal","Fruto seco","Especia","Hierba aromática","Tipo de pan","Queso","Postre","Dulce o golosina","Bebida","Jugo","Sabor de helado","Plato típico colombiano","Comida rápida","Comida italiana","Comida mexicana","Comida asiática","Ingrediente de cocina","Plato de desayuno","Plato típico de Navidad","Plato para compartir","Profesión","Oficio","Trabajo artístico","Profesión de la salud","Profesión de la educación","Profesión de la construcción","Profesión relacionada con tecnología","Profesión deportiva","Instrumento musical","Género musical","Cantante","Grupo musical","Canción","Película","Serie de televisión","Programa de televisión","Personaje de película","Personaje de dibujos animados","Personaje de videojuego","Videojuego","Libro","Poeta","Obra de teatro","Estilo de baile","Deporte","Deportista","Equipo deportivo","Club de fútbol","Posición de fútbol","Torneo deportivo","Movimiento de gimnasia","Ejercicio físico","Arte marcial","Accesorio deportivo","Juego de mesa","Juego de cartas","Juguete","Pasatiempo","Actividad al aire libre","Actividad típica de vacaciones","Actividad típica de playa","Actividad típica de montaña","Actividad recreativa en casa","Competencia o concurso","Premio o galardón","Superhéroe","Villano de ficción","Personaje histórico","Figura pública","Prenda de vestir","Tipo de calzado","Accesorio de moda","Joya o accesorio","Color","Material","Tela o tejido","Diseño o estampado","Utensilio de cocina","Electrodoméstico","Utensilio de limpieza","Artículo de baño","Mueble","Objeto para el dormitorio","Objeto para la sala","Artículo de oficina","Útil escolar","Herramienta","Material de construcción","Parte de una casa","Adorno para el hogar","Envase o recipiente","Objeto que cabe en un bolso","Objeto útil para viajar","Aparato que funciona con pilas","Marca de automóvil","Marca de ropa","Marca de tecnología","Marca de alimentos","Marca de bebidas","Marca de cosméticos","Marca deportiva","Aplicación móvil","Red social","Sitio web","Dispositivo electrónico","Accesorio de computador","Componente de computador","Consola de videojuegos","Sistema operativo","Navegador web","Servicio de streaming","Operador de telefonía","Medio de comunicación","Canal de televisión","Emisora de radio","Plataforma digital","Programa informático","Lenguaje de programación","Invento tecnológico","Parte del cuerpo","Hueso del cuerpo","Órgano del cuerpo","Músculo","Sentido humano","Emoción","Sentimiento","Rasgo de personalidad","Valor humano","Hábito saludable","Enfermedad","Síntoma","Especialidad médica","Artículo de primeros auxilios","Actividad que ayuda a relajarse","Práctica de bienestar","Rutina de cuidado personal","Producto de higiene","Producto de belleza","Aroma o fragancia","Fenómeno natural","Tipo de nube","Estado del tiempo","Estación del año","Elemento químico","Metal","Piedra o mineral","Roca","Fuente de energía","Planeta","Constelación","Satélite natural","Fenómeno astronómico","Ciencia o disciplina","Rama de las matemáticas","Concepto de física","Concepto de química","Concepto de biología","Parte de una planta","Ecosistema","Hábitat natural","Recurso natural","Problema ambiental","Acción para cuidar el planeta","Asignatura escolar","Idioma extranjero","Verbo en infinitivo","Adjetivo","Adverbio","Palabra esdrújula","Palabra relacionada con el amor","Palabra relacionada con la amistad","Palabra que expresa alegría","Palabra que expresa miedo","Palabra que expresa sorpresa","Palabra de origen extranjero","Expresión colombiana","Dicho popular","Refrán","Apodo","Nombre artístico","Compositor o compositora","Director o directora de cine","Género literario","Personaje de una leyenda","Ser mitológico","Criatura fantástica","Aparato que produce sonido","Fuente de luz","Vehículo u objeto con ruedas","Material reciclable","Objeto frágil","Elemento que puedes encontrar en un parque","Producto que se vende en un supermercado","Elemento habitual de un restaurante","Objeto utilizado en un hospital","Servicio o instalación de un aeropuerto","Material de biblioteca","Objeto del aula","Artículo para una fiesta","Artículo para la playa","Alimento que se guarda en la nevera","Regalo posible","Objeto de colección","Herramienta para escribir","Herramienta para cortar"];
-const LETTERS=[..."ABCDEFGHIJKLMNOPQRSTUVWY"];
-const $=id=>document.getElementById(id);
-const KEYS={players:"ams_basta_player_count",mode:"ams_basta_mode",used:"ams_basta_used_cards"};
+// Mazo propio inspirado en la dinámica de Basta 2.0: consignas amplias,
+// concretas y con múltiples respuestas posibles. No reproduce el texto de las
+// tarjetas originales de Fotorama, cuyo contenido completo no está publicado.
+const CATEGORIES = [
+  "Nombra a una persona (nombre o apellido)",
+  "Nombra un animal",
+  "Nombra un alimento o ingrediente",
+  "Nombra una ciudad o población",
+  "Nombra un país o región",
+  "Nombra una marca conocida",
+  "Nombra un objeto que haya en una casa",
+  "Nombra una prenda de vestir o accesorio",
+  "Nombra una profesión u oficio",
+  "Nombra un personaje de ficción",
+  "Nombra una cantante, cantante o grupo musical",
+  "Nombra una película o serie",
+  "Nombra un deporte o actividad física",
+  "Nombra un vehículo o medio de transporte",
+  "Nombra una bebida",
+  "Nombra una planta, flor o árbol",
+  "Nombra algo que encuentres en la naturaleza",
+  "Nombra una aplicación, plataforma o producto tecnológico",
+  "Nombra una acción que puedas realizar (verbo)",
+  "Nombra una cualidad, emoción o estado de ánimo"
+];
+
+const LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZÑ"];
+const $ = id => document.getElementById(id);
+const KEYS = {players:"ams_basta_player_count",mode:"ams_basta_mode",used:"ams_basta_used_cards"};
 let playerCount=4,mode="shared",usedCards=[],pool=[],currentCard="",currentLetter="",currentPlayer=1,round=0,active=false,screenBeforeCancel="ba-scr-card",timerId=null,endsAt=0,totalMs=0,pausedRemainingMs=0,halfWarning=false,lastBeep=0,soundTimeouts=[];
+
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function setScreen(id){document.querySelectorAll(".im-screen,.basta-screen").forEach(s=>s.classList.toggle("active",s.id===id));document.body.classList.toggle("playing",id!=="ba-scr-lobby");}
 function sound(freq,duration,type="square",gain=.3){try{window.emitSound?.(freq,duration,type,gain);}catch(e){}}
@@ -17,7 +43,7 @@ function updateTurn(){$("ba-turn-label").textContent="TURNO DEL JUGADOR "+curren
 function clearBomb(){clearInterval(timerId);timerId=null;endsAt=0;soundTimeouts.forEach(id=>clearTimeout(id));soundTimeouts=[];}
 function startBomb(){clearBomb();const seconds=30+Math.floor(Math.random()*31);totalMs=seconds*1000;endsAt=Date.now()+totalMs;halfWarning=false;lastBeep=-1;timerId=setInterval(tickBomb,250);tickBomb();}
 function halfwayWarning(){if(halfWarning)return;halfWarning=true;[[720,0],[1080,120],[760,240],[1160,360],[820,480],[1240,600],[900,720],[1320,840]].forEach(([f,d])=>{const id=setTimeout(()=>{soundTimeouts=soundTimeouts.filter(x=>x!==id);if(active&&$("ba-scr-game").classList.contains("active"))sound(f,.13,"sawtooth",.68);},d);soundTimeouts.push(id);});}
-function tickBomb(){const remaining=Math.max(0,endsAt-Date.now());const elapsed=totalMs-remaining;if(!halfWarning&&remaining<=totalMs/2)halfwayWarning();if(remaining<=0){finishRound();return;}const beat=Math.floor(elapsed/250);if(beat!==lastBeep){lastBeep=beat;const progress=elapsed/totalMs;const urgency=remaining<=10000?1.45:1;sound((520+progress*720)*urgency,.045,"square",remaining<=10000?.42:.32);} }
+function tickBomb(){const remaining=Math.max(0,endsAt-Date.now());const elapsed=totalMs-remaining;if(!halfWarning&&remaining<=totalMs/2)halfwayWarning();if(remaining<=0){finishRound();return;}const beat=Math.floor(elapsed/250);if(beat!==lastBeep){lastBeep=beat;const progress=elapsed/totalMs;const urgency=remaining<=10000?1.45:1;sound((520+progress*720)*urgency,.045,"square",remaining<=10000?.42:.32);}}
 function startRound(){if(!active)return;round++;$("ba-game-category").textContent=currentCard;currentPlayer=1;chooseLetter();updateTurn();setScreen("ba-scr-game");startBomb();}
 function showNextCard(){clearBomb();sound(520,.09,"triangle",.3);if(!nextCard()){setScreen("ba-scr-lobby");active=false;alert("Se utilizaron todas las tarjetas. Reinicia el contador para jugar otro ciclo.");return;}setScreen("ba-scr-card");}
 function finishRound(){clearBomb();sound(150,.5,"sawtooth",.8);const id=setTimeout(()=>sound(100,.8,"sawtooth",1),100);soundTimeouts.push(id);showNextCard();}
