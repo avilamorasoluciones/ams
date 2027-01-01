@@ -1033,7 +1033,8 @@ const ImpostorGame = (() => {
       return;
     }
 
-    voterLabel.textContent = voterName || "-";
+    voterLabel.textContent = voteMethod === "voice" ? "" : (voterName || "-");
+    voterLabel.hidden = voteMethod === "voice";
     if (methodLabel) methodLabel.textContent = voteMethod === "voice" ? "Voto conjunto" : "Voto secreto";
     const progressLabel = $("i-txtVoteProgress");
     if (progressLabel) progressLabel.textContent = voteMethod === "voice"
