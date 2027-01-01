@@ -1034,7 +1034,7 @@ const ImpostorGame = (() => {
     }
 
     voterLabel.textContent = voterName || "-";
-    if (methodLabel) methodLabel.textContent = voteMethod === "voice" ? "Voto por Viva voz" : "Voto secreto";
+    if (methodLabel) methodLabel.textContent = voteMethod === "voice" ? "Voto conjunto" : "Voto secreto";
     const progressLabel = $("i-txtVoteProgress");
     if (progressLabel) progressLabel.textContent = voteMethod === "voice"
       ? "Un único voto por mayoría"
@@ -1043,19 +1043,17 @@ const ImpostorGame = (() => {
     if (voteQuestion) voteQuestion.textContent = matchMode === "continuity" ? "¿A quién expulsamos?" : "¿Quién es el impostor?";
     const voteInstruction = $("i-txtVoteInstruction");
     if (voteInstruction) voteInstruction.textContent = voteMethod === "voice"
-      ? "Conversen fuera del juego y acuerden un solo nombre por mayoría."
-      : matchMode === "continuity"
-        ? "Todos votan en secreto. Empate: nadie sale."
-        : "Elige al impostor en secreto.";
+      ? "Elijan un nombre por mayoría."
+      : "Cada jugador vota en privado.";
     if (guidance) guidance.textContent = voteMethod === "voice"
-      ? "Selecciona al jugador que el grupo decidió expulsar y confirma una sola vez."
-      : "Elige y confirma. Tu voto será secreto.";
+      ? "Registren la decisión del grupo."
+      : "Elige y confirma.";
     selectedVoteIndex = null;
     const confirmBtn = $("i-btnConfirmVote");
     if (confirmBtn) {
       confirmBtn.hidden = false;
       confirmBtn.disabled = true;
-      confirmBtn.innerHTML = voteMethod === "voice" ? `${window.uiIcon("check")}<span>Confirmar decisión del grupo</span>` : `${window.uiIcon("check")}<span>Confirmar voto</span>`;
+      confirmBtn.innerHTML = `${window.uiIcon("check")}<span>Confirmar voto</span>`;
     }
     list.innerHTML = players
       .map((player, index) => {
@@ -1085,7 +1083,7 @@ const ImpostorGame = (() => {
     const confirmBtn = $("i-btnConfirmVote");
     if (confirmBtn) {
       confirmBtn.disabled = false;
-      confirmBtn.innerHTML = voteMethod === "voice" ? `${window.uiIcon("check")}<span>Confirmar decisión: ${escapeHTML(players[index])}</span>` : `${window.uiIcon("check")}<span>Confirmar voto por ${escapeHTML(players[index])}</span>`;
+      confirmBtn.innerHTML = `${window.uiIcon("check")}<span>Confirmar voto</span>`;
     }
   }
 
