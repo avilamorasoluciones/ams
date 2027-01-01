@@ -754,36 +754,39 @@ const ImpostorGame = (() => {
     }
 
     if (role === "impostor") {
-      area.innerHTML = `
-        <div class="pass-art">${window.uiIcon("impostor")}</div>
-        <div class="badge badge-pink">Rol secreto</div>
-        <h2 class="game-title" style="margin-top:6px;color:var(--danger);">ERES EL IMPOSTOR</h2>
-        <p class="muted strong-copy">No conoces la palabra exacta.</p>
-        <p class="muted strong-copy">Categoría: <strong>${escapeHTML(selectedCard.category)}</strong></p>
-        ${impostorHintsEnabled
-          ? `<div class="box panel-soft full-width">
-              <div class="label-muted color-warning">Pista para ti</div>
-              <p class="muted strong-copy">${escapeHTML(getImpostorHint(selectedCard))}</p>
-            </div>`
-          : `<div class="box panel-soft full-width">
-              <div class="label-muted color-warning">Sin pistas</div>
-              <p class="muted strong-copy">No recibirás ninguna pista. Tendrás que descubrir la palabra a partir de lo que digan los demás.</p>
-            </div>`}
-        <div class="box panel-soft full-width">
-          <div class="label-muted">Tu misión</div>
-          <p class="muted strong-copy">Escucha las pistas, improvisa y trata de parecer inocente.</p>
-        </div>
-        ${
-          starts
-            ? `
-              <div class="box panel-soft full-width">
-                <div class="label-muted color-warning">${window.uiIcon("warning")} Empiezas tú</div>
-                <p class="muted strong-copy">Habla con seguridad y da una pista creíble.</p>
-              </div>
-            `
-            : ""
-        }
-      `;
+      if (!impostorHintsEnabled) {
+        // En modo sin pistas, el impostor solo debe ver su rol: sin categoría,
+        // palabra, indicaciones, pistas ni aviso de quién empieza.
+        area.innerHTML = `
+          <h2 class="game-title" style="margin:6px 0;color:var(--danger);">ERES EL IMPOSTOR</h2>
+        `;
+      } else {
+        area.innerHTML = `
+          <div class="pass-art">${window.uiIcon("impostor")}</div>
+          <div class="badge badge-pink">Rol secreto</div>
+          <h2 class="game-title" style="margin-top:6px;color:var(--danger);">ERES EL IMPOSTOR</h2>
+          <p class="muted strong-copy">No conoces la palabra exacta.</p>
+          <p class="muted strong-copy">Categoría: <strong>${escapeHTML(selectedCard.category)}</strong></p>
+          <div class="box panel-soft full-width">
+            <div class="label-muted color-warning">Pista para ti</div>
+            <p class="muted strong-copy">${escapeHTML(getImpostorHint(selectedCard))}</p>
+          </div>
+          <div class="box panel-soft full-width">
+            <div class="label-muted">Tu misión</div>
+            <p class="muted strong-copy">Escucha las pistas, improvisa y trata de parecer inocente.</p>
+          </div>
+          ${
+            starts
+              ? `
+                <div class="box panel-soft full-width">
+                  <div class="label-muted color-warning">${window.uiIcon("warning")} Empiezas tú</div>
+                  <p class="muted strong-copy">Habla con seguridad y da una pista creíble.</p>
+                </div>
+              `
+              : ""
+          }
+        `;
+      }
     } else {
       area.innerHTML = `
         <div class="pass-art">${window.uiIcon("impostor")}</div>
