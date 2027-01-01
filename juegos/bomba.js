@@ -1,4 +1,6 @@
 const BombaGame = (() => {
+  const STORAGE_USED = "ams_bomba_used_categories_v1";
+  let usedCategories = [];
   let pool = [];
   let bombTimer = null;
   let tickInterval = null;
@@ -27,8 +29,72 @@ const BombaGame = (() => {
     bombEmoji.style.transform = "scale(1)";
   }
 
+  function normalizeCategory(word) { return String(word || "").trim().toLocaleLowerCase("es"); }
+
+  function loadUsedCategories() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(STORAGE_USED) || "[]");
+      usedCategories = Array.isArray(stored) ? [...new Set(stored.map(normalizeCategory).filter(Boolean))] : [];
+    } catch { usedCategories = []; }
+    renderUsage();
+  }
+
+  function saveUsedCategories() {
+    usedCategories = [...new Set(usedCategories.map(normalizeCategory).filter(Boolean))];
+    try { localStorage.setItem(STORAGE_USED, JSON.stringify(usedCategories)); } catch {}
+    renderUsage();
+  }
+
+  function markCategoryUsed(word) {
+    const normalized = normalizeCategory(word);
+    if (!normalized || usedCategories.includes(normalized)) return;
+    usedCategories.push(normalized);
+    saveUsedCategories();
+  }
+
+  function getUsageStats() {
+    const all = [...new Set((Array.isArray(DB_BOMBA) ? DB_BOMBA : []).map(normalizeCategory).filter(Boolean))];
+    const knownUsed = usedCategories.filter(word => all.includes(word));
+    return { total: all.length, used: knownUsed.length, available: Math.max(0, all.length - knownUsed.length), all, knownUsed };
+  }
+
+  function renderUsage() {
+    const stats = getUsageStats();
+    const count = $("b-usageCount");
+    const details = $("b-usageDetails");
+    const toggle = $("b-btnUsageView");
+    if (count) count.textContent = `${stats.used} de ${stats.total} categorías utilizadas · ${stats.available} disponibles`;
+    if (details) details.innerHTML = stats.all.map(category => {
+      const used = stats.knownUsed.includes(category);
+      const label = (Array.isArray(DB_BOMBA) ? DB_BOMBA : []).find(item => normalizeCategory(item) === category) || category;
+      return `<div class="bomba-usage-row"><span>${window.Utils.escapeHTML(label)}</span><strong class="${used ? "is-used" : "is-available"}">${used ? "Utilizada" : "Disponible"}</strong></div>`;
+    }).join("");
+    if (toggle) toggle.setAttribute("aria-expanded", String(Boolean(details && !details.hidden)));
+  }
+
+  function toggleUsage() {
+    const details = $("b-usageDetails");
+    const button = $("b-btnUsageView");
+    if (!details) return;
+    details.hidden = !details.hidden;
+    if (button) {
+      button.setAttribute("aria-expanded", String(!details.hidden));
+      button.innerHTML = `${window.uiIcon("database")}<span>${details.hidden ? "Ver uso de categorías" : "Ocultar uso de categorías"}</span>`;
+    }
+  }
+
+  function resetUsage() {
+    const stats = getUsageStats();
+    if (!stats.used) return;
+    if (!confirm(`¿Restablecer el historial de categorías? Se liberarán las ${stats.used} categorías utilizadas en este dispositivo.`)) return;
+    usedCategories = [];
+    saveUsedCategories();
+    window.emitSound(560, 0.1, "triangle");
+  }
+
   function setCurrentWord(word) {
     const value = String(word || "");
+    markCategoryUsed(value);
     const main = $("b-txtWord");
     if (main) main.textContent = value;
   }
@@ -62,7 +128,13 @@ const BombaGame = (() => {
 
   function startGame() {
 
-    const shuffled = window.Utils.shuffleArray([...DB_BOMBA]);
+    const stats = getUsageStats();
+    const remaining = stats.all.filter(category => !stats.knownUsed.includes(category));
+    if (!remaining.length) {
+      alert("Se utilizaron todas las categorías. Abre «Ver uso de categorías» y restablece el historial para comenzar un nuevo ciclo.");
+      return;
+    }
+    const shuffled = window.Utils.shuffleArray([...remaining]);
 
     pool = shuffled;
     if (pool.length === 0) return alert("Error al cargar las palabras");
@@ -303,7 +375,10 @@ const BombaGame = (() => {
   }
 
   function init() {
+    loadUsedCategories();
     $("b-btnStart").onclick = startGame;
+    $("b-btnUsageView")?.addEventListener("click", toggleUsage);
+    $("b-btnResetUsage")?.addEventListener("click", resetUsage);
     $("b-btnStop").onclick = stopGame;
     $("b-btnNext").onclick = nextRound;
     $("b-btnBackLobby").onclick = stopGame;
