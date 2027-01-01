@@ -1354,7 +1354,9 @@ const ImpostorGame = (() => {
       title.textContent = crewWin ? "¡Ganaron los inocentes!" : impostorsWin ? "¡Ganaron los impostores!" : "Resultado";
       title.style.color = crewWin ? "var(--success)" : impostorsWin ? "var(--danger)" : "var(--primary)";
       const roster = finalRound
-        ? expelledPlayers.filter(item=>!item._removed).map(item=>`<div class="box compact-surface im-result-count-item"><strong>${escapeHTML(item.name)}</strong><strong>${item.role==="impostor"?"Impostor":"Inocente"}</strong></div>`).join("")
+        ? [...expelledPlayers.filter(item=>!item._removed), ...players.map((player,i)=>({name:player,role:roles[i]}))]
+            .filter((item,itemIndex,all)=>all.findIndex(other=>other.name===item.name)===itemIndex)
+            .map(item=>`<div class="box compact-surface im-result-count-item"><strong>${escapeHTML(item.name)}</strong><strong>${item.role==="impostor"?"Impostor":"Inocente"}</strong></div>`).join("")
         : "";
       resultSteps = [`<section class="im-result-step-card im-result-hero"><h2 class="big-player-name">${escapeHTML(name)}</h2><p class="muted strong-copy">${role === "impostor" ? "Impostor" : "Inocente"}</p>${finalRound ? `<div class="im-result-list">${roster}</div>` : `<p class="muted">La partida continúa.</p>`}</section>`];
     }
