@@ -1521,8 +1521,8 @@ const ImpostorGame = (() => {
     const description = $("i-uiModeDescription");
     if (!modeSelect || !description) return;
     description.textContent = modeSelect.value === "continuity"
-      ? "Todos votan. Se revela el rol expulsado. Sin impostores, ganan los inocentes; con paridad, ganan los impostores. Empate: nueva ronda."
-      : "Inocente expulsado: ganan impostores. Último impostor expulsado: ganan inocentes.";
+      ? "Supervivencia: después de cada votación se revela el rol expulsado y comienza otra ronda con los roles restantes. Los inocentes ganan si expulsan a todos los impostores; estos ganan cuando igualan o superan en número a los inocentes. En empate, nadie sale."
+      : "Clásico: si expulsan a un inocente, ganan los impostores. Si expulsan al último impostor, ganan los inocentes. Si hay empate, nadie sale y se juega otra ronda.";
     updateConfigurationGuidance();
   }
 
